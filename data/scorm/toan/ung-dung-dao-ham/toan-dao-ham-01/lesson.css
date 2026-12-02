@@ -4,24 +4,24 @@ body { font-family: "Be Vietnam Pro", system-ui, sans-serif; color: #17252B; bac
 #lesson { display: flex; flex-direction: column; height: 100%; max-width: 960px; margin: 0 auto; }
 .lh { padding: 16px 22px 8px; }
 .lh h1 { font-size: 1.3rem; margin: 6px 0 0; }
-.tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #E3F1F3; color: #0A4F5C; }
+.tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #E7F6F6; color: #1B5E61; }
 .bar { height: 6px; background: #E6EEEF; margin: 6px 22px; border-radius: 99px; overflow: hidden; }
-.bar i { display: block; height: 100%; width: 0; background: #0E6E7E; transition: width .25s; }
+.bar i { display: block; height: 100%; width: 0; background: #23777B; transition: width .25s; }
 .stage { flex: 1; overflow-y: auto; padding: 10px 22px; }
 .slide { background: #fff; border: 1px solid #DDE6E8; border-radius: 16px; padding: 26px 28px; min-height: 100%; }
-.slide h2 { margin-top: 0; font-size: 1.35rem; color: #0A4F5C; }
-.slide.quiz { border-top: 5px solid #F4A23B; }
+.slide h2 { margin-top: 0; font-size: 1.35rem; color: #1B5E61; }
+.slide.quiz { border-top: 5px solid #FF7F24; }
 .slide.quiz h2 { color: #17252B; }
-.qlabel { margin: 0 0 8px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #B86E10; }
+.qlabel { margin: 0 0 8px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #B54D00; }
 .body ul { padding-left: 1.2em; }
 .body li { margin-bottom: 6px; }
-.box { background: #E3F1F3; border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
-.box.warm { background: #FDF1E0; }
+.box { background: #E7F6F6; border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+.box.warm { background: #FFF0E3; }
 table.t { border-collapse: collapse; margin: 10px 0; }
 table.t td, table.t th { border: 1px solid #C9D6D9; padding: 6px 14px; text-align: center; }
 .opts { display: grid; gap: 10px; margin-top: 14px; }
 .opt { text-align: left; font: inherit; padding: 12px 16px; border: 1px solid #DDE6E8; border-radius: 12px; background: #fff; cursor: pointer; }
-.opt:hover { background: #FDF1E0; }
+.opt:hover { background: #FFF0E3; }
 .opt.right { border-color: #1E8E5A; background: #E2F4EA; }
 .opt.wrong { border-color: #C8423B; background: #FBE7E5; }
 .fb { margin-top: 14px; padding: 12px 16px; border-radius: 12px; display: none; }
@@ -29,7 +29,7 @@ table.t td, table.t th { border: 1px solid #C9D6D9; padding: 6px 14px; text-alig
 .fb.bad { display: block; background: #FBE7E5; }
 .nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 22px 18px; gap: 10px; }
 .count { color: #5B6B72; font-size: .9rem; text-align: center; }
-.btn { font: inherit; font-weight: 600; padding: 10px 20px; border-radius: 10px; border: 1px solid transparent; background: #0E6E7E; color: #fff; cursor: pointer; }
-.btn.ghost { background: #fff; color: #0E6E7E; border-color: #DDE6E8; }
+.btn { font: inherit; font-weight: 600; padding: 10px 20px; border-radius: 10px; border: 1px solid transparent; background: #23777B; color: #fff; cursor: pointer; }
+.btn.ghost { background: #fff; color: #23777B; border-color: #DDE6E8; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 600px) { body { font-size: 16px; } .slide { padding: 18px; } }

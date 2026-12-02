@@ -1,22 +1,26 @@
-/* dayhocso.vn – bộ màu: xanh mòng két (học) + hổ phách (thi) */
+/* dayhocso.vn – bộ màu: đỏ, cam (logo dhs) + Aqua Splash (ôn luyện) */
 :root {
-  --primary: #0E6E7E;
-  --primary-dark: #0A4F5C;
-  --primary-soft: #E3F1F3;
-  --accent: #F4A23B;
-  --accent-dark: #B86E10;
-  --accent-soft: #FDF1E0;
-  --ink: #17252B;
-  --muted: #5B6B72;
-  --line: #DDE6E8;
-  --bg: #F5F8F8;
+  /* Đỏ, cam theo logo dhs; xanh PANTONE 14-4812 TCX Aqua Splash (#85CED1) cho phân hệ Ôn luyện */
+  --primary: #980017;
+  --primary-dark: #6B0010;
+  --primary-soft: #FBE8EA;
+  --accent: #FF7F24;
+  --accent-dark: #B54D00;
+  --accent-soft: #FFF0E3;
+  --aqua: #85CED1;
+  --aqua-dark: #23777B;
+  --aqua-soft: #E7F6F6;
+  --ink: #1F2428;
+  --muted: #5F666B;
+  --line: #E7E2E2;
+  --bg: #F8F7F6;
   --surface: #FFFFFF;
   --good: #1E8E5A;
   --good-soft: #E2F4EA;
   --bad: #C8423B;
   --bad-soft: #FBE7E5;
   --radius: 14px;
-  --shadow: 0 1px 2px rgba(23, 37, 43, .06), 0 4px 16px rgba(23, 37, 43, .06);
+  --shadow: 0 1px 2px rgba(40, 20, 20, .06), 0 4px 16px rgba(40, 20, 20, .06);
   font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -45,7 +49,7 @@ p { margin: 0 0 .75em; }
 .brand b { font-size: 1.15rem; letter-spacing: .2px; }
 .brand span { display: block; font-size: .72rem; opacity: .75; font-weight: 400; }
 .nav-group { margin: 14px 8px 4px; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .6; }
-.nav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: #E8F3F4; text-decoration: none; font-weight: 500; }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: #FBEDEE; text-decoration: none; font-weight: 500; }
 .nav a:hover { background: rgba(255, 255, 255, .08); }
 .nav a.active { background: #fff; color: var(--primary-dark); }
 .nav a.learn.active { box-shadow: inset 4px 0 0 var(--primary); }
@@ -78,7 +82,7 @@ p { margin: 0 0 .75em; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; background: var(--primary); color: #fff; }
 .btn:hover { background: var(--primary-dark); }
 .btn.accent { background: var(--accent); color: #2B1A04; }
-.btn.accent:hover { background: #E89222; }
+.btn.accent:hover { background: #F06A0C; }
 .btn.ghost { background: transparent; color: var(--primary); border-color: var(--line); }
 .btn.ghost:hover { background: var(--primary-soft); }
 .btn.small { padding: 6px 12px; font-size: .85rem; }
@@ -103,7 +107,7 @@ th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--lin
 th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
 .table-wrap { overflow-x: auto; }
 
-.progress { height: 8px; background: #E6EEEF; border-radius: 999px; overflow: hidden; }
+.progress { height: 8px; background: #EAEDED; border-radius: 999px; overflow: hidden; }
 .progress > i { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
 .progress.accent > i { background: var(--accent); }
 
@@ -115,7 +119,7 @@ th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: 
 .login-hero .part { background: rgba(255, 255, 255, .1); border-radius: 12px; padding: 14px 16px; }
 .login-hero .part b { display: block; }
 .login-hero .part.test { border-left: 4px solid var(--accent); }
-.login-hero .part.learn { border-left: 4px solid #8FD3DC; }
+.login-hero .part.learn { border-left: 4px solid var(--aqua); }
 .login-form { display: grid; place-content: center; padding: 32px; }
 .login-form .card { width: min(400px, 90vw); }
 @media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login-hero { padding: 28px; } }
@@ -211,16 +215,16 @@ textarea, select, input { font: inherit; }
 .ce-item { display: flex; align-items: center; gap: 4px; border-radius: 10px; margin-top: 6px; border: 1px solid transparent; }
 .ce-item.active { background: var(--primary-soft); border-color: #BFDDE2; }
 .ce-pick { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: flex-start; text-align: left; background: none; border: 0; padding: 8px; cursor: pointer; font: inherit; color: inherit; }
-.ce-pick .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #EEF2F3; display: grid; place-content: center; font-size: .8rem; font-weight: 700; }
+.ce-pick .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #F1EEEE; display: grid; place-content: center; font-size: .8rem; font-weight: 700; }
 .ce-item.active .n { background: var(--primary); color: #fff; }
 .ce-pick .t { font-weight: 600; overflow-wrap: anywhere; }
 .ce-pick small { display: block; font-weight: 400; color: var(--muted); }
 .ce-tools button { border: 0; background: none; cursor: pointer; padding: 2px 6px; color: var(--muted); border-radius: 6px; }
 .ce-tools button:hover:not(:disabled) { background: #fff; color: var(--primary-dark); }
 .ce-tools button:disabled { opacity: .3; cursor: default; }
-.ce-video { position: relative; aspect-ratio: 16 / 9; background: #0B1F24; border-radius: 12px; overflow: hidden; }
+.ce-video { position: relative; aspect-ratio: 16 / 9; background: #1F1A1A; border-radius: 12px; overflow: hidden; }
 .ce-video #ytHost, .ce-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.ce-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 20px; color: #CFE4E8; }
+.ce-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 20px; color: #EEDADA; }
 .ce-empty.bad { background: rgba(200, 66, 59, .85); color: #fff; inset: auto 0 0 0; position: absolute; padding: 10px; }
 .ce-bar { margin-top: 10px; padding: 10px 12px; background: var(--bg); border-radius: 10px; }
 .ce-bar b { font-variant-numeric: tabular-nums; }
@@ -245,14 +249,14 @@ textarea, select, input { font: inherit; }
 .fmt-opt input { width: auto; grid-row: span 2; margin-top: 4px; }
 .fmt-opt:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
 .fmt-opt:has(input:disabled) { cursor: default; }
-.doc-prev { position: relative; height: 520px; background: #EEF2F3; border-radius: 12px; overflow: hidden; }
+.doc-prev { position: relative; height: 520px; background: #F1EEEE; border-radius: 12px; overflow: hidden; }
 .doc-prev iframe { width: 100%; height: 100%; border: 0; }
 .doc-prev .ce-empty { color: var(--muted); }
 
 /* Logo dhs: nền trắng để màu đỏ của logo nổi trên thanh điều hướng */
 .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 12px 8px; margin: 0 0 6px; background: #fff; border-radius: 14px; text-decoration: none; flex: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 .brand img { width: 128px; height: auto; }
-.brand span { display: block; font-size: .74rem; font-style: italic; font-weight: 600; color: #E8711F; opacity: 1; }
+.brand span { display: block; font-size: .74rem; font-style: italic; font-weight: 600; color: #F2701A; opacity: 1; }
 .brand-row { align-items: flex-start; gap: 8px; margin-bottom: 4px; }
 .top-logo { height: 28px; background: #fff; border-radius: 6px; padding: 2px 4px; }
 .boot img { width: 220px; height: auto; }
@@ -266,15 +270,15 @@ textarea, select, input { font: inherit; }
 .nav-sec { border-radius: 12px; padding: 4px 6px 6px; border-left: 4px solid; }
 .nav-sec .nav-group { margin: 6px 6px 4px; opacity: 1; font-weight: 700; letter-spacing: .08em; }
 .nav-sec a { padding: 7px 10px; }
-.nav-sec.learn { background: rgba(143, 211, 220, .12); border-color: #8FD3DC; }
-.nav-sec.learn .nav-group { color: #A9E2EA; }
-.nav-sec.test { background: rgba(244, 162, 59, .14); border-color: #F4A23B; }
-.nav-sec.test .nav-group { color: #FFC67A; }
-.nav-sec.admin { background: rgba(232, 113, 113, .13); border-color: #E87171; }
-.nav-sec.admin .nav-group { color: #FFA9A9; }
-.nav-sec.learn a.active { color: var(--primary-dark); box-shadow: none; }
-.nav-sec.test a.active { background: #FFE6C2; color: #7A4508; box-shadow: none; }
-.nav-sec.admin a.active { background: #FFE1E1; color: #8E1B1B; box-shadow: none; }
+.nav-sec.learn { background: rgba(133, 206, 209, .14); border-color: var(--aqua); }
+.nav-sec.learn .nav-group { color: var(--aqua); }
+.nav-sec.test { background: rgba(255, 127, 36, .16); border-color: var(--accent); }
+.nav-sec.test .nav-group { color: #FFB47E; }
+.nav-sec.admin { background: rgba(255, 255, 255, .08); border-color: #F3B9C0; }
+.nav-sec.admin .nav-group { color: #F8CDD2; }
+.nav-sec.learn a.active { background: var(--aqua-soft); color: var(--aqua-dark); box-shadow: none; }
+.nav-sec.test a.active { background: var(--accent-soft); color: var(--accent-dark); box-shadow: none; }
+.nav-sec.admin a.active { background: #fff; color: var(--primary); box-shadow: none; }
 
 /* Logo thanh điều hướng: khẩu hiệu một dòng, nút ẩn thanh nằm góc thẻ logo */
 .brand-row { position: relative; display: block; margin-bottom: 4px; }
@@ -292,3 +296,22 @@ textarea, select, input { font: inherit; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .btn.google { background: #fff; color: #3C4043; border-color: #DADCE0; }
 .btn.google:hover { background: #F7F8F8; }
+
+/* Phân hệ Ôn luyện dùng Aqua Splash; Kiểm tra – Đánh giá dùng cam */
+.btn.accent { color: #3A1600; }
+.progress > i { background: var(--aqua-dark); }
+.progress.accent > i { background: var(--accent); }
+.hub .tile.learn { background: linear-gradient(140deg, #1B5E61, var(--aqua-dark) 55%, #4FB3B7); }
+.hub .tile.test { background: linear-gradient(140deg, #A64500, var(--accent)); }
+.login-hero { background: linear-gradient(160deg, var(--primary-dark), var(--primary)); }
+.tab:hover { background: var(--aqua-soft); color: var(--aqua-dark); }
+.tab.active { background: var(--aqua-dark); color: #fff; }
+.name-badge { background: var(--aqua-soft); color: var(--aqua-dark); }
+.name-badge.test { background: var(--accent-soft); color: var(--accent-dark); }
+.fmt { background: var(--aqua-soft); color: var(--aqua-dark); }
+.fmt-video { background: var(--primary-soft); color: var(--primary); }
+.explain { background: var(--aqua-soft); }
+.ce-item.active { background: var(--aqua-soft); border-color: var(--aqua); }
+.ce-item.active .n { background: var(--aqua-dark); }
+.fmt-opt:has(input:checked) { border-color: var(--aqua-dark); background: var(--aqua-soft); }
+.nav a.learn.active { box-shadow: none; }
