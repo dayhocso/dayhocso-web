@@ -5,20 +5,25 @@ import { esc } from "../util.js";
 export async function render(el, ctx, subjectId) {
   const [s, prog] = await Promise.all([
     getSubject(subjectId),
-    getDocs(query(collection(db, "progress"), where("uid", "==", ctx.user.uid), where("subject", "==", subjectId))).catch(() => null)
+    getDocs(query(collection(db, "progress"), where("uid", "==", ctx.user.uid))).catch(() => null)
   ]);
   if (!s) { el.innerHTML = `<div class="card">Không tìm thấy môn học.</div>`; return; }
+  // Một bài giảng có thể dùng chung ở nhiều nhóm (ví dụ Ôn tập và Lớp 12), nên tra tiến độ theo mã bài.
   const state = {};
   if (prog) prog.docs.forEach(d => { const x = d.data(); state[x.lessonId] = x; });
+  const g = s.group;
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs"><a href="#/hoc">Bài giảng SCORM ôn tập</a> / ${esc(s.name)}</div>
-      <h1>${esc(s.name)}</h1><p class="muted">${s.topics.length} chuyên đề bám cấu trúc đề thi tốt nghiệp THPT.</p></div></div>
+    <div class="page-head"><div><div class="crumbs"><a href="#/hoc">Ôn luyện</a> / <a href="#/hoc?nhom=${g.id}">${esc(g.name)}</a> / ${esc(s.name)}</div>
+      <h1>${esc(s.name)}${s.grade ? " " + s.grade : ""}</h1>
+      <p class="muted">${s.topics.length ? `${s.topics.length} chuyên đề${g.id === "on-tap" ? " bám cấu trúc đề thi tốt nghiệp THPT" : ""}.` : ""}</p></div>
+      ${s.bank ? `<a class="btn accent" href="#/tu-danh-gia/${s.bank}">Tự đánh giá môn ${esc(s.name)}</a>` : ""}</div>
+    ${s.topics.length ? "" : `<div class="card muted">Bài giảng của môn này đang được biên soạn.</div>`}
     ${s.topics.map((t, i) => {
       const ls = t.lessons || [];
       return `<section class="topic">
         <header><div><span class="small muted">Chuyên đề ${i + 1}</span><h3 style="margin:0">${esc(t.name)}</h3></div>
-          <a class="btn small accent" href="#/tu-danh-gia/${s.id}?chu_de=${encodeURIComponent(t.id)}">Tự đánh giá chuyên đề</a></header>
+          ${s.bank ? `<a class="btn small accent" href="#/tu-danh-gia/${s.bank}?chu_de=${encodeURIComponent(t.id)}">Tự đánh giá chuyên đề</a>` : ""}</header>
         ${ls.length ? ls.map(l => {
           const st = state[l.id];
           const isDone = st && (st.status === "completed" || st.status === "passed");

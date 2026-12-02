@@ -19,14 +19,23 @@ export const getCatalog = () => getJSON("catalog.json");
 export const getBlueprints = () => getJSON("exams.json");
 export const getQuestions = subject => getJSON(`questions/${subject}.json`);
 
+// Danh mục chia nhóm: Ôn tập, Lớp 10, Lớp 11, Lớp 12; mỗi nhóm có các môn.
+export function allSubjects(cat) {
+  return cat.groups.flatMap(g => g.subjects.map(s => ({ ...s, group: g })));
+}
+
 export async function getSubject(id) {
+  return allSubjects(await getCatalog()).find(s => s.id === id);
+}
+
+// Các môn có ngân hàng câu hỏi (dùng cho Kiểm tra – Đánh giá), lấy theo nhóm Ôn tập.
+export async function getBankSubjects() {
   const cat = await getCatalog();
-  return cat.subjects.find(s => s.id === id);
+  return cat.groups.find(g => g.id === "on-tap").subjects.filter(s => s.bank);
 }
 
 export async function findLesson(lessonId) {
-  const cat = await getCatalog();
-  for (const s of cat.subjects) for (const t of s.topics) for (const l of t.lessons || []) {
+  for (const s of allSubjects(await getCatalog())) for (const t of s.topics) for (const l of t.lessons || []) {
     if (l.id === lessonId) return { subject: s, topic: t, lesson: l };
   }
   return null;

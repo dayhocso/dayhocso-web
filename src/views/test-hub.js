@@ -1,14 +1,14 @@
-import { getCatalog, getBlueprints } from "../data.js";
+import { getBankSubjects, getBlueprints } from "../data.js";
 import { esc } from "../util.js";
 
 export async function render(el) {
-  const [cat, bp] = await Promise.all([getCatalog(), getBlueprints()]);
+  const [subs, bp] = await Promise.all([getBankSubjects(), getBlueprints()]);
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Phân hệ 2</div><h1>Thi thử / Tự đánh giá</h1>
+    <div class="page-head"><div><div class="crumbs">Kiểm tra – Đánh giá</div><h1>Thi thử / Tự đánh giá</h1>
       <p class="muted">Tự đánh giá để luyện theo chủ đề; thi thử để làm đề đủ cấu trúc, tính giờ như thi thật.</p></div>
       <a class="btn ghost" href="#/ho-so">Xem hồ sơ năng lực</a></div>
     <div class="grid three">
-      ${cat.subjects.map(s => {
+      ${subs.map(s => {
         const b = bp[s.id];
         const canPractice = s.id !== "van";
         return `<div class="card subject-card">

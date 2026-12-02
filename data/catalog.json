@@ -1,60 +1,443 @@
 {
-  "version": 1,
-  "subjects": [
+ "version": 2,
+ "groups": [
+  {
+   "id": "on-tap",
+   "name": "Ôn tập",
+   "note": "Ôn thi tốt nghiệp THPT theo chuyên đề, bám cấu trúc đề thi của Bộ GD&ĐT.",
+   "subjects": [
     {
-      "id": "toan",
-      "name": "Toán",
-      "short": "T",
-      "topics": [
+     "id": "toan",
+     "name": "Toán",
+     "short": "To",
+     "topics": [
+      {
+       "id": "ung-dung-dao-ham",
+       "name": "Ứng dụng đạo hàm để khảo sát hàm số",
+       "lessons": [
         {
-          "id": "ung-dung-dao-ham",
-          "name": "Ứng dụng đạo hàm để khảo sát hàm số",
-          "lessons": [
-            {
-              "id": "toan-dao-ham-01",
-              "title": "Tính đơn điệu và cực trị của hàm số",
-              "path": "scorm/toan/ung-dung-dao-ham/toan-dao-ham-01/",
-              "launch": "index.html",
-              "minutes": 15,
-              "yccd": "T12.1.1"
-            }
-          ]
-        },
-        { "id": "nguyen-ham-tich-phan", "name": "Nguyên hàm và tích phân", "lessons": [] },
-        { "id": "xac-suat", "name": "Xác suất có điều kiện", "lessons": [] }
-      ]
+         "id": "toan-dao-ham-01",
+         "title": "Tính đơn điệu và cực trị của hàm số",
+         "path": "scorm/toan/ung-dung-dao-ham/toan-dao-ham-01/",
+         "launch": "index.html",
+         "minutes": 15,
+         "yccd": "T12.1.1"
+        }
+       ]
+      },
+      {
+       "id": "nguyen-ham-tich-phan",
+       "name": "Nguyên hàm và tích phân",
+       "lessons": []
+      },
+      {
+       "id": "xac-suat",
+       "name": "Xác suất có điều kiện",
+       "lessons": []
+      }
+     ],
+     "bank": "toan"
     },
     {
-      "id": "van",
-      "name": "Ngữ văn",
-      "short": "V",
-      "topics": [
-        { "id": "doc-hieu", "name": "Đọc hiểu văn bản", "lessons": [] },
-        { "id": "nghi-luan", "name": "Viết đoạn văn và bài văn nghị luận", "lessons": [] }
-      ]
+     "id": "van",
+     "name": "Ngữ văn",
+     "short": "Vă",
+     "topics": [
+      {
+       "id": "doc-hieu",
+       "name": "Đọc hiểu văn bản",
+       "lessons": []
+      },
+      {
+       "id": "nghi-luan",
+       "name": "Viết đoạn văn và bài văn nghị luận",
+       "lessons": []
+      }
+     ],
+     "bank": "van"
     },
     {
-      "id": "anh",
-      "name": "Tiếng Anh",
-      "short": "A",
-      "topics": [
+     "id": "anh",
+     "name": "Tiếng Anh",
+     "short": "An",
+     "topics": [
+      {
+       "id": "ngu-phap",
+       "name": "Ngữ pháp: thì và cấu trúc câu",
+       "lessons": [
         {
-          "id": "ngu-phap",
-          "name": "Ngữ pháp: thì và cấu trúc câu",
-          "lessons": [
-            {
-              "id": "anh-ngu-phap-01",
-              "title": "Present perfect và past simple",
-              "path": "scorm/anh/ngu-phap/anh-ngu-phap-01/",
-              "launch": "index.html",
-              "minutes": 12,
-              "yccd": "A12.NP.1"
-            }
-          ]
-        },
-        { "id": "tu-vung", "name": "Từ vựng, đồng nghĩa – trái nghĩa, kết hợp từ", "lessons": [] },
-        { "id": "doc-hieu", "name": "Đọc hiểu", "lessons": [] }
-      ]
+         "id": "anh-ngu-phap-01",
+         "title": "Present perfect và past simple",
+         "path": "scorm/anh/ngu-phap/anh-ngu-phap-01/",
+         "launch": "index.html",
+         "minutes": 12,
+         "yccd": "A12.NP.1"
+        }
+       ]
+      },
+      {
+       "id": "tu-vung",
+       "name": "Từ vựng, đồng nghĩa – trái nghĩa, kết hợp từ",
+       "lessons": []
+      },
+      {
+       "id": "doc-hieu",
+       "name": "Đọc hiểu",
+       "lessons": []
+      }
+     ],
+     "bank": "anh"
+    },
+    {
+     "id": "li",
+     "name": "Vật lí",
+     "short": "Lí",
+     "topics": []
+    },
+    {
+     "id": "hoa",
+     "name": "Hóa học",
+     "short": "Hó",
+     "topics": []
+    },
+    {
+     "id": "sinh",
+     "name": "Sinh học",
+     "short": "Si",
+     "topics": []
+    },
+    {
+     "id": "su",
+     "name": "Lịch sử",
+     "short": "Sử",
+     "topics": []
+    },
+    {
+     "id": "dia",
+     "name": "Địa lí",
+     "short": "Đị",
+     "topics": []
+    },
+    {
+     "id": "ktpl",
+     "name": "GD Kinh tế và Pháp luật",
+     "short": "KT",
+     "topics": []
+    },
+    {
+     "id": "tin",
+     "name": "Tin học",
+     "short": "Ti",
+     "topics": []
+    },
+    {
+     "id": "cn",
+     "name": "Công nghệ",
+     "short": "CN",
+     "topics": []
     }
-  ]
+   ]
+  },
+  {
+   "id": "lop-10",
+   "name": "Lớp 10",
+   "note": "Học và ôn theo chương trình lớp 10 (Chương trình GDPT 2018).",
+   "subjects": [
+    {
+     "id": "toan-10",
+     "name": "Toán",
+     "short": "To",
+     "grade": 10,
+     "topics": [],
+     "bank": "toan"
+    },
+    {
+     "id": "van-10",
+     "name": "Ngữ văn",
+     "short": "Vă",
+     "grade": 10,
+     "topics": [],
+     "bank": "van"
+    },
+    {
+     "id": "anh-10",
+     "name": "Tiếng Anh",
+     "short": "An",
+     "grade": 10,
+     "topics": [
+      {
+       "id": "ngu-phap",
+       "name": "Ngữ pháp: các thì cơ bản",
+       "lessons": [
+        {
+         "id": "anh-ngu-phap-01",
+         "title": "Present perfect và past simple",
+         "path": "scorm/anh/ngu-phap/anh-ngu-phap-01/",
+         "launch": "index.html",
+         "minutes": 12,
+         "yccd": "A12.NP.1"
+        }
+       ]
+      }
+     ],
+     "bank": "anh"
+    },
+    {
+     "id": "li-10",
+     "name": "Vật lí",
+     "short": "Lí",
+     "grade": 10,
+     "topics": []
+    },
+    {
+     "id": "hoa-10",
+     "name": "Hóa học",
+     "short": "Hó",
+     "grade": 10,
+     "topics": []
+    },
+    {
+     "id": "sinh-10",
+     "name": "Sinh học",
+     "short": "Si",
+     "grade": 10,
+     "topics": []
+    },
+    {
+     "id": "su-10",
+     "name": "Lịch sử",
+     "short": "Sử",
+     "grade": 10,
+     "topics": []
+    },
+    {
+     "id": "dia-10",
+     "name": "Địa lí",
+     "short": "Đị",
+     "grade": 10,
+     "topics": []
+    },
+    {
+     "id": "ktpl-10",
+     "name": "GD Kinh tế và Pháp luật",
+     "short": "KT",
+     "grade": 10,
+     "topics": []
+    },
+    {
+     "id": "tin-10",
+     "name": "Tin học",
+     "short": "Ti",
+     "grade": 10,
+     "topics": []
+    },
+    {
+     "id": "cn-10",
+     "name": "Công nghệ",
+     "short": "CN",
+     "grade": 10,
+     "topics": []
+    }
+   ]
+  },
+  {
+   "id": "lop-11",
+   "name": "Lớp 11",
+   "note": "Học và ôn theo chương trình lớp 11 (Chương trình GDPT 2018).",
+   "subjects": [
+    {
+     "id": "toan-11",
+     "name": "Toán",
+     "short": "To",
+     "grade": 11,
+     "topics": [],
+     "bank": "toan"
+    },
+    {
+     "id": "van-11",
+     "name": "Ngữ văn",
+     "short": "Vă",
+     "grade": 11,
+     "topics": [],
+     "bank": "van"
+    },
+    {
+     "id": "anh-11",
+     "name": "Tiếng Anh",
+     "short": "An",
+     "grade": 11,
+     "topics": [],
+     "bank": "anh"
+    },
+    {
+     "id": "li-11",
+     "name": "Vật lí",
+     "short": "Lí",
+     "grade": 11,
+     "topics": []
+    },
+    {
+     "id": "hoa-11",
+     "name": "Hóa học",
+     "short": "Hó",
+     "grade": 11,
+     "topics": []
+    },
+    {
+     "id": "sinh-11",
+     "name": "Sinh học",
+     "short": "Si",
+     "grade": 11,
+     "topics": []
+    },
+    {
+     "id": "su-11",
+     "name": "Lịch sử",
+     "short": "Sử",
+     "grade": 11,
+     "topics": []
+    },
+    {
+     "id": "dia-11",
+     "name": "Địa lí",
+     "short": "Đị",
+     "grade": 11,
+     "topics": []
+    },
+    {
+     "id": "ktpl-11",
+     "name": "GD Kinh tế và Pháp luật",
+     "short": "KT",
+     "grade": 11,
+     "topics": []
+    },
+    {
+     "id": "tin-11",
+     "name": "Tin học",
+     "short": "Ti",
+     "grade": 11,
+     "topics": []
+    },
+    {
+     "id": "cn-11",
+     "name": "Công nghệ",
+     "short": "CN",
+     "grade": 11,
+     "topics": []
+    }
+   ]
+  },
+  {
+   "id": "lop-12",
+   "name": "Lớp 12",
+   "note": "Học và ôn theo chương trình lớp 12 (Chương trình GDPT 2018).",
+   "subjects": [
+    {
+     "id": "toan-12",
+     "name": "Toán",
+     "short": "To",
+     "grade": 12,
+     "topics": [
+      {
+       "id": "ung-dung-dao-ham",
+       "name": "Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
+       "lessons": [
+        {
+         "id": "toan-dao-ham-01",
+         "title": "Tính đơn điệu và cực trị của hàm số",
+         "path": "scorm/toan/ung-dung-dao-ham/toan-dao-ham-01/",
+         "launch": "index.html",
+         "minutes": 15,
+         "yccd": "T12.1.1"
+        }
+       ]
+      },
+      {
+       "id": "nguyen-ham-tich-phan",
+       "name": "Nguyên hàm và tích phân",
+       "lessons": []
+      },
+      {
+       "id": "xac-suat",
+       "name": "Xác suất có điều kiện",
+       "lessons": []
+      }
+     ],
+     "bank": "toan"
+    },
+    {
+     "id": "van-12",
+     "name": "Ngữ văn",
+     "short": "Vă",
+     "grade": 12,
+     "topics": [],
+     "bank": "van"
+    },
+    {
+     "id": "anh-12",
+     "name": "Tiếng Anh",
+     "short": "An",
+     "grade": 12,
+     "topics": [],
+     "bank": "anh"
+    },
+    {
+     "id": "li-12",
+     "name": "Vật lí",
+     "short": "Lí",
+     "grade": 12,
+     "topics": []
+    },
+    {
+     "id": "hoa-12",
+     "name": "Hóa học",
+     "short": "Hó",
+     "grade": 12,
+     "topics": []
+    },
+    {
+     "id": "sinh-12",
+     "name": "Sinh học",
+     "short": "Si",
+     "grade": 12,
+     "topics": []
+    },
+    {
+     "id": "su-12",
+     "name": "Lịch sử",
+     "short": "Sử",
+     "grade": 12,
+     "topics": []
+    },
+    {
+     "id": "dia-12",
+     "name": "Địa lí",
+     "short": "Đị",
+     "grade": 12,
+     "topics": []
+    },
+    {
+     "id": "ktpl-12",
+     "name": "GD Kinh tế và Pháp luật",
+     "short": "KT",
+     "grade": 12,
+     "topics": []
+    },
+    {
+     "id": "tin-12",
+     "name": "Tin học",
+     "short": "Ti",
+     "grade": 12,
+     "topics": []
+    },
+    {
+     "id": "cn-12",
+     "name": "Công nghệ",
+     "short": "CN",
+     "grade": 12,
+     "topics": []
+    }
+   ]
+  }
+ ]
 }

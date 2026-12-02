@@ -17,8 +17,8 @@ export function render(root) {
         <h1>Ôn tập và thi thử tốt nghiệp THPT</h1>
         <p style="opacity:.85;max-width:440px">Học theo lộ trình từng chuyên đề, rồi tự kiểm tra bằng đề đúng cấu trúc của Bộ Giáo dục và Đào tạo.</p>
         <div class="parts" style="margin-top:22px">
-          <div class="part learn"><b>Bài giảng SCORM ôn tập</b><span class="small">Video, slide và câu hỏi chặn theo từng chuyên đề, lưu tiến độ học.</span></div>
-          <div class="part test"><b>Thi thử / Tự đánh giá</b><span class="small">Đề trắc nghiệm nhiều lựa chọn, Đúng/Sai, trả lời ngắn; chấm ngay, ra hồ sơ năng lực.</span></div>
+          <div class="part learn"><b>ÔN LUYỆN</b><span class="small">Ôn tập thi tốt nghiệp và học theo Lớp 10, 11, 12 bằng bài giảng SCORM có câu hỏi chặn, lưu tiến độ học.</span></div>
+          <div class="part test"><b>KIỂM TRA – ĐÁNH GIÁ</b><span class="small">Tự đánh giá, thi thử và kì thi của nhà trường; chấm ngay, ra hồ sơ năng lực.</span></div>
         </div>
       </div>
       <p class="small" style="opacity:.7;margin:0">Tài khoản do nhà trường hoặc quản trị viên cấp.</p>

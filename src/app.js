@@ -34,16 +34,23 @@ function shell(nav) {
   return `
   <div class="shell" id="shell">
     <div class="topbar"><button id="menuBtn" aria-label="Mở menu">☰</button><b>dayhocso</b></div>
+    <button class="side-toggle" id="sideShow" title="Hiện thanh điều hướng" aria-label="Hiện thanh điều hướng">☰</button>
     <aside class="sidebar">
-      <a class="brand" href="#/"><img src="assets/img/logo.svg" alt=""><div><b>dayhocso</b><span>Ôn tập &amp; thi thử THPT</span></div></a>
+      <div class="brand-row">
+        <a class="brand" href="#/"><img src="assets/img/logo.svg" alt=""><div><b>dayhocso</b><span>Ôn luyện &amp; kiểm tra THPT</span></div></a>
+        <button class="side-hide" id="sideHide" title="Ẩn thanh điều hướng" aria-label="Ẩn thanh điều hướng">«</button>
+      </div>
       <nav class="nav">
         ${link("/", "home", "Trang chủ")}
-        <div class="nav-group">Học</div>
-        ${link("/hoc", "hoc", "Bài giảng SCORM ôn tập", "learn")}
-        <div class="nav-group">Kiểm tra</div>
+        <div class="nav-group">ÔN LUYỆN</div>
+        ${link("/hoc?nhom=on-tap", "hoc:on-tap", "Ôn tập", "learn")}
+        ${link("/hoc?nhom=lop-10", "hoc:lop-10", "Lớp 10", "learn")}
+        ${link("/hoc?nhom=lop-11", "hoc:lop-11", "Lớp 11", "learn")}
+        ${link("/hoc?nhom=lop-12", "hoc:lop-12", "Lớp 12", "learn")}
+        <div class="nav-group">KIỂM TRA – ĐÁNH GIÁ</div>
         ${link("/thi", "thi", "Thi thử / Tự đánh giá", "test")}
         ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}
-        ${staff ? `<div class="nav-group">Quản lý</div>
+        ${staff ? `<div class="nav-group">QUẢN LÝ</div>
           ${link("/bao-cao", "bao-cao", "Báo cáo lớp")}
           ${link("/cham-van", "cham-van", "Chấm bài Ngữ văn")}` : ""}
         ${p.role === "admin" ? link("/quan-tri/tai-khoan", "tai-khoan", "Cấp tài khoản") : ""}
@@ -71,10 +78,25 @@ async function render() {
   const route = routes.find(r => r.re.test(p)) || routes[0];
   if (route.roles && !route.roles.includes(ctx.profile.role)) { go("/"); return; }
   const params = p.match(route.re).slice(1);
-  root.innerHTML = shell(route.nav || "home");
+  let navKey = route.nav || "home";
+  if (route.nav === "hoc") {
+    const g = p === "/hoc" ? hashParams().get("nhom") : (p.match(/-(1[012])$/) ? "lop-" + p.match(/-(1[012])$/)[1] : "on-tap");
+    navKey = "hoc:" + (g || "on-tap");
+  }
+  root.innerHTML = shell(navKey);
   document.getElementById("logoutBtn").onclick = () => logout();
   const shellEl = document.getElementById("shell");
   document.getElementById("menuBtn").onclick = () => shellEl.classList.toggle("open");
+  // Ẩn/hiện thanh điều hướng trên máy tính; ghi nhớ lựa chọn trong trình duyệt.
+  const setCollapsed = v => {
+    shellEl.classList.toggle("collapsed", v);
+    try { localStorage.setItem("dhs.sidebar", v ? "hidden" : "shown"); } catch (e) { /* trình duyệt chặn lưu */ }
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("dhs.sidebar"); } catch (e) { /* bỏ qua */ }
+  shellEl.classList.toggle("collapsed", saved === "hidden");
+  document.getElementById("sideHide").onclick = () => setCollapsed(true);
+  document.getElementById("sideShow").onclick = () => setCollapsed(false);
   shellEl.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", () => shellEl.classList.remove("open")));
   const view = document.getElementById("view");
   try {

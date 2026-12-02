@@ -5,10 +5,10 @@ import { esc, fmtDate } from "../util.js";
 export async function render(el, ctx) {
   const p = ctx.profile;
   el.innerHTML = `
-    <div class="page-head"><div><h1>Chào ${esc(p.name)}</h1><p class="muted">Hôm nay em muốn học hay kiểm tra?</p></div></div>
+    <div class="page-head"><div><h1>Chào ${esc(p.name)}</h1><p class="muted">Hôm nay em muốn ôn luyện hay kiểm tra?</p></div></div>
     <div class="hub">
-      <a href="#/hoc"><div class="tile learn"><div><span class="pill" style="background:rgba(255,255,255,.18);color:#fff">Phân hệ 1</span><h2 style="margin-top:10px">Bài giảng SCORM ôn tập</h2><p>Học theo lộ trình môn – chuyên đề, có câu hỏi chặn sau mỗi đoạn.</p></div><div class="go">Vào học →</div></div></a>
-      <a href="#/thi"><div class="tile test"><div><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">Phân hệ 2</span><h2 style="margin-top:10px">Thi thử / Tự đánh giá</h2><p>Đề đúng cấu trúc thi tốt nghiệp THPT, chấm ngay, chỉ ra chủ đề còn yếu.</p></div><div class="go">Vào kiểm tra →</div></div></a>
+      <a href="#/hoc"><div class="tile learn"><div><span class="pill" style="background:rgba(255,255,255,.18);color:#fff">Bài giảng SCORM</span><h2 style="margin-top:10px">ÔN LUYỆN</h2><p>Ôn tập thi tốt nghiệp và học theo Lớp 10, 11, 12; câu hỏi chặn sau mỗi đoạn.</p></div><div class="go">Vào ôn luyện →</div></div></a>
+      <a href="#/thi"><div class="tile test"><div><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">Thi thử · Kì thi</span><h2 style="margin-top:10px">KIỂM TRA – ĐÁNH GIÁ</h2><p>Tự đánh giá, thi thử đúng cấu trúc đề tốt nghiệp THPT và tham gia kì thi do nhà trường tổ chức.</p></div><div class="go">Vào kiểm tra →</div></div></a>
     </div>
     <div class="grid two">
       <div class="card"><h3>Tiếp tục học</h3><div id="cont" class="muted small">Đang tải…</div></div>

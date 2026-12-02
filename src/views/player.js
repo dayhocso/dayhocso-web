@@ -78,10 +78,10 @@ export async function render(el, ctx, lessonId) {
   el.innerHTML = `
     <div class="player">
       <div class="page-head" style="margin:0">
-        <div><div class="crumbs"><a href="#/hoc">Bài giảng</a> / <a href="#/hoc/${subject.id}">${esc(subject.name)}</a> / ${esc(topic.name)}</div>
+        <div><div class="crumbs"><a href="#/hoc">Ôn luyện</a> / <a href="#/hoc/${subject.id}">${esc(subject.name)}</a> / ${esc(topic.name)}</div>
           <h2 style="margin:0">${esc(lesson.title)}</h2></div>
         <div class="row"><span id="scormStatus"></span>
-          <a class="btn small accent" href="#/tu-danh-gia/${subject.id}?chu_de=${encodeURIComponent(topic.id)}">Tự đánh giá chuyên đề</a>
+          ${subject.bank ? `<a class="btn small accent" href="#/tu-danh-gia/${subject.bank}?chu_de=${encodeURIComponent(topic.id)}">Tự đánh giá chuyên đề</a>` : ""}
           <a class="btn small ghost" href="#/hoc/${subject.id}">Thoát</a></div>
       </div>
       <iframe id="frame" title="${esc(lesson.title)}" src="${lessonUrl(lesson)}" allow="fullscreen; autoplay"></iframe>
