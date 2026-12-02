@@ -12,7 +12,7 @@ export function render(root) {
   root.innerHTML = `
   <div class="login">
     <section class="login-hero">
-      <div class="row"><img src="assets/img/logo.svg" width="40" height="40" alt=""><b style="font-size:1.2rem">dayhocso.vn</b></div>
+      <div class="login-logo"><img src="assets/img/logo-full.png" alt="dhs – Dạy mọi nơi, Học mọi lúc"></div>
       <div>
         <h1>Ôn tập và thi thử tốt nghiệp THPT</h1>
         <p style="opacity:.85;max-width:440px">Học theo lộ trình từng chuyên đề, rồi tự kiểm tra bằng đề đúng cấu trúc của Bộ Giáo dục và Đào tạo.</p>
@@ -25,7 +25,8 @@ export function render(root) {
     </section>
     <section class="login-form">
       <form class="card" id="f" autocomplete="on">
-        <h2>Đăng nhập</h2>
+        <img class="form-logo" src="assets/img/logo-mark.png" alt="dhs">
+        <h2 style="text-align:center">Đăng nhập dayhocso.vn</h2>
         <div class="field"><label for="u">Tên đăng nhập</label><input id="u" name="username" autocomplete="username" required placeholder="ví dụ: thpta.hs001"></div>
         <div class="field"><label for="p">Mật khẩu</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
         <p class="error" id="err"></p>

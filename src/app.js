@@ -5,7 +5,7 @@ import { ROLE_LABEL } from "./provinces.js";
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261202-2";
+export const VERSION = "20261202-3";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null };
 
@@ -43,30 +43,30 @@ function shell(nav) {
   const link = (href, key, text, cls = "") => `<a href="#${href}" class="${cls} ${nav === key ? "active" : ""}">${text}</a>`;
   return `
   <div class="shell" id="shell">
-    <div class="topbar"><button id="menuBtn" aria-label="Mở menu">☰</button><b>dayhocso</b></div>
+    <div class="topbar"><button id="menuBtn" aria-label="Mở menu">☰</button><img src="assets/img/logo-mark.png" alt="dhs" class="top-logo"><b>dayhocso.vn</b></div>
     <button class="side-toggle" id="sideShow" title="Hiện thanh điều hướng" aria-label="Hiện thanh điều hướng">☰</button>
     <aside class="sidebar">
       <div class="brand-row">
-        <a class="brand" href="#/"><img src="assets/img/logo.svg" alt=""><div><b>dayhocso</b><span>Ôn luyện &amp; kiểm tra THPT</span></div></a>
+        <a class="brand" href="#/" title="Trang chủ dayhocso.vn"><img src="assets/img/logo-mark.png" alt="dhs"><span>Dạy mọi nơi – Học mọi lúc</span></a>
         <button class="side-hide" id="sideHide" title="Ẩn thanh điều hướng" aria-label="Ẩn thanh điều hướng">«</button>
       </div>
       <nav class="nav">
         ${link("/", "home", "Trang chủ")}
-        <div class="nav-group">ÔN LUYỆN</div>
+        <div class="nav-sec learn"><div class="nav-group">ÔN LUYỆN</div>
         ${link("/hoc?nhom=on-tap", "hoc:on-tap", "Ôn tập", "learn")}
         ${link("/hoc?nhom=lop-10", "hoc:lop-10", "Lớp 10", "learn")}
         ${link("/hoc?nhom=lop-11", "hoc:lop-11", "Lớp 11", "learn")}
-        ${link("/hoc?nhom=lop-12", "hoc:lop-12", "Lớp 12", "learn")}
-        <div class="nav-group">KIỂM TRA – ĐÁNH GIÁ</div>
+        ${link("/hoc?nhom=lop-12", "hoc:lop-12", "Lớp 12", "learn")}</div>
+        <div class="nav-sec test"><div class="nav-group">KIỂM TRA – ĐÁNH GIÁ</div>
         ${link("/thi", "thi", "Thi thử / Tự đánh giá", "test")}
         ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Tham gia kì thi", "test") : ""}
         ${school ? link("/ki-thi", "ki-thi", "Quản lý kì thi", "test") : ""}
-        ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}
-        ${r !== "student" ? `<div class="nav-group">QUẢN LÝ</div>
-          ${r === "admin" || r === "province" ? link("/don-vi", "don-vi", "Đơn vị & hạn mức") : ""}
-          ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản")}
-          ${link("/bao-cao", "bao-cao", "Báo cáo")}
-          ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn") : ""}` : ""}
+        ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}</div>
+        ${r !== "student" ? `<div class="nav-sec admin"><div class="nav-group">QUẢN LÝ</div>
+          ${r === "admin" || r === "province" ? link("/don-vi", "don-vi", "Đơn vị & hạn mức", "adm") : ""}
+          ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
+          ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
+          ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn", "adm") : ""}</div>` : ""}
       </nav>
       <div class="who">
         <b>${esc(p.name)}</b>

@@ -248,3 +248,30 @@ textarea, select, input { font: inherit; }
 .doc-prev { position: relative; height: 520px; background: #EEF2F3; border-radius: 12px; overflow: hidden; }
 .doc-prev iframe { width: 100%; height: 100%; border: 0; }
 .doc-prev .ce-empty { color: var(--muted); }
+
+/* Logo dhs: nền trắng để màu đỏ của logo nổi trên thanh điều hướng */
+.brand { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 12px 8px; margin: 0 0 6px; background: #fff; border-radius: 14px; text-decoration: none; flex: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.brand img { width: 128px; height: auto; }
+.brand span { display: block; font-size: .74rem; font-style: italic; font-weight: 600; color: #E8711F; opacity: 1; }
+.brand-row { align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+.top-logo { height: 28px; background: #fff; border-radius: 6px; padding: 2px 4px; }
+.boot img { width: 220px; height: auto; }
+.login-logo { background: #fff; border-radius: 16px; padding: 12px 18px; width: fit-content; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); }
+.login-logo img { width: 220px; display: block; }
+.form-logo { display: block; width: 110px; margin: 0 auto 8px; }
+
+/* Nhóm điều hướng tách riêng, mỗi nhóm một màu */
+.nav { display: flex; flex-direction: column; gap: 8px; }
+.nav > a { margin: 0; }
+.nav-sec { border-radius: 12px; padding: 4px 6px 6px; border-left: 4px solid; }
+.nav-sec .nav-group { margin: 6px 6px 4px; opacity: 1; font-weight: 700; letter-spacing: .08em; }
+.nav-sec a { padding: 7px 10px; }
+.nav-sec.learn { background: rgba(143, 211, 220, .12); border-color: #8FD3DC; }
+.nav-sec.learn .nav-group { color: #A9E2EA; }
+.nav-sec.test { background: rgba(244, 162, 59, .14); border-color: #F4A23B; }
+.nav-sec.test .nav-group { color: #FFC67A; }
+.nav-sec.admin { background: rgba(232, 113, 113, .13); border-color: #E87171; }
+.nav-sec.admin .nav-group { color: #FFA9A9; }
+.nav-sec.learn a.active { color: var(--primary-dark); box-shadow: none; }
+.nav-sec.test a.active { background: #FFE6C2; color: #7A4508; box-shadow: none; }
+.nav-sec.admin a.active { background: #FFE1E1; color: #8E1B1B; box-shadow: none; }
