@@ -12,10 +12,7 @@ const routes = [
   { re: /^\/hoc$/, mod: "./views/learn.js", nav: "hoc" },
   { re: /^\/hoc\/([\w-]+)$/, mod: "./views/subject.js", nav: "hoc" },
   { re: /^\/bai\/([\w-]+)$/, mod: "./views/player.js", nav: "hoc", bare: false },
-  { re: /^\/khoa-hoc$/, mod: "./views/courses.js", nav: "khoa-hoc" },
-  { re: /^\/khoa-hoc\/([\w-]+)$/, mod: "./views/course.js", nav: "khoa-hoc" },
-  { re: /^\/khoa-hoc\/([\w-]+)\/([\w-]+)$/, mod: "./views/course-player.js", nav: "khoa-hoc" },
-  { re: /^\/quan-tri\/khoa-hoc\/([\w-]+)$/, mod: "./views/course-edit.js", nav: "khoa-hoc", roles: ["admin"] },
+  { re: /^\/quan-tri\/bai-hoc\/([\w-]+)$/, mod: "./views/lesson-edit.js", nav: "hoc", roles: ["admin"] },
   { re: /^\/thi$/, mod: "./views/test-hub.js", nav: "thi" },
   { re: /^\/tu-danh-gia\/([\w-]+)$/, mod: "./views/practice.js", nav: "thi" },
   { re: /^\/thi-thu\/([\w-]+)$/, mod: "./views/mock.js", nav: "thi" },
@@ -56,7 +53,6 @@ function shell(nav) {
         ${link("/hoc?nhom=lop-10", "hoc:lop-10", "Lớp 10", "learn")}
         ${link("/hoc?nhom=lop-11", "hoc:lop-11", "Lớp 11", "learn")}
         ${link("/hoc?nhom=lop-12", "hoc:lop-12", "Lớp 12", "learn")}
-        ${link("/khoa-hoc", "khoa-hoc", "Khóa học video", "learn")}
         <div class="nav-group">KIỂM TRA – ĐÁNH GIÁ</div>
         ${link("/thi", "thi", "Thi thử / Tự đánh giá", "test")}
         ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Tham gia kì thi", "test") : ""}

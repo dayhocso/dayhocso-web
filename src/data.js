@@ -34,11 +34,20 @@ export async function getBankSubjects() {
   return cat.groups.find(g => g.id === "on-tap").subjects.filter(s => s.bank);
 }
 
+// Tìm bài: trước trong danh mục (bài SCORM đóng gói), sau đó bài soạn trên web (Firestore).
 export async function findLesson(lessonId) {
-  for (const s of allSubjects(await getCatalog())) for (const t of s.topics) for (const l of t.lessons || []) {
-    if (l.id === lessonId) return { subject: s, topic: t, lesson: l };
+  const subjects = allSubjects(await getCatalog());
+  for (const s of subjects) for (const t of s.topics) for (const l of t.lessons || []) {
+    if (l.id === lessonId) return { subject: s, topic: t, lesson: { ...l, type: "scorm" } };
   }
-  return null;
+  const { getDbLesson, listDbTopics } = await import("./lessons.js");
+  const l = await getDbLesson(lessonId).catch(() => null);
+  if (!l) return null;
+  const subject = subjects.find(s => s.id === l.subjectId);
+  if (!subject) return null;
+  let topic = subject.topics.find(t => t.id === l.topicId);
+  if (!topic) topic = (await listDbTopics(subject.id).catch(() => [])).find(t => t.id === l.topicId) || { id: l.topicId || "_khac", name: "Bài học khác" };
+  return { subject, topic, lesson: l };
 }
 
 export function lessonUrl(lesson) {

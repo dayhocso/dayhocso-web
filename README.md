@@ -2,9 +2,12 @@
 
 Hệ thống ôn tập và thi thử tốt nghiệp THPT, gồm các phân hệ:
 
-1. **Bài giảng SCORM ôn tập** – học theo môn, chuyên đề; trình phát SCORM 1.2 ghi tiến độ vào Firestore.
-2. **Khóa học video** – Quản trị hệ thống tạo khóa học gồm các bài giảng từ link YouTube, chèn câu hỏi trắc nghiệm tại các mốc thời gian; bài chạy như một gói SCORM 1.2 (`data/scorm/video/`): dừng ở mốc câu hỏi, phải trả lời đúng mới xem tiếp, không tua vượt, hoàn thành khi xem đủ ngưỡng (mặc định 90%). Tải được gói SCORM .zip của cả khóa để nhập vào Moodle.
-3. **Thi thử / Tự đánh giá** – đề theo cấu trúc QĐ 764/QĐ-BGDĐT (nhiều lựa chọn, Đúng/Sai, trả lời ngắn, tự luận Ngữ văn), hồ sơ năng lực theo chủ đề.
+1. **Ôn luyện** – nhóm Ôn tập / Lớp 10 / 11 / 12 → môn → chuyên đề → bài học nhiều định dạng, mọi định dạng ghi tiến độ qua trình phát SCORM 1.2 vào Firestore:
+   - *Bài giảng SCORM*: gói trình chiếu đóng gói sẵn trong `data/scorm/` (khai báo ở `data/catalog.json`).
+   - *Video SCORM*: video YouTube có câu hỏi trắc nghiệm giữa video (gói dùng chung `data/scorm/video/`): dừng ở mốc câu hỏi, trả lời đúng mới xem tiếp, không tua vượt, hoàn thành khi xem đủ ngưỡng (mặc định 90%); tải được gói SCORM .zip để nhập vào Moodle.
+   - *Tài liệu*: Google Drive, Docs/Slides, PDF nhúng trong trang.
+   Quản trị hệ thống thêm chuyên đề và bài (Video SCORM, Tài liệu) ngay trên trang môn; dữ liệu ở `lessons/`, `topics/` trên Firestore.
+2. **Thi thử / Tự đánh giá** – đề theo cấu trúc QĐ 764/QĐ-BGDĐT (nhiều lựa chọn, Đúng/Sai, trả lời ngắn, tự luận Ngữ văn), hồ sơ năng lực theo chủ đề.
 
 ## Kiến trúc
 - Trang tĩnh (HTML + ES modules, không cần build) chạy trên GitHub Pages.

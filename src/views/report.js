@@ -1,6 +1,7 @@
 import { db, collection, query, where, getDocs } from "../firebase.js";
 import { getCatalog, allSubjects, getBankSubjects } from "../data.js";
 import { esc, downloadCSV } from "../util.js";
+import { listDbLessons } from "../lessons.js";
 
 // Báo cáo lớp: tiến độ học SCORM và điểm thi thử của từng học sinh.
 export async function render(el, ctx) {
@@ -12,7 +13,7 @@ export async function render(el, ctx) {
   const scope = extra => p.role === "province" ? [where("provinceId", "==", p.provinceId), ...extra] : extra;
   el.innerHTML = `
     <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Báo cáo</h1>
-      <p class="muted">Tiến độ học bài giảng SCORM và kết quả thi thử, kì thi của học sinh theo lớp.</p></div>
+      <p class="muted">Tiến độ học bài (SCORM, video SCORM, tài liệu) và kết quả thi thử, kì thi của học sinh theo lớp.</p></div>
       <div class="row">${sq ? `<select id="sch" style="width:auto">${schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("") || "<option value=''>Chưa có trường</option>"}</select>` : ""}
       <select id="cls" style="width:auto"></select>
       <button class="btn ghost small" id="csv">Xuất CSV</button></div></div>
@@ -34,13 +35,16 @@ export async function render(el, ctx) {
     const cls = sel.value;
     const body = el.querySelector("#body");
     if (!cls) { body.innerHTML = `<p class="muted">Chưa có học sinh nào được gán lớp.</p>`; return; }
-    const [cat, banks, prog, att] = await Promise.all([
+    const [cat, banks, prog, att, dbl] = await Promise.all([
       getCatalog(),
       getBankSubjects(),
       getDocs(query(collection(db, "progress"), ...scope([where("schoolId", "==", schoolId()), where("className", "==", cls)]))),
-      getDocs(query(collection(db, "attempts"), ...scope([where("schoolId", "==", schoolId()), where("className", "==", cls)])))
+      getDocs(query(collection(db, "attempts"), ...scope([where("schoolId", "==", schoolId()), where("className", "==", cls)]))),
+      listDbLessons({ profile: { role: "" } }).catch(() => [])
     ]);
-    const lessons = [...new Map(allSubjects(cat).flatMap(s => s.topics.flatMap(t => t.lessons || [])).map(l => [l.id, l])).values()];
+    // Bài trong danh mục và bài soạn trên web đã xuất bản (một bài dùng ở nhiều nhóm chỉ tính một lần).
+    const lessons = [...new Map([...allSubjects(cat).flatMap(s => s.topics.flatMap(t => t.lessons || [])), ...dbl].map(l => [l.id, l])).values()];
+    const ids = new Set(lessons.map(l => l.id));
     const P = prog.docs.map(d => d.data()), A = att.docs.map(d => d.data());
     const list = students.filter(s => s.className === cls).sort((a, b) => a.name.localeCompare(b.name, "vi"));
     const latestMock = (uid, sub) => {
@@ -48,19 +52,18 @@ export async function render(el, ctx) {
       if (!xs.length) return "–";
       return xs[0].pending ? "Chờ chấm" : xs[0].score10;
     };
-    lastRows = [["Họ tên", "Tên đăng nhập", "Bài SCORM hoàn thành", "Bài khóa học video hoàn thành", "Lượt tự đánh giá", ...banks.map(s => "Thi thử " + s.name)]];
+    lastRows = [["Họ tên", "Tên đăng nhập", "Bài học hoàn thành", "Lượt tự đánh giá", ...banks.map(s => "Thi thử " + s.name)]];
     const isDone = p => p.status === "completed" || p.status === "passed";
     const rows = list.map(s => {
-      const done = P.filter(p => p.uid === s.uid && !p.courseId && isDone(p)).length;
-      const vdone = P.filter(p => p.uid === s.uid && p.courseId && isDone(p)).length;
+      const done = P.filter(p => p.uid === s.uid && ids.has(p.lessonId) && isDone(p)).length;
       const prac = A.filter(a => a.uid === s.uid && a.kind === "practice").length;
       const mocks = banks.map(sub => latestMock(s.uid, sub.id));
-      lastRows.push([s.name, s.username, `${done}/${lessons.length}`, vdone, prac, ...mocks]);
+      lastRows.push([s.name, s.username, `${done}/${lessons.length}`, prac, ...mocks]);
       return `<tr><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.username)}</div></td>
         <td><div class="progress" style="width:120px"><i style="width:${lessons.length ? done / lessons.length * 100 : 0}%"></i></div><span class="small">${done}/${lessons.length}</span></td>
-        <td>${vdone}</td><td>${prac}</td>${mocks.map(m => `<td>${m}</td>`).join("")}</tr>`;
+        <td>${prac}</td>${mocks.map(m => `<td>${m}</td>`).join("")}</tr>`;
     });
-    body.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Học sinh</th><th>Bài giảng SCORM</th><th>Khóa học video</th><th>Lượt tự đánh giá</th>${banks.map(s => `<th>Thi thử ${esc(s.name)}</th>`).join("")}</tr></thead>
+    body.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Học sinh</th><th>Bài học hoàn thành</th><th>Lượt tự đánh giá</th>${banks.map(s => `<th>Thi thử ${esc(s.name)}</th>`).join("")}</tr></thead>
       <tbody>${rows.join("") || `<tr><td colspan="9" class="muted">Lớp chưa có học sinh.</td></tr>`}</tbody></table></div>`;
   };
   sel.onchange = load;

@@ -201,15 +201,11 @@ th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: 
 .sidebar { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
 .sidebar > * { flex-shrink: 0; }
 
-/* Khóa học video */
+/* Bài học nhiều định dạng, trình soạn bài */
 .grow { flex: 1; min-width: 0; }
 .btn.danger { color: var(--bad); }
 .btn.danger:hover { background: var(--bad-soft); }
 textarea, select, input { font: inherit; }
-.course-card { display: flex; flex-direction: column; gap: 8px; }
-.course-card .cover { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: 10px; background: linear-gradient(140deg, var(--primary-dark), var(--primary)) center / cover; margin: -6px -6px 4px; }
-.course-card .cover .pill { position: absolute; top: 8px; left: 8px; }
-.player.video iframe { min-height: 620px; }
 .ce-grid { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
 .ce-lessons { position: sticky; top: 16px; padding: 14px; }
 .ce-item { display: flex; align-items: center; gap: 4px; border-radius: 10px; margin-top: 6px; border: 1px solid transparent; }
@@ -237,3 +233,18 @@ textarea, select, input { font: inherit; }
 .ce-opt .qOpt { flex: 1; border: 0; background: transparent; padding: 6px 4px; }
 .ce-opt .qOptDel { border: 0; background: none; color: var(--muted); cursor: pointer; }
 @media (max-width: 960px) { .ce-grid { grid-template-columns: 1fr; } .ce-lessons { position: static; } }
+.player.video iframe { min-height: 620px; }
+.player.doc iframe { min-height: 640px; }
+.fmt { display: inline-block; font-size: .74rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; vertical-align: 2px; white-space: nowrap; background: var(--primary-soft); color: var(--primary-dark); }
+.fmt-video { background: #FDEBEA; color: #A3332D; }
+.fmt-doc { background: #EEF0FB; color: #3B4A9C; }
+.add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px dashed var(--line); background: #FAFCFC; border-radius: 0 0 12px 12px; }
+.lesson .ce-tools { display: flex; }
+.fmt-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.fmt-opt { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; margin: 0; font-weight: 400; }
+.fmt-opt input { width: auto; grid-row: span 2; margin-top: 4px; }
+.fmt-opt:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+.fmt-opt:has(input:disabled) { cursor: default; }
+.doc-prev { position: relative; height: 520px; background: #EEF2F3; border-radius: 12px; overflow: hidden; }
+.doc-prev iframe { width: 100%; height: 100%; border: 0; }
+.doc-prev .ce-empty { color: var(--muted); }

@@ -1,30 +1,63 @@
-import { findLesson, lessonUrl } from "../data.js";
-import { esc } from "../util.js";
+import { findLesson, lessonUrl, DATA_BASE } from "../data.js";
+import { esc, toast } from "../util.js";
 import { startScorm, statusPill } from "../scorm.js";
+import { LESSON_TYPES, videoPayload, embedUrl } from "../lessons.js";
 
-// Trình phát bài giảng SCORM 1.2 trong danh mục Ôn luyện.
+// Trình học một bài trong mục Ôn luyện. Mọi định dạng đều ghi tiến độ qua phiên SCORM 1.2 dùng chung:
+//  - scorm: gói trình chiếu đóng gói sẵn trong data/scorm/...
+//  - video: gói SCORM video YouTube dùng chung (data/scorm/video), nội dung bài truyền qua window.DHS_VIDEO_LESSON
+//  - doc:   tài liệu nhúng (Drive, Docs, PDF), học sinh bấm “Đã học xong” để hoàn thành
 export async function render(el, ctx, lessonId) {
   const found = await findLesson(lessonId);
-  if (!found) { el.innerHTML = `<div class="card">Không tìm thấy bài giảng.</div>`; return; }
+  if (!found) { el.innerHTML = `<div class="card">Không tìm thấy bài học hoặc bài chưa được mở.</div>`; return; }
   const { subject, topic, lesson } = found;
+  const type = lesson.type || "scorm";
+  const admin = ctx.profile.role === "admin";
+  if (lesson.status === "draft" && !admin) { el.innerHTML = `<div class="card">Bài học này chưa được mở.</div>`; return; }
+  const docSrc = type === "doc" ? embedUrl(lesson.url) : "";
 
   el.innerHTML = `
-    <div class="player">
+    <div class="player ${type}">
       <div class="page-head" style="margin:0">
-        <div><div class="crumbs"><a href="#/hoc">Ôn luyện</a> / <a href="#/hoc/${subject.id}">${esc(subject.name)}</a> / ${esc(topic.name)}</div>
-          <h2 style="margin:0">${esc(lesson.title)}</h2></div>
+        <div><div class="crumbs"><a href="#/hoc?nhom=${subject.group.id}">${esc(subject.group.name)}</a> / <a href="#/hoc/${subject.id}">${esc(subject.name)}</a> / ${esc(topic.name)}</div>
+          <h2 style="margin:0">${esc(lesson.title)} <span class="fmt fmt-${type}">${LESSON_TYPES[type].icon} ${LESSON_TYPES[type].label}</span>
+            ${lesson.status === "draft" ? `<span class="pill grey">Bản nháp</span>` : ""}</h2></div>
         <div class="row"><span id="scormStatus"></span>
-          ${subject.bank ? `<a class="btn small accent" href="#/tu-danh-gia/${subject.bank}?chu_de=${encodeURIComponent(topic.id)}">Tự đánh giá chuyên đề</a>` : ""}
+          ${type === "doc" ? `<button class="btn small" id="markDone">✓ Đã học xong</button>
+            <a class="btn small ghost" href="${esc(lesson.url)}" target="_blank" rel="noopener">Mở tab mới</a>` : ""}
+          ${admin && type !== "scorm" ? `<a class="btn small ghost" href="#/quan-tri/bai-hoc/${lesson.id}">Sửa bài</a>` : ""}
+          ${subject.bank && topic.id && !String(topic.id).startsWith("_") ? `<a class="btn small accent" href="#/tu-danh-gia/${subject.bank}?chu_de=${encodeURIComponent(topic.id)}">Tự đánh giá chuyên đề</a>` : ""}
           <a class="btn small ghost" href="#/hoc/${subject.id}">Thoát</a></div>
       </div>
       <div id="frameBox"></div>
     </div>`;
+
   await startScorm(ctx, {
     lessonKey: lessonId,
-    meta: { subject: subject.id, topic: topic.id, title: lesson.title },
+    meta: { subject: subject.id, topic: topic.id || "", title: lesson.title, type },
     onStatus: s => { const e = el.querySelector("#scormStatus"); if (e) e.innerHTML = statusPill(s); }
   });
-  el.querySelector("#frameBox").outerHTML = `<iframe id="frame" title="${esc(lesson.title)}" src="${lessonUrl(lesson)}" allow="fullscreen; autoplay"></iframe>`;
+
+  let src;
+  if (type === "video") {
+    window.DHS_VIDEO_LESSON = videoPayload(lesson, subject.name);
+    // Tham số để trình duyệt không dùng lại khung của bài trước.
+    src = `${DATA_BASE}scorm/video/index.html?l=${encodeURIComponent(lesson.id)}`;
+  } else if (type === "doc") {
+    src = docSrc;
+    const api = window.API;
+    if (api.LMSGetValue("cmi.core.lesson_status") === "not attempted") { api.LMSSetValue("cmi.core.lesson_status", "incomplete"); }
+    el.querySelector("#markDone").onclick = () => {
+      api.LMSSetValue("cmi.core.session_time", "0000:00:00");
+      api.LMSSetValue("cmi.core.lesson_status", "completed");
+      toast("Đã ghi nhận em học xong tài liệu.");
+    };
+  } else {
+    src = lessonUrl(lesson);
+  }
+  el.querySelector("#frameBox").outerHTML = src
+    ? `<iframe id="frame" title="${esc(lesson.title)}" src="${esc(src)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+    : `<div class="card">Đường dẫn tài liệu chưa hợp lệ.</div>`;
 }
 
 export { addTime } from "../scorm.js";
