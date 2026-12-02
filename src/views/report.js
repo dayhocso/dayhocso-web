@@ -1,0 +1,52 @@
+import { db, collection, query, where, getDocs } from "../firebase.js";
+import { getCatalog } from "../data.js";
+import { esc, downloadCSV } from "../util.js";
+
+// Báo cáo lớp: tiến độ học SCORM và điểm thi thử của từng học sinh.
+export async function render(el, ctx) {
+  const usersSnap = await getDocs(query(collection(db, "users"), where("role", "==", "student")));
+  const students = usersSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
+  const classes = [...new Set(students.map(s => s.className).filter(Boolean))].sort();
+  const mine = ctx.profile.role === "teacher" && ctx.profile.className && classes.includes(ctx.profile.className) ? ctx.profile.className : classes[0];
+  el.innerHTML = `
+    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Báo cáo lớp</h1>
+      <p class="muted">Tiến độ học bài giảng SCORM và kết quả thi thử của học sinh.</p></div>
+      <div class="row"><select id="cls" style="width:auto">${classes.map(c => `<option ${c === mine ? "selected" : ""}>${esc(c)}</option>`).join("") || "<option value=''>Chưa có lớp</option>"}</select>
+      <button class="btn ghost small" id="csv">Xuất CSV</button></div></div>
+    <div id="body" class="card"><p class="muted">Đang tải…</p></div>`;
+  const sel = el.querySelector("#cls");
+  let lastRows = [];
+  const load = async () => {
+    const cls = sel.value;
+    const body = el.querySelector("#body");
+    if (!cls) { body.innerHTML = `<p class="muted">Chưa có học sinh nào được gán lớp.</p>`; return; }
+    const [cat, prog, att] = await Promise.all([
+      getCatalog(),
+      getDocs(query(collection(db, "progress"), where("className", "==", cls))),
+      getDocs(query(collection(db, "attempts"), where("className", "==", cls)))
+    ]);
+    const lessons = cat.subjects.flatMap(s => s.topics.flatMap(t => t.lessons || []));
+    const P = prog.docs.map(d => d.data()), A = att.docs.map(d => d.data());
+    const list = students.filter(s => s.className === cls).sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    const latestMock = (uid, sub) => {
+      const xs = A.filter(a => a.uid === uid && a.subject === sub && a.kind === "mock").sort((a, b) => (b.submittedAt?.seconds || 0) - (a.submittedAt?.seconds || 0));
+      if (!xs.length) return "–";
+      return xs[0].pending ? "Chờ chấm" : xs[0].score10;
+    };
+    lastRows = [["Họ tên", "Tên đăng nhập", "Bài SCORM hoàn thành", "Lượt tự đánh giá", ...cat.subjects.map(s => "Thi thử " + s.name)]];
+    const rows = list.map(s => {
+      const done = P.filter(p => p.uid === s.uid && (p.status === "completed" || p.status === "passed")).length;
+      const prac = A.filter(a => a.uid === s.uid && a.kind === "practice").length;
+      const mocks = cat.subjects.map(sub => latestMock(s.uid, sub.id));
+      lastRows.push([s.name, s.username, `${done}/${lessons.length}`, prac, ...mocks]);
+      return `<tr><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.username)}</div></td>
+        <td><div class="progress" style="width:120px"><i style="width:${lessons.length ? done / lessons.length * 100 : 0}%"></i></div><span class="small">${done}/${lessons.length}</span></td>
+        <td>${prac}</td>${mocks.map(m => `<td>${m}</td>`).join("")}</tr>`;
+    });
+    body.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Học sinh</th><th>Bài giảng SCORM</th><th>Lượt tự đánh giá</th>${cat.subjects.map(s => `<th>Thi thử ${esc(s.name)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.join("") || `<tr><td colspan="9" class="muted">Lớp chưa có học sinh.</td></tr>`}</tbody></table></div>`;
+  };
+  sel.onchange = load;
+  el.querySelector("#csv").onclick = () => downloadCSV(`bao-cao-${sel.value || "lop"}.csv`, lastRows);
+  load();
+}

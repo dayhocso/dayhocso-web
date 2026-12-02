@@ -1,0 +1,27 @@
+{
+  "toan": {
+    "title": "Thi thử tốt nghiệp THPT môn Toán",
+    "minutes": 90,
+    "note": "Theo cấu trúc định dạng đề thi tốt nghiệp THPT từ năm 2025 (QĐ 764/QĐ-BGDĐT).",
+    "parts": [
+      { "dang": "mcq", "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", "count": 12, "points": 0.25 },
+      { "dang": "true_false", "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai", "count": 4, "pointsPerQuestion": 1 },
+      { "dang": "short_answer", "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn", "count": 6, "points": 0.5 }
+    ]
+  },
+  "anh": {
+    "title": "Thi thử tốt nghiệp THPT môn Tiếng Anh",
+    "minutes": 50,
+    "note": "Đề chính thức gồm 40 câu trắc nghiệm, 0,25 điểm/câu.",
+    "parts": [
+      { "dang": "mcq", "label": "Trắc nghiệm nhiều phương án lựa chọn", "count": 40, "points": 0.25 }
+    ]
+  },
+  "van": {
+    "title": "Thi thử tốt nghiệp THPT môn Ngữ văn",
+    "minutes": 120,
+    "note": "Tự luận: Đọc hiểu 4,0 điểm, Viết 6,0 điểm. Giáo viên chấm theo hướng dẫn.",
+    "kind": "essay_set",
+    "parts": []
+  }
+}

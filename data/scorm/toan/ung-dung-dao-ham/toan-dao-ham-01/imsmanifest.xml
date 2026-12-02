@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="toan-dao-ham-01" version="1.0"
+  xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd http://www.imsglobal.org/xsd/imsmd_rootv1p2p1 imsmd_rootv1p2p1.xsd http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+  <organizations default="ORG-toan-dao-ham-01">
+    <organization identifier="ORG-toan-dao-ham-01">
+      <title>Tính đơn điệu và cực trị của hàm số</title>
+      <item identifier="ITEM-toan-dao-ham-01" identifierref="RES-toan-dao-ham-01">
+        <title>Tính đơn điệu và cực trị của hàm số</title>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="RES-toan-dao-ham-01" type="webcontent" adlcp:scormtype="sco" href="index.html">
+      <file href="index.html"/>
+      <file href="content.js"/>
+      <file href="lesson.js"/>
+      <file href="lesson.css"/>
+    </resource>
+  </resources>
+</manifest>

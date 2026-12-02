@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "id": "toan",
+      "name": "Toán",
+      "short": "T",
+      "topics": [
+        {
+          "id": "ung-dung-dao-ham",
+          "name": "Ứng dụng đạo hàm để khảo sát hàm số",
+          "lessons": [
+            {
+              "id": "toan-dao-ham-01",
+              "title": "Tính đơn điệu và cực trị của hàm số",
+              "path": "scorm/toan/ung-dung-dao-ham/toan-dao-ham-01/",
+              "launch": "index.html",
+              "minutes": 15,
+              "yccd": "T12.1.1"
+            }
+          ]
+        },
+        { "id": "nguyen-ham-tich-phan", "name": "Nguyên hàm và tích phân", "lessons": [] },
+        { "id": "xac-suat", "name": "Xác suất có điều kiện", "lessons": [] }
+      ]
+    },
+    {
+      "id": "van",
+      "name": "Ngữ văn",
+      "short": "V",
+      "topics": [
+        { "id": "doc-hieu", "name": "Đọc hiểu văn bản", "lessons": [] },
+        { "id": "nghi-luan", "name": "Viết đoạn văn và bài văn nghị luận", "lessons": [] }
+      ]
+    },
+    {
+      "id": "anh",
+      "name": "Tiếng Anh",
+      "short": "A",
+      "topics": [
+        {
+          "id": "ngu-phap",
+          "name": "Ngữ pháp: thì và cấu trúc câu",
+          "lessons": [
+            {
+              "id": "anh-ngu-phap-01",
+              "title": "Present perfect và past simple",
+              "path": "scorm/anh/ngu-phap/anh-ngu-phap-01/",
+              "launch": "index.html",
+              "minutes": 12,
+              "yccd": "A12.NP.1"
+            }
+          ]
+        },
+        { "id": "tu-vung", "name": "Từ vựng, đồng nghĩa – trái nghĩa, kết hợp từ", "lessons": [] },
+        { "id": "doc-hieu", "name": "Đọc hiểu", "lessons": [] }
+      ]
+    }
+  ]
+}

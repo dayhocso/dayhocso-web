@@ -1,0 +1,21 @@
+[
+  {
+    "id": "VAN12-DE-001",
+    "mon": "van",
+    "lop": 12,
+    "chu_de": "doc-hieu",
+    "dang": "essay_set",
+    "tieu_de": "Đề thi thử số 1",
+    "doan_trich": "Mỗi sáng, bà tôi đều dậy từ lúc trời còn mờ sương để tưới mấy luống rau trước nhà. Tôi từng hỏi sao bà không ngủ thêm, rau đâu có chạy mất. Bà cười, bảo: “Cây cũng như người, cháu ạ. Ngày nào cũng được chăm một chút thì mới lớn được. Bỏ một hôm thì chưa sao, bỏ mười hôm là héo.”\n\nHồi ấy tôi chỉ nghĩ đó là chuyện rau. Mãi đến năm cuối cấp, khi chồng sách ôn thi cao hơn cả bàn học, tôi mới hiểu bà nói về điều lớn hơn: không có buổi sáng nào làm nên phép màu, nhưng những buổi sáng nối nhau thì làm nên cả một mùa.",
+    "nguon": "Đoạn trích do dayhocso biên soạn để làm đề mẫu.",
+    "cau": [
+      { "id": "c1", "phan": "doc-hieu", "diem": 0.5, "hoi": "Xác định ngôi kể được sử dụng trong đoạn trích.", "huong_dan": "Ngôi thứ nhất (người kể xưng “tôi”)." },
+      { "id": "c2", "phan": "doc-hieu", "diem": 0.5, "hoi": "Theo đoạn trích, người bà giải thích lí do mình dậy sớm tưới rau như thế nào?", "huong_dan": "Cây cũng như người, ngày nào cũng được chăm một chút mới lớn được; bỏ lâu thì héo." },
+      { "id": "c3", "phan": "doc-hieu", "diem": 1.0, "hoi": "Chỉ ra và nêu tác dụng của phép so sánh trong câu: “Cây cũng như người, cháu ạ.”", "huong_dan": "So sánh cây với người. Tác dụng: lời giải thích gần gũi, dễ hiểu; gợi ý mọi sự trưởng thành đều cần chăm chút đều đặn; tạo giọng điệu ân cần của người bà. (Nêu đúng phép so sánh 0,25; tác dụng 0,75.)" },
+      { "id": "c4", "phan": "doc-hieu", "diem": 1.0, "hoi": "Em hiểu thế nào về câu: “không có buổi sáng nào làm nên phép màu, nhưng những buổi sáng nối nhau thì làm nên cả một mùa”?", "huong_dan": "Thành quả không đến từ một nỗ lực đơn lẻ mà từ sự bền bỉ, đều đặn tích lũy theo thời gian. Chấp nhận cách diễn đạt khác hợp lí." },
+      { "id": "c5", "phan": "doc-hieu", "diem": 1.0, "hoi": "Từ đoạn trích, em rút ra bài học gì cho bản thân trong quá trình ôn thi? Trình bày trong khoảng 5–7 dòng.", "huong_dan": "Nêu được bài học hợp lí (học đều mỗi ngày, kiên trì, không dồn ép...) và lí giải thuyết phục." },
+      { "id": "c6", "phan": "viet", "diem": 2.0, "hoi": "Viết đoạn văn nghị luận (khoảng 200 chữ) trình bày suy nghĩ của em về ý nghĩa của sự kiên trì trong học tập.", "huong_dan": "Đúng hình thức đoạn văn (0,25); xác định đúng vấn đề (0,25); triển khai: giải thích, biểu hiện, ý nghĩa, phê phán biểu hiện thiếu kiên trì, bài học (1,0); chính tả, ngữ pháp (0,25); sáng tạo (0,25)." },
+      { "id": "c7", "phan": "viet", "diem": 4.0, "hoi": "Viết bài văn nghị luận (khoảng 600 chữ) phân tích vẻ đẹp hình tượng người tráng sĩ đời Trần trong bài thơ “Tỏ lòng” (Thuật hoài) của Phạm Ngũ Lão.", "huong_dan": "Đảm bảo cấu trúc bài văn nghị luận (0,25); xác định đúng vấn đề (0,5); triển khai: tư thế và hành động của tráng sĩ, sức mạnh của quân đội nhà Trần (hào khí Đông A), chí làm trai và nỗi thẹn cao cả; nghệ thuật thơ Đường luật cô đọng, hình ảnh hoành tráng (2,5); chính tả, ngữ pháp (0,25); sáng tạo (0,5)." }
+    ]
+  }
+]

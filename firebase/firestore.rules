@@ -1,0 +1,51 @@
+rules_version = '2';
+// Quy tắc bảo mật Firestore cho dayhocso.vn
+// - users: hồ sơ và vai trò (admin / teacher / student)
+// - progress: tiến độ học SCORM, mã tài liệu = {uid}__{lessonId}
+// - attempts: bài làm tự đánh giá / thi thử
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(profilePath()); }
+    function role() { return get(profilePath()).data.role; }
+    function isAdmin() { return hasProfile() && role() == 'admin'; }
+    function isStaff() { return hasProfile() && role() in ['admin', 'teacher']; }
+    function isOwnerEmail() {
+      return signedIn() && request.auth.token.email == 'dayhocso.vn@gmail.com';
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      // Quản trị tạo tài khoản; riêng tài khoản chủ hệ thống tự tạo hồ sơ quản trị lần đầu.
+      allow create: if isAdmin()
+        || (isOwnerEmail() && request.auth.uid == uid && request.resource.data.role == 'admin');
+      // Người dùng chỉ được sửa cờ đổi mật khẩu của chính mình.
+      allow update: if isAdmin()
+        || (request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword', 'lastLogin']));
+      allow delete: if isAdmin();
+    }
+
+    match /progress/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create, update: if hasProfile()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.auth.uid + '__' + request.resource.data.lessonId;
+      allow delete: if isAdmin();
+    }
+
+    match /attempts/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isStaff());
+      allow create: if hasProfile() && request.resource.data.uid == request.auth.uid;
+      // Chỉ giáo viên / quản trị được cập nhật (chấm bài tự luận).
+      allow update: if isStaff() && request.resource.data.uid == resource.data.uid;
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

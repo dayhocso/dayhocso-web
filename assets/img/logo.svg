@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="dayhocso">
+  <rect width="64" height="64" rx="16" fill="#0E6E7E"/>
+  <path d="M14 20c6-3 12-3 18 1v26c-6-4-12-4-18-1z" fill="#fff"/>
+  <path d="M50 20c-6-3-12-3-18 1v26c6-4 12-4 18-1z" fill="#CFE7EA"/>
+  <path d="M37 33l4 4 8-9" fill="none" stroke="#F4A23B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
