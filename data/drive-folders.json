@@ -1,0 +1,119 @@
+{
+ "root": {
+  "name": "10_Dayhocso",
+  "id": "1GHKdVBTDHkqoXpEiBWbkoBtIxuTBOOqg"
+ },
+ "subjects": {
+  "toan": {
+   "name": "01_Toán",
+   "id": "1JOofwJMd4AOFanfdNuJ7nkdjFq0qQLIN",
+   "groups": {
+    "on-tap": "1_74_hdZwE6wt8nurarLkQzWOxcetxCzC",
+    "lop-10": "19PdPRBD8q_ZXqFlmVVy8IzNVFfI523P_",
+    "lop-11": "1LxE1MJ2tQLZT2TyVkJ_mKipAuarEDkSM",
+    "lop-12": "1kZwBcGQ3Fp7YMCnmTQQGxKCCYOol1fjb"
+   }
+  },
+  "van": {
+   "name": "02_Ngữ văn",
+   "id": "1xKzdU5nWlGlgeTUp5Sdsrlt4NZnCqQTI",
+   "groups": {
+    "on-tap": "1rOD5SUNha5wGvtpIE4hKfrJPbUCjcODA",
+    "lop-10": "1pGLPVIE7czAN9GGtheoK8ipWrNMh1_9n",
+    "lop-11": "1xPTGVjys-ZkVmuOzpmxbyQFCbunI14fz",
+    "lop-12": "16UhKlqZ9WLLkdZgsl4PNenQ6tBxTjwmJ"
+   }
+  },
+  "anh": {
+   "name": "03_Tiếng Anh",
+   "id": "1T9q1JmFsLeCWX3j-O9136PV5hk49mQvn",
+   "groups": {
+    "on-tap": "1eRFximbHLDjy4lujPEFbWjxXM-hLAnKk",
+    "lop-10": "1vqBdeHZ6msqg7ExsAA5Mxa165HoO5mE2",
+    "lop-11": "1KK41HdsbI5P3vYoYwgpgyHXFUQncbH6u",
+    "lop-12": "1zEABhC6LEGVOZpf24tP7UMGpsgRoeJJM"
+   }
+  },
+  "li": {
+   "name": "04_Vật lí",
+   "id": "1c7GCPqPJcLeSb9X7nSLTflFZWsm9joW5",
+   "groups": {
+    "on-tap": "1snSSthkoyWsD56ORZcM__rpYmPnzfANu",
+    "lop-10": "111WfkXUH4yvjXiPI4Mcifts1MgfVRm_e",
+    "lop-11": "1IhJP_xkqrK-F7EFQql91ZhCKTe30QNcB",
+    "lop-12": "1YTV1wjApAM9iAkWAY_eNpH-AybQf6K6_"
+   }
+  },
+  "hoa": {
+   "name": "05_Hóa học",
+   "id": "1ZO0cQgRochA2U9DMwlQ6IzJD59G81bOc",
+   "groups": {
+    "on-tap": "1LcH5sJIcKOR75PMyLUSieTmq7HzAe397",
+    "lop-10": "1oekOdtQv70bXGyhybIOnOGYyabgOy5gc",
+    "lop-11": "1evX4PcT9QsnShpFEIaO_y0E-vsJaejui",
+    "lop-12": "1PiRbXK-yUdajDAzmPOQun6jxHAUswjFw"
+   }
+  },
+  "sinh": {
+   "name": "06_Sinh học",
+   "id": "1P82LdNmp9rpCvYho6g3KS9Kl_kTKg9vB",
+   "groups": {
+    "on-tap": "1mtJj6uTw_yfT6uN3o26SBf8btTbIU9pM",
+    "lop-10": "1OGSy2iShfedYsrViRNmAnlJzgTWBZn4b",
+    "lop-11": "13QpW0bKUm2tbXDpO38rHuVWtKIzmm400",
+    "lop-12": "1XhVE-Dq7FAsIeTxXIq3CP6F4HkmOCRgB"
+   }
+  },
+  "su": {
+   "name": "07_Lịch sử",
+   "id": "10KjqwV3SbqNucTjex4QC_D6tYjDCVtA3",
+   "groups": {
+    "on-tap": "1MPGER9My2vFQQ7a5TJPbf8nblA6zgecU",
+    "lop-10": "19ipNbKsgNjZ0JO12gZv9njAH1jL2kj4K",
+    "lop-11": "1Q9kP42q2qhhF8V6Q3_slN5voG5NkYD_o",
+    "lop-12": "1-D8o_N8Wj9ywxVp0QYkCpqTJ7dKbcoCs"
+   }
+  },
+  "dia": {
+   "name": "08_Địa lí",
+   "id": "1-LQfjCSHvkpfcfv8CiZQs7V_sM6updGG",
+   "groups": {
+    "on-tap": "1-xaG3N2WRiq0QVZRi9REZKEWXXf0va2l",
+    "lop-10": "1yOeW5pKuHk-AvWAy_qyNBiJo_QfSq6pU",
+    "lop-11": "1cSAv8RT65wfc7eGG12Rz-rkYPlo6_BIy",
+    "lop-12": "1EEVGnpxve4s5HyWhEjtTv_pY1kfEiVGm"
+   }
+  },
+  "ktpl": {
+   "name": "09_GD Kinh tế và Pháp luật",
+   "id": "1PvMMclmtogxl62RjS9yLlkjGbFGIDFrM",
+   "groups": {
+    "on-tap": "1l6obHly7FKA8QdYWOmTTZpTzOsnNEc-R",
+    "lop-10": "1i6XHR4tBSt76HEqBoNplbW3mANSQyyOn",
+    "lop-11": "1UWabZ6zs-avW2am80tUraPdvOubKcmik",
+    "lop-12": "11061pqlVD6AfoO0dTwTKcLFk8M2qCrOc"
+   }
+  },
+  "tin": {
+   "name": "10_Tin học",
+   "id": "1BM6LNDD-VaRXE1yOeLYBNX-WKwN_jTSk",
+   "groups": {
+    "on-tap": "1c7kom572aSMyf-aPVhLD4WXedlkbhltk",
+    "lop-10": "1UtYzH8k-heFHplSCA1e127PaqZooxXMX",
+    "lop-11": "1g70jEznaGwuZsqy9yZzKaJusniyyJV7z",
+    "lop-12": "15eUE9w9MEczAXHv8MjWgHx1_BxCdLZaj"
+   }
+  },
+  "cn": {
+   "name": "11_Công nghệ",
+   "id": "1q4Cf1blr75iIb1NNjJPAANFQzyf9jm86",
+   "groups": {
+    "on-tap": "1d60vDWyhO5XVyaW244usrJYdmvNlnZ75",
+    "lop-10": "1_LYcFAn0HujwEspmJvQODl7VFLDsEgHw",
+    "lop-11": "1d_iDFiOAkexAaFJAam0BjzT4noY5YPtH",
+    "lop-12": "1dX7jJMyhL5j-FKcZiYxi_KoQycWLifDn"
+   }
+  }
+ },
+ "note": "Mỗi môn có 4 thư mục con: 01_Ôn tập, 02_Lớp 10, 03_Lớp 11, 04_Lớp 12 (khớp nhóm ÔN LUYỆN)."
+}

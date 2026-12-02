@@ -48,17 +48,19 @@ export async function render(el, ctx) {
       if (!xs.length) return "–";
       return xs[0].pending ? "Chờ chấm" : xs[0].score10;
     };
-    lastRows = [["Họ tên", "Tên đăng nhập", "Bài SCORM hoàn thành", "Lượt tự đánh giá", ...banks.map(s => "Thi thử " + s.name)]];
+    lastRows = [["Họ tên", "Tên đăng nhập", "Bài SCORM hoàn thành", "Bài khóa học video hoàn thành", "Lượt tự đánh giá", ...banks.map(s => "Thi thử " + s.name)]];
+    const isDone = p => p.status === "completed" || p.status === "passed";
     const rows = list.map(s => {
-      const done = P.filter(p => p.uid === s.uid && (p.status === "completed" || p.status === "passed")).length;
+      const done = P.filter(p => p.uid === s.uid && !p.courseId && isDone(p)).length;
+      const vdone = P.filter(p => p.uid === s.uid && p.courseId && isDone(p)).length;
       const prac = A.filter(a => a.uid === s.uid && a.kind === "practice").length;
       const mocks = banks.map(sub => latestMock(s.uid, sub.id));
-      lastRows.push([s.name, s.username, `${done}/${lessons.length}`, prac, ...mocks]);
+      lastRows.push([s.name, s.username, `${done}/${lessons.length}`, vdone, prac, ...mocks]);
       return `<tr><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.username)}</div></td>
         <td><div class="progress" style="width:120px"><i style="width:${lessons.length ? done / lessons.length * 100 : 0}%"></i></div><span class="small">${done}/${lessons.length}</span></td>
-        <td>${prac}</td>${mocks.map(m => `<td>${m}</td>`).join("")}</tr>`;
+        <td>${vdone}</td><td>${prac}</td>${mocks.map(m => `<td>${m}</td>`).join("")}</tr>`;
     });
-    body.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Học sinh</th><th>Bài giảng SCORM</th><th>Lượt tự đánh giá</th>${banks.map(s => `<th>Thi thử ${esc(s.name)}</th>`).join("")}</tr></thead>
+    body.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Học sinh</th><th>Bài giảng SCORM</th><th>Khóa học video</th><th>Lượt tự đánh giá</th>${banks.map(s => `<th>Thi thử ${esc(s.name)}</th>`).join("")}</tr></thead>
       <tbody>${rows.join("") || `<tr><td colspan="9" class="muted">Lớp chưa có học sinh.</td></tr>`}</tbody></table></div>`;
   };
   sel.onchange = load;

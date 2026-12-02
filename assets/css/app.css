@@ -196,3 +196,44 @@ th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: 
 .tab.active { background: var(--primary); color: #fff; }
 .subject-card.soon { opacity: .7; }
 .nav-group { font-weight: 600; }
+
+/* Thanh điều hướng dài hơn màn hình: cuộn bên trong, nền không bị hụt */
+.sidebar { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.sidebar > * { flex-shrink: 0; }
+
+/* Khóa học video */
+.grow { flex: 1; min-width: 0; }
+.btn.danger { color: var(--bad); }
+.btn.danger:hover { background: var(--bad-soft); }
+textarea, select, input { font: inherit; }
+.course-card { display: flex; flex-direction: column; gap: 8px; }
+.course-card .cover { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: 10px; background: linear-gradient(140deg, var(--primary-dark), var(--primary)) center / cover; margin: -6px -6px 4px; }
+.course-card .cover .pill { position: absolute; top: 8px; left: 8px; }
+.player.video iframe { min-height: 620px; }
+.ce-grid { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+.ce-lessons { position: sticky; top: 16px; padding: 14px; }
+.ce-item { display: flex; align-items: center; gap: 4px; border-radius: 10px; margin-top: 6px; border: 1px solid transparent; }
+.ce-item.active { background: var(--primary-soft); border-color: #BFDDE2; }
+.ce-pick { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: flex-start; text-align: left; background: none; border: 0; padding: 8px; cursor: pointer; font: inherit; color: inherit; }
+.ce-pick .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #EEF2F3; display: grid; place-content: center; font-size: .8rem; font-weight: 700; }
+.ce-item.active .n { background: var(--primary); color: #fff; }
+.ce-pick .t { font-weight: 600; overflow-wrap: anywhere; }
+.ce-pick small { display: block; font-weight: 400; color: var(--muted); }
+.ce-tools button { border: 0; background: none; cursor: pointer; padding: 2px 6px; color: var(--muted); border-radius: 6px; }
+.ce-tools button:hover:not(:disabled) { background: #fff; color: var(--primary-dark); }
+.ce-tools button:disabled { opacity: .3; cursor: default; }
+.ce-video { position: relative; aspect-ratio: 16 / 9; background: #0B1F24; border-radius: 12px; overflow: hidden; }
+.ce-video #ytHost, .ce-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ce-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 20px; color: #CFE4E8; }
+.ce-empty.bad { background: rgba(200, 66, 59, .85); color: #fff; inset: auto 0 0 0; position: absolute; padding: 10px; }
+.ce-bar { margin-top: 10px; padding: 10px 12px; background: var(--bg); border-radius: 10px; }
+.ce-bar b { font-variant-numeric: tabular-nums; }
+.ce-q { border-left: 4px solid var(--accent); }
+.ce-q .qAt { font-variant-numeric: tabular-nums; text-align: center; }
+.ce-opts { display: grid; gap: 6px; }
+.ce-opt { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 8px; border: 1px solid var(--line); border-radius: 10px; font-weight: 400; }
+.ce-opt.right { border-color: var(--good); background: var(--good-soft); }
+.ce-opt input[type=radio] { width: auto; flex: none; }
+.ce-opt .qOpt { flex: 1; border: 0; background: transparent; padding: 6px 4px; }
+.ce-opt .qOptDel { border: 0; background: none; color: var(--muted); cursor: pointer; }
+@media (max-width: 960px) { .ce-grid { grid-template-columns: 1fr; } .ce-lessons { position: static; } }

@@ -27,9 +27,13 @@ export async function render(el, ctx) {
     cont.innerHTML = `Chưa học bài nào. <a href="#/hoc">Chọn môn để bắt đầu</a>.`;
   } else {
     const rows = await Promise.all(items.map(async it => {
+      const done = it.status === "completed" || it.status === "passed";
+      if (it.courseId) {
+        return `<div class="lesson" style="padding:10px 0"><span class="status ${done ? "done" : "doing"}">${done ? "✓" : "…"}</span>
+        <div class="grow"><a href="#/khoa-hoc/${esc(it.courseId)}/${esc(it.courseLessonId)}">${esc(it.title || "Bài giảng video")}</a><div class="small muted">Khóa học · ${esc(it.courseTitle || "")}</div></div></div>`;
+      }
       const f = await findLesson(it.lessonId);
       if (!f) return "";
-      const done = it.status === "completed" || it.status === "passed";
       return `<div class="lesson" style="padding:10px 0"><span class="status ${done ? "done" : "doing"}">${done ? "✓" : "…"}</span>
         <div class="grow"><a href="#/bai/${esc(it.lessonId)}">${esc(f.lesson.title)}</a><div class="small muted">${esc(f.subject.name)} · ${esc(f.topic.name)}</div></div></div>`;
     }));
