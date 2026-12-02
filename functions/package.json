@@ -1,0 +1,11 @@
+{
+  "name": "dayhocso-functions",
+  "private": true,
+  "description": "Chức năng máy chủ dayhocso.vn: tài khoản 4 cấp, hạn mức, kì thi",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  }
+}

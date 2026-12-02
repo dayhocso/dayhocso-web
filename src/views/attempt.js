@@ -36,6 +36,7 @@ export function runAttempt(el, ctx, { kind, subject, title, parts, minutes, topi
     const result = gradeExam(parts, responses);
     const data = {
       uid: ctx.user.uid, name: ctx.profile.name || "", className: ctx.profile.className || "",
+      schoolId: ctx.profile.schoolId || "", provinceId: ctx.profile.provinceId || "",
       kind, subject, title, topics,
       earned: result.earned, max: result.max, score10: result.score10, pending: result.pending,
       detail: result.detail,

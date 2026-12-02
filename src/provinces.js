@@ -1,0 +1,31 @@
+// 34 đơn vị hành chính cấp tỉnh từ 01/7/2025 (Nghị quyết 202/2025/QH15).
+export const PROVINCES = [
+  ["ha-noi", "Thành phố Hà Nội"], ["hue", "Thành phố Huế"], ["hai-phong", "Thành phố Hải Phòng"],
+  ["da-nang", "Thành phố Đà Nẵng"], ["ho-chi-minh", "Thành phố Hồ Chí Minh"], ["can-tho", "Thành phố Cần Thơ"],
+  ["lai-chau", "Tỉnh Lai Châu"], ["dien-bien", "Tỉnh Điện Biên"], ["son-la", "Tỉnh Sơn La"],
+  ["lang-son", "Tỉnh Lạng Sơn"], ["quang-ninh", "Tỉnh Quảng Ninh"], ["thanh-hoa", "Tỉnh Thanh Hóa"],
+  ["nghe-an", "Tỉnh Nghệ An"], ["ha-tinh", "Tỉnh Hà Tĩnh"], ["cao-bang", "Tỉnh Cao Bằng"],
+  ["tuyen-quang", "Tỉnh Tuyên Quang"], ["lao-cai", "Tỉnh Lào Cai"], ["thai-nguyen", "Tỉnh Thái Nguyên"],
+  ["phu-tho", "Tỉnh Phú Thọ"], ["bac-ninh", "Tỉnh Bắc Ninh"], ["hung-yen", "Tỉnh Hưng Yên"],
+  ["ninh-binh", "Tỉnh Ninh Bình"], ["quang-tri", "Tỉnh Quảng Trị"], ["quang-ngai", "Tỉnh Quảng Ngãi"],
+  ["gia-lai", "Tỉnh Gia Lai"], ["khanh-hoa", "Tỉnh Khánh Hòa"], ["lam-dong", "Tỉnh Lâm Đồng"],
+  ["dak-lak", "Tỉnh Đắk Lắk"], ["dong-nai", "Tỉnh Đồng Nai"], ["tay-ninh", "Tỉnh Tây Ninh"],
+  ["vinh-long", "Tỉnh Vĩnh Long"], ["dong-thap", "Tỉnh Đồng Tháp"], ["ca-mau", "Tỉnh Cà Mau"],
+  ["an-giang", "Tỉnh An Giang"]
+].map(([id, name]) => ({ id, name }));
+
+export const provinceName = id => (PROVINCES.find(p => p.id === id) || {}).name || id || "";
+
+export const ROLE_LABEL = {
+  admin: "Quản trị hệ thống", province: "Quản lý cấp Sở", principal: "Hiệu trưởng",
+  teacher: "Giáo viên", student: "Học sinh"
+};
+
+// Vai trò mà mỗi cấp được phép tạo.
+export const CAN_CREATE = {
+  admin: ["province", "principal", "teacher", "student", "admin"],
+  province: ["principal", "teacher", "student"],
+  principal: ["teacher", "student"],
+  teacher: [],
+  student: []
+};

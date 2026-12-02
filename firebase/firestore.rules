@@ -1,35 +1,45 @@
 rules_version = '2';
-// Quy tắc bảo mật Firestore cho dayhocso.vn
-// - users: hồ sơ và vai trò (admin / teacher / student)
-// - progress: tiến độ học SCORM, mã tài liệu = {uid}__{lessonId}
-// - attempts: bài làm tự đánh giá / thi thử
+// Quy tắc bảo mật Firestore cho dayhocso.vn – phân cấp 4 cấp:
+// admin (Quản trị hệ thống) → province (cấp Sở) → principal (Hiệu trưởng) → teacher → student.
+// Tạo/xóa tài khoản, hạn mức, chấm kì thi chạy trên Cloud Functions (không qua các quy tắc này).
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function hasProfile() { return signedIn() && exists(profilePath()); }
-    function role() { return get(profilePath()).data.role; }
+    function me() { return get(profilePath()).data; }
+    function role() { return me().role; }
     function isAdmin() { return hasProfile() && role() == 'admin'; }
-    function isStaff() { return hasProfile() && role() in ['admin', 'teacher']; }
-    function isOwnerEmail() {
-      return signedIn() && request.auth.token.email == 'dayhocso.vn@gmail.com';
+    function isProvince() { return hasProfile() && role() == 'province'; }
+    function isPrincipal() { return hasProfile() && role() == 'principal'; }
+    function isTeacher() { return hasProfile() && role() == 'teacher'; }
+    function isSchoolStaff() { return hasProfile() && role() in ['principal', 'teacher']; }
+    function isOwnerEmail() { return signedIn() && request.auth.token.email == 'dayhocso.vn@gmail.com'; }
+    // Người quản lý thấy dữ liệu trong phạm vi đơn vị của mình.
+    function inScope(data) {
+      return isAdmin()
+        || (isProvince() && data.provinceId == me().provinceId)
+        || (isSchoolStaff() && data.schoolId == me().schoolId);
     }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
-      // Quản trị tạo tài khoản; riêng tài khoản chủ hệ thống tự tạo hồ sơ quản trị lần đầu.
-      allow create: if isAdmin()
-        || (isOwnerEmail() && request.auth.uid == uid && request.resource.data.role == 'admin');
-      // Người dùng chỉ được sửa cờ đổi mật khẩu của chính mình.
+      allow read: if signedIn() && (request.auth.uid == uid || inScope(resource.data));
+      allow create: if isOwnerEmail() && request.auth.uid == uid && request.resource.data.role == 'admin';
       allow update: if isAdmin()
         || (request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword', 'lastLogin']));
-      allow delete: if isAdmin();
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword', 'lastLogin']))
+        || (isPrincipal() && resource.data.schoolId == me().schoolId
+            && resource.data.role in ['teacher', 'student']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['canCreateExam', 'className', 'name']));
+      allow delete: if false;
     }
 
+    match /provinces/{id} { allow read: if hasProfile(); allow write: if false; }
+    match /schools/{id} { allow read: if hasProfile(); allow write: if false; }
+
     match /progress/{id} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isStaff());
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || inScope(resource.data));
       allow create, update: if hasProfile()
         && request.resource.data.uid == request.auth.uid
         && id == request.auth.uid + '__' + request.resource.data.lessonId;
@@ -37,11 +47,46 @@ service cloud.firestore {
     }
 
     match /attempts/{id} {
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isStaff());
-      allow create: if hasProfile() && request.resource.data.uid == request.auth.uid;
-      // Chỉ giáo viên / quản trị được cập nhật (chấm bài tự luận).
-      allow update: if isStaff() && request.resource.data.uid == resource.data.uid;
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || inScope(resource.data));
+      allow create: if hasProfile() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['practice', 'mock'];
+      // Giáo viên, hiệu trưởng cùng trường chấm bài tự luận.
+      allow update: if (isAdmin() || (isSchoolStaff() && resource.data.schoolId == me().schoolId))
+        && request.resource.data.uid == resource.data.uid;
       allow delete: if isAdmin();
+    }
+
+    match /exams/{examId} {
+      function canCreateExam() {
+        return isPrincipal() || (isTeacher() && me().get('canCreateExam', false) == true);
+      }
+      allow read: if signedIn() && inScope(resource.data)
+        || (hasProfile() && role() == 'student' && resource.data.schoolId == me().schoolId);
+      allow create: if canCreateExam()
+        && request.resource.data.schoolId == me().schoolId
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isAdmin()
+        || (isPrincipal() && resource.data.schoolId == me().schoolId)
+        || (isTeacher() && resource.data.createdBy == request.auth.uid);
+
+      // Đề, đáp án và mã phòng: chỉ cán bộ của trường đó.
+      match /private/{doc} {
+        function exam() { return get(/databases/$(database)/documents/exams/$(examId)).data; }
+        allow read: if isAdmin() || (isSchoolStaff() && exam().schoolId == me().schoolId);
+        // Người coi thi được đổi mã phòng.
+        allow write: if isAdmin()
+          || (isPrincipal() && exam().schoolId == me().schoolId)
+          || (isTeacher() && (exam().createdBy == request.auth.uid || request.auth.uid in exam().get('proctorUids', [])));
+      }
+    }
+
+    match /examSessions/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || inScope(resource.data));
+      // Học sinh chỉ được lưu tạm bài làm khi đang thi.
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'doing'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['responses', 'savedAt']);
+      allow create, delete: if false;
     }
 
     match /{document=**} {

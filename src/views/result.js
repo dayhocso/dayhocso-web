@@ -32,6 +32,12 @@ export async function render(el, ctx, attemptId) {
     return;
   }
 
+  if (a.hideAnswers) {
+    el.innerHTML = head + `<div class="card"><div class="small muted">Điểm kì thi${a.penaltyPct ? ` (đã trừ ${a.penaltyPct}% do chuyển tab)` : ""}</div>
+      <div class="row" style="margin:6px 0"><span class="score-big">${a.score10}</span><span class="muted">/ 10</span></div>
+      <p class="small muted">Đáp án và lời giải kì thi do nhà trường công bố.</p></div>`;
+    return;
+  }
   const byId = Object.fromEntries(bank.map(q => [q.id, q]));
   const parts = (a.parts || []).map(p => ({ ...p, items: p.ids.map(id => byId[id]).filter(Boolean) }));
   const prof = topicProfile([a]);

@@ -47,6 +47,7 @@ export async function render(el, ctx, lessonId) {
       await setDoc(doc(db, "progress", docId), {
         uid, lessonId, subject: subject.id, topic: topic.id,
         className: ctx.profile.className || "", name: ctx.profile.name || "",
+        schoolId: ctx.profile.schoolId || "", provinceId: ctx.profile.provinceId || "",
         status, score: cmi["cmi.core.score.raw"], location: cmi["cmi.core.lesson_location"],
         suspend: cmi["cmi.suspend_data"].slice(0, 4000),
         totalTime: addTime(saved?.totalTime, cmi["cmi.core.session_time"]),

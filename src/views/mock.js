@@ -74,6 +74,7 @@ async function runEssay(el, ctx, s, bp) {
     try {
       const ref = await addDoc(collection(db, "attempts"), {
         uid: ctx.user.uid, name: ctx.profile.name || "", className: ctx.profile.className || "",
+        schoolId: ctx.profile.schoolId || "", provinceId: ctx.profile.provinceId || "",
         kind: "mock", subject: s.id, title: bp.title, essaySetId: de.id, topics: ["doc-hieu", "nghi-luan"],
         earned: null, max: 10, score10: null, pending: true,
         detail: de.cau.map(c => ({ id: c.id, chu_de: c.phan === "viet" ? "nghi-luan" : "doc-hieu", dang: "essay", earned: null, max: c.diem })),

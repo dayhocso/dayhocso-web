@@ -1,10 +1,10 @@
 import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL } from "./firebase.js";
 import { esc, toast } from "./util.js";
+import { ROLE_LABEL } from "./provinces.js";
 
 const root = document.getElementById("app");
 export const ctx = { user: null, profile: null };
 
-const ROLE_LABEL = { admin: "Quản trị", teacher: "Giáo viên", student: "Học sinh" };
 
 // Bảng định tuyến: mẫu đường dẫn → mô-đun giao diện.
 const routes = [
@@ -18,9 +18,13 @@ const routes = [
   { re: /^\/ket-qua\/([\w-]+)$/, mod: "./views/result.js", nav: "thi" },
   { re: /^\/ho-so$/, mod: "./views/profile.js", nav: "ho-so" },
   { re: /^\/doi-mat-khau$/, mod: "./views/password.js", nav: "" },
-  { re: /^\/quan-tri\/tai-khoan$/, mod: "./views/admin-users.js", nav: "tai-khoan", roles: ["admin"] },
-  { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "teacher"] },
-  { re: /^\/cham-van$/, mod: "./views/essay-grading.js", nav: "cham-van", roles: ["admin", "teacher"] }
+  { re: /^\/tham-gia-ki-thi$/, mod: "./views/exam-join.js", nav: "tham-gia", roles: ["student"] },
+  { re: /^\/ki-thi$/, mod: "./views/exams-manage.js", nav: "ki-thi", roles: ["principal", "teacher"] },
+  { re: /^\/coi-thi\/([\w-]+)$/, mod: "./views/exam-monitor.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/quan-tri\/tai-khoan$/, mod: "./views/admin-users.js", nav: "tai-khoan", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province"] },
+  { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/cham-van$/, mod: "./views/essay-grading.js", nav: "cham-van", roles: ["admin", "principal", "teacher"] }
 ];
 
 function path() { return (location.hash.replace(/^#/, "").split("?")[0] || "/").replace(/\/+$/, "") || "/"; }
@@ -29,7 +33,8 @@ export function go(p) { location.hash = "#" + p; }
 
 function shell(nav) {
   const p = ctx.profile;
-  const staff = p.role === "admin" || p.role === "teacher";
+  const r = p.role;
+  const school = r === "principal" || r === "teacher";
   const link = (href, key, text, cls = "") => `<a href="#${href}" class="${cls} ${nav === key ? "active" : ""}">${text}</a>`;
   return `
   <div class="shell" id="shell">
@@ -49,11 +54,14 @@ function shell(nav) {
         ${link("/hoc?nhom=lop-12", "hoc:lop-12", "Lớp 12", "learn")}
         <div class="nav-group">KIỂM TRA – ĐÁNH GIÁ</div>
         ${link("/thi", "thi", "Thi thử / Tự đánh giá", "test")}
+        ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Tham gia kì thi", "test") : ""}
+        ${school ? link("/ki-thi", "ki-thi", "Quản lý kì thi", "test") : ""}
         ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}
-        ${staff ? `<div class="nav-group">QUẢN LÝ</div>
-          ${link("/bao-cao", "bao-cao", "Báo cáo lớp")}
-          ${link("/cham-van", "cham-van", "Chấm bài Ngữ văn")}` : ""}
-        ${p.role === "admin" ? link("/quan-tri/tai-khoan", "tai-khoan", "Cấp tài khoản") : ""}
+        ${r !== "student" ? `<div class="nav-group">QUẢN LÝ</div>
+          ${r === "admin" || r === "province" ? link("/don-vi", "don-vi", "Đơn vị & hạn mức") : ""}
+          ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản")}
+          ${link("/bao-cao", "bao-cao", "Báo cáo")}
+          ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn") : ""}` : ""}
       </nav>
       <div class="who">
         <b>${esc(p.name)}</b>

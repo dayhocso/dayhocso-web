@@ -1,11 +1,12 @@
-import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
-  createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider
+  updatePassword, reauthenticateWithCredential, EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where,
-  getDocs, orderBy, limit, serverTimestamp
+  getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where,
+  getDocs, orderBy, limit, serverTimestamp, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -39,22 +40,14 @@ export async function getProfile(uid) {
   return snap.exists() ? { uid, ...snap.data() } : null;
 }
 
-// Tạo tài khoản bằng một phiên Firebase phụ, để quản trị viên không bị đăng xuất.
-export async function createAccount({ username, password, name, role, className, school }) {
-  const temp = initializeApp(firebaseConfig, "creator-" + Date.now() + Math.random());
+// Gọi chức năng máy chủ (Cloud Functions, vùng Singapore).
+const functions = getFunctions(app, "asia-southeast1");
+export async function call(name, data) {
   try {
-    const tempAuth = getAuth(temp);
-    const cred = await createUserWithEmailAndPassword(tempAuth, toEmail(username), password);
-    await setDoc(doc(db, "users", cred.user.uid), {
-      username: String(username).trim().toLowerCase(),
-      name, role, className: className || "", school: school || "",
-      mustChangePassword: true,
-      createdAt: serverTimestamp()
-    });
-    await signOut(tempAuth);
-    return cred.user.uid;
-  } finally {
-    await deleteApp(temp);
+    const res = await httpsCallable(functions, name)(data);
+    return res.data;
+  } catch (e) {
+    throw new Error(e.message || "Lỗi máy chủ");
   }
 }
 
@@ -63,11 +56,11 @@ export const OWNER_EMAIL = "dayhocso.vn@gmail.com";
 export async function bootstrapOwner(user) {
   await setDoc(doc(db, "users", user.uid), {
     username: user.email, name: "Quản trị dayhocso", role: "admin",
-    className: "", school: "", mustChangePassword: false, createdAt: serverTimestamp()
+    provinceId: "", schoolId: "", className: "", mustChangePassword: false, createdAt: serverTimestamp()
   });
 }
 
 export {
-  doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs,
-  orderBy, limit, serverTimestamp
+  doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where, getDocs,
+  orderBy, limit, serverTimestamp, Timestamp
 };

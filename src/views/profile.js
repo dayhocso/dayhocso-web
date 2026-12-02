@@ -16,7 +16,7 @@ export async function render(el, ctx) {
     <div class="card" style="margin-top:18px"><h3>Lịch sử làm bài</h3><div class="table-wrap"><table>
       <thead><tr><th>Bài</th><th>Loại</th><th>Ngày</th><th>Điểm</th></tr></thead>
       <tbody>${all.map(a => `<tr><td><a href="#/ket-qua/${a.id}">${esc(a.title)}</a></td>
-        <td>${a.kind === "mock" ? '<span class="pill accent">Thi thử</span>' : '<span class="pill">Tự đánh giá</span>'}</td>
+        <td>${a.kind === "mock" ? '<span class="pill accent">Thi thử</span>' : a.kind === "exam" ? '<span class="pill bad">Kì thi</span>' : '<span class="pill">Tự đánh giá</span>'}</td>
         <td class="small">${fmtDate(a.submittedAt)}</td>
         <td>${a.pending ? '<span class="pill grey">Chờ chấm</span>' : `<b>${a.score10}</b>`}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Chưa có bài làm.</td></tr>`}</tbody>
     </table></div></div>`;

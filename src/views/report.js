@@ -4,17 +4,31 @@ import { esc, downloadCSV } from "../util.js";
 
 // Báo cáo lớp: tiến độ học SCORM và điểm thi thử của từng học sinh.
 export async function render(el, ctx) {
-  const usersSnap = await getDocs(query(collection(db, "users"), where("role", "==", "student")));
-  const students = usersSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
-  const classes = [...new Set(students.map(s => s.className).filter(Boolean))].sort();
-  const mine = ctx.profile.role === "teacher" && ctx.profile.className && classes.includes(ctx.profile.className) ? ctx.profile.className : classes[0];
+  const p = ctx.profile;
+  // Phạm vi: Quản trị chọn mọi trường, cấp Sở chọn trường trong tỉnh, cán bộ trường xem trường mình.
+  const sq = p.role === "admin" ? collection(db, "schools")
+    : p.role === "province" ? query(collection(db, "schools"), where("provinceId", "==", p.provinceId)) : null;
+  const schools = sq ? (await getDocs(sq)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name, "vi")) : [];
+  const scope = extra => p.role === "province" ? [where("provinceId", "==", p.provinceId), ...extra] : extra;
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Báo cáo lớp</h1>
-      <p class="muted">Tiến độ học bài giảng SCORM và kết quả thi thử của học sinh.</p></div>
-      <div class="row"><select id="cls" style="width:auto">${classes.map(c => `<option ${c === mine ? "selected" : ""}>${esc(c)}</option>`).join("") || "<option value=''>Chưa có lớp</option>"}</select>
+    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Báo cáo</h1>
+      <p class="muted">Tiến độ học bài giảng SCORM và kết quả thi thử, kì thi của học sinh theo lớp.</p></div>
+      <div class="row">${sq ? `<select id="sch" style="width:auto">${schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("") || "<option value=''>Chưa có trường</option>"}</select>` : ""}
+      <select id="cls" style="width:auto"></select>
       <button class="btn ghost small" id="csv">Xuất CSV</button></div></div>
     <div id="body" class="card"><p class="muted">Đang tải…</p></div>`;
-  const sel = el.querySelector("#cls");
+  const sel = el.querySelector("#cls"), sch = el.querySelector("#sch");
+  const schoolId = () => sch ? sch.value : p.schoolId;
+  let students = [];
+  const loadSchool = async () => {
+    if (!schoolId()) { students = []; sel.innerHTML = "<option value=''>Chưa có lớp</option>"; return load(); }
+    const snap = await getDocs(query(collection(db, "users"), ...scope([where("schoolId", "==", schoolId()), where("role", "==", "student")])));
+    students = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    const classes = [...new Set(students.map(s => s.className).filter(Boolean))].sort();
+    const mine = p.role === "teacher" && classes.includes(p.className) ? p.className : classes[0];
+    sel.innerHTML = classes.map(c => `<option ${c === mine ? "selected" : ""}>${esc(c)}</option>`).join("") || "<option value=''>Chưa có lớp</option>";
+    load();
+  };
   let lastRows = [];
   const load = async () => {
     const cls = sel.value;
@@ -23,8 +37,8 @@ export async function render(el, ctx) {
     const [cat, banks, prog, att] = await Promise.all([
       getCatalog(),
       getBankSubjects(),
-      getDocs(query(collection(db, "progress"), where("className", "==", cls))),
-      getDocs(query(collection(db, "attempts"), where("className", "==", cls)))
+      getDocs(query(collection(db, "progress"), ...scope([where("schoolId", "==", schoolId()), where("className", "==", cls)]))),
+      getDocs(query(collection(db, "attempts"), ...scope([where("schoolId", "==", schoolId()), where("className", "==", cls)])))
     ]);
     const lessons = [...new Map(allSubjects(cat).flatMap(s => s.topics.flatMap(t => t.lessons || [])).map(l => [l.id, l])).values()];
     const P = prog.docs.map(d => d.data()), A = att.docs.map(d => d.data());
@@ -48,6 +62,7 @@ export async function render(el, ctx) {
       <tbody>${rows.join("") || `<tr><td colspan="9" class="muted">Lớp chưa có học sinh.</td></tr>`}</tbody></table></div>`;
   };
   sel.onchange = load;
+  if (sch) sch.onchange = loadSchool;
   el.querySelector("#csv").onclick = () => downloadCSV(`bao-cao-${sel.value || "lop"}.csv`, lastRows);
-  load();
+  loadSchool();
 }
