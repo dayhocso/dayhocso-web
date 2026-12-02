@@ -4,13 +4,15 @@
  * - Kì thi: vào thi bằng mã phòng, đề và đáp án giữ kín trên máy chủ, ghi vi phạm, coi thi */
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { setGlobalOptions } = require("firebase-functions/v2");
-const admin = require("firebase-admin");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 const { gradeExam } = require("./grading.js");
 
-admin.initializeApp();
+initializeApp();
 setGlobalOptions({ region: "asia-southeast1", maxInstances: 20 });
-const db = admin.firestore();
-const FieldValue = admin.firestore.FieldValue;
+const db = getFirestore();
+const authAdmin = getAuth();
 
 const USER_DOMAIN = "hs.dayhocso.vn";
 const DEFAULT_SCHOOL_QUOTA = 200;
@@ -113,7 +115,7 @@ exports.createUsers = onCall(async req => {
   for (const r of rows) {
     if (r.error) { results.push({ username: r.username, name: r.name, ok: false, error: r.error }); continue; }
     try {
-      const rec = await admin.auth().createUser({ email: toEmail(r.username), password: r.password, displayName: r.name });
+      const rec = await authAdmin.createUser({ email: toEmail(r.username), password: r.password, displayName: r.name });
       await db.doc(`users/${rec.uid}`).set({
         username: r.username, name: r.name, role: r.role,
         provinceId: r.provinceId, schoolId: r.schoolId, className: r.className,
@@ -144,7 +146,7 @@ exports.resetPassword = onCall(async req => {
   const t = await target(req.data?.uid);
   if (!canManage(c, t, "reset")) fail("permission-denied", "Không có quyền đặt lại mật khẩu tài khoản này.");
   const password = randomPassword();
-  await admin.auth().updateUser(t.uid, { password });
+  await authAdmin.updateUser(t.uid, { password });
   await db.doc(`users/${t.uid}`).update({ mustChangePassword: true });
   return { username: t.username, password };
 });
@@ -154,7 +156,7 @@ exports.setUserDisabled = onCall(async req => {
   const t = await target(req.data?.uid);
   if (!canManage(c, t, "disable") || t.uid === c.uid) fail("permission-denied", "Không có quyền khóa/mở tài khoản này.");
   const disabled = Boolean(req.data?.disabled);
-  await admin.auth().updateUser(t.uid, { disabled });
+  await authAdmin.updateUser(t.uid, { disabled });
   await db.doc(`users/${t.uid}`).update({ disabled });
   return { ok: true };
 });
@@ -163,7 +165,7 @@ exports.deleteUser = onCall(async req => {
   const c = await caller(req);
   const t = await target(req.data?.uid);
   if (!canManage(c, t, "delete") || t.uid === c.uid) fail("permission-denied", "Không có quyền xóa tài khoản này.");
-  await admin.auth().deleteUser(t.uid).catch(() => null);
+  await authAdmin.deleteUser(t.uid).catch(() => null);
   await db.doc(`users/${t.uid}`).delete();
   if (t.schoolId) await db.doc(`schools/${t.schoolId}`).update({ used: FieldValue.increment(-1) }).catch(() => null);
   return { ok: true };
@@ -285,7 +287,7 @@ exports.joinExam = onCall(async req => {
     await ref.set({
       examId: exam.id, schoolId: exam.schoolId, uid: c.uid, name: c.name, username: c.username, className: c.className,
       roomId, status: "doing", startedAt: FieldValue.serverTimestamp(),
-      deadline: admin.firestore.Timestamp.fromMillis(Math.min(now + exam.durationMin * 60000, exam.end.toMillis() + 0)),
+      deadline: Timestamp.fromMillis(Math.min(now + exam.durationMin * 60000, exam.end.toMillis() + 0)),
       violations: 0, responses: "{}"
     });
     s = await ref.get();
@@ -339,7 +341,7 @@ exports.proctorAction = onCall(async req => {
   const action = req.data?.action;
   if (action === "extend") {
     const minutes = Math.max(1, Math.min(60, Number(req.data?.minutes) || 5));
-    await ref.update({ deadline: admin.firestore.Timestamp.fromMillis(s.deadline.toMillis() + minutes * 60000), extraMin: (s.extraMin || 0) + minutes });
+    await ref.update({ deadline: Timestamp.fromMillis(s.deadline.toMillis() + minutes * 60000), extraMin: (s.extraMin || 0) + minutes });
     return { ok: true };
   }
   if (action === "reset") {
