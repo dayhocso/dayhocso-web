@@ -12,8 +12,7 @@ export async function render(el) {
         const b = bp[s.id];
         const canPractice = s.id !== "van";
         return `<div class="card subject-card">
-          <div class="icon" style="background:var(--accent-soft);color:var(--accent-dark)">${esc(s.short || s.name[0])}</div>
-          <h3 style="margin:0">${esc(s.name)}</h3>
+          <h3 class="name-badge test">${esc(s.name)}</h3>
           ${b ? `<p class="small muted" style="margin:0">Thi thử: ${b.minutes} phút. ${esc(b.note || "")}</p>` : ""}
           <div class="row" style="margin-top:auto">
             ${canPractice ? `<a class="btn small ghost" href="#/tu-danh-gia/${s.id}">Tự đánh giá</a>` : ""}

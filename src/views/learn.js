@@ -28,8 +28,7 @@ export async function render(el, ctx) {
         const nTopics = s.topics.length + new Set(dbl.filter(l => l.subjectId === s.id && !s.topics.some(t => t.id === l.topicId)).map(l => l.topicId)).size;
         const n = lessons.length, d = lessons.filter(l => done.has(l.id)).length;
         return `<a href="#/hoc/${s.id}" style="text-decoration:none;color:inherit"><div class="card subject-card ${n ? "" : "soon"}">
-          <div class="icon">${esc(s.short || s.name[0])}</div>
-          <div><h3 style="margin:0">${esc(s.name)}</h3><p class="small muted" style="margin:0">${nTopics || n ? `${nTopics} chuyên đề · ${n} bài học` : "Đang biên soạn"}</p></div>
+          <div><h3 class="name-badge">${esc(s.name)}</h3><p class="small muted" style="margin:6px 0 0">${nTopics || n ? `${nTopics} chuyên đề · ${n} bài học` : "Đang biên soạn"}</p></div>
           ${n ? `<div class="progress"><i style="width:${d / n * 100}%"></i></div><span class="small muted">Đã hoàn thành ${d}/${n} bài</span>` : ""}
         </div></a>`;
       }).join("")}
