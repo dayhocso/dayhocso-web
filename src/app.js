@@ -3,6 +3,10 @@ import { esc, toast } from "./util.js";
 import { ROLE_LABEL } from "./provinces.js";
 
 const root = document.getElementById("app");
+// Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
+// không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
+export const VERSION = "20261202-2";
+const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null };
 
 
@@ -79,7 +83,7 @@ function shell(nav) {
 
 async function render() {
   if (!ctx.user) {
-    const m = await import("./views/login.js");
+    const m = await import("./views/login.js" + V);
     return m.render(root);
   }
   let p = path();
@@ -109,11 +113,20 @@ async function render() {
   shellEl.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", () => shellEl.classList.remove("open")));
   const view = document.getElementById("view");
   try {
-    const m = await import(route.mod);
+    const m = await import(route.mod + V);
     await m.render(view, ctx, ...params);
   } catch (e) {
     console.error(e);
-    view.innerHTML = `<div class="card"><h2>Không mở được trang</h2><p class="muted">${esc(e.message)}</p></div>`;
+    const stale = /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e.message);
+    view.innerHTML = `<div class="card"><h2>Không mở được trang</h2>
+      <p class="muted">${stale ? "Hệ thống vừa được cập nhật, trình duyệt còn giữ bản cũ. Bấm “Tải lại” để dùng bản mới." : esc(e.message)}</p>
+      ${stale ? `<button class="btn" id="hardReload">Tải lại</button>` : ""}</div>`;
+    const hr = document.getElementById("hardReload");
+    if (hr) hr.onclick = async () => {
+      // Bỏ các tệp mã đã lưu đệm rồi tải lại trang.
+      try { await Promise.all(performance.getEntriesByType("resource").map(x => x.name).filter(u => u.includes("/src/")).map(u => fetch(u, { cache: "reload" }))); } catch (er) { /* bỏ qua */ }
+      location.reload();
+    };
   }
   window.scrollTo(0, 0);
 }
