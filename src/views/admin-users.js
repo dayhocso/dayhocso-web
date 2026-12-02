@@ -1,5 +1,5 @@
 import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../firebase.js";
-import { PROVINCES, provinceName, ROLE_LABEL, CAN_CREATE } from "../provinces.js";
+import { PROVINCES, provinceName, ROLE_LABEL, CAN_CREATE, DEFAULT_PASSWORD } from "../provinces.js";
 import { esc, toast, downloadCSV } from "../util.js";
 
 const ROLE_IN = { hoc_sinh: "student", "học sinh": "student", hs: "student", student: "student",
@@ -38,11 +38,12 @@ export async function render(el, ctx) {
           <div class="field" id="classField"><label>Lớp</label><input name="className" placeholder="12A1"></div>
         </div>
         <p class="small muted" id="scopeNote"></p>
+        <p class="small muted">Mật khẩu mặc định: <b>${DEFAULT_PASSWORD}</b> — phải đổi ở lần đăng nhập đầu. Tài khoản email đăng nhập được cả bằng Google.</p>
         <p class="error" id="oneErr"></p>
         <button class="btn">Tạo tài khoản</button>
       </form>
       <div class="card"><h3>Nhập hàng loạt từ Excel/CSV</h3>
-        <p class="small muted">Tài khoản được tạo vào <b>trường đang chọn</b> ở trên. Cột: <code>ten_dang_nhap</code> (học sinh) hoặc email (giáo viên), <code>ho_ten</code>, <code>vai_tro</code> (hoc_sinh / giao_vien${isAdmin || isProv ? " / hieu_truong" : ""}), <code>lop</code>.</p>
+        <p class="small muted">Tài khoản được tạo vào <b>trường đang chọn</b> ở trên. Cột: <code>ten_dang_nhap</code> (học sinh) hoặc email (giáo viên), <code>ho_ten</code>, <code>vai_tro</code> (hoc_sinh / giao_vien${isAdmin || isProv ? " / hieu_truong" : ""}), <code>lop</code>; cột <code>mat_khau</code> không bắt buộc (bỏ trống = <b>${DEFAULT_PASSWORD}</b>).</p>
         <div class="row" style="margin-bottom:10px"><button class="btn small ghost" id="tpl">Tải tệp mẫu</button></div>
         <input type="file" id="file" accept=".xlsx,.xls,.csv"><div id="preview" style="margin-top:12px"></div>
       </div></div>` : ""}
@@ -157,13 +158,13 @@ export async function render(el, ctx) {
       if (r === "province" && !provOf()) { err.textContent = "Chọn tỉnh/thành phố trước."; return; }
       const user = { role: r, username: one.username.value.trim().toLowerCase(), name: one.name.value.trim(),
         className: r === "principal" ? "Ban giám hiệu" : r === "province" ? "Sở GD&ĐT" : one.className.value.trim(),
-        provinceId: r === "admin" ? "" : (s?.provinceId || provOf()), schoolId: ["province", "admin"].includes(r) ? "" : s.id };
+        provinceId: r === "admin" ? "" : (s?.provinceId || provOf()), schoolId: ["province", "admin"].includes(r) ? "" : s.id,
+        password: DEFAULT_PASSWORD };
       try {
         const { results } = await call("createUsers", { users: [user] });
         const x = results[0];
         if (!x.ok) { err.textContent = x.error; return; }
-        downloadCSV(`tai-khoan-${x.username.split("@")[0]}.csv`, [["tai_khoan", "ho_ten", "vai_tro", "lop", "mat_khau_tam"], [x.username, x.name, ROLE_LABEL[x.role], x.className, x.password]]);
-        toast(`Đã tạo ${x.username}. Mật khẩu tạm đã được tải về.`);
+        toast(`Đã tạo ${x.username}. Mật khẩu mặc định: ${DEFAULT_PASSWORD} (đổi ở lần đăng nhập đầu).`, 6000);
         one.reset(); updateScopeNote();
         await reloadSchools(); load();
       } catch (ex) { err.textContent = ex.message; }
@@ -181,7 +182,8 @@ export async function render(el, ctx) {
       const rows = raw.map(r => ({
         username: String(r.ten_dang_nhap || r.email || "").trim().toLowerCase(), name: String(r.ho_ten || "").trim(),
         role: ROLE_IN[String(r.vai_tro || "").trim().toLowerCase()] || "student", className: String(r.lop || "").trim(),
-        provinceId: s.provinceId, schoolId: s.id
+        provinceId: s.provinceId, schoolId: s.id,
+        password: String(r.mat_khau || "").trim() || DEFAULT_PASSWORD
       })).filter(r => r.username || r.name).filter(r => roles.includes(r.role));
       const room = (s.quota ?? 200) - (s.used || 0);
       box.innerHTML = `<p><b>${rows.length}</b> dòng hợp lệ về vai trò. Trường còn <b>${room}</b> suất.</p>
@@ -199,7 +201,7 @@ export async function render(el, ctx) {
           } catch (ex) { out.push(["", "", "", "", "", "Lỗi: " + ex.message]); }
         }
         const good = out.filter(r => r[5] === "Đã tạo").length;
-        prog.textContent = `Xong: tạo được ${good}/${rows.length}. Danh sách mật khẩu tạm đã được tải về – phát riêng cho từng người, không gửi cả danh sách.`;
+        prog.textContent = `Xong: tạo được ${good}/${rows.length}. Mật khẩu mặc định ${DEFAULT_PASSWORD} (trừ dòng có cột mat_khau riêng); mỗi người phải đổi ở lần đăng nhập đầu. Kết quả đã được tải về.`;
         downloadCSV(`tai-khoan-moi-${s.code || "truong"}.csv`, out);
         await reloadSchools(); load();
       };

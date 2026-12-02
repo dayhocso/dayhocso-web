@@ -1,11 +1,11 @@
-import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL } from "./firebase.js";
-import { esc, toast } from "./util.js";
+import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword } from "./firebase.js";
+import { esc, toast, randomPassword } from "./util.js";
 import { ROLE_LABEL } from "./provinces.js";
 
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261202-5";
+export const VERSION = "20261202-6";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null };
 
@@ -152,9 +152,24 @@ onAuthStateChanged(auth, async user => {
       profile = await getProfile(user.uid);
     }
     if (!profile) {
-      toast("Tài khoản chưa được cấp quyền trên dayhocso. Liên hệ quản trị viên.", 5000);
+      const google = signedInWithGoogle(user);
+      toast(google
+        ? `Email Google ${user.email} chưa được cấp tài khoản trên dayhocso. Liên hệ nhà trường hoặc quản trị viên.`
+        : "Tài khoản chưa được cấp quyền trên dayhocso. Liên hệ quản trị viên.", 7000);
+      // Tài khoản Google vừa tự sinh khi đăng nhập (chưa được cấp) thì xóa đi, không để tồn đọng.
+      const fresh = user.metadata.creationTime && user.metadata.creationTime === user.metadata.lastSignInTime;
+      if (google && fresh && user.providerData.length === 1) { try { await user.delete(); } catch (e) { /* bỏ qua */ } }
       await logout();
       return;
+    }
+    // Đăng nhập bằng Google thì không cần đổi mật khẩu tạm; thay mật khẩu mặc định bằng chuỗi ngẫu nhiên
+    // để không ai dùng được dayhocso@123 vào tài khoản này (quên thì nhờ quản trị đặt lại).
+    if (profile.mustChangePassword && signedInWithGoogle(user)) {
+      try {
+        if (user.providerData.some(x => x.providerId === "password")) await updatePassword(user, randomPassword(24));
+        await updateDoc(doc(db, "users", user.uid), { mustChangePassword: false });
+        profile.mustChangePassword = false;
+      } catch (e) { console.warn(e); }
     }
     ctx.profile = profile;
   }

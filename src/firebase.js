@@ -2,7 +2,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
-  updatePassword, reauthenticateWithCredential, EmailAuthProvider
+  updatePassword, reauthenticateWithCredential, EmailAuthProvider,
+  GoogleAuthProvider, signInWithPopup, linkWithCredential
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where,
@@ -25,7 +26,33 @@ export async function login(username, password) {
   return signInWithEmailAndPassword(auth, toEmail(username), password);
 }
 export function logout() { return signOut(auth); }
-export { onAuthStateChanged };
+
+// Đăng nhập bằng Google: chỉ dùng được với tài khoản email đã được cấp trên dayhocso.
+// Nếu email đó đang đăng nhập bằng mật khẩu, Firebase báo lỗi kèm chứng chỉ Google;
+// giữ chứng chỉ lại để liên kết sau khi người dùng đăng nhập bằng mật khẩu một lần.
+let pendingGoogle = null;
+export async function loginGoogle() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try {
+    return await signInWithPopup(auth, provider);
+  } catch (e) {
+    if (e.code === "auth/account-exists-with-different-credential") {
+      pendingGoogle = GoogleAuthProvider.credentialFromError(e);
+      e.email = e.customData?.email || "";
+    }
+    throw e;
+  }
+}
+export const hasPendingGoogle = () => !!pendingGoogle;
+export async function linkPendingGoogle(user) {
+  if (!pendingGoogle) return false;
+  const cred = pendingGoogle; pendingGoogle = null;
+  await linkWithCredential(user, cred);
+  return true;
+}
+export const signedInWithGoogle = user => !!user && user.providerData.some(p => p.providerId === "google.com");
+export { onAuthStateChanged, updatePassword };
 
 export async function changePassword(oldPw, newPw) {
   const user = auth.currentUser;

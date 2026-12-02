@@ -29,3 +29,6 @@ export const CAN_CREATE = {
   teacher: [],
   student: []
 };
+
+// Mật khẩu mặc định khi cấp tài khoản mới; người dùng phải đổi ở lần đăng nhập đầu.
+export const DEFAULT_PASSWORD = "dayhocso@123";

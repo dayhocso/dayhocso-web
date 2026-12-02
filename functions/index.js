@@ -16,6 +16,8 @@ const authAdmin = getAuth();
 
 const USER_DOMAIN = "hs.dayhocso.vn";
 const DEFAULT_SCHOOL_QUOTA = 200;
+// Mật khẩu mặc định khi cấp tài khoản mới (người dùng phải đổi ở lần đăng nhập đầu).
+const DEFAULT_PASSWORD = "dayhocso@123";
 const ROLES = ["admin", "province", "principal", "teacher", "student"];
 const STAFF = ["admin", "province", "principal", "teacher"];
 
@@ -80,7 +82,7 @@ exports.createUsers = onCall(async req => {
       provinceId: raw.provinceId || "",
       schoolId: raw.schoolId || "",
       className: String(raw.className || "").trim(),
-      password: raw.password ? String(raw.password) : randomPassword()
+      password: raw.password ? String(raw.password) : DEFAULT_PASSWORD
     };
     // Cấp dưới luôn bị gắn vào đơn vị của người cấp.
     if (c.role === "province") u.provinceId = c.provinceId;
