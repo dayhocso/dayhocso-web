@@ -10,7 +10,7 @@ extraQuestions.load = mon => ctx.profile ? approvedQuestions(mon) : Promise.reso
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261204-4";
+export const VERSION = "20261204-5";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null };
 

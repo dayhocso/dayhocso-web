@@ -83,7 +83,7 @@ export function validate(q, subject) {
     const a = [].concat(q.dap_an || []).filter(x => String(x).trim());
     if (!a.length) e.push("Chưa có đáp số.");
     // Phiếu trả lời từ năm 2025: 4 ô, tính cả dấu "-" và dấu phẩy.
-    for (const x of a) if (String(x).replace(".", ",").length > 4) e.push(`Đáp số "${x}" dài hơn 4 kí tự của phiếu trả lời.`);
+    for (const x of a) if (String(x).replace(".", ",").length > 4) e.push(`Đáp số "${String(x).replace(".", ",")}" dài hơn 4 kí tự của phiếu trả lời.`);
     if (q.sai_so !== undefined && q.sai_so !== "" && !(Number(q.sai_so) >= 0)) e.push("Sai số phải là số không âm.");
   } else if (!e.length) e.push("Chưa chọn dạng câu hỏi.");
   if (!String(q.loi_giai || "").trim()) e.push("Chưa nhập lời giải.");
