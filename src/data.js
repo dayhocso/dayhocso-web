@@ -17,7 +17,45 @@ async function getJSON(path) {
 
 export const getCatalog = () => getJSON("catalog.json");
 export const getBlueprints = () => getJSON("exams.json");
-export const getQuestions = subject => getJSON(`questions/${subject}.json`);
+// Ngân hàng câu hỏi. Bản ghi dạng "doan_van" là đoạn văn dùng chung cho một nhóm câu (đề Tiếng Anh):
+// gắn nội dung đoạn văn vào từng câu của nhóm rồi bỏ bản ghi đoạn văn khỏi danh sách câu hỏi.
+const banks = {};
+export function getQuestions(subject) {
+  if (!banks[subject]) banks[subject] = getJSON(`questions/${subject}.json`).then(prepareBank);
+  return banks[subject];
+}
+export const getRawQuestions = subject => getJSON(`questions/${subject}.json`);
+
+export function prepareBank(raw) {
+  const passages = Object.fromEntries(raw.filter(q => q.dang === "doan_van").map(p => [p.id, p]));
+  return raw.filter(q => q.dang !== "doan_van").map(q => {
+    const p = q.nhom && passages[q.nhom];
+    return p ? { ...q, doan_van: p.noi_dung, huong_dan: p.huong_dan || "" } : q;
+  });
+}
+
+// Xếp các câu cùng đoạn văn đứng liền nhau, theo thứ tự trong đoạn.
+export function groupByPassage(items) {
+  const order = new Map();
+  items.forEach((q, i) => { const k = q.nhom || q.id; if (!order.has(k)) order.set(k, i); });
+  return items.slice().sort((a, b) => (order.get(a.nhom || a.id) - order.get(b.nhom || b.id)) || ((a.so || 0) - (b.so || 0)));
+}
+
+// Rút n câu cho một phần đề. Câu có đoạn văn chung được rút theo cả nhóm.
+export function pickForPart(pool, n) {
+  if (!pool.some(q => q.nhom)) return shuffle(pool).slice(0, n);
+  const groups = {};
+  for (const q of pool) (groups[q.nhom || q.id] = groups[q.nhom || q.id] || []).push(q);
+  const keys = shuffle(Object.keys(groups));
+  // Ưu tiên nhóm vừa đúng số câu còn thiếu, sau đó lấy lần lượt.
+  const out = [];
+  for (const k of keys.sort((a, b) => (groups[b].length === n) - (groups[a].length === n))) {
+    if (out.length >= n) break;
+    if (out.length + groups[k].length > n && out.length) continue;
+    out.push(...groups[k].sort((a, b) => (a.so || 0) - (b.so || 0)));
+  }
+  return out.slice(0, n);
+}
 
 // Danh mục chia nhóm: Ôn tập, Lớp 10, Lớp 11, Lớp 12; mỗi nhóm có các môn.
 export function allSubjects(cat) {
@@ -58,7 +96,7 @@ export function lessonUrl(lesson) {
 export async function buildPractice(subject, topicIds, n) {
   const bank = (await getQuestions(subject)).filter(q => q.trang_thai !== "nhap" && q.dang !== "essay");
   const pool = topicIds.length ? bank.filter(q => topicIds.includes(q.chu_de)) : bank;
-  const items = shuffle(pool).slice(0, n);
+  const items = groupByPassage(shuffle(pool).slice(0, n));
   // Mỗi câu 1 điểm; câu Đúng/Sai chấm theo thang của Bộ rồi quy về 1 điểm.
   const groups = {};
   for (const q of items) (groups[q.dang] = groups[q.dang] || []).push(q);
@@ -72,8 +110,9 @@ export async function buildMock(subject) {
   const bank = (await getQuestions(subject)).filter(q => q.trang_thai !== "nhap");
   let short = false;
   const parts = bp.parts.map(p => {
-    const pool = shuffle(bank.filter(q => q.dang === p.dang));
-    const items = pool.slice(0, p.count);
+    // Phần có "phan" (đề Tiếng Anh) rút đúng loại câu của phần đó; còn lại rút theo dạng câu.
+    const pool = bank.filter(q => q.dang === p.dang && (!p.phan || q.phan === p.phan));
+    const items = pickForPart(pool, p.count);
     if (items.length < p.count) short = true;
     return { ...p, items };
   }).filter(p => p.items.length);

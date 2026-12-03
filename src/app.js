@@ -5,7 +5,7 @@ import { ROLE_LABEL } from "./provinces.js";
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261202-7";
+export const VERSION = "20261204-1";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null };
 
@@ -29,6 +29,7 @@ const routes = [
   { re: /^\/quan-tri\/tai-khoan$/, mod: "./views/admin-users.js", nav: "tai-khoan", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province"] },
   { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/chat-luong$/, mod: "./views/quality.js", nav: "chat-luong", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/cham-van$/, mod: "./views/essay-grading.js", nav: "cham-van", roles: ["admin", "principal", "teacher"] }
 ];
 
@@ -66,6 +67,7 @@ function shell(nav) {
           ${r === "admin" || r === "province" ? link("/don-vi", "don-vi", "Đơn vị & hạn mức", "adm") : ""}
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
+          ${link("/chat-luong", "chat-luong", "Chất lượng câu hỏi", "adm")}
           ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn", "adm") : ""}</div>` : ""}
       </nav>
       <div class="who">
@@ -117,7 +119,7 @@ async function render() {
     await m.render(view, ctx, ...params);
   } catch (e) {
     console.error(e);
-    const stale = /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e.message);
+    const stale = /dynamically imported module|Importing a module script failed|error loading dynamically|does not provide an export named/i.test(e.message);
     view.innerHTML = `<div class="card"><h2>Không mở được trang</h2>
       <p class="muted">${stale ? "Hệ thống vừa được cập nhật, trình duyệt còn giữ bản cũ. Bấm “Tải lại” để dùng bản mới." : esc(e.message)}</p>
       ${stale ? `<button class="btn" id="hardReload">Tải lại</button>` : ""}</div>`;

@@ -7,7 +7,8 @@ Hệ thống ôn tập và thi thử tốt nghiệp THPT, gồm các phân hệ:
    - *Video SCORM*: video YouTube có câu hỏi trắc nghiệm giữa video (gói dùng chung `data/scorm/video/`): dừng ở mốc câu hỏi, trả lời đúng mới xem tiếp, không tua vượt, hoàn thành khi xem đủ ngưỡng (mặc định 90%); tải được gói SCORM .zip để nhập vào Moodle.
    - *Tài liệu*: Google Drive, Docs/Slides, PDF nhúng trong trang.
    Quản trị hệ thống thêm chuyên đề và bài (Video SCORM, Tài liệu) ngay trên trang môn; dữ liệu ở `lessons/`, `topics/` trên Firestore.
-2. **Thi thử / Tự đánh giá** – đề theo cấu trúc QĐ 764/QĐ-BGDĐT (nhiều lựa chọn, Đúng/Sai, trả lời ngắn, tự luận Ngữ văn), hồ sơ năng lực theo chủ đề.
+2. **Thi thử / Tự đánh giá** – đề theo cấu trúc QĐ 764/QĐ-BGDĐT (nhiều lựa chọn, Đúng/Sai, trả lời ngắn, tự luận Ngữ văn), hồ sơ năng lực theo chủ đề. Đề Tiếng Anh rút trọn nhóm câu theo đoạn văn (quảng cáo, tờ rơi, sắp xếp, điền câu, hai bài đọc).
+3. **Chất lượng câu hỏi** (`#/chat-luong`, cán bộ quản lí và giáo viên) – phân tích sau thi từ bài làm thật: độ khó, độ phân biệt (nhóm 27%), tương quan câu – phần còn lại, phân bố phương án nhiễu, đáp số sai hay gặp, cảnh báo câu cần rà soát; cơ cấu ngân hàng theo chủ đề × mức độ; phổ điểm và Cronbach's alpha cho đề kì thi cố định.
 
 ## Kiến trúc
 - Trang tĩnh (HTML + ES modules, không cần build) chạy trên GitHub Pages.

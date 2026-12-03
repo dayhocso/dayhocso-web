@@ -34,6 +34,36 @@
        "id": "xac-suat",
        "name": "Xác suất có điều kiện",
        "lessons": []
+      },
+      {
+       "id": "hinh-hoc-oxyz",
+       "name": "Phương pháp tọa độ trong không gian Oxyz",
+       "lessons": []
+      },
+      {
+       "id": "thong-ke",
+       "name": "Thống kê: số đặc trưng của mẫu số liệu ghép nhóm",
+       "lessons": []
+      },
+      {
+       "id": "mu-logarit",
+       "name": "Hàm số mũ và hàm số lôgarit",
+       "lessons": []
+      },
+      {
+       "id": "luong-giac",
+       "name": "Hàm số lượng giác và phương trình lượng giác",
+       "lessons": []
+      },
+      {
+       "id": "day-so",
+       "name": "Dãy số, cấp số cộng, cấp số nhân",
+       "lessons": []
+      },
+      {
+       "id": "hinh-khong-gian",
+       "name": "Quan hệ vuông góc, góc, khoảng cách, thể tích",
+       "lessons": []
       }
      ],
      "bank": "toan"
@@ -83,6 +113,11 @@
       {
        "id": "doc-hieu",
        "name": "Đọc hiểu",
+       "lessons": []
+      },
+      {
+       "id": "sap-xep-van-ban",
+       "name": "Sắp xếp câu, hoàn thành văn bản",
        "lessons": []
       }
      ],

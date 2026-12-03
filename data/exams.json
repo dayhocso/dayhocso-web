@@ -12,9 +12,14 @@
   "anh": {
     "title": "Thi thử tốt nghiệp THPT môn Tiếng Anh",
     "minutes": 50,
-    "note": "Đề chính thức gồm 40 câu trắc nghiệm, 0,25 điểm/câu.",
+    "note": "40 câu trắc nghiệm, 0,25 điểm/câu, theo cấu trúc đề tham khảo từ năm 2025: đọc quảng cáo, tờ rơi, sắp xếp câu, hoàn thành đoạn văn, hai bài đọc hiểu.",
     "parts": [
-      { "dang": "mcq", "label": "Trắc nghiệm nhiều phương án lựa chọn", "count": 40, "points": 0.25 }
+      { "dang": "mcq", "phan": "quang-cao", "label": "Câu 1–6. Đọc quảng cáo, chọn phương án điền vào chỗ trống", "count": 6, "points": 0.25 },
+      { "dang": "mcq", "phan": "to-roi", "label": "Câu 7–12. Đọc tờ rơi, chọn phương án điền vào chỗ trống", "count": 6, "points": 0.25 },
+      { "dang": "mcq", "phan": "sap-xep", "label": "Câu 13–17. Sắp xếp câu thành đoạn hội thoại, lá thư, đoạn văn", "count": 5, "points": 0.25 },
+      { "dang": "mcq", "phan": "dien-cau", "label": "Câu 18–22. Chọn cụm từ, mệnh đề hoàn thành đoạn văn", "count": 5, "points": 0.25 },
+      { "dang": "mcq", "phan": "doc-hieu-1", "label": "Câu 23–30. Đọc hiểu", "count": 8, "points": 0.25 },
+      { "dang": "mcq", "phan": "doc-hieu-2", "label": "Câu 31–40. Đọc hiểu", "count": 10, "points": 0.25 }
     ]
   },
   "van": {

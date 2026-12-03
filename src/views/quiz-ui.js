@@ -8,9 +8,16 @@ export function renderParts(container, parts, responses, { review = false, numbe
   let n = 0;
   container.innerHTML = parts.map(part => {
     const head = part.label ? `<h3 class="part-title">${esc(part.label)}</h3>` : "";
-    const body = part.items.map(q => {
+    const body = part.items.map((q, idx) => {
       n++;
-      return renderQuestion(q, numbering === "global" ? n : n, responses[q.id], review);
+      let pre = "";
+      // Câu đầu của một nhóm có đoạn văn chung: in đoạn văn, đánh số chỗ trống theo số câu trong đề.
+      if (q.doan_van && (idx === 0 || part.items[idx - 1].nhom !== q.nhom)) {
+        const nums = {};
+        for (let j = idx, k = n; j < part.items.length && part.items[j].nhom === q.nhom; j++, k++) nums[part.items[j].so] = k;
+        pre = renderPassage(q, nums);
+      }
+      return pre + renderQuestion(q, n, responses[q.id], review);
     }).join("");
     return head + body;
   }).join("");
@@ -36,6 +43,11 @@ export function renderParts(container, parts, responses, { review = false, numbe
       }
     });
   }
+}
+
+function renderPassage(q, nums) {
+  const text = rich(q.doan_van).replace(/\{(\d+)\}/g, (m, d) => nums[d] ? `<b class="blank">(${nums[d]})</b>&nbsp;________` : "________");
+  return `<div class="passage">${q.huong_dan ? `<p class="small muted" style="margin:0 0 8px"><i>${esc(q.huong_dan)}</i></p>` : ""}<div>${text}</div></div>`;
 }
 
 function renderQuestion(q, num, resp, review) {
@@ -72,7 +84,7 @@ function renderQuestion(q, num, resp, review) {
     else verdict = `<span class="pill ${g.correct ? "good" : "bad"}">${g.correct ? "Đúng" : "Sai"}</span>`;
   }
   return `<div class="q" id="q-${esc(q.id)}">
-    <div class="stem"><span class="num">Câu ${num}.</span>${rich(q.de)} ${verdict}</div>
+    <div class="stem"><span class="num">Câu ${num}.</span>${q.de ? rich(q.de) : q.nhom ? `<span class="muted">Chọn phương án điền vào chỗ trống (${num}).</span>` : ""} ${verdict}</div>
     ${body}
     ${review && q.loi_giai ? `<div class="explain"><b>Lời giải.</b> ${rich(q.loi_giai)}</div>` : ""}
   </div>`;

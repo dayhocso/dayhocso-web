@@ -315,3 +315,36 @@ textarea, select, input { font: inherit; }
 .ce-item.active .n { background: var(--aqua-dark); }
 .fmt-opt:has(input:checked) { border-color: var(--aqua-dark); background: var(--aqua-soft); }
 .nav a.learn.active { box-shadow: none; }
+
+/* Đoạn văn dùng chung cho nhóm câu (đề Tiếng Anh) */
+.passage { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 16px 18px; margin: 4px 0 12px; line-height: 1.7; }
+.passage .blank { color: var(--accent-dark); }
+
+/* Chất lượng câu hỏi */
+.grid.four { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.qa-big { font-size: 1.9rem; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+.qa-table td, .qa-table th { vertical-align: middle; }
+.qa-table .c, .qa-mini .c { text-align: center; }
+.qa-row { cursor: pointer; }
+.qa-row:hover { background: var(--aqua-soft); }
+.qa-detail > td { background: #FAFCFC; }
+.qa-box { padding: 6px 4px 10px; }
+.qa-box .stem { margin-bottom: 8px; }
+.qa-flags { margin: 6px 0 10px; padding-left: 20px; font-size: .9rem; }
+.qa-flags li.bad { color: var(--bad); font-weight: 600; }
+.qa-flags li.warn { color: var(--accent-dark); }
+.qa-flags li.info { color: var(--muted); }
+.qa-mini { width: 100%; font-size: .9rem; }
+.qa-mini tr.key td { background: var(--good-soft); }
+.dbar, .obar { display: inline-block; width: 54px; height: 7px; background: #EAEDED; border-radius: 999px; overflow: hidden; vertical-align: middle; margin-right: 6px; }
+.dbar > i, .obar > i { display: block; height: 100%; background: var(--aqua-dark); }
+.dbar.neg > i { background: var(--bad); }
+.dbar.low > i { background: var(--accent); }
+.dbar.mid > i { background: #C9A227; }
+.dbar.ok > i { background: var(--good); }
+.hist { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; align-items: end; height: 140px; margin-top: 10px; }
+.hist > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.hist i { display: block; width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 2px; }
+.hist span { font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.qa-guide li { margin-bottom: 6px; }
+.qa-table .pill { white-space: nowrap; }

@@ -1,5 +1,5 @@
 import { db, collection, getDocs, query, where, doc, setDoc, updateDoc, Timestamp, serverTimestamp } from "../firebase.js";
-import { getBankSubjects, getBlueprints, buildMock } from "../data.js";
+import { getBankSubjects, getBlueprints, buildMock, prepareBank, groupByPassage } from "../data.js";
 import { esc, toast, fmtDate } from "../util.js";
 
 const STATUS = { draft: ["grey", "Nháp"], open: ["good", "Đang mở"], closed: ["bad", "Đã đóng"] };
@@ -100,7 +100,14 @@ export async function render(el, ctx) {
         const file = f.file.files[0];
         if (!file) { err.textContent = "Chọn tệp đề."; return; }
         const qs = JSON.parse(await file.text());
-        parts = bp.parts.map(pt => ({ ...pt, items: qs.filter(q => q.dang === pt.dang) })).filter(pt => pt.items.length);
+        // Tệp đề tự soạn: gộp các phần cùng dạng câu (đề Tiếng Anh có nhiều phần cùng dạng trắc nghiệm).
+        const byDang = [];
+        for (const { phan, ...pt } of bp.parts) if (!byDang.some(x => x.dang === pt.dang)) byDang.push({ ...pt, label: phan ? "Trắc nghiệm nhiều phương án lựa chọn" : pt.label });
+        const bank = prepareBank(qs);
+        parts = byDang.map(pt => {
+          const items = groupByPassage(bank.filter(q => q.dang === pt.dang));
+          return { ...pt, count: items.length, items };
+        }).filter(pt => pt.items.length);
         if (!parts.length) throw new Error("Tệp đề không có câu hỏi đúng định dạng.");
       }
     } catch (ex) { err.textContent = "Không đọc được đề: " + ex.message; return; }
