@@ -19,11 +19,23 @@ export const getCatalog = () => getJSON("catalog.json");
 export const getBlueprints = () => getJSON("exams.json");
 // Ngân hàng câu hỏi. Bản ghi dạng "doan_van" là đoạn văn dùng chung cho một nhóm câu (đề Tiếng Anh):
 // gắn nội dung đoạn văn vào từng câu của nhóm rồi bỏ bản ghi đoạn văn khỏi danh sách câu hỏi.
+// Câu bổ sung trên web (đã duyệt) được gộp vào qua extraQuestions; trên Node (tools/) không có nguồn này.
 const banks = {};
+export const extraQuestions = { load: null };
 export function getQuestions(subject) {
-  if (!banks[subject]) banks[subject] = getJSON(`questions/${subject}.json`).then(prepareBank);
+  if (!banks[subject]) {
+    banks[subject] = Promise.all([
+      getJSON(`questions/${subject}.json`),
+      extraQuestions.load ? extraQuestions.load(subject).catch(e => { console.warn("Không tải được câu bổ sung:", e); return []; }) : []
+    ]).then(([raw, extra]) => {
+      const ids = new Set(raw.map(q => q.id));
+      return prepareBank(raw.concat(extra.filter(q => !ids.has(q.id))));
+    });
+  }
   return banks[subject];
 }
+// Gọi sau khi duyệt hoặc sửa câu để lần dựng đề sau lấy ngân hàng mới.
+export function resetBank(subject) { if (subject) delete banks[subject]; else for (const k in banks) delete banks[k]; }
 export const getRawQuestions = subject => getJSON(`questions/${subject}.json`);
 
 export function prepareBank(raw) {

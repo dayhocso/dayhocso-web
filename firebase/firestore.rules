@@ -64,6 +64,33 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Câu hỏi bổ sung trên web. Giáo viên, cán bộ quản lí soạn và gửi duyệt;
+    // Quản trị hệ thống duyệt hoặc lưu thẳng. Câu đã duyệt mọi tài khoản đọc được (gộp vào ngân hàng).
+    match /questions/{qid} {
+      function isStaff() { return hasProfile() && role() in ['admin', 'province', 'principal', 'teacher']; }
+      function validQ(d) {
+        return d.id == qid
+          && d.mon in ['toan', 'anh']
+          && d.dang in ['mcq', 'true_false', 'short_answer']
+          && d.muc_do in ['nhan_biet', 'thong_hieu', 'van_dung']
+          && d.chu_de is string && d.chu_de.size() > 0
+          && d.de is string && d.de.size() > 0 && d.de.size() < 20000
+          && d.loi_giai is string && d.loi_giai.size() > 0;
+      }
+      allow read: if hasProfile() && (resource.data.trang_thai == 'da_duyet' || isAdmin() || resource.data.createdBy == request.auth.uid);
+      allow create: if isStaff() && validQ(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && (isAdmin() || request.resource.data.trang_thai == 'cho_duyet');
+      // Người soạn sửa câu chưa duyệt (gửi duyệt lại); Quản trị sửa, duyệt mọi câu.
+      allow update: if isAdmin()
+        || (isStaff() && validQ(request.resource.data)
+            && resource.data.createdBy == request.auth.uid
+            && resource.data.trang_thai != 'da_duyet'
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.trang_thai == 'cho_duyet');
+      allow delete: if isAdmin() || (resource.data.createdBy == request.auth.uid && resource.data.trang_thai != 'da_duyet');
+    }
+
     match /attempts/{id} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || inScope(resource.data));
       allow create: if hasProfile() && request.resource.data.uid == request.auth.uid

@@ -3,7 +3,7 @@ import { getBankSubjects, getBlueprints, getQuestions } from "../data.js";
 import { esc, rich, renderMath, downloadCSV } from "../util.js";
 import { analyzeBank, bankStructure, scoreStats, cronbachAlpha, alphaLabel, difficultyLabel, RATING, MUC_DO, DANG, NGUONG } from "../item-analysis.js";
 
-// Chất lượng câu hỏi: phân tích sau thi (độ khó, độ phân biệt, phương án nhiễu), cơ cấu ngân hàng, phổ điểm.
+// Ngân hàng câu hỏi: phân tích sau thi (độ khó, độ phân biệt, phương án nhiễu), cơ cấu ngân hàng, phổ điểm.
 const KIND = { all: "Tất cả bài làm", mock: "Thi thử", practice: "Tự đánh giá", exam: "Kì thi của trường" };
 const ORDER = ["loai", "kem", "tam", "tot", "rat-tot", "chua-du", "chua-dung"];
 const num = (x, d = 2) => x === null || x === undefined ? "–" : Number(x).toFixed(d).replace(".", ",");
@@ -17,8 +17,8 @@ export async function render(el, ctx) {
   const schools = sq ? (await getDocs(sq)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name, "vi")) : [];
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Chất lượng câu hỏi</h1>
-      <p class="muted">Phân tích sau thi theo lí thuyết khảo thí cổ điển: độ khó, độ phân biệt, phương án nhiễu và độ tin cậy của đề, tính từ bài làm thật của học sinh.</p></div>
+    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Ngân hàng câu hỏi</h1>
+      <p class="muted">Cơ cấu ngân hàng và chất lượng từng câu theo lí thuyết khảo thí cổ điển: độ khó, độ phân biệt, phương án nhiễu và độ tin cậy của đề, tính từ bài làm thật của học sinh. Thêm câu mới ở mục <a href="#/bo-sung-cau-hoi">Bổ sung câu hỏi</a>.</p></div>
       <div class="row">
         <select id="sub" style="width:auto">${subs.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>
         ${sq ? `<select id="sch" style="width:auto"><option value="">${p.role === "admin" ? "Toàn hệ thống" : "Toàn tỉnh"}</option>${schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>` : ""}

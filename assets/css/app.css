@@ -348,3 +348,19 @@ textarea, select, input { font: inherit; }
 .hist span { font-size: .75rem; color: var(--muted); margin-top: 4px; }
 .qa-guide li { margin-bottom: 6px; }
 .qa-table .pill { white-space: nowrap; }
+
+/* Bổ sung câu hỏi */
+.qb-grid { align-items: start; }
+.qb-grid label { margin-bottom: 12px; }
+.qb-grid label > input, .qb-grid label > select, .qb-grid label > textarea { margin-top: 4px; font-weight: 400; }
+.qb-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.qb-row > label { flex: 1 1 140px; }
+.qb-opt { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.qb-opt > input { flex: 1; }
+.qb-key { display: flex; align-items: center; gap: 4px; margin: 0; min-width: 44px; cursor: pointer; }
+.qb-key input { width: auto; }
+.qb-note { padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); }
+.qb-note.bad { background: var(--bad-soft); color: var(--bad); }
+.qb-preview { position: sticky; top: 16px; }
+.qb-preview .q { border: 0; padding: 0; }
+@media (max-width: 760px) { .qb-preview { position: static; } }
