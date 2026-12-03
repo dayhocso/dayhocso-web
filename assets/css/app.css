@@ -364,3 +364,5 @@ textarea, select, input { font: inherit; }
 .qb-preview { position: sticky; top: 16px; }
 .qb-preview .q { border: 0; padding: 0; }
 @media (max-width: 760px) { .qb-preview { position: static; } }
+/* Xem trước câu soạn: không hiện nhãn chấm Đúng/Sai của bài làm. */
+.qb-preview .stem > .pill, [data-pv] .stem > .pill { display: none; }
