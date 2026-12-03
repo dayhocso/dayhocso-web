@@ -1,0 +1,108 @@
+{
+  "_ghi_chu": "Môn bổ sung câu hỏi trên web và tệp mẫu Excel. dang: dạng câu theo cấu trúc đề tốt nghiệp THPT từ 2025. topics: chủ đề dùng khi danh mục (catalog.json) chưa khai báo chủ đề cho môn; môn đã có chủ đề trong catalog thì dùng chủ đề của catalog. Sửa tệp này xong chạy: python3 tools/tao-mau-excel.py",
+  "subjects": {
+    "toan": { "dang": ["mcq", "true_false", "short_answer"] },
+    "van": { "dang": ["essay_set"] },
+    "anh": { "dang": ["mcq"] },
+    "li": {
+      "dang": ["mcq", "true_false", "short_answer"],
+      "topics": [
+        { "id": "vat-li-nhiet", "name": "Vật lí nhiệt" },
+        { "id": "khi-li-tuong", "name": "Khí lí tưởng" },
+        { "id": "tu-truong", "name": "Từ trường" },
+        { "id": "vat-li-hat-nhan", "name": "Vật lí hạt nhân và phóng xạ" },
+        { "id": "dao-dong-song", "name": "Dao động và sóng (lớp 11)" },
+        { "id": "dien-truong-dong-dien", "name": "Điện trường, dòng điện (lớp 11)" },
+        { "id": "co-hoc", "name": "Cơ học, năng lượng (lớp 10)" }
+      ]
+    },
+    "hoa": {
+      "dang": ["mcq", "true_false", "short_answer"],
+      "topics": [
+        { "id": "ester-lipid", "name": "Ester – lipid" },
+        { "id": "carbohydrate", "name": "Carbohydrate" },
+        { "id": "hop-chat-nitrogen", "name": "Hợp chất chứa nitrogen" },
+        { "id": "polymer", "name": "Polymer" },
+        { "id": "pin-dien-dien-phan", "name": "Pin điện và điện phân" },
+        { "id": "dai-cuong-kim-loai", "name": "Đại cương về kim loại" },
+        { "id": "nhom-ia-iia", "name": "Nguyên tố nhóm IA và nhóm IIA" },
+        { "id": "kim-loai-chuyen-tiep", "name": "Kim loại chuyển tiếp dãy thứ nhất, phức chất" },
+        { "id": "hoa-10-11", "name": "Kiến thức lớp 10, 11" }
+      ]
+    },
+    "sinh": {
+      "dang": ["mcq", "true_false", "short_answer"],
+      "topics": [
+        { "id": "di-truyen-phan-tu", "name": "Di truyền phân tử" },
+        { "id": "nhiem-sac-the", "name": "Di truyền nhiễm sắc thể" },
+        { "id": "quy-luat-di-truyen", "name": "Các quy luật di truyền" },
+        { "id": "di-truyen-quan-the", "name": "Di truyền quần thể, di truyền người, ứng dụng" },
+        { "id": "tien-hoa", "name": "Tiến hóa" },
+        { "id": "sinh-thai", "name": "Sinh thái học và môi trường" },
+        { "id": "sinh-10-11", "name": "Kiến thức lớp 10, 11" }
+      ]
+    },
+    "su": {
+      "dang": ["mcq", "true_false"],
+      "topics": [
+        { "id": "the-gioi-chien-tranh-lanh", "name": "Thế giới trong và sau Chiến tranh lạnh" },
+        { "id": "asean", "name": "ASEAN: những chặng đường lịch sử" },
+        { "id": "cach-mang-khang-chien", "name": "Cách mạng tháng Tám 1945, các cuộc kháng chiến bảo vệ Tổ quốc" },
+        { "id": "doi-moi", "name": "Công cuộc Đổi mới từ năm 1986" },
+        { "id": "doi-ngoai", "name": "Lịch sử đối ngoại Việt Nam" },
+        { "id": "ho-chi-minh", "name": "Hồ Chí Minh trong lịch sử Việt Nam" },
+        { "id": "su-10-11", "name": "Kiến thức lớp 10, 11" }
+      ]
+    },
+    "dia": {
+      "dang": ["mcq", "true_false", "short_answer"],
+      "topics": [
+        { "id": "tu-nhien-viet-nam", "name": "Địa lí tự nhiên Việt Nam" },
+        { "id": "dan-cu", "name": "Địa lí dân cư" },
+        { "id": "cac-nganh-kinh-te", "name": "Chuyển dịch cơ cấu kinh tế, các ngành kinh tế" },
+        { "id": "vung-kinh-te", "name": "Địa lí các vùng kinh tế" },
+        { "id": "bien-dao", "name": "Kinh tế biển, chủ quyền biển đảo" },
+        { "id": "ki-nang-dia-li", "name": "Kĩ năng: bảng số liệu, biểu đồ" },
+        { "id": "dia-10-11", "name": "Kiến thức lớp 10, 11" }
+      ]
+    },
+    "ktpl": {
+      "dang": ["mcq", "true_false"],
+      "topics": [
+        { "id": "tang-truong-phat-trien", "name": "Tăng trưởng và phát triển kinh tế" },
+        { "id": "hoi-nhap-kinh-te", "name": "Hội nhập kinh tế quốc tế" },
+        { "id": "bao-hiem-an-sinh", "name": "Bảo hiểm và an sinh xã hội" },
+        { "id": "kinh-doanh-tieu-dung", "name": "Kinh doanh, văn hóa tiêu dùng, quản lí thu chi" },
+        { "id": "quyen-nghia-vu", "name": "Quyền và nghĩa vụ của công dân" },
+        { "id": "luat-quoc-te", "name": "Một số vấn đề cơ bản của luật quốc tế" },
+        { "id": "ktpl-10-11", "name": "Kiến thức lớp 10, 11" }
+      ]
+    },
+    "tin": {
+      "dang": ["mcq", "true_false"],
+      "topics": [
+        { "id": "tri-tue-nhan-tao", "name": "Máy tính và xã hội tri thức, trí tuệ nhân tạo" },
+        { "id": "mang-may-tinh", "name": "Mạng máy tính và Internet" },
+        { "id": "dao-duc-moi-truong-so", "name": "Đạo đức, pháp luật, văn hóa trong môi trường số" },
+        { "id": "trang-web", "name": "Tạo trang web (HTML, CSS)" },
+        { "id": "lap-trinh", "name": "Giải quyết vấn đề với máy tính, lập trình" },
+        { "id": "huong-nghiep-tin", "name": "Hướng nghiệp với tin học" },
+        { "id": "tin-10-11", "name": "Kiến thức lớp 10, 11" }
+      ]
+    },
+    "cn": {
+      "dang": ["mcq", "true_false"],
+      "topics": [
+        { "id": "ki-thuat-dien", "name": "Kĩ thuật điện (Công nghiệp)" },
+        { "id": "ki-thuat-dien-tu", "name": "Kĩ thuật điện tử (Công nghiệp)" },
+        { "id": "lam-nghiep", "name": "Lâm nghiệp (Nông nghiệp)" },
+        { "id": "thuy-san", "name": "Thủy sản (Nông nghiệp)" },
+        { "id": "cn-10-11", "name": "Kiến thức lớp 10, 11" }
+      ]
+    }
+  },
+  "van_cau": [
+    { "phan": "doc-hieu", "diem": 0.5 }, { "phan": "doc-hieu", "diem": 0.5 }, { "phan": "doc-hieu", "diem": 1 },
+    { "phan": "doc-hieu", "diem": 1 }, { "phan": "doc-hieu", "diem": 1 }, { "phan": "viet", "diem": 2 }, { "phan": "viet", "diem": 4 }
+  ]
+}

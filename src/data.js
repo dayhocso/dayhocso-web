@@ -8,7 +8,7 @@ const cache = {};
 async function getJSON(path) {
   if (!cache[path]) {
     cache[path] = fetch(DATA_BASE + path, { cache: "no-cache" }).then(r => {
-      if (!r.ok) throw new Error(`Không tải được ${path} (${r.status})`);
+      if (!r.ok) throw Object.assign(new Error(`Không tải được ${path} (${r.status})`), { status: r.status });
       return r.json();
     });
   }
@@ -25,7 +25,8 @@ export const extraQuestions = { load: null };
 export function getQuestions(subject) {
   if (!banks[subject]) {
     banks[subject] = Promise.all([
-      getJSON(`questions/${subject}.json`),
+      // Môn chưa có tệp ngân hàng (Vật lí, Hóa học…) chỉ gồm câu bổ sung trên web.
+      getJSON(`questions/${subject}.json`).catch(e => { if (e.status === 404) return []; throw e; }),
       extraQuestions.load ? extraQuestions.load(subject).catch(e => { console.warn("Không tải được câu bổ sung:", e); return []; }) : []
     ]).then(([raw, extra]) => {
       const ids = new Set(raw.map(q => q.id));
@@ -67,6 +68,14 @@ export function pickForPart(pool, n) {
     out.push(...groups[k].sort((a, b) => (a.so || 0) - (b.so || 0)));
   }
   return out.slice(0, n);
+}
+
+// Mọi môn bổ sung câu hỏi được (nhóm Ôn tập), kèm dạng câu và chủ đề (xem data/question-spec.json).
+export const getQuestionSpec = () => getJSON("question-spec.json");
+export async function getQuestionSubjects(dbTopics = []) {
+  const [cat, spec] = await Promise.all([getCatalog(), getQuestionSpec()]);
+  const { buildSubjects } = await import("./question-rules.js");
+  return buildSubjects(cat.groups.find(g => g.id === "on-tap").subjects, spec, dbTopics);
 }
 
 // Danh mục chia nhóm: Ôn tập, Lớp 10, Lớp 11, Lớp 12; mỗi nhóm có các môn.

@@ -1,5 +1,7 @@
 import { db, collection, query, where, getDocs } from "../firebase.js";
-import { getBankSubjects, getBlueprints, getQuestions } from "../data.js";
+import { getQuestionSubjects, getBlueprints, getQuestions } from "../data.js";
+import { hashParams } from "../app.js";
+import { bankTabs } from "./bank-tabs.js";
 import { esc, rich, renderMath, downloadCSV } from "../util.js";
 import { analyzeBank, bankStructure, scoreStats, cronbachAlpha, alphaLabel, difficultyLabel, RATING, MUC_DO, DANG, NGUONG } from "../item-analysis.js";
 
@@ -11,7 +13,10 @@ const pct = x => x === null || x === undefined ? "–" : Math.round(x * 100) + "
 
 export async function render(el, ctx) {
   const p = ctx.profile;
-  const [subs, bps] = await Promise.all([getBankSubjects(), getBlueprints()]);
+  const [subs, bps] = await Promise.all([getQuestionSubjects(), getBlueprints()]);
+  const hp = hashParams();
+  let tab = ["items", "bank", "scores", "guide"].includes(hp.get("tab")) ? hp.get("tab") : "items";
+  const mon0 = subs.some(s => s.id === hp.get("mon")) ? hp.get("mon") : subs[0].id;
   const sq = p.role === "admin" ? collection(db, "schools")
     : p.role === "province" ? query(collection(db, "schools"), where("provinceId", "==", p.provinceId)) : null;
   const schools = sq ? (await getDocs(sq)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name, "vi")) : [];
@@ -20,20 +25,16 @@ export async function render(el, ctx) {
     <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Ngân hàng câu hỏi</h1>
       <p class="muted">Cơ cấu ngân hàng và chất lượng từng câu theo lí thuyết khảo thí cổ điển: độ khó, độ phân biệt, phương án nhiễu và độ tin cậy của đề, tính từ bài làm thật của học sinh. Thêm câu mới ở mục <a href="#/bo-sung-cau-hoi">Bổ sung câu hỏi</a>.</p></div>
       <div class="row">
-        <select id="sub" style="width:auto">${subs.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>
+        <select id="sub" style="width:auto">${subs.map(s => `<option value="${s.id}" ${s.id === mon0 ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
         ${sq ? `<select id="sch" style="width:auto"><option value="">${p.role === "admin" ? "Toàn hệ thống" : "Toàn tỉnh"}</option>${schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>` : ""}
         <select id="kind" style="width:auto">${Object.entries(KIND).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
       </div></div>
-    <div class="tabs" id="tabs" style="margin-bottom:16px">
-      <a href="#" class="tab active" data-t="items">Phân tích câu hỏi</a>
-      <a href="#" class="tab" data-t="bank">Cơ cấu ngân hàng</a>
-      <a href="#" class="tab" data-t="scores">Phổ điểm, độ tin cậy</a>
-      <a href="#" class="tab" data-t="guide">Cách đọc chỉ số</a>
+    <div class="tabs" id="tabs" style="margin-bottom:16px">${bankTabs(tab, { inPage: true, mon: mon0 })}
     </div>
     <div id="body"><div class="card"><p class="muted">Đang tải…</p></div></div>`;
 
   const $ = s => el.querySelector(s);
-  let tab = "items", cache = {}, state = null;
+  let cache = {}, state = null;
   const filters = { rating: "", topic: "", q: "" };
 
   async function loadAttempts(sub, school) {
@@ -215,6 +216,7 @@ export async function render(el, ctx) {
       <div class="grid two"><div class="card"><h3>Mức đáp ứng cấu trúc đề thi thử</h3>
         <p class="small muted">Nên có ít nhất 3–5 lần số câu mỗi phần để các đề thi thử ít trùng nhau.</p>
         <div class="table-wrap"><table class="qa-mini"><thead><tr><th>Phần</th><th class="c">Cần</th><th class="c">Đang có</th><th class="c">Gấp</th></tr></thead><tbody>
+        ${b.supply.length ? "" : `<tr><td colspan="4" class="muted small">Môn này chưa có cấu trúc đề thi thử trên hệ thống.</td></tr>`}
         ${b.supply.map(s => `<tr><td class="small">${esc(s.label)}</td><td class="c">${s.need}</td><td class="c">${s.have}${s.groups ? `<div class="small muted">${s.groups} đoạn văn</div>` : ""}</td>
           <td class="c"><span class="pill ${s.ratio < 1 ? "bad" : s.ratio < 3 ? "accent" : "good"}">${num(s.ratio, 1)} lần</span></td></tr>`).join("")}</tbody></table></div></div>
         <div class="card"><h3>Phân bố đáp án câu nhiều lựa chọn</h3>
@@ -271,13 +273,18 @@ export async function render(el, ctx) {
   }
 
   $("#tabs").onclick = e => {
-    const a = e.target.closest(".tab"); if (!a) return;
+    const a = e.target.closest(".tab"); if (!a || !a.dataset.t) return;
     e.preventDefault();
     tab = a.dataset.t;
     el.querySelectorAll("#tabs .tab").forEach(x => x.classList.toggle("active", x === a));
     if (state) draw();
   };
-  $("#sub").onchange = () => { filters.topic = ""; load(); };
+  $("#sub").onchange = () => {
+    filters.topic = "";
+    const b = el.querySelector('#tabs a:not([data-t])');
+    if (b) b.href = "#/ngan-hang/bo-sung?mon=" + $("#sub").value;
+    load();
+  };
   $("#kind").onchange = load;
   if ($("#sch")) $("#sch").onchange = load;
   load();

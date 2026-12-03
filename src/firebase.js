@@ -7,7 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where,
-  getDocs, orderBy, limit, serverTimestamp, Timestamp
+  getDocs, orderBy, limit, serverTimestamp, Timestamp, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -89,5 +89,5 @@ export async function bootstrapOwner(user) {
 
 export {
   doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where, getDocs,
-  orderBy, limit, serverTimestamp, Timestamp
+  orderBy, limit, serverTimestamp, Timestamp, writeBatch
 };

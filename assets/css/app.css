@@ -366,3 +366,11 @@ textarea, select, input { font: inherit; }
 @media (max-width: 760px) { .qb-preview { position: static; } }
 /* Xem trước câu soạn: không hiện nhãn chấm Đúng/Sai của bài làm. */
 .qb-preview .stem > .pill, [data-pv] .stem > .pill { display: none; }
+/* Thẻ phụ trong Bổ sung câu hỏi */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #EEF2F3; border-radius: 12px; margin-bottom: 16px; }
+.seg a { padding: 6px 14px; border-radius: 9px; text-decoration: none; font-weight: 600; font-size: .88rem; color: var(--muted); }
+.seg a.active { background: #fff; color: var(--aqua-dark, var(--primary-dark)); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.qb-cau { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.qb-cau textarea { margin-top: 6px; }
+.qb-tips { padding-left: 18px; margin-top: 12px; }
+.qb-tips li { margin-bottom: 4px; }

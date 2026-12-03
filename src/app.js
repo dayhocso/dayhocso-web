@@ -2,15 +2,15 @@ import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMA
 import { esc, toast, randomPassword } from "./util.js";
 import { ROLE_LABEL } from "./provinces.js";
 import { extraQuestions } from "./data.js";
-import { approvedQuestions, EDITABLE_SUBJECTS } from "./question-bank.js";
+import { approvedQuestions } from "./question-bank.js";
 
 // Ngân hàng câu hỏi gồm tệp data/questions/ và các câu bổ sung đã duyệt trên Firestore.
-extraQuestions.load = mon => EDITABLE_SUBJECTS.includes(mon) && ctx.profile ? approvedQuestions(mon) : Promise.resolve([]);
+extraQuestions.load = mon => ctx.profile ? approvedQuestions(mon) : Promise.resolve([]);
 
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261204-3";
+export const VERSION = "20261204-4";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null };
 
@@ -35,7 +35,7 @@ const routes = [
   { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province"] },
   { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./views/quality.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
-  { re: /^\/bo-sung-cau-hoi$/, mod: "./views/question-add.js", nav: "bo-sung", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./views/question-add.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/cham-van$/, mod: "./views/essay-grading.js", nav: "cham-van", roles: ["admin", "principal", "teacher"] }
 ];
 
@@ -74,7 +74,6 @@ function shell(nav) {
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
           ${link("/ngan-hang", "ngan-hang", "Ngân hàng câu hỏi", "adm")}
-          ${link("/bo-sung-cau-hoi", "bo-sung", "Bổ sung câu hỏi", "adm")}
           ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn", "adm") : ""}</div>` : ""}
       </nav>
       <div class="who">
