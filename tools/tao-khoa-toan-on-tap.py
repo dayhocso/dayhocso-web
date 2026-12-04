@@ -27,7 +27,7 @@ VIDEOS = [
     (18, "Xác suất có điều kiện", "xac-suat", [("1/2", "RzD7vaD3dWg", "10:59"), ("2/2", "w7_RZ5VQSgM", "10:54")]),
     (19, "Công thức xác suất toàn phần và công thức Bayes", "xac-suat", [("1/2", "CYCaZql7_-Q", "11:23"), ("2/2", "jEC1KGy7U9I", "10:10")]),
     (20, "Hàm số lượng giác và phương trình lượng giác cơ bản", "luong-giac", [("1/2", "THtoDI8rZN8", "10:54"), ("2/2", "TkJ6gKEU_eA", "10:35")]),
-    (21, "Dãy số, cấp số cộng, cấp số nhân", "day-so", [("1/2", "4L64Ac-PC1E", "10:42")]),
+    (21, "Dãy số, cấp số cộng, cấp số nhân", "day-so", [("1/2", "4L64Ac-PC1E", "10:42"), ("2/2", "wPsY13EZDLo", "11:26")]),
     (22, "Hàm số mũ và hàm số lôgarit", "mu-logarit", [("1/2", "BssnJx-6Wnc", "7:35"), ("2/2", "rYyizT0qXOo", "8:02")]),
     (23, "Phương trình, bất phương trình mũ và lôgarit", "mu-logarit", [("1/2", "_uoBwIMk5MI", "8:39"), ("2/2", "prLznhHQwHc", "7:37")]),
     (24, "Quan hệ song song và vuông góc trong không gian", "hinh-khong-gian", [("1/2", "Dl-VCd6BTqA", "7:44"), ("2/2", "6UarLZEfpXY", "7:28")]),
@@ -236,6 +236,10 @@ Q = {
         ("Cấp số cộng có $u_1 = 2$ và công sai $d = 3$. Số hạng $u_{10}$ bằng", "$29$", ["$32$", "$30$", "$27$"], "$u_{10} = u_1 + 9d = 2 + 27 = 29$."),
         ("Cấp số nhân có $u_1 = 3$ và công bội $q = 2$. Số hạng $u_5$ bằng", "$48$", ["$96$", "$30$", "$24$"], "$u_5 = u_1 q^4 = 3 \\cdot 16 = 48$."),
     ],
+    (21, "2/2"): [
+        ("Cấp số cộng có $u_1 = 1$ và công sai $d = 2$. Tổng $10$ số hạng đầu $S_{10}$ bằng", "$100$", ["$90$", "$110$", "$55$"], "$S_n = \\dfrac{n\\left[2u_1 + (n - 1)d\\right]}{2}$, $S_{10} = \\dfrac{10(2 + 18)}{2} = 100$."),
+        ("Cấp số nhân có $u_1 = 1$ và công bội $q = 2$. Tổng $5$ số hạng đầu $S_5$ bằng", "$31$", ["$32$", "$16$", "$63$"], "$S_n = u_1 \\cdot \\dfrac{q^n - 1}{q - 1}$, $S_5 = \\dfrac{2^5 - 1}{2 - 1} = 31$."),
+    ],
     (22, "1/2"): [
         ("Hàm số $y = a^x$ ($a > 0$, $a \\ne 1$) đồng biến trên $\\mathbb R$ khi", "$a > 1$", ["$0 < a < 1$", "$a < 0$", "với mọi $a > 0$"], "Hàm số mũ đồng biến khi cơ số lớn hơn $1$, nghịch biến khi cơ số thuộc $(0;1)$."),
         ("Giá trị của $2^3 \\cdot 2^{-1}$ là", "$4$", ["$2$", "$8$", "$-8$"], "$2^3 \\cdot 2^{-1} = 2^{3 - 1} = 4$."),
@@ -317,6 +321,8 @@ def secs(s):
 
 
 rnd = random.Random(2026)
+# Phần bổ sung sau khi khóa đã nhập lên web: xáo phương án riêng để các bài khác giữ nguyên thứ tự đáp án.
+LATE = {(21, "2/2")}
 lessons = []
 for bai, ten, topic, parts in VIDEOS:
     for k, (phan, yt, dur) in enumerate(parts):
@@ -327,13 +333,13 @@ for bai, ten, topic, parts in VIDEOS:
         for j, (text, right, wrong, explain) in enumerate(qs):
             assert len(wrong) == 3 and right not in wrong and len(set(wrong)) == 3, (bai, phan, j)
             opts = [right] + wrong
-            rnd.shuffle(opts)
+            (random.Random(f"{bai}-{phan}-{j}") if (bai, phan) in LATE else rnd).shuffle(opts)
             at = round(d * (0.4 if j == 0 else 0.6))
             questions.append({"id": f"q{j + 1}", "at": at, "text": text, "options": opts, "answer": opts.index(right), "explain": explain})
         lessons.append({
             "id": f"toan-ot-b{bai:02d}-p{k + 1}",
             "type": "video", "group": "on-tap", "subjectId": "toan", "topicId": topic,
-            "title": f"Bài {bai}. {ten}" + (f" (Phần {phan})" if len(parts) > 1 or bai == 21 else ""),
+            "title": f"Bài {bai}. {ten}" + (f" (Phần {phan})" if len(parts) > 1 else ""),
             "status": "published", "order": bai * 10 + k + 1,
             "youtube": yt, "duration": d, "minWatch": 90, "minutes": max(1, round(d / 60)),
             "questions": questions,

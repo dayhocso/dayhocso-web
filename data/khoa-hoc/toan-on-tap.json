@@ -2000,6 +2000,48 @@
    ]
   },
   {
+   "id": "toan-ot-b21-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "day-so",
+   "title": "Bài 21. Dãy số, cấp số cộng, cấp số nhân (Phần 2/2)",
+   "status": "published",
+   "order": 212,
+   "youtube": "wPsY13EZDLo",
+   "duration": 686,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 274,
+     "text": "Cấp số cộng có $u_1 = 1$ và công sai $d = 2$. Tổng $10$ số hạng đầu $S_{10}$ bằng",
+     "options": [
+      "$100$",
+      "$110$",
+      "$55$",
+      "$90$"
+     ],
+     "answer": 0,
+     "explain": "$S_n = \\dfrac{n\\left[2u_1 + (n - 1)d\\right]}{2}$, $S_{10} = \\dfrac{10(2 + 18)}{2} = 100$."
+    },
+    {
+     "id": "q2",
+     "at": 412,
+     "text": "Cấp số nhân có $u_1 = 1$ và công bội $q = 2$. Tổng $5$ số hạng đầu $S_5$ bằng",
+     "options": [
+      "$32$",
+      "$63$",
+      "$31$",
+      "$16$"
+     ],
+     "answer": 2,
+     "explain": "$S_n = u_1 \\cdot \\dfrac{q^n - 1}{q - 1}$, $S_5 = \\dfrac{2^5 - 1}{2 - 1} = 31$."
+    }
+   ]
+  },
+  {
    "id": "toan-ot-b22-p1",
    "type": "video",
    "group": "on-tap",
