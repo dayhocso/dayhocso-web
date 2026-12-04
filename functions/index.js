@@ -236,11 +236,15 @@ exports.upsertSchool = onCall(async req => {
     const p = await tx.get(pref);
     const allocated = await provinceAllocated(provinceId, tx);
     // Tổng hạn mức các trường không vượt hạn mức Quản trị cấp cho Sở.
-    const e2 = Q.provinceCheck({ role: c.role, provQuota: p.exists ? p.data().quota || 0 : 0, allocated, oldQuota, newQuota: quota });
+    // Quản trị được cấp vượt: hạn mức Sở tự tăng bằng tổng mới để số liệu các cấp vẫn khớp.
+    const provQuota = p.exists ? p.data().quota || 0 : 0;
+    const next = allocated - oldQuota + quota;
+    const raise = c.role === "admin" && provQuota && next > provQuota;
+    const e2 = raise ? "" : Q.provinceCheck({ role: c.role, provQuota, allocated, oldQuota, newQuota: quota });
     if (e2) fail("failed-precondition", e2);
-    tx.set(pref, { allocated: allocated - oldQuota + quota }, { merge: true });
+    tx.set(pref, raise ? { allocated: next, quota: next } : { allocated: next }, { merge: true });
     tx.set(ref, { name, provinceId, quota, used, code: String(d.code || "").trim().toLowerCase(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    return { id: ref.id };
+    return { id: ref.id, provinceQuotaRaisedTo: raise ? next : null };
   });
 });
 
@@ -286,10 +290,27 @@ exports.setClassQuotas = onCall(async req => {
     const d = s.data();
     const allowed = c.role === "admin" || (c.role === "province" && d.provinceId === c.provinceId) || (c.role === "principal" && c.schoolId === schoolId);
     if (!allowed) fail("permission-denied", "Chỉ Hiệu trưởng của trường (hoặc Sở, Quản trị) chia hạn mức cho lớp.");
-    const err = Q.classQuotaCheck({ schoolQuota: d.quota ?? DEFAULT_SCHOOL_QUOTA, schoolUsed: d.used || 0, quotas, classUsed });
+    const schoolQuota = d.quota ?? DEFAULT_SCHOOL_QUOTA;
+    const { allocated, reserved } = Q.classTotals(quotas, classUsed, d.used || 0);
+    const need = allocated + reserved;
+    // Quản trị được chia vượt hạn mức trường: hạn mức trường tự tăng (và hạn mức Sở nếu cần).
+    const raise = c.role === "admin" && need > schoolQuota;
+    const err = Q.classQuotaCheck({ schoolQuota: raise ? need : schoolQuota, schoolUsed: d.used || 0, quotas, classUsed });
     if (err) fail("failed-precondition", err);
+    let provinceQuotaRaisedTo = null;
+    if (raise) {
+      const pref = db.doc(`provinces/${d.provinceId}`);
+      const p = await tx.get(pref);
+      const provAlloc = await provinceAllocated(d.provinceId, tx);
+      const nextAlloc = provAlloc - schoolQuota + need;
+      const provQuota = p.exists ? p.data().quota || 0 : 0;
+      const upd = { allocated: nextAlloc };
+      if (provQuota && nextAlloc > provQuota) { upd.quota = nextAlloc; provinceQuotaRaisedTo = nextAlloc; }
+      tx.set(pref, upd, { merge: true });
+      tx.update(ref, { quota: need });
+    }
     tx.update(ref, { classQuota: quotas, classQuotaAt: FieldValue.serverTimestamp(), classQuotaBy: c.uid });
-    return { ok: true, classUsed };
+    return { ok: true, classUsed, schoolQuotaRaisedTo: raise ? need : null, provinceQuotaRaisedTo };
   });
 });
 

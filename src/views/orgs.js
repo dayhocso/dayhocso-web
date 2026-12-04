@@ -43,7 +43,7 @@ export async function render(el, ctx) {
   function drawProvinces() {
     if (!isAdmin) return "";
     return `<div class="card" style="margin-bottom:18px"><h3>Quản trị hệ thống cấp cho Sở (tỉnh/thành)</h3>
-      <p class="small muted">Để trống = Sở chưa được cấp: Sở không tự chia được cho trường (Quản trị vẫn cấp trực tiếp cho trường được).</p>
+      <p class="small muted">Để trống = Sở chưa được cấp: Sở không tự chia được cho trường. Quản trị cấp được trực tiếp cho trường, cho lớp ở mọi cấp; khi cấp vượt, hạn mức cấp trên tự tăng cho khớp.</p>
       <div class="table-wrap" style="max-height:340px;overflow:auto"><table><thead><tr><th>Tỉnh/thành phố</th><th>Hạn mức của Sở</th><th>Đã chia cho trường</th><th>Còn lại</th><th></th></tr></thead><tbody>
       ${PROVINCES.map(x => {
         const d = provDocs[x.id] || {};
@@ -194,8 +194,8 @@ export async function render(el, ctx) {
     const clean = Object.fromEntries(Object.entries(quotas).filter(([, v]) => v !== "" && v !== null && v !== undefined));
     const btn = $("#saveCls"); btn.disabled = true; $("#cErr").textContent = "";
     try {
-      await call("setClassQuotas", { schoolId: s.id, quotas: clean });
-      toast("Đã lưu hạn mức các lớp.");
+      const r = await call("setClassQuotas", { schoolId: s.id, quotas: clean });
+      toast("Đã lưu hạn mức các lớp." + (r.schoolQuotaRaisedTo ? ` Hạn mức trường tăng lên ${fmt(r.schoolQuotaRaisedTo)}.` : "") + (r.provinceQuotaRaisedTo ? ` Hạn mức Sở tăng lên ${fmt(r.provinceQuotaRaisedTo)}.` : ""), 6000);
       await loadSchools();
       drawAll();
       await openClasses(s.id);
@@ -242,8 +242,8 @@ export async function render(el, ctx) {
       e.preventDefault();
       const err = $("#sErr"); err.textContent = "";
       try {
-        await call("upsertSchool", { id: f.id.value || undefined, provinceId: isAdmin ? f.provinceId.value : p.provinceId, name: f.name.value, code: f.code.value, quota: f.quota.value });
-        toast("Đã lưu trường.");
+        const r = await call("upsertSchool", { id: f.id.value || undefined, provinceId: isAdmin ? f.provinceId.value : p.provinceId, name: f.name.value, code: f.code.value, quota: f.quota.value });
+        toast("Đã lưu trường." + (r.provinceQuotaRaisedTo ? ` Hạn mức Sở ${provinceName(isAdmin ? f.provinceId.value : p.provinceId)} tăng lên ${fmt(r.provinceQuotaRaisedTo)}.` : ""), 6000);
         await Promise.all([loadProvinces(), loadSchools()]);
         drawAll();
       } catch (ex) { err.textContent = ex.message; }
