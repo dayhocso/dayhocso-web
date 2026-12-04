@@ -1,6 +1,7 @@
 /* Chức năng máy chủ dayhocso.vn
  * - Tài khoản 4 cấp: Quản trị hệ thống → Quản lý cấp Sở → Hiệu trưởng → Giáo viên → Học sinh
- * - Hạn mức tài khoản theo trường (mặc định 200), Sở chia hạn mức trong tổng hạn mức tỉnh
+ * - Hạn mức tài khoản theo cấp: Quản trị cấp cho Sở (tỉnh) → Sở chia cho trường → Hiệu trưởng chia cho lớp;
+ *   tổng cấp cho cấp dưới không vượt hạn mức mình có (xem quota.js)
  * - Kì thi: vào thi bằng mã phòng, đề và đáp án giữ kín trên máy chủ, ghi vi phạm, coi thi */
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { setGlobalOptions } = require("firebase-functions/v2");
@@ -8,6 +9,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 const { gradeExam } = require("./grading.js");
+const Q = require("./quota.js");
 
 initializeApp();
 setGlobalOptions({ region: "asia-southeast1", maxInstances: 20 });
@@ -51,6 +53,14 @@ function canManage(c, t, action) {
   if (c.role === "principal") return t.schoolId === c.schoolId && ["teacher", "student"].includes(t.role);
   if (c.role === "teacher") return action === "reset" && t.role === "student" && t.schoolId === c.schoolId && t.className === c.className;
   return false;
+}
+
+// Số tài khoản giáo viên, học sinh theo lớp của một trường (đếm trực tiếp, không lệch khi đổi lớp).
+async function classUsage(schoolId) {
+  const snap = await db.collection("users").where("schoolId", "==", schoolId).select("className", "role").get();
+  const used = {};
+  snap.forEach(d => { const u = d.data(); if (Q.CLASS_ROLES.includes(u.role) && u.className) used[u.className] = (used[u.className] || 0) + 1; });
+  return used;
 }
 
 function validateNew(u) {
@@ -97,16 +107,22 @@ exports.createUsers = onCall(async req => {
   rows.filter(r => !r.error && r.schoolId).forEach(r => { (bySchool[r.schoolId] = bySchool[r.schoolId] || []).push(r); });
   for (const [schoolId, group] of Object.entries(bySchool)) {
     try {
+      const classUsed = await classUsage(schoolId);
+      let classErr = [];
       await db.runTransaction(async tx => {
         const ref = db.doc(`schools/${schoolId}`);
         const s = await tx.get(ref);
         if (!s.exists) throw new Error("Không tìm thấy trường.");
         const d = s.data();
         if (group.some(r => r.provinceId !== d.provinceId)) throw new Error("Trường không thuộc Tỉnh/thành phố đã chọn.");
+        // Hạn mức lớp do Hiệu trưởng chia: giáo viên, học sinh chỉ vào lớp còn suất.
+        classErr = Q.classAdmit({ quotas: d.classQuota || {}, classUsed, rows: group });
+        const ok = group.filter((r, i) => !classErr[i]);
         const quota = d.quota ?? DEFAULT_SCHOOL_QUOTA, used = d.used || 0;
-        if (used + group.length > quota) throw new Error(`Vượt hạn mức của trường: đã dùng ${used}/${quota}, cần thêm ${group.length}.`);
-        tx.update(ref, { used: used + group.length });
+        if (used + ok.length > quota) throw new Error(`Vượt hạn mức của trường: đã dùng ${used}/${quota}, cần thêm ${ok.length}.`);
+        if (ok.length) tx.update(ref, { used: used + ok.length });
       });
+      group.forEach((r, i) => { if (classErr[i]) r.error = classErr[i]; });
     } catch (e) {
       group.forEach(r => { r.error = e.message; });
     }
@@ -197,26 +213,48 @@ exports.upsertSchool = onCall(async req => {
   if (!provinceId || !name) fail("invalid-argument", "Thiếu Tỉnh/thành phố hoặc tên trường.");
   const quota = d.quota === undefined || d.quota === "" ? DEFAULT_SCHOOL_QUOTA : Math.max(0, Math.floor(Number(d.quota)));
 
+  const classUsed = d.id ? await classUsage(d.id) : {};
   return db.runTransaction(async tx => {
     const ref = d.id ? db.doc(`schools/${d.id}`) : db.collection("schools").doc();
     const old = d.id ? await tx.get(ref) : null;
     if (d.id && !old.exists) fail("not-found", "Không tìm thấy trường.");
     if (old && c.role === "province" && old.data().provinceId !== c.provinceId) fail("permission-denied", "Trường không thuộc tỉnh của bạn.");
+    if (old && old.data().provinceId !== provinceId) fail("failed-precondition", "Không đổi được tỉnh/thành của trường đã có.");
     const used = old ? (old.data().used || 0) : 0;
-    if (quota < used) fail("failed-precondition", `Hạn mức không được nhỏ hơn số tài khoản đang dùng (${used}).`);
+    const e1 = Q.schoolQuotaCheck({ newQuota: quota, used, quotas: old ? old.data().classQuota || {} : {}, classUsed });
+    if (e1) fail("failed-precondition", e1);
     const oldQuota = old ? (old.data().quota ?? DEFAULT_SCHOOL_QUOTA) : 0;
     const pref = db.doc(`provinces/${provinceId}`);
     const p = await tx.get(pref);
-    // Tỉnh có đặt hạn mức thì tổng hạn mức các trường không vượt hạn mức tỉnh.
-    if (p.exists && p.data().quota) {
-      const allocated = (p.data().allocated || 0) - oldQuota + quota;
-      if (allocated > p.data().quota) fail("failed-precondition", `Vượt hạn mức tỉnh: đã chia ${p.data().allocated || 0}/${p.data().quota}.`);
-      tx.update(pref, { allocated });
-    } else if (p.exists) {
-      tx.update(pref, { allocated: (p.data().allocated || 0) - oldQuota + quota });
-    }
+    const allocated = p.exists ? (p.data().allocated || 0) : 0;
+    // Tổng hạn mức các trường không vượt hạn mức Quản trị cấp cho Sở.
+    const e2 = Q.provinceCheck({ role: c.role, provQuota: p.exists ? p.data().quota || 0 : 0, allocated, oldQuota, newQuota: quota });
+    if (e2) fail("failed-precondition", e2);
+    tx.set(pref, { allocated: allocated - oldQuota + quota }, { merge: true });
     tx.set(ref, { name, provinceId, quota, used, code: String(d.code || "").trim().toLowerCase(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return { id: ref.id };
+  });
+});
+
+// Hiệu trưởng (hoặc Sở, Quản trị) chia hạn mức của trường cho các lớp.
+// data: { schoolId, quotas: { "12A1": 45, ... } } – thay toàn bộ bảng; lớp không có trong bảng thì không còn hạn mức riêng.
+exports.setClassQuotas = onCall(async req => {
+  const c = await caller(req);
+  const schoolId = String(req.data?.schoolId || "");
+  if (!schoolId) fail("invalid-argument", "Thiếu trường.");
+  const quotas = Q.normalizeQuotas(req.data?.quotas);
+  const classUsed = await classUsage(schoolId);
+  return db.runTransaction(async tx => {
+    const ref = db.doc(`schools/${schoolId}`);
+    const s = await tx.get(ref);
+    if (!s.exists) fail("not-found", "Không tìm thấy trường.");
+    const d = s.data();
+    const allowed = c.role === "admin" || (c.role === "province" && d.provinceId === c.provinceId) || (c.role === "principal" && c.schoolId === schoolId);
+    if (!allowed) fail("permission-denied", "Chỉ Hiệu trưởng của trường (hoặc Sở, Quản trị) chia hạn mức cho lớp.");
+    const err = Q.classQuotaCheck({ schoolQuota: d.quota ?? DEFAULT_SCHOOL_QUOTA, schoolUsed: d.used || 0, quotas, classUsed });
+    if (err) fail("failed-precondition", err);
+    tx.update(ref, { classQuota: quotas, classQuotaAt: FieldValue.serverTimestamp(), classQuotaBy: c.uid });
+    return { ok: true, classUsed };
   });
 });
 

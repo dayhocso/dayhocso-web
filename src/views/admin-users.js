@@ -116,6 +116,13 @@ export async function render(el, ctx) {
 
   function draw() {
     const c = fClass.value;
+    const sc = curSchool();
+    if (sc) {
+      const cq = sc.classQuota || {};
+      const inClass = users.filter(u => ["teacher", "student"].includes(u.role) && u.className === c).length;
+      el.querySelector("#quota").innerHTML = `Hạn mức trường: <b>${sc.used || 0}/${sc.quota ?? 200}</b>`
+        + (c && cq[c] !== undefined ? ` · Lớp ${esc(c)}: <b>${inClass}/${cq[c]}</b>` : c && Object.keys(cq).length ? ` · Lớp ${esc(c)}: <span style="color:var(--bad)">chưa phân hạn mức</span>` : "");
+    }
     const list = users.filter(u => !c || u.className === c)
       .sort((a, b) => (a.role === b.role ? 0 : a.role === "student" ? 1 : -1) || (a.className || "").localeCompare(b.className || "") || a.name.localeCompare(b.name, "vi"));
     el.querySelector("#cnt").textContent = `${list.length} tài khoản`;

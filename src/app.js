@@ -10,7 +10,7 @@ extraQuestions.load = mon => ctx.profile ? approvedQuestions(mon) : Promise.reso
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261204-8";
+export const VERSION = "20261204-9";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null };
 
@@ -32,7 +32,7 @@ const routes = [
   { re: /^\/ki-thi$/, mod: "./views/exams-manage.js", nav: "ki-thi", roles: ["principal", "teacher"] },
   { re: /^\/coi-thi\/([\w-]+)$/, mod: "./views/exam-monitor.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
   { re: /^\/quan-tri\/tai-khoan$/, mod: "./views/admin-users.js", nav: "tai-khoan", roles: ["admin", "province", "principal", "teacher"] },
-  { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province"] },
+  { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province", "principal"] },
   { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./views/quality.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./views/question-add.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
@@ -70,7 +70,7 @@ function shell(nav) {
         ${school ? link("/ki-thi", "ki-thi", "Quản lý kì thi", "test") : ""}
         ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}</div>
         ${r !== "student" ? `<div class="nav-sec admin"><div class="nav-group">QUẢN LÝ</div>
-          ${r === "admin" || r === "province" ? link("/don-vi", "don-vi", "Đơn vị & hạn mức", "adm") : ""}
+          ${["admin", "province", "principal"].includes(r) ? link("/don-vi", "don-vi", r === "principal" ? "Hạn mức các lớp" : "Đơn vị & hạn mức", "adm") : ""}
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
           ${link("/ngan-hang", "ngan-hang", "Ngân hàng câu hỏi", "adm")}

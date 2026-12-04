@@ -374,3 +374,8 @@ textarea, select, input { font: inherit; }
 .qb-cau textarea { margin-top: 6px; }
 .qb-tips { padding-left: 18px; margin-top: 12px; }
 .qb-tips li { margin-bottom: 4px; }
+/* Chuỗi phân cấp hạn mức */
+.quota-chain { margin-top: 6px; }
+.quota-chain span { padding: 2px 8px; border-radius: 999px; background: #EEF2F3; }
+.quota-chain span.on { background: var(--primary); color: #fff; }
+.quota-chain span.muted { background: none; padding: 0; }
