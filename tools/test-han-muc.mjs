@@ -5,16 +5,16 @@ const Q = createRequire(import.meta.url)("../functions/quota.js");
 let n = 0; const t = (name, fn) => { fn(); n++; console.log("✓", name); };
 
 t("Sở chia cho trường không vượt hạn mức Quản trị cấp (ví dụ Hà Nội 1000)", () => {
-  assert.equal(Q.provinceCheck({ role: "province", provQuota: 1000, allocated: 900, oldQuota: 0, newQuota: 100 }), "");
-  assert.match(Q.provinceCheck({ role: "province", provQuota: 1000, allocated: 900, oldQuota: 0, newQuota: 101 }), /chỉ còn 100/);
+  assert.equal(Q.provinceCheck({ provQuota: 1000, allocated: 900, oldQuota: 0, newQuota: 100 }), "");
+  assert.match(Q.provinceCheck({ provQuota: 1000, allocated: 900, oldQuota: 0, newQuota: 101 }), /chỉ còn 100/);
   // Sửa hạn mức trường đang có 100 lên 200: tính lại sau khi trả 100 cũ.
-  assert.equal(Q.provinceCheck({ role: "province", provQuota: 1000, allocated: 900, oldQuota: 100, newQuota: 200 }), "");
-  assert.match(Q.provinceCheck({ role: "province", provQuota: 1000, allocated: 900, oldQuota: 100, newQuota: 201 }), /Vượt/);
+  assert.equal(Q.provinceCheck({ provQuota: 1000, allocated: 900, oldQuota: 100, newQuota: 200 }), "");
+  assert.match(Q.provinceCheck({ provQuota: 1000, allocated: 900, oldQuota: 100, newQuota: 201 }), /Vượt/);
 });
-t("Sở chưa được cấp hạn mức thì không chia được; Quản trị thì được", () => {
-  assert.match(Q.provinceCheck({ role: "province", provQuota: 0, allocated: 0, oldQuota: 0, newQuota: 10 }), /chưa cấp/);
-  assert.equal(Q.provinceCheck({ role: "admin", provQuota: 0, allocated: 0, oldQuota: 0, newQuota: 10 }), "");
-  assert.match(Q.provinceCheck({ role: "admin", provQuota: 50, allocated: 40, oldQuota: 0, newQuota: 20 }), /Vượt/);
+t("Sở chưa được cấp riêng: mặc định 1000, Quản trị cũng không vượt", () => {
+  assert.equal(Q.provinceCheck({ provQuota: 0, allocated: 500, oldQuota: 0, newQuota: 500 }), "");
+  assert.match(Q.provinceCheck({ provQuota: 0, allocated: 500, oldQuota: 0, newQuota: 501 }), /1000 \(mặc định\).*chỉ còn 500/);
+  assert.equal(Q.provinceQuotaOf(""), 1000); assert.equal(Q.provinceQuotaOf(1500), 1500);
 });
 t("Hiệu trưởng chia cho lớp không vượt hạn mức trường (ví dụ Việt Đức 100)", () => {
   assert.equal(Q.classQuotaCheck({ schoolQuota: 100, schoolUsed: 0, quotas: { "10A1": 45, "10A2": 55 }, classUsed: {} }), "");

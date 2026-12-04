@@ -4,14 +4,16 @@
 // Tài khoản tính vào hạn mức lớp: giáo viên, học sinh (có lớp). Hiệu trưởng chỉ tính vào hạn mức trường.
 const CLASS_ROLES = ["teacher", "student"];
 
-// Sở chia hạn mức cho trường. provQuota = 0 nghĩa là Quản trị chưa đặt hạn mức tỉnh.
-// Quản trị không bị chặn khi tỉnh chưa có hạn mức; Sở thì phải được Quản trị cấp trước.
-function provinceCheck({ role, provQuota, allocated, oldQuota, newQuota }) {
-  if (!provQuota) return role === "admin" ? "" : "Quản trị hệ thống chưa cấp hạn mức tài khoản cho Sở. Liên hệ Quản trị hệ thống.";
-  const next = (allocated || 0) - (oldQuota || 0) + newQuota;
-  if (next > provQuota) {
-    const room = provQuota - ((allocated || 0) - (oldQuota || 0));
-    return `Vượt hạn mức của Sở: hạn mức ${provQuota}, đã chia cho các trường khác ${(allocated || 0) - (oldQuota || 0)}, chỉ còn ${Math.max(0, room)} để cấp cho trường này.`;
+// Hạn mức mặc định của mỗi Sở khi Quản trị chưa cấp riêng.
+const DEFAULT_PROVINCE_QUOTA = 1000;
+const provinceQuotaOf = q => Number(q) > 0 ? Number(q) : DEFAULT_PROVINCE_QUOTA;
+
+// Chia hạn mức Sở cho trường (Quản trị hay Sở đều không vượt). provQuota trống/0 = mặc định 1000.
+function provinceCheck({ provQuota, allocated, oldQuota, newQuota }) {
+  const quota = provinceQuotaOf(provQuota);
+  const others = (allocated || 0) - (oldQuota || 0);
+  if (others + newQuota > quota) {
+    return `Vượt hạn mức của Sở: hạn mức ${quota}${Number(provQuota) > 0 ? "" : " (mặc định)"}, đã chia cho các trường khác ${others}, chỉ còn ${Math.max(0, quota - others)} để cấp cho trường này.`;
   }
   return "";
 }
@@ -73,4 +75,4 @@ function normalizeQuotas(raw) {
   return out;
 }
 
-module.exports = { CLASS_ROLES, provinceCheck, classTotals, schoolQuotaCheck, classQuotaCheck, classAdmit, normalizeQuotas };
+module.exports = { CLASS_ROLES, DEFAULT_PROVINCE_QUOTA, provinceQuotaOf, provinceCheck, classTotals, schoolQuotaCheck, classQuotaCheck, classAdmit, normalizeQuotas };

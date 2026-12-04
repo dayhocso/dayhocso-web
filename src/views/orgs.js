@@ -6,6 +6,9 @@ import { esc, toast } from "../util.js";
 // Mỗi cấp chỉ chia cho cấp dưới trong phạm vi hạn mức mình có (máy chủ kiểm tra, xem functions/quota.js).
 const CLASS_ROLES = ["teacher", "student"];
 const fmt = n => Number(n || 0).toLocaleString("vi-VN");
+// Hạn mức mặc định của mỗi Sở khi Quản trị chưa cấp riêng (máy chủ dùng cùng số, xem functions/quota.js).
+const DEFAULT_PROV = 1000;
+const provQ = d => (d && Number(d.quota) > 0 ? Number(d.quota) : DEFAULT_PROV);
 
 export async function render(el, ctx) {
   const p = ctx.profile;
@@ -43,12 +46,12 @@ export async function render(el, ctx) {
   function drawProvinces() {
     if (!isAdmin) return "";
     return `<div class="card" style="margin-bottom:18px"><h3>Quản trị hệ thống cấp cho Sở (tỉnh/thành)</h3>
-      <p class="small muted">Để trống = Sở chưa được cấp: Sở không tự chia được cho trường (Quản trị vẫn cấp trực tiếp cho trường được).</p>
+      <p class="small muted">Mỗi Sở mặc định ${fmt(DEFAULT_PROV)} tài khoản; để trống = mặc định. Quản trị hay Sở đều chỉ chia cho trường trong hạn mức của Sở.</p>
       <div class="table-wrap" style="max-height:340px;overflow:auto"><table><thead><tr><th>Tỉnh/thành phố</th><th>Hạn mức của Sở</th><th>Đã chia cho trường</th><th>Còn lại</th><th></th></tr></thead><tbody>
       ${PROVINCES.map(x => {
         const d = provDocs[x.id] || {};
-        return `<tr><td>${esc(x.name)}</td><td><input type="number" min="0" style="width:120px" data-p="${x.id}" value="${d.quota || ""}" placeholder="Chưa cấp"></td>
-          <td>${fmt(allocOf(x.id))}</td><td>${d.quota ? fmt(d.quota - allocOf(x.id)) : "–"}</td><td><button class="btn small ghost" data-save="${x.id}">Lưu</button></td></tr>`;
+        return `<tr><td>${esc(x.name)}</td><td><input type="number" min="0" style="width:120px" data-p="${x.id}" value="${d.quota || ""}" placeholder="${fmt(DEFAULT_PROV)} (mặc định)"></td>
+          <td>${fmt(allocOf(x.id))}</td><td>${fmt(provQ(d) - allocOf(x.id))}</td><td><button class="btn small ghost" data-save="${x.id}">Lưu</button></td></tr>`;
       }).join("")}</tbody></table></div></div>`;
   }
 
@@ -56,8 +59,7 @@ export async function render(el, ctx) {
   function drawProvCard() {
     if (!isProv) return "";
     const d = provDocs[p.provinceId] || {};
-    if (!d.quota) return `<div class="card qb-note bad" style="margin-bottom:18px">Quản trị hệ thống chưa cấp hạn mức tài khoản cho Sở (các trường hiện có tổng ${fmt(allocOf(p.provinceId))}). Sở chưa chia thêm được cho các trường; liên hệ Quản trị hệ thống.</div>`;
-    return quotaCard("Hạn mức của Sở", d.quota, allocOf(p.provinceId), "đã chia cho các trường", "còn chia được");
+    return quotaCard(`Hạn mức của Sở${d.quota ? "" : " (mặc định)"}`, provQ(d), allocOf(p.provinceId), "đã chia cho các trường", "còn chia được");
   }
   function quotaCard(title, quota, given, givenLabel, leftLabel, extra = "") {
     const pct = quota ? Math.min(100, given / quota * 100) : 0;
@@ -78,7 +80,7 @@ export async function render(el, ctx) {
     return `<div class="grid two">
       <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Trường</h3>
         ${isAdmin ? `<select id="pf" style="width:auto"><option value="">Tất cả tỉnh/thành</option>${PROVINCES.map(x => `<option value="${x.id}" ${x.id === f ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}</div>
-        ${pd ? `<p class="small">Sở ${esc(provinceName(f))}: hạn mức <b>${pd.quota ? fmt(pd.quota) : "chưa cấp"}</b>, đã chia <b>${fmt(allocOf(f))}</b>${pd.quota ? `, còn <b>${fmt(pd.quota - allocOf(f))}</b>` : ""}.</p>` : ""}
+        ${pd ? `<p class="small">Sở ${esc(provinceName(f))}: hạn mức <b>${fmt(provQ(pd))}</b>${pd.quota ? "" : " (mặc định)"}, đã chia <b>${fmt(allocOf(f))}</b>, còn <b>${fmt(provQ(pd) - allocOf(f))}</b>.</p>` : ""}
         <div class="table-wrap"><table><thead><tr><th>Trường</th>${isAdmin ? "<th>Tỉnh/thành</th>" : ""}<th>Hạn mức trường</th><th>Đã chia cho lớp</th><th>Đã cấp tài khoản</th><th></th></tr></thead><tbody>
         ${list.map(s => `<tr><td><b>${esc(s.name)}</b>${s.code ? `<div class="small muted">${esc(s.code)}</div>` : ""}</td>
           ${isAdmin ? `<td class="small">${esc(provinceName(s.provinceId))}</td>` : ""}
@@ -106,7 +108,7 @@ export async function render(el, ctx) {
     const f = $("#sf"); if (!f) return;
     const pid = isAdmin ? f.provinceId.value : p.provinceId, d = provDocs[pid] || {};
     const cur = f.id.value ? (schools.find(s => s.id === f.id.value)?.quota ?? 200) : 0;
-    $("#sHint").textContent = d.quota ? `Sở ${provinceName(pid)} còn chia được ${fmt(d.quota - allocOf(pid) + cur)} tài khoản cho trường này.` : isAdmin ? `Sở ${provinceName(pid)} chưa được cấp hạn mức.` : "";
+    $("#sHint").textContent = `Sở ${provinceName(pid)} còn chia được ${fmt(provQ(d) - allocOf(pid) + cur)} tài khoản cho trường này.`;
   }
 
   // ---------- Lớp của một trường ----------
@@ -208,7 +210,7 @@ export async function render(el, ctx) {
     $("#mid").innerHTML = drawSchools();
     el.querySelectorAll("[data-save]").forEach(b => b.onclick = async () => {
       const id = b.dataset.save, v = el.querySelector(`[data-p="${id}"]`).value;
-      try { await call("upsertProvince", { id, name: provinceName(id), quota: Number(v) || 0 }); toast("Đã lưu hạn mức của Sở."); await loadProvinces(); drawAll(); }
+      try { await call("upsertProvince", { id, name: provinceName(id), quota: Number(v) || 0 }); toast(Number(v) > 0 ? "Đã lưu hạn mức của Sở." : `Sở dùng hạn mức mặc định ${fmt(DEFAULT_PROV)}.`); await loadProvinces(); drawAll(); }
       catch (e) { toast(e.message, 6000); }
     });
     const pf = $("#pf"); if (pf) pf.onchange = () => { $("#mid").innerHTML = drawSchools(); wireSchools(); };

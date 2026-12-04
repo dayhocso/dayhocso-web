@@ -1,6 +1,6 @@
 /* Chức năng máy chủ dayhocso.vn
  * - Tài khoản 4 cấp: Quản trị hệ thống → Quản lý cấp Sở → Hiệu trưởng → Giáo viên → Học sinh
- * - Hạn mức tài khoản theo cấp: Quản trị cấp cho Sở (tỉnh) → Sở chia cho trường → Hiệu trưởng chia cho lớp;
+ * - Hạn mức tài khoản theo cấp: Quản trị cấp cho Sở (tỉnh, mặc định 1000) → Sở chia cho trường → Hiệu trưởng chia cho lớp;
  *   tổng cấp cho cấp dưới không vượt hạn mức mình có (xem quota.js)
  * - Kì thi: vào thi bằng mã phòng, đề và đáp án giữ kín trên máy chủ, ghi vi phạm, coi thi */
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -207,7 +207,8 @@ exports.upsertProvince = onCall(async req => {
   const ref = db.doc(`provinces/${id}`);
   // Đã chia = tổng hạn mức các trường của tỉnh (đếm trực tiếp, kể cả trường tạo trước khi tỉnh có hạn mức).
   const allocated = await provinceAllocated(id);
-  if (quota && quota < allocated) fail("failed-precondition", `Hạn mức tỉnh không được nhỏ hơn tổng đã chia cho các trường (${allocated}).`);
+  // Để trống (0) = về mặc định 1000.
+  if (Q.provinceQuotaOf(quota) < allocated) fail("failed-precondition", `Hạn mức của Sở không được nhỏ hơn tổng đã chia cho các trường (${allocated}).`);
   await ref.set({ name, quota, allocated }, { merge: true });
   return { ok: true };
 });
@@ -236,7 +237,7 @@ exports.upsertSchool = onCall(async req => {
     const p = await tx.get(pref);
     const allocated = await provinceAllocated(provinceId, tx);
     // Tổng hạn mức các trường không vượt hạn mức Quản trị cấp cho Sở.
-    const e2 = Q.provinceCheck({ role: c.role, provQuota: p.exists ? p.data().quota || 0 : 0, allocated, oldQuota, newQuota: quota });
+    const e2 = Q.provinceCheck({ provQuota: p.exists ? p.data().quota || 0 : 0, allocated, oldQuota, newQuota: quota });
     if (e2) fail("failed-precondition", e2);
     tx.set(pref, { allocated: allocated - oldQuota + quota }, { merge: true });
     tx.set(ref, { name, provinceId, quota, used, code: String(d.code || "").trim().toLowerCase(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
