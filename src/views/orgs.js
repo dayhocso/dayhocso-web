@@ -85,7 +85,8 @@ export async function render(el, ctx) {
           <td>${fmt(s.quota ?? 200)}</td>
           <td class="small">${Object.keys(s.classQuota || {}).length ? `${fmt(classAlloc(s))} <span class="muted">(${Object.keys(s.classQuota).length} lớp)</span>` : '<span class="muted">Chưa chia</span>'}</td>
           <td><div class="progress" style="width:100px"><i style="width:${s.quota ? Math.min(100, (s.used || 0) / s.quota * 100) : 0}%"></i></div><span class="small">${fmt(s.used)} / ${fmt(s.quota ?? 200)}</span></td>
-          <td><div class="row" style="gap:6px"><button class="btn small ghost" data-edit="${s.id}">Sửa</button><button class="btn small ghost" data-cls="${s.id}">Các lớp</button></div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Chưa có trường.</td></tr>`}
+          <td><div class="row" style="gap:6px"><button class="btn small ghost" data-edit="${s.id}">Sửa</button><button class="btn small ghost" data-cls="${s.id}">Các lớp</button>
+            ${isAdmin || !(s.used || 0) ? `<button class="btn small ghost" data-del="${s.id}" style="color:var(--bad)">Xóa</button>` : ""}</div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Chưa có trường.</td></tr>`}
         </tbody></table></div></div>
       <form class="card" id="sf"><h3 id="sfTitle">Thêm trường</h3>
         <input type="hidden" name="id">
@@ -221,6 +222,19 @@ export async function render(el, ctx) {
       $("#sfTitle").textContent = "Sửa trường"; hint();
     });
     el.querySelectorAll("[data-cls]").forEach(b => b.onclick = () => openClasses(b.dataset.cls));
+    // Xóa trường: bấm hai lần để xác nhận; trường còn tài khoản thì chỉ Quản trị xóa được (xóa luôn các tài khoản).
+    el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      const s = schools.find(x => x.id === b.dataset.del), n = s.used || 0;
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = n ? `Bấm lần nữa: xóa trường và ${n} tài khoản` : "Bấm lần nữa để xóa"; return; }
+      b.disabled = true;
+      try {
+        const r = await call("deleteSchool", { id: s.id, withUsers: n > 0 });
+        toast(`Đã xóa ${s.name}${r.deletedUsers ? ` và ${r.deletedUsers} tài khoản` : ""}. Hạn mức trả lại cho Sở.`, 5000);
+        if (clsState && clsState.s.id === s.id) { clsState = null; $("#cls").innerHTML = ""; }
+        await Promise.all([loadProvinces(), loadSchools()]);
+        drawAll();
+      } catch (e) { toast(e.message, 6000); b.disabled = false; }
+    });
     const pf = $("#pf"); if (pf) { const sel = $("#pf"); sel.onchange = () => { $("#mid").innerHTML = drawSchools(); wireSchools(); }; }
     f.provinceId.onchange = hint;
     $("#sReset").onclick = () => { f.reset(); f.id.value = ""; $("#sfTitle").textContent = "Thêm trường"; if (!isAdmin) f.provinceId.value = p.provinceId; hint(); };

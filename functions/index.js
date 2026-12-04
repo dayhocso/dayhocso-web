@@ -244,6 +244,33 @@ exports.upsertSchool = onCall(async req => {
   });
 });
 
+// Xóa trường. Quản trị xóa được mọi trường, kể cả trường còn tài khoản (withUsers: xóa luôn các tài khoản đó);
+// Sở chỉ xóa được trường của tỉnh mình khi trường chưa có tài khoản. Hạn mức trường được trả lại cho Sở.
+exports.deleteSchool = onCall(async req => {
+  const c = await caller(req);
+  const id = String(req.data?.id || "");
+  const ref = db.doc(`schools/${id}`);
+  const s = id ? await ref.get() : null;
+  if (!s || !s.exists) fail("not-found", "Không tìm thấy trường.");
+  const d = s.data();
+  if (!(c.role === "admin" || (c.role === "province" && d.provinceId === c.provinceId))) fail("permission-denied", "Chỉ Quản trị hệ thống hoặc Sở quản lý trường được xóa trường.");
+  const us = await db.collection("users").where("schoolId", "==", id).get();
+  if (us.size && !(c.role === "admin" && req.data?.withUsers)) {
+    fail("failed-precondition", c.role === "admin"
+      ? `Trường còn ${us.size} tài khoản. Chọn xóa cả các tài khoản này nếu muốn xóa trường.`
+      : `Trường còn ${us.size} tài khoản; chỉ Quản trị hệ thống xóa được trường còn tài khoản.`);
+  }
+  if (us.docs.some(x => x.id === c.uid)) fail("failed-precondition", "Không xóa được trường chứa tài khoản đang đăng nhập.");
+  let deleted = 0;
+  for (const u of us.docs) {
+    await authAdmin.deleteUser(u.id).catch(() => null);
+    await u.ref.delete();
+    deleted++;
+  }
+  await ref.delete();
+  return { ok: true, deletedUsers: deleted };
+});
+
 // Hiệu trưởng (hoặc Sở, Quản trị) chia hạn mức của trường cho các lớp.
 // data: { schoolId, quotas: { "12A1": 45, ... } } – thay toàn bộ bảng; lớp không có trong bảng thì không còn hạn mức riêng.
 exports.setClassQuotas = onCall(async req => {
