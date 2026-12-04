@@ -6,7 +6,7 @@ import { buildSubjects, parseQuestionRows, parseVanRows, validate, toBankItem, C
 const data = new URL("../data/", import.meta.url);
 const cat = JSON.parse(readFileSync(new URL("catalog.json", data)));
 const spec = JSON.parse(readFileSync(new URL("question-spec.json", data)));
-const subs = buildSubjects(cat.groups.find(g => g.id === "on-tap").subjects, spec);
+const subs = buildSubjects(cat.groups, spec);
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("✓", name); };
 const row = a => Object.fromEntries(COLS.map((c, i) => [c, a[i] ?? ""]));
@@ -54,6 +54,19 @@ t("Ngữ văn: gộp 7 dòng thành một đề, kiểm tra tổng điểm", () 
   assert.ok(b.errors.some(e => e.includes("Tổng điểm")));
   const it = toBankItem({ ...a.q, id: "VAN12-BS-AAAAA" });
   assert.equal(it.cau[6].id, "c7"); assert.equal(it.bo_sung, true);
+});
+t("Lớp theo nhóm ÔN LUYỆN: chủ đề riêng từng lớp", () => {
+  const li = subs.find(x => x.id === "li");
+  assert.deepEqual(Object.keys(li.groups), ["on-tap", "lop-10", "lop-11", "lop-12"]);
+  let [r] = parseQuestionRows([row([1, "Vật lí", "Lớp 10", "Động học", "Nhận biết", "Nhiều lựa chọn", "Đề", "1", "2", "3", "4", "A", "", "G"])], subs);
+  assert.deepEqual(r.errors, []); assert.equal(r.q.nhom, "lop-10"); assert.equal(r.q.lop, 10); assert.equal(r.q.chu_de, "l10-dong-hoc");
+  [r] = parseQuestionRows([row([1, "Vật lí", "Lớp 12", "Động học", "Nhận biết", "Nhiều lựa chọn", "Đề", "1", "2", "3", "4", "A", "", "G"])], subs);
+  assert.ok(r.errors.some(e => e.includes("Lớp 12")));
+  [r] = parseQuestionRows([row([1, "Toán", "", "Ứng dụng đạo hàm", "Nhận biết", "Nhiều lựa chọn", "Đề", "1", "2", "3", "4", "A", "", "G"])], subs);
+  assert.deepEqual(r.errors, []); assert.equal(r.q.nhom, "on-tap");
+  [r] = parseQuestionRows([row([1, "Toán", "Lớp 9", "", "Nhận biết", "Nhiều lựa chọn", "Đề", "1", "2", "3", "4", "A", "", "G"])], subs);
+  assert.ok(r.errors.some(e => e.includes("Lớp \"Lớp 9\"")));
+  assert.equal(toBankItem({ ...r.q, nhom: "lop-11", id: "X" }).lop, 11);
 });
 t("câu bổ sung hợp lệ theo kiểm tra ngân hàng", () => {
   const s = subs.find(x => x.id === "sinh");

@@ -12,16 +12,45 @@ export const fold = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, ""
   .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 export const normStem = s => String(s || "").toLowerCase().replace(/\s+/g, " ").replace(/[$\\{}]/g, "").trim();
 
-// Môn bổ sung được: mọi môn của nhóm Ôn tập, kèm dạng câu và chủ đề.
-// Chủ đề lấy theo thứ tự: danh mục (catalog) → question-spec.json → chủ đề thêm trên web (Firestore topics/).
-export function buildSubjects(catalogSubjects, spec, dbTopics = []) {
-  return catalogSubjects.filter(s => spec.subjects[s.id]).map(s => {
+// Lớp: các nhóm của mục ÔN LUYỆN. Ôn tập là ôn thi tốt nghiệp nên tính là lớp 12.
+export const GROUPS = [
+  { id: "on-tap", name: "Ôn tập (ôn thi tốt nghiệp)", short: "Ôn tập", lop: 12 },
+  { id: "lop-10", name: "Lớp 10", short: "Lớp 10", lop: 10 },
+  { id: "lop-11", name: "Lớp 11", short: "Lớp 11", lop: 11 },
+  { id: "lop-12", name: "Lớp 12", short: "Lớp 12", lop: 12 }
+];
+export const groupOf = id => GROUPS.find(g => g.id === id) || GROUPS[0];
+// Câu trong tệp ngân hàng có sẵn không ghi nhóm: thuộc Ôn tập.
+export const nhomOf = q => q.nhom || "on-tap";
+
+// Môn bổ sung được: mọi môn của nhóm Ôn tập, kèm dạng câu và chủ đề theo từng lớp (nhóm của ÔN LUYỆN).
+// Chủ đề của một nhóm = chuyên đề trong catalog của môn ở nhóm đó + danh sách trong question-spec.json
+// + chuyên đề thêm trên web (Firestore topics/, theo mã môn của nhóm, ví dụ "li-10"). Nhóm trống thì dùng chủ đề của Ôn tập.
+// catalogGroups: catalog.groups (hoặc chỉ danh sách môn của Ôn tập, như các bản trước).
+export function buildSubjects(catalogGroups, spec, dbTopics = []) {
+  const groups = Array.isArray(catalogGroups) && catalogGroups[0] && catalogGroups[0].subjects ? catalogGroups : [{ id: "on-tap", subjects: catalogGroups }];
+  const onTap = (groups.find(g => g.id === "on-tap") || groups[0]).subjects;
+  return onTap.filter(s => spec.subjects[s.id]).map(s => {
     const sp = spec.subjects[s.id];
-    const topics = (s.topics && s.topics.length ? s.topics : sp.topics || []).map(t => ({ id: t.id, name: t.name }));
-    for (const t of dbTopics.filter(x => x.subjectId === s.id)) if (!topics.some(x => x.id === t.id)) topics.push({ id: t.id, name: t.name });
-    return { id: s.id, name: s.name, dang: sp.dang, topics, hasFile: !!s.bank };
+    const byGroup = {};
+    for (const g of GROUPS) {
+      const cg = groups.find(x => x.id === g.id);
+      const num = g.id === "on-tap" ? "" : g.id.slice(4);
+      const gs = cg && cg.subjects.find(x => x.id === (num ? `${s.id}-${num}` : s.id));
+      const list = [];
+      const add = t => { if (t && t.id && !list.some(x => x.id === t.id)) list.push({ id: t.id, name: t.name }); };
+      (gs && gs.topics || []).forEach(add);
+      (g.id === "on-tap" ? (list.length ? [] : sp.topics || []) : (sp.groups || {})[g.id] || []).forEach(add);
+      dbTopics.filter(t => t.subjectId === (gs ? gs.id : s.id)).forEach(add);
+      byGroup[g.id] = list;
+    }
+    for (const g of GROUPS) if (!byGroup[g.id].length) byGroup[g.id] = byGroup["on-tap"].slice();
+    const topics = [];
+    for (const g of GROUPS) for (const t of byGroup[g.id]) if (!topics.some(x => x.id === t.id)) topics.push(t);
+    return { id: s.id, name: s.name, dang: sp.dang, groups: byGroup, topics, hasFile: !!s.bank };
   });
 }
+export const topicsOf = (subject, nhom) => subject ? (subject.groups[nhom || "on-tap"] || subject.topics) : [];
 
 const MUC_ALIAS = { "nhan biet": "nhan_biet", nb: "nhan_biet", biet: "nhan_biet", "thong hieu": "thong_hieu", th: "thong_hieu", hieu: "thong_hieu", "van dung": "van_dung", vd: "van_dung", "van dung cao": "van_dung", vdc: "van_dung" };
 const DANG_ALIAS = {
@@ -35,10 +64,19 @@ export function findSubject(subjects, v) {
   const f = fold(v);
   return subjects.find(s => s.id === String(v).trim().toLowerCase() || fold(s.name) === f || fold(s.id) === f) || null;
 }
-export function findTopic(subject, v) {
+export function findTopic(subject, v, nhom) {
   const f = fold(v);
   if (!f) return null;
-  return subject.topics.find(t => t.id === String(v).trim() || fold(t.name) === f) || subject.topics.find(t => fold(t.name).startsWith(f)) || null;
+  const list = nhom ? topicsOf(subject, nhom) : subject.topics;
+  return list.find(t => t.id === String(v).trim() || fold(t.name) === f) || list.find(t => fold(t.name).startsWith(f)) || null;
+}
+// "Ôn tập", "ôn thi", "Lớp 10", "10", 11 → mã nhóm; ô trống → Ôn tập; không đọc được → "".
+export function parseNhom(v) {
+  const f = fold(v).replace(/^lop ?/, "");
+  if (!f) return "on-tap";
+  if (/^(on tap|on thi|ot|on tap on thi.*|on tap .*)$/.test(f)) return "on-tap";
+  const m = f.match(/^(10|11|12)$/);
+  return m ? "lop-" + m[1] : "";
 }
 // "Đ", "S", "Đúng", "Sai", "T", "F", "1", "0" → true/false; không đọc được → null.
 export function parseTF(v) {
@@ -54,7 +92,8 @@ export function validate(q, subject) {
   const e = [];
   if (!subject) e.push("Môn không có trong danh mục.");
   if (subject && !subject.dang.includes(q.dang)) e.push(`Môn ${subject.name} không dùng dạng "${DANG[q.dang] || q.dang || "?"}".`);
-  if (subject && !subject.topics.some(t => t.id === q.chu_de)) e.push("Chưa chọn chủ đề (hoặc chủ đề không có trong danh mục của môn).");
+  if (!GROUPS.some(g => g.id === nhomOf(q))) e.push("Lớp không hợp lệ (Ôn tập, Lớp 10, Lớp 11, Lớp 12).");
+  if (subject && !topicsOf(subject, nhomOf(q)).some(t => t.id === q.chu_de)) e.push(`Chưa chọn chủ đề (hoặc chủ đề không có trong danh mục ${subject.name} – ${groupOf(nhomOf(q)).short}).`);
   if (q.dang === "essay_set") {
     if (!String(q.tieu_de || "").trim()) e.push("Chưa nhập tên đề.");
     if (!String(q.doan_trich || "").trim()) e.push("Chưa nhập văn bản đọc hiểu.");
@@ -92,7 +131,8 @@ export function validate(q, subject) {
 
 // Câu hỏi dạng ngân hàng (bỏ các trường quản lí).
 export function toBankItem(q) {
-  const out = { id: q.id, mon: q.mon, lop: Number(q.lop) || 12, chu_de: q.chu_de, dang: q.dang };
+  const nhom = nhomOf(q);
+  const out = { id: q.id, mon: q.mon, nhom, lop: groupOf(nhom).lop, chu_de: q.chu_de, dang: q.dang };
   if (q.dang === "essay_set") {
     Object.assign(out, {
       tieu_de: String(q.tieu_de || "").trim(), the_loai: String(q.the_loai || "").trim(),
@@ -142,17 +182,18 @@ export function parseQuestionRows(rows, subjects) {
     if (!get(r, "Dạng")) errors.push("Thiếu cột Dạng.");
     else if (!dang) errors.push(`Dạng "${get(r, "Dạng")}" không hợp lệ (Nhiều lựa chọn, Đúng/Sai, Trả lời ngắn).`);
     if (s && s.id === "van") errors.push("Ngữ văn soạn ở trang “Ngữ văn” của tệp mẫu.");
-    const topic = s ? findTopic(s, get(r, "Chủ đề")) : null;
-    if (s && get(r, "Chủ đề") && !topic) errors.push(`Chủ đề "${get(r, "Chủ đề")}" không có trong danh mục môn ${s.name} (xem trang Danh mục).`);
+    const nhom = parseNhom(get(r, "Lớp"));
+    if (!nhom) errors.push(`Lớp "${get(r, "Lớp")}" không hợp lệ (Ôn tập, Lớp 10, Lớp 11, Lớp 12).`);
+    const topic = s && nhom ? findTopic(s, get(r, "Chủ đề"), nhom) : null;
+    if (s && nhom && get(r, "Chủ đề") && !topic) errors.push(`Chủ đề "${get(r, "Chủ đề")}" không có trong danh mục ${s.name} – ${groupOf(nhom).short} (xem trang Danh mục).`);
     const muc = parseMucDo(get(r, "Mức độ"));
     if (get(r, "Mức độ") && !muc) errors.push(`Mức độ "${get(r, "Mức độ")}" không hợp lệ.`);
     const opts = ["A / ý a", "B / ý b", "C / ý c", "D / ý d"].map(k => String(get(r, k)));
     const ans = String(get(r, "Đáp án"));
     const q = {
-      mon: s ? s.id : String(get(r, "Môn")), lop: Number(get(r, "Lớp")) || 12, chu_de: topic ? topic.id : "",
+      mon: s ? s.id : String(get(r, "Môn")), nhom: nhom || "on-tap", lop: groupOf(nhom).lop, chu_de: topic ? topic.id : "",
       muc_do: muc, dang, de: String(de), loi_giai: String(get(r, "Lời giải")), ghi_chu: String(get(r, "Ghi chú"))
     };
-    if (![10, 11, 12].includes(q.lop)) errors.push("Lớp phải là 10, 11 hoặc 12.");
     if (dang === "mcq") {
       q.lua_chon = opts;
       const k = fold(ans).toUpperCase();
@@ -174,7 +215,7 @@ export function parseQuestionRows(rows, subjects) {
     }
     if (!s) errors.push(get(r, "Môn") ? `Môn "${get(r, "Môn")}" không có trong danh mục.` : "Thiếu cột Môn.");
     // Lỗi đã báo khi đọc ô (dạng, đáp án) thì không báo lặp lần nữa.
-    const skip = [!s && "Môn không", !dang && "Chưa chọn dạng", !dang && "Môn ", ans && "Chưa có đáp án", ans && "Mỗi ý cần", get(r, "Chủ đề") && "Chưa chọn chủ đề", get(r, "Mức độ") && "Chưa chọn mức"].filter(Boolean);
+    const skip = [!s && "Môn không", !dang && "Chưa chọn dạng", !dang && "Môn ", ans && "Chưa có đáp án", ans && "Mỗi ý cần", get(r, "Chủ đề") && "Chưa chọn chủ đề", !nhom && "Lớp không", get(r, "Mức độ") && "Chưa chọn mức"].filter(Boolean);
     errors.push(...validate(q, s).filter(m => !skip.some(x => m.startsWith(x))));
     out.push({ row: i + 2, q, errors: [...new Set(errors)] });
   });
@@ -197,7 +238,10 @@ export function parseVanRows(rows, subjects) {
       const v = get(r, col);
       if (v !== "" && !q[f]) q[f] = String(v);
     }
-    if (get(r, "Lớp") !== "" && !q.lop) q.lop = Number(get(r, "Lớp")) || 12;
+    if (get(r, "Lớp") !== "" && !q.nhom) {
+      q.nhom = parseNhom(get(r, "Lớp"));
+      if (!q.nhom) { g.errors.push(`Lớp "${get(r, "Lớp")}" không hợp lệ (Ôn tập, Lớp 10, Lớp 11, Lớp 12).`); q.nhom = "on-tap"; }
+    }
     if (get(r, "Chủ đề") !== "" && !q.chu_de) {
       const t = van && findTopic(van, get(r, "Chủ đề"));
       if (t) q.chu_de = t.id; else g.errors.push(`Chủ đề "${get(r, "Chủ đề")}" không có trong danh mục Ngữ văn.`);
@@ -211,8 +255,10 @@ export function parseVanRows(rows, subjects) {
   });
   return [...groups.entries()].map(([k, g]) => {
     const q = g.q;
-    q.lop = q.lop || 12;
-    if (!q.chu_de && van) q.chu_de = (van.topics.find(t => t.id === "doc-hieu") || van.topics[0] || {}).id || "";
+    q.nhom = q.nhom || "on-tap";
+    q.lop = groupOf(q.nhom).lop;
+    const vt = topicsOf(van, q.nhom);
+    if (!q.chu_de && van) q.chu_de = (vt.find(t => t.id === "doc-hieu") || vt[0] || {}).id || "";
     q.cau.sort((a, b) => a.so - b.so);
     const errors = [...g.errors, ...validate(q, van)];
     if (q.cau.length === 7 && (q.cau.slice(0, 5).some(c => c.phan !== "doc-hieu") || q.cau.slice(5).some(c => c.phan !== "viet"))) errors.push("Câu 1–5 thuộc phần Đọc hiểu, câu 6–7 thuộc phần Viết.");

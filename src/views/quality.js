@@ -2,6 +2,7 @@ import { db, collection, query, where, getDocs } from "../firebase.js";
 import { getQuestionSubjects, getBlueprints, getQuestions } from "../data.js";
 import { hashParams } from "../app.js";
 import { bankTabs } from "./bank-tabs.js";
+import { GROUPS, nhomOf } from "../question-rules.js";
 import { esc, rich, renderMath, downloadCSV } from "../util.js";
 import { analyzeBank, bankStructure, scoreStats, cronbachAlpha, alphaLabel, difficultyLabel, RATING, MUC_DO, DANG, NGUONG } from "../item-analysis.js";
 
@@ -25,6 +26,7 @@ export async function render(el, ctx) {
     <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Ngân hàng câu hỏi</h1>
       <p class="muted">Cơ cấu ngân hàng và chất lượng từng câu theo lí thuyết khảo thí cổ điển: độ khó, độ phân biệt, phương án nhiễu và độ tin cậy của đề, tính từ bài làm thật của học sinh. Thêm câu mới ở mục <a href="#/bo-sung-cau-hoi">Bổ sung câu hỏi</a>.</p></div>
       <div class="row">
+        <select id="lop" style="width:auto" title="Lớp (theo mục Ôn luyện)"><option value="">Mọi lớp</option>${GROUPS.map(g => `<option value="${g.id}">${g.short}</option>`).join("")}</select>
         <select id="sub" style="width:auto">${subs.map(s => `<option value="${s.id}" ${s.id === mon0 ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
         ${sq ? `<select id="sch" style="width:auto"><option value="">${p.role === "admin" ? "Toàn hệ thống" : "Toàn tỉnh"}</option>${schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>` : ""}
         <select id="kind" style="width:auto">${Object.entries(KIND).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
@@ -53,7 +55,10 @@ export async function render(el, ctx) {
     body.innerHTML = `<div class="card"><p class="muted">Đang tải bài làm và ngân hàng câu hỏi…</p></div>`;
     const sub = $("#sub").value, school = $("#sch") ? $("#sch").value : "", kind = $("#kind").value;
     try {
-      const [bank, all] = await Promise.all([getQuestions(sub), loadAttempts(sub, school)]);
+      const [full, all] = await Promise.all([getQuestions(sub), loadAttempts(sub, school)]);
+      // Lọc theo lớp (nhóm của ÔN LUYỆN); câu trong tệp ngân hàng có sẵn thuộc Ôn tập.
+      const lop = $("#lop").value;
+      const bank = lop ? full.filter(q => nhomOf(q) === lop) : full;
       const attempts = kind === "all" ? all : all.filter(a => a.kind === kind);
       const subject = subs.find(s => s.id === sub);
       state = { sub, subject, bank, attempts, all, bp: bps[sub], analysis: analyzeBank(bank, attempts) };
@@ -286,6 +291,7 @@ export async function render(el, ctx) {
     load();
   };
   $("#kind").onchange = load;
+  $("#lop").onchange = () => { filters.topic = ""; load(); };
   if ($("#sch")) $("#sch").onchange = load;
   load();
 }

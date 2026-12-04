@@ -1,108 +1,1066 @@
 {
-  "_ghi_chu": "Môn bổ sung câu hỏi trên web và tệp mẫu Excel. dang: dạng câu theo cấu trúc đề tốt nghiệp THPT từ 2025. topics: chủ đề dùng khi danh mục (catalog.json) chưa khai báo chủ đề cho môn; môn đã có chủ đề trong catalog thì dùng chủ đề của catalog. Sửa tệp này xong chạy: python3 tools/tao-mau-excel.py",
+  "_ghi_chu": "Môn bổ sung câu hỏi trên web và tệp mẫu Excel. dang: dạng câu theo cấu trúc đề tốt nghiệp THPT từ 2025. Lớp theo các nhóm của ÔN LUYỆN (on-tap, lop-10, lop-11, lop-12). Chủ đề của mỗi nhóm: chuyên đề trong catalog.json của môn ở nhóm đó + chuyên đề thêm trên web (Firestore topics/) + danh sách ở đây (topics: nhóm Ôn tập khi catalog chưa có; groups.lop-xx: từng lớp; nhóm không có danh sách thì dùng chủ đề của Ôn tập). Sửa tệp này xong chạy: python3 tools/tao-mau-excel.py",
   "subjects": {
-    "toan": { "dang": ["mcq", "true_false", "short_answer"] },
-    "van": { "dang": ["essay_set"] },
-    "anh": { "dang": ["mcq"] },
+    "toan": {
+      "dang": [
+        "mcq",
+        "true_false",
+        "short_answer"
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-menh-de-va-tap-hop",
+            "name": "Mệnh đề và tập hợp"
+          },
+          {
+            "id": "l10-bat-phuong-trinh-he-bat-phuong-trinh-bac",
+            "name": "Bất phương trình, hệ bất phương trình bậc nhất hai ẩn"
+          },
+          {
+            "id": "l10-ham-so-do-thi-va-ung-dung",
+            "name": "Hàm số, đồ thị và ứng dụng"
+          },
+          {
+            "id": "l10-he-thuc-luong-trong-tam-giac",
+            "name": "Hệ thức lượng trong tam giác"
+          },
+          {
+            "id": "l10-vecto",
+            "name": "Vectơ"
+          },
+          {
+            "id": "l10-phuong-phap-toa-do-trong-mat-phang",
+            "name": "Phương pháp tọa độ trong mặt phẳng"
+          },
+          {
+            "id": "l10-dai-so-to-hop",
+            "name": "Đại số tổ hợp"
+          },
+          {
+            "id": "l10-thong-ke-va-xac-suat-lop-10",
+            "name": "Thống kê và xác suất (lớp 10)"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "luong-giac",
+            "name": "Hàm số lượng giác và phương trình lượng giác"
+          },
+          {
+            "id": "day-so",
+            "name": "Dãy số, cấp số cộng, cấp số nhân"
+          },
+          {
+            "id": "l11-gioi-han-ham-so-lien-tuc",
+            "name": "Giới hạn, hàm số liên tục"
+          },
+          {
+            "id": "mu-logarit",
+            "name": "Hàm số mũ và hàm số lôgarit"
+          },
+          {
+            "id": "l11-dao-ham",
+            "name": "Đạo hàm"
+          },
+          {
+            "id": "l11-quan-he-song-song-trong-khong-gian",
+            "name": "Quan hệ song song trong không gian"
+          },
+          {
+            "id": "hinh-khong-gian",
+            "name": "Quan hệ vuông góc, góc, khoảng cách, thể tích"
+          },
+          {
+            "id": "l11-thong-ke-va-xac-suat-lop-11",
+            "name": "Thống kê và xác suất (lớp 11)"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "ung-dung-dao-ham",
+            "name": "Ứng dụng đạo hàm để khảo sát hàm số"
+          },
+          {
+            "id": "nguyen-ham-tich-phan",
+            "name": "Nguyên hàm và tích phân"
+          },
+          {
+            "id": "hinh-hoc-oxyz",
+            "name": "Phương pháp tọa độ trong không gian Oxyz"
+          },
+          {
+            "id": "thong-ke",
+            "name": "Thống kê: số đặc trưng của mẫu số liệu ghép nhóm"
+          },
+          {
+            "id": "xac-suat",
+            "name": "Xác suất có điều kiện"
+          }
+        ]
+      }
+    },
+    "van": {
+      "dang": [
+        "essay_set"
+      ],
+      "groups": {}
+    },
+    "anh": {
+      "dang": [
+        "mcq"
+      ],
+      "groups": {}
+    },
     "li": {
-      "dang": ["mcq", "true_false", "short_answer"],
+      "dang": [
+        "mcq",
+        "true_false",
+        "short_answer"
+      ],
       "topics": [
-        { "id": "vat-li-nhiet", "name": "Vật lí nhiệt" },
-        { "id": "khi-li-tuong", "name": "Khí lí tưởng" },
-        { "id": "tu-truong", "name": "Từ trường" },
-        { "id": "vat-li-hat-nhan", "name": "Vật lí hạt nhân và phóng xạ" },
-        { "id": "dao-dong-song", "name": "Dao động và sóng (lớp 11)" },
-        { "id": "dien-truong-dong-dien", "name": "Điện trường, dòng điện (lớp 11)" },
-        { "id": "co-hoc", "name": "Cơ học, năng lượng (lớp 10)" }
-      ]
+        {
+          "id": "vat-li-nhiet",
+          "name": "Vật lí nhiệt"
+        },
+        {
+          "id": "khi-li-tuong",
+          "name": "Khí lí tưởng"
+        },
+        {
+          "id": "tu-truong",
+          "name": "Từ trường"
+        },
+        {
+          "id": "vat-li-hat-nhan",
+          "name": "Vật lí hạt nhân và phóng xạ"
+        },
+        {
+          "id": "dao-dong-song",
+          "name": "Dao động và sóng (lớp 11)"
+        },
+        {
+          "id": "dien-truong-dong-dien",
+          "name": "Điện trường, dòng điện (lớp 11)"
+        },
+        {
+          "id": "co-hoc",
+          "name": "Cơ học, năng lượng (lớp 10)"
+        }
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-mo-dau-do-luong-sai-so",
+            "name": "Mở đầu: đo lường, sai số"
+          },
+          {
+            "id": "l10-dong-hoc",
+            "name": "Động học"
+          },
+          {
+            "id": "l10-dong-luc-hoc",
+            "name": "Động lực học"
+          },
+          {
+            "id": "l10-cong-nang-luong-cong-suat",
+            "name": "Công, năng lượng, công suất"
+          },
+          {
+            "id": "l10-dong-luong",
+            "name": "Động lượng"
+          },
+          {
+            "id": "l10-chuyen-dong-tron",
+            "name": "Chuyển động tròn"
+          },
+          {
+            "id": "l10-bien-dang-cua-vat-ran",
+            "name": "Biến dạng của vật rắn"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "l11-dao-dong",
+            "name": "Dao động"
+          },
+          {
+            "id": "l11-song",
+            "name": "Sóng"
+          },
+          {
+            "id": "l11-dien-truong",
+            "name": "Điện trường"
+          },
+          {
+            "id": "l11-dong-dien-mach-dien",
+            "name": "Dòng điện, mạch điện"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "vat-li-nhiet",
+            "name": "Vật lí nhiệt"
+          },
+          {
+            "id": "khi-li-tuong",
+            "name": "Khí lí tưởng"
+          },
+          {
+            "id": "tu-truong",
+            "name": "Từ trường"
+          },
+          {
+            "id": "vat-li-hat-nhan",
+            "name": "Vật lí hạt nhân và phóng xạ"
+          }
+        ]
+      }
     },
     "hoa": {
-      "dang": ["mcq", "true_false", "short_answer"],
+      "dang": [
+        "mcq",
+        "true_false",
+        "short_answer"
+      ],
       "topics": [
-        { "id": "ester-lipid", "name": "Ester – lipid" },
-        { "id": "carbohydrate", "name": "Carbohydrate" },
-        { "id": "hop-chat-nitrogen", "name": "Hợp chất chứa nitrogen" },
-        { "id": "polymer", "name": "Polymer" },
-        { "id": "pin-dien-dien-phan", "name": "Pin điện và điện phân" },
-        { "id": "dai-cuong-kim-loai", "name": "Đại cương về kim loại" },
-        { "id": "nhom-ia-iia", "name": "Nguyên tố nhóm IA và nhóm IIA" },
-        { "id": "kim-loai-chuyen-tiep", "name": "Kim loại chuyển tiếp dãy thứ nhất, phức chất" },
-        { "id": "hoa-10-11", "name": "Kiến thức lớp 10, 11" }
-      ]
+        {
+          "id": "ester-lipid",
+          "name": "Ester – lipid"
+        },
+        {
+          "id": "carbohydrate",
+          "name": "Carbohydrate"
+        },
+        {
+          "id": "hop-chat-nitrogen",
+          "name": "Hợp chất chứa nitrogen"
+        },
+        {
+          "id": "polymer",
+          "name": "Polymer"
+        },
+        {
+          "id": "pin-dien-dien-phan",
+          "name": "Pin điện và điện phân"
+        },
+        {
+          "id": "dai-cuong-kim-loai",
+          "name": "Đại cương về kim loại"
+        },
+        {
+          "id": "nhom-ia-iia",
+          "name": "Nguyên tố nhóm IA và nhóm IIA"
+        },
+        {
+          "id": "kim-loai-chuyen-tiep",
+          "name": "Kim loại chuyển tiếp dãy thứ nhất, phức chất"
+        },
+        {
+          "id": "hoa-10-11",
+          "name": "Kiến thức lớp 10, 11"
+        }
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-cau-tao-nguyen-tu",
+            "name": "Cấu tạo nguyên tử"
+          },
+          {
+            "id": "l10-bang-tuan-hoan-cac-nguyen-to-hoa-hoc",
+            "name": "Bảng tuần hoàn các nguyên tố hóa học"
+          },
+          {
+            "id": "l10-lien-ket-hoa-hoc",
+            "name": "Liên kết hóa học"
+          },
+          {
+            "id": "l10-phan-ung-oxi-hoa-khu",
+            "name": "Phản ứng oxi hóa – khử"
+          },
+          {
+            "id": "l10-nang-luong-hoa-hoc",
+            "name": "Năng lượng hóa học"
+          },
+          {
+            "id": "l10-toc-do-phan-ung",
+            "name": "Tốc độ phản ứng"
+          },
+          {
+            "id": "l10-nguyen-to-nhom-viia-halogen",
+            "name": "Nguyên tố nhóm VIIA (halogen)"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "l11-can-bang-hoa-hoc",
+            "name": "Cân bằng hóa học"
+          },
+          {
+            "id": "l11-nitrogen-va-sulfur",
+            "name": "Nitrogen và sulfur"
+          },
+          {
+            "id": "l11-dai-cuong-ve-hoa-hoc-huu-co",
+            "name": "Đại cương về hóa học hữu cơ"
+          },
+          {
+            "id": "l11-hydrocarbon",
+            "name": "Hydrocarbon"
+          },
+          {
+            "id": "l11-dan-xuat-halogen-alcohol-phenol",
+            "name": "Dẫn xuất halogen, alcohol, phenol"
+          },
+          {
+            "id": "l11-hop-chat-carbonyl-carboxylic-acid",
+            "name": "Hợp chất carbonyl, carboxylic acid"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "ester-lipid",
+            "name": "Ester – lipid"
+          },
+          {
+            "id": "carbohydrate",
+            "name": "Carbohydrate"
+          },
+          {
+            "id": "hop-chat-nitrogen",
+            "name": "Hợp chất chứa nitrogen"
+          },
+          {
+            "id": "polymer",
+            "name": "Polymer"
+          },
+          {
+            "id": "pin-dien-dien-phan",
+            "name": "Pin điện và điện phân"
+          },
+          {
+            "id": "dai-cuong-kim-loai",
+            "name": "Đại cương về kim loại"
+          },
+          {
+            "id": "nhom-ia-iia",
+            "name": "Nguyên tố nhóm IA và nhóm IIA"
+          },
+          {
+            "id": "kim-loai-chuyen-tiep",
+            "name": "Kim loại chuyển tiếp dãy thứ nhất, phức chất"
+          }
+        ]
+      }
     },
     "sinh": {
-      "dang": ["mcq", "true_false", "short_answer"],
+      "dang": [
+        "mcq",
+        "true_false",
+        "short_answer"
+      ],
       "topics": [
-        { "id": "di-truyen-phan-tu", "name": "Di truyền phân tử" },
-        { "id": "nhiem-sac-the", "name": "Di truyền nhiễm sắc thể" },
-        { "id": "quy-luat-di-truyen", "name": "Các quy luật di truyền" },
-        { "id": "di-truyen-quan-the", "name": "Di truyền quần thể, di truyền người, ứng dụng" },
-        { "id": "tien-hoa", "name": "Tiến hóa" },
-        { "id": "sinh-thai", "name": "Sinh thái học và môi trường" },
-        { "id": "sinh-10-11", "name": "Kiến thức lớp 10, 11" }
-      ]
+        {
+          "id": "di-truyen-phan-tu",
+          "name": "Di truyền phân tử"
+        },
+        {
+          "id": "nhiem-sac-the",
+          "name": "Di truyền nhiễm sắc thể"
+        },
+        {
+          "id": "quy-luat-di-truyen",
+          "name": "Các quy luật di truyền"
+        },
+        {
+          "id": "di-truyen-quan-the",
+          "name": "Di truyền quần thể, di truyền người, ứng dụng"
+        },
+        {
+          "id": "tien-hoa",
+          "name": "Tiến hóa"
+        },
+        {
+          "id": "sinh-thai",
+          "name": "Sinh thái học và môi trường"
+        },
+        {
+          "id": "sinh-10-11",
+          "name": "Kiến thức lớp 10, 11"
+        }
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-gioi-thieu-sinh-hoc-cac-cap-do-to-chuc-s",
+            "name": "Giới thiệu sinh học, các cấp độ tổ chức sống"
+          },
+          {
+            "id": "l10-thanh-phan-hoa-hoc-cua-te-bao",
+            "name": "Thành phần hóa học của tế bào"
+          },
+          {
+            "id": "l10-cau-truc-te-bao",
+            "name": "Cấu trúc tế bào"
+          },
+          {
+            "id": "l10-trao-doi-chat-va-chuyen-hoa-nang-luong-o",
+            "name": "Trao đổi chất và chuyển hóa năng lượng ở tế bào"
+          },
+          {
+            "id": "l10-chu-ki-te-bao-phan-bao",
+            "name": "Chu kì tế bào, phân bào"
+          },
+          {
+            "id": "l10-cong-nghe-te-bao",
+            "name": "Công nghệ tế bào"
+          },
+          {
+            "id": "l10-vi-sinh-vat-va-virus",
+            "name": "Vi sinh vật và virus"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "l11-trao-doi-chat-va-chuyen-hoa-nang-luong-o",
+            "name": "Trao đổi chất và chuyển hóa năng lượng ở sinh vật"
+          },
+          {
+            "id": "l11-cam-ung-o-sinh-vat",
+            "name": "Cảm ứng ở sinh vật"
+          },
+          {
+            "id": "l11-sinh-truong-va-phat-trien",
+            "name": "Sinh trưởng và phát triển"
+          },
+          {
+            "id": "l11-sinh-san-o-sinh-vat",
+            "name": "Sinh sản ở sinh vật"
+          },
+          {
+            "id": "l11-co-the-la-mot-the-thong-nhat",
+            "name": "Cơ thể là một thể thống nhất"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "di-truyen-phan-tu",
+            "name": "Di truyền phân tử"
+          },
+          {
+            "id": "nhiem-sac-the",
+            "name": "Di truyền nhiễm sắc thể"
+          },
+          {
+            "id": "quy-luat-di-truyen",
+            "name": "Các quy luật di truyền"
+          },
+          {
+            "id": "di-truyen-quan-the",
+            "name": "Di truyền quần thể, di truyền người, ứng dụng"
+          },
+          {
+            "id": "tien-hoa",
+            "name": "Tiến hóa"
+          },
+          {
+            "id": "sinh-thai",
+            "name": "Sinh thái học và môi trường"
+          }
+        ]
+      }
     },
     "su": {
-      "dang": ["mcq", "true_false"],
+      "dang": [
+        "mcq",
+        "true_false"
+      ],
       "topics": [
-        { "id": "the-gioi-chien-tranh-lanh", "name": "Thế giới trong và sau Chiến tranh lạnh" },
-        { "id": "asean", "name": "ASEAN: những chặng đường lịch sử" },
-        { "id": "cach-mang-khang-chien", "name": "Cách mạng tháng Tám 1945, các cuộc kháng chiến bảo vệ Tổ quốc" },
-        { "id": "doi-moi", "name": "Công cuộc Đổi mới từ năm 1986" },
-        { "id": "doi-ngoai", "name": "Lịch sử đối ngoại Việt Nam" },
-        { "id": "ho-chi-minh", "name": "Hồ Chí Minh trong lịch sử Việt Nam" },
-        { "id": "su-10-11", "name": "Kiến thức lớp 10, 11" }
-      ]
+        {
+          "id": "the-gioi-chien-tranh-lanh",
+          "name": "Thế giới trong và sau Chiến tranh lạnh"
+        },
+        {
+          "id": "asean",
+          "name": "ASEAN: những chặng đường lịch sử"
+        },
+        {
+          "id": "cach-mang-khang-chien",
+          "name": "Cách mạng tháng Tám 1945, các cuộc kháng chiến bảo vệ Tổ quốc"
+        },
+        {
+          "id": "doi-moi",
+          "name": "Công cuộc Đổi mới từ năm 1986"
+        },
+        {
+          "id": "doi-ngoai",
+          "name": "Lịch sử đối ngoại Việt Nam"
+        },
+        {
+          "id": "ho-chi-minh",
+          "name": "Hồ Chí Minh trong lịch sử Việt Nam"
+        },
+        {
+          "id": "su-10-11",
+          "name": "Kiến thức lớp 10, 11"
+        }
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-lich-su-va-su-hoc",
+            "name": "Lịch sử và sử học"
+          },
+          {
+            "id": "l10-mot-so-nen-van-minh-the-gioi-thoi-co-tru",
+            "name": "Một số nền văn minh thế giới thời cổ – trung đại"
+          },
+          {
+            "id": "l10-cac-cuoc-cach-mang-cong-nghiep",
+            "name": "Các cuộc cách mạng công nghiệp"
+          },
+          {
+            "id": "l10-van-minh-dong-nam-a",
+            "name": "Văn minh Đông Nam Á"
+          },
+          {
+            "id": "l10-mot-so-nen-van-minh-tren-dat-nuoc-viet-n",
+            "name": "Một số nền văn minh trên đất nước Việt Nam (trước 1858)"
+          },
+          {
+            "id": "l10-cong-dong-cac-dan-toc-viet-nam",
+            "name": "Cộng đồng các dân tộc Việt Nam"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "l11-cach-mang-tu-san-va-su-phat-trien-cua-ch",
+            "name": "Cách mạng tư sản và sự phát triển của chủ nghĩa tư bản"
+          },
+          {
+            "id": "l11-su-hinh-thanh-va-phat-trien-cua-chu-nghi",
+            "name": "Sự hình thành và phát triển của chủ nghĩa xã hội"
+          },
+          {
+            "id": "l11-qua-trinh-gianh-doc-lap-cua-cac-quoc-gia",
+            "name": "Quá trình giành độc lập của các quốc gia Đông Nam Á"
+          },
+          {
+            "id": "l11-chien-tranh-bao-ve-to-quoc-va-giai-phong",
+            "name": "Chiến tranh bảo vệ Tổ quốc và giải phóng dân tộc (trước 1945)"
+          },
+          {
+            "id": "l11-mot-so-cuoc-cai-cach-lon-trong-lich-su-v",
+            "name": "Một số cuộc cải cách lớn trong lịch sử Việt Nam (trước 1858)"
+          },
+          {
+            "id": "l11-bao-ve-chu-quyen-quyen-va-loi-ich-hop-ph",
+            "name": "Bảo vệ chủ quyền, quyền và lợi ích hợp pháp ở Biển Đông"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "the-gioi-chien-tranh-lanh",
+            "name": "Thế giới trong và sau Chiến tranh lạnh"
+          },
+          {
+            "id": "asean",
+            "name": "ASEAN: những chặng đường lịch sử"
+          },
+          {
+            "id": "cach-mang-khang-chien",
+            "name": "Cách mạng tháng Tám 1945, các cuộc kháng chiến bảo vệ Tổ quốc"
+          },
+          {
+            "id": "doi-moi",
+            "name": "Công cuộc Đổi mới từ năm 1986"
+          },
+          {
+            "id": "doi-ngoai",
+            "name": "Lịch sử đối ngoại Việt Nam"
+          },
+          {
+            "id": "ho-chi-minh",
+            "name": "Hồ Chí Minh trong lịch sử Việt Nam"
+          }
+        ]
+      }
     },
     "dia": {
-      "dang": ["mcq", "true_false", "short_answer"],
+      "dang": [
+        "mcq",
+        "true_false",
+        "short_answer"
+      ],
       "topics": [
-        { "id": "tu-nhien-viet-nam", "name": "Địa lí tự nhiên Việt Nam" },
-        { "id": "dan-cu", "name": "Địa lí dân cư" },
-        { "id": "cac-nganh-kinh-te", "name": "Chuyển dịch cơ cấu kinh tế, các ngành kinh tế" },
-        { "id": "vung-kinh-te", "name": "Địa lí các vùng kinh tế" },
-        { "id": "bien-dao", "name": "Kinh tế biển, chủ quyền biển đảo" },
-        { "id": "ki-nang-dia-li", "name": "Kĩ năng: bảng số liệu, biểu đồ" },
-        { "id": "dia-10-11", "name": "Kiến thức lớp 10, 11" }
-      ]
+        {
+          "id": "tu-nhien-viet-nam",
+          "name": "Địa lí tự nhiên Việt Nam"
+        },
+        {
+          "id": "dan-cu",
+          "name": "Địa lí dân cư"
+        },
+        {
+          "id": "cac-nganh-kinh-te",
+          "name": "Chuyển dịch cơ cấu kinh tế, các ngành kinh tế"
+        },
+        {
+          "id": "vung-kinh-te",
+          "name": "Địa lí các vùng kinh tế"
+        },
+        {
+          "id": "bien-dao",
+          "name": "Kinh tế biển, chủ quyền biển đảo"
+        },
+        {
+          "id": "ki-nang-dia-li",
+          "name": "Kĩ năng: bảng số liệu, biểu đồ"
+        },
+        {
+          "id": "dia-10-11",
+          "name": "Kiến thức lớp 10, 11"
+        }
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-su-dung-ban-do",
+            "name": "Sử dụng bản đồ"
+          },
+          {
+            "id": "l10-trai-dat-thach-quyen",
+            "name": "Trái Đất, thạch quyển"
+          },
+          {
+            "id": "l10-khi-quyen",
+            "name": "Khí quyển"
+          },
+          {
+            "id": "l10-thuy-quyen",
+            "name": "Thủy quyển"
+          },
+          {
+            "id": "l10-sinh-quyen-tho-nhuong-quyen",
+            "name": "Sinh quyển, thổ nhưỡng quyển"
+          },
+          {
+            "id": "l10-dia-li-dan-cu-lop-10",
+            "name": "Địa lí dân cư (lớp 10)"
+          },
+          {
+            "id": "l10-nguon-luc-co-cau-kinh-te",
+            "name": "Nguồn lực, cơ cấu kinh tế"
+          },
+          {
+            "id": "l10-dia-li-cac-nganh-kinh-te",
+            "name": "Địa lí các ngành kinh tế"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "l11-mot-so-van-de-kinh-te-xa-hoi-the-gioi",
+            "name": "Một số vấn đề kinh tế – xã hội thế giới"
+          },
+          {
+            "id": "l11-lien-minh-chau-au-dong-nam-a",
+            "name": "Liên minh châu Âu, Đông Nam Á"
+          },
+          {
+            "id": "l11-tay-nam-a-my-latinh",
+            "name": "Tây Nam Á, Mỹ Latinh"
+          },
+          {
+            "id": "l11-hoa-ky-lien-bang-nga",
+            "name": "Hoa Kỳ, Liên bang Nga"
+          },
+          {
+            "id": "l11-nhat-ban-trung-quoc",
+            "name": "Nhật Bản, Trung Quốc"
+          },
+          {
+            "id": "l11-o-xtray-li-a-cong-hoa-nam-phi",
+            "name": "Ô-xtrây-li-a, Cộng hòa Nam Phi"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "tu-nhien-viet-nam",
+            "name": "Địa lí tự nhiên Việt Nam"
+          },
+          {
+            "id": "dan-cu",
+            "name": "Địa lí dân cư"
+          },
+          {
+            "id": "cac-nganh-kinh-te",
+            "name": "Chuyển dịch cơ cấu kinh tế, các ngành kinh tế"
+          },
+          {
+            "id": "vung-kinh-te",
+            "name": "Địa lí các vùng kinh tế"
+          },
+          {
+            "id": "bien-dao",
+            "name": "Kinh tế biển, chủ quyền biển đảo"
+          },
+          {
+            "id": "ki-nang-dia-li",
+            "name": "Kĩ năng: bảng số liệu, biểu đồ"
+          }
+        ]
+      }
     },
     "ktpl": {
-      "dang": ["mcq", "true_false"],
+      "dang": [
+        "mcq",
+        "true_false"
+      ],
       "topics": [
-        { "id": "tang-truong-phat-trien", "name": "Tăng trưởng và phát triển kinh tế" },
-        { "id": "hoi-nhap-kinh-te", "name": "Hội nhập kinh tế quốc tế" },
-        { "id": "bao-hiem-an-sinh", "name": "Bảo hiểm và an sinh xã hội" },
-        { "id": "kinh-doanh-tieu-dung", "name": "Kinh doanh, văn hóa tiêu dùng, quản lí thu chi" },
-        { "id": "quyen-nghia-vu", "name": "Quyền và nghĩa vụ của công dân" },
-        { "id": "luat-quoc-te", "name": "Một số vấn đề cơ bản của luật quốc tế" },
-        { "id": "ktpl-10-11", "name": "Kiến thức lớp 10, 11" }
-      ]
+        {
+          "id": "tang-truong-phat-trien",
+          "name": "Tăng trưởng và phát triển kinh tế"
+        },
+        {
+          "id": "hoi-nhap-kinh-te",
+          "name": "Hội nhập kinh tế quốc tế"
+        },
+        {
+          "id": "bao-hiem-an-sinh",
+          "name": "Bảo hiểm và an sinh xã hội"
+        },
+        {
+          "id": "kinh-doanh-tieu-dung",
+          "name": "Kinh doanh, văn hóa tiêu dùng, quản lí thu chi"
+        },
+        {
+          "id": "quyen-nghia-vu",
+          "name": "Quyền và nghĩa vụ của công dân"
+        },
+        {
+          "id": "luat-quoc-te",
+          "name": "Một số vấn đề cơ bản của luật quốc tế"
+        },
+        {
+          "id": "ktpl-10-11",
+          "name": "Kiến thức lớp 10, 11"
+        }
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-nen-kinh-te-va-cac-chu-the-kinh-te",
+            "name": "Nền kinh tế và các chủ thể kinh tế"
+          },
+          {
+            "id": "l10-thi-truong-va-co-che-thi-truong",
+            "name": "Thị trường và cơ chế thị trường"
+          },
+          {
+            "id": "l10-ngan-sach-nha-nuoc-va-thue",
+            "name": "Ngân sách nhà nước và thuế"
+          },
+          {
+            "id": "l10-san-xuat-kinh-doanh-tin-dung",
+            "name": "Sản xuất kinh doanh, tín dụng"
+          },
+          {
+            "id": "l10-lap-ke-hoach-tai-chinh-ca-nhan",
+            "name": "Lập kế hoạch tài chính cá nhân"
+          },
+          {
+            "id": "l10-he-thong-chinh-tri-nuoc-chxhcn-viet-nam",
+            "name": "Hệ thống chính trị nước CHXHCN Việt Nam"
+          },
+          {
+            "id": "l10-phap-luat-hien-phap-nuoc-chxhcn-viet-nam",
+            "name": "Pháp luật, Hiến pháp nước CHXHCN Việt Nam"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "l11-canh-tranh-cung-cau-lam-phat-that-nghiep",
+            "name": "Cạnh tranh, cung – cầu, lạm phát, thất nghiệp"
+          },
+          {
+            "id": "l11-thi-truong-lao-dong-va-viec-lam",
+            "name": "Thị trường lao động và việc làm"
+          },
+          {
+            "id": "l11-y-tuong-co-hoi-va-nang-luc-kinh-doanh",
+            "name": "Ý tưởng, cơ hội và năng lực kinh doanh"
+          },
+          {
+            "id": "l11-dao-duc-kinh-doanh-van-hoa-tieu-dung",
+            "name": "Đạo đức kinh doanh, văn hóa tiêu dùng"
+          },
+          {
+            "id": "l11-quyen-binh-dang-cua-cong-dan",
+            "name": "Quyền bình đẳng của công dân"
+          },
+          {
+            "id": "l11-quyen-va-nghia-vu-cong-dan-ve-chinh-tri-",
+            "name": "Quyền và nghĩa vụ công dân về chính trị, dân sự"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "tang-truong-phat-trien",
+            "name": "Tăng trưởng và phát triển kinh tế"
+          },
+          {
+            "id": "hoi-nhap-kinh-te",
+            "name": "Hội nhập kinh tế quốc tế"
+          },
+          {
+            "id": "bao-hiem-an-sinh",
+            "name": "Bảo hiểm và an sinh xã hội"
+          },
+          {
+            "id": "kinh-doanh-tieu-dung",
+            "name": "Kinh doanh, văn hóa tiêu dùng, quản lí thu chi"
+          },
+          {
+            "id": "quyen-nghia-vu",
+            "name": "Quyền và nghĩa vụ của công dân"
+          },
+          {
+            "id": "luat-quoc-te",
+            "name": "Một số vấn đề cơ bản của luật quốc tế"
+          }
+        ]
+      }
     },
     "tin": {
-      "dang": ["mcq", "true_false"],
+      "dang": [
+        "mcq",
+        "true_false"
+      ],
       "topics": [
-        { "id": "tri-tue-nhan-tao", "name": "Máy tính và xã hội tri thức, trí tuệ nhân tạo" },
-        { "id": "mang-may-tinh", "name": "Mạng máy tính và Internet" },
-        { "id": "dao-duc-moi-truong-so", "name": "Đạo đức, pháp luật, văn hóa trong môi trường số" },
-        { "id": "trang-web", "name": "Tạo trang web (HTML, CSS)" },
-        { "id": "lap-trinh", "name": "Giải quyết vấn đề với máy tính, lập trình" },
-        { "id": "huong-nghiep-tin", "name": "Hướng nghiệp với tin học" },
-        { "id": "tin-10-11", "name": "Kiến thức lớp 10, 11" }
-      ]
+        {
+          "id": "tri-tue-nhan-tao",
+          "name": "Máy tính và xã hội tri thức, trí tuệ nhân tạo"
+        },
+        {
+          "id": "mang-may-tinh",
+          "name": "Mạng máy tính và Internet"
+        },
+        {
+          "id": "dao-duc-moi-truong-so",
+          "name": "Đạo đức, pháp luật, văn hóa trong môi trường số"
+        },
+        {
+          "id": "trang-web",
+          "name": "Tạo trang web (HTML, CSS)"
+        },
+        {
+          "id": "lap-trinh",
+          "name": "Giải quyết vấn đề với máy tính, lập trình"
+        },
+        {
+          "id": "huong-nghiep-tin",
+          "name": "Hướng nghiệp với tin học"
+        },
+        {
+          "id": "tin-10-11",
+          "name": "Kiến thức lớp 10, 11"
+        }
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-may-tinh-va-xa-hoi-tri-thuc-lop-10",
+            "name": "Máy tính và xã hội tri thức (lớp 10)"
+          },
+          {
+            "id": "l10-mang-may-tinh-va-internet-lop-10",
+            "name": "Mạng máy tính và Internet (lớp 10)"
+          },
+          {
+            "id": "l10-dao-duc-phap-luat-van-hoa-trong-moi-truo",
+            "name": "Đạo đức, pháp luật, văn hóa trong môi trường số (lớp 10)"
+          },
+          {
+            "id": "l10-ung-dung-tin-hoc-thiet-ke-do-hoa",
+            "name": "Ứng dụng tin học: thiết kế đồ họa"
+          },
+          {
+            "id": "l10-lap-trinh-python-co-ban",
+            "name": "Lập trình Python cơ bản"
+          },
+          {
+            "id": "l10-huong-nghiep-voi-tin-hoc-lop-10",
+            "name": "Hướng nghiệp với tin học (lớp 10)"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "l11-he-dieu-hanh-va-phan-mem-ung-dung",
+            "name": "Hệ điều hành và phần mềm ứng dụng"
+          },
+          {
+            "id": "l11-luu-tru-chia-se-va-tim-kiem-thong-tin",
+            "name": "Lưu trữ, chia sẻ và tìm kiếm thông tin"
+          },
+          {
+            "id": "l11-dao-duc-phap-luat-van-hoa-trong-moi-truo",
+            "name": "Đạo đức, pháp luật, văn hóa trong môi trường số (lớp 11)"
+          },
+          {
+            "id": "l11-phan-mem-chinh-sua-anh-lam-video",
+            "name": "Phần mềm chỉnh sửa ảnh, làm video"
+          },
+          {
+            "id": "l11-ki-thuat-lap-trinh-sap-xep-tim-kiem",
+            "name": "Kĩ thuật lập trình: sắp xếp, tìm kiếm"
+          },
+          {
+            "id": "l11-co-so-du-lieu",
+            "name": "Cơ sở dữ liệu"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "tri-tue-nhan-tao",
+            "name": "Máy tính và xã hội tri thức, trí tuệ nhân tạo"
+          },
+          {
+            "id": "mang-may-tinh",
+            "name": "Mạng máy tính và Internet"
+          },
+          {
+            "id": "dao-duc-moi-truong-so",
+            "name": "Đạo đức, pháp luật, văn hóa trong môi trường số"
+          },
+          {
+            "id": "trang-web",
+            "name": "Tạo trang web (HTML, CSS)"
+          },
+          {
+            "id": "lap-trinh",
+            "name": "Giải quyết vấn đề với máy tính, lập trình"
+          },
+          {
+            "id": "huong-nghiep-tin",
+            "name": "Hướng nghiệp với tin học"
+          }
+        ]
+      }
     },
     "cn": {
-      "dang": ["mcq", "true_false"],
+      "dang": [
+        "mcq",
+        "true_false"
+      ],
       "topics": [
-        { "id": "ki-thuat-dien", "name": "Kĩ thuật điện (Công nghiệp)" },
-        { "id": "ki-thuat-dien-tu", "name": "Kĩ thuật điện tử (Công nghiệp)" },
-        { "id": "lam-nghiep", "name": "Lâm nghiệp (Nông nghiệp)" },
-        { "id": "thuy-san", "name": "Thủy sản (Nông nghiệp)" },
-        { "id": "cn-10-11", "name": "Kiến thức lớp 10, 11" }
-      ]
+        {
+          "id": "ki-thuat-dien",
+          "name": "Kĩ thuật điện (Công nghiệp)"
+        },
+        {
+          "id": "ki-thuat-dien-tu",
+          "name": "Kĩ thuật điện tử (Công nghiệp)"
+        },
+        {
+          "id": "lam-nghiep",
+          "name": "Lâm nghiệp (Nông nghiệp)"
+        },
+        {
+          "id": "thuy-san",
+          "name": "Thủy sản (Nông nghiệp)"
+        },
+        {
+          "id": "cn-10-11",
+          "name": "Kiến thức lớp 10, 11"
+        }
+      ],
+      "groups": {
+        "lop-10": [
+          {
+            "id": "l10-cong-nghe-va-doi-song",
+            "name": "Công nghệ và đời sống"
+          },
+          {
+            "id": "l10-he-thong-ki-thuat",
+            "name": "Hệ thống kĩ thuật"
+          },
+          {
+            "id": "l10-ve-ki-thuat",
+            "name": "Vẽ kĩ thuật"
+          },
+          {
+            "id": "l10-thiet-ke-ki-thuat",
+            "name": "Thiết kế kĩ thuật"
+          },
+          {
+            "id": "l10-cong-nghe-trong-trot-nong-nghiep",
+            "name": "Công nghệ trồng trọt (Nông nghiệp)"
+          }
+        ],
+        "lop-11": [
+          {
+            "id": "l11-co-khi-che-tao",
+            "name": "Cơ khí chế tạo"
+          },
+          {
+            "id": "l11-co-khi-dong-luc",
+            "name": "Cơ khí động lực"
+          },
+          {
+            "id": "l11-cong-nghe-chan-nuoi-nong-nghiep",
+            "name": "Công nghệ chăn nuôi (Nông nghiệp)"
+          }
+        ],
+        "lop-12": [
+          {
+            "id": "ki-thuat-dien",
+            "name": "Kĩ thuật điện (Công nghiệp)"
+          },
+          {
+            "id": "ki-thuat-dien-tu",
+            "name": "Kĩ thuật điện tử (Công nghiệp)"
+          },
+          {
+            "id": "lam-nghiep",
+            "name": "Lâm nghiệp (Nông nghiệp)"
+          },
+          {
+            "id": "thuy-san",
+            "name": "Thủy sản (Nông nghiệp)"
+          }
+        ]
+      }
     }
   },
   "van_cau": [
-    { "phan": "doc-hieu", "diem": 0.5 }, { "phan": "doc-hieu", "diem": 0.5 }, { "phan": "doc-hieu", "diem": 1 },
-    { "phan": "doc-hieu", "diem": 1 }, { "phan": "doc-hieu", "diem": 1 }, { "phan": "viet", "diem": 2 }, { "phan": "viet", "diem": 4 }
+    {
+      "phan": "doc-hieu",
+      "diem": 0.5
+    },
+    {
+      "phan": "doc-hieu",
+      "diem": 0.5
+    },
+    {
+      "phan": "doc-hieu",
+      "diem": 1
+    },
+    {
+      "phan": "doc-hieu",
+      "diem": 1
+    },
+    {
+      "phan": "doc-hieu",
+      "diem": 1
+    },
+    {
+      "phan": "viet",
+      "diem": 2
+    },
+    {
+      "phan": "viet",
+      "diem": 4
+    }
   ]
 }

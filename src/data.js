@@ -75,7 +75,7 @@ export const getQuestionSpec = () => getJSON("question-spec.json");
 export async function getQuestionSubjects(dbTopics = []) {
   const [cat, spec] = await Promise.all([getCatalog(), getQuestionSpec()]);
   const { buildSubjects } = await import("./question-rules.js");
-  return buildSubjects(cat.groups.find(g => g.id === "on-tap").subjects, spec, dbTopics);
+  return buildSubjects(cat.groups, spec, dbTopics);
 }
 
 // Danh mục chia nhóm: Ôn tập, Lớp 10, Lớp 11, Lớp 12; mỗi nhóm có các môn.

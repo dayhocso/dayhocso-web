@@ -5,7 +5,7 @@ import { renderParts } from "./quiz-ui.js";
 import { bankTabs } from "./bank-tabs.js";
 import { listDbTopics } from "../lessons.js";
 import {
-  STATUS, ANH_PHAN, MUC_DO, DANG, PHAN_VAN, makeCode, validate, normStem, toBankItem,
+  STATUS, ANH_PHAN, MUC_DO, DANG, PHAN_VAN, GROUPS, groupOf, nhomOf, topicsOf, makeCode, validate, normStem, toBankItem,
   parseQuestionRows, parseVanRows, fold,
   listQuestions, getQuestion, saveQuestion, saveMany, review, removeQuestion
 } from "../question-bank.js";
@@ -22,13 +22,14 @@ export async function render(el, ctx) {
   const spec = await fetch(DATA_BASE + "question-spec.json", { cache: "no-cache" }).then(r => r.json());
   const hp = hashParams();
   const sub0 = subs.find(s => s.id === hp.get("mon")) || subs[0];
-  let tab = "soan", list = [], editing = null, filter = "";
-  let q = blank(sub0);
+  const nhom0 = GROUPS.some(g => g.id === hp.get("nhom")) ? hp.get("nhom") : "on-tap";
+  let tab = "soan", list = [], editing = null, filter = "", fLop = "";
+  let q = blank(sub0, nhom0);
   let upload = null; // { name, items: [{ row, q, errors, dup }], filter }
 
-  function blank(s) {
+  function blank(s, nhom = "on-tap") {
     return {
-      id: "", mon: s.id, lop: 12, chu_de: "", muc_do: "nhan_biet", dang: s.dang[0], de: "",
+      id: "", mon: s.id, nhom, lop: groupOf(nhom).lop, chu_de: "", muc_do: "nhan_biet", dang: s.dang[0], de: "",
       lua_chon: ["", "", "", ""], dap_an: null, y: [0, 1, 2, 3].map(() => ({ nd: "", dung: null })),
       short: "", sai_so: "", phan: "", loi_giai: "", ghi_chu: "",
       tieu_de: "", the_loai: "", doan_trich: "", nguon: "",
@@ -96,11 +97,11 @@ export async function render(el, ctx) {
           ${editing && editing.trang_thai === "tu_choi" && editing.ly_do ? `<p class="small qb-note bad"><b>Quản trị yêu cầu sửa:</b> ${esc(editing.ly_do)}</p>` : ""}
           <div class="qb-row">
             <label>Môn<select id="fMon" ${editing ? "disabled" : ""}>${subs.map(x => opt(x.id, q.mon, x.name)).join("")}</select></label>
-            <label>Lớp<select id="fLop">${[10, 11, 12].map(n => opt(n, q.lop, "Lớp " + n)).join("")}</select></label>
+            <label>Lớp<select id="fNhom">${GROUPS.map(g => opt(g.id, q.nhom, g.name)).join("")}</select></label>
             ${van ? "" : `<label>Dạng<select id="fDang">${s.dang.map(d => opt(d, q.dang, DANG[d])).join("")}</select></label>`}
           </div>
           <div class="qb-row">
-            <label>Chủ đề<select id="fChuDe"><option value="">– Chọn chủ đề –</option>${s.topics.map(t => opt(t.id, q.chu_de, t.name)).join("")}</select></label>
+            <label>Chủ đề<select id="fChuDe"><option value="">– Chọn chủ đề –</option>${topicsOf(s, q.nhom).map(t => opt(t.id, q.chu_de, t.name)).join("")}</select></label>
             ${van ? `<label>Thể loại văn bản<input id="fTheLoai" value="${esc(q.the_loai)}" placeholder="Ví dụ: Truyện ngắn, Thơ, Tùy bút"></label>`
               : `<label>Mức độ<select id="fMucDo">${Object.entries(MUC_DO).map(([k, v]) => opt(k, q.muc_do, v)).join("")}</select></label>`}
           </div>
@@ -155,7 +156,8 @@ export async function render(el, ctx) {
 
   function read() {
     const v = id => { const x = $("#" + id); return x ? x.value : ""; };
-    q.lop = Number(v("fLop")) || 12;
+    q.nhom = v("fNhom") || q.nhom;
+    q.lop = groupOf(q.nhom).lop;
     if ($("#fDang")) q.dang = v("fDang");
     q.chu_de = v("fChuDe");
     q.ghi_chu = v("fGhiChu");
@@ -199,7 +201,7 @@ export async function render(el, ctx) {
   let pvTimer;
   function preview() {
     const it = item();
-    $("#pvMeta").textContent = [topicName(it) === "–" ? "" : topicName(it), it.dang === "essay_set" ? "" : MUC_DO[it.muc_do]].filter(Boolean).join(" · ");
+    $("#pvMeta").textContent = [groupOf(it.nhom).short, topicName(it) === "–" ? "" : topicName(it), it.dang === "essay_set" ? "" : MUC_DO[it.muc_do]].filter(Boolean).join(" · ");
     const pv = $("#pv");
     if (it.dang !== "essay_set" && !it.de.trim()) pv.innerHTML = `<p class="muted small">Nhập đề bài để xem câu hỏi như học sinh thấy khi xem lại bài (có đáp án, lời giải).</p>`;
     else {
@@ -221,14 +223,20 @@ export async function render(el, ctx) {
 
   function wireForm() {
     const body = $("#body");
-    $("#fMon").onchange = () => { q = blank(subject($("#fMon").value)); drawForm(); };
+    $("#fMon").onchange = () => { q = blank(subject($("#fMon").value), q.nhom); drawForm(); };
+    // Đổi lớp: danh sách chủ đề theo lớp đó; giữ chủ đề nếu lớp mới cũng có.
+    $("#fNhom").onchange = () => {
+      read();
+      if (!topicsOf(subject(), q.nhom).some(t => t.id === q.chu_de)) q.chu_de = "";
+      drawForm();
+    };
     if ($("#fDang")) $("#fDang").onchange = () => { read(); drawForm(); };
     const live = () => { clearTimeout(pvTimer); pvTimer = setTimeout(() => { read(); preview(); }, 250); };
     // Gán thẳng (không addEventListener) để vẽ lại biểu mẫu không cộng dồn trình xử lí.
     body.oninput = live;
-    body.onchange = e => { if (!["fMon", "fDang"].includes(e.target.id)) live(); };
-    if ($("#fClear")) $("#fClear").onclick = () => { q = blank(subject()); drawForm(); };
-    if ($("#fCancel")) $("#fCancel").onclick = () => { editing = null; q = blank(subject()); draw(); };
+    body.onchange = e => { if (!["fMon", "fDang", "fNhom"].includes(e.target.id)) live(); };
+    if ($("#fClear")) $("#fClear").onclick = () => { q = blank(subject(), q.nhom); drawForm(); };
+    if ($("#fCancel")) $("#fCancel").onclick = () => { editing = null; q = blank(subject(), q.nhom); draw(); };
     $("#fSave").onclick = save;
   }
 
@@ -247,9 +255,9 @@ export async function render(el, ctx) {
       delete stemsCache[it.mon];
       toast(admin ? `Đã lưu ${it.id} vào ngân hàng.` : `Đã gửi ${it.id}, chờ Quản trị duyệt.`, 4000);
       editing = null;
-      q = blank(subject(it.mon));
-      // Giữ chủ đề, mức độ, dạng để soạn tiếp câu cùng loại.
-      if (it.dang !== "essay_set") Object.assign(q, { chu_de: it.chu_de, muc_do: it.muc_do, dang: it.dang, lop: it.lop, phan: it.phan || "" });
+      q = blank(subject(it.mon), it.nhom);
+      // Giữ lớp, chủ đề, mức độ, dạng để soạn tiếp câu cùng loại.
+      if (it.dang !== "essay_set") Object.assign(q, { chu_de: it.chu_de, muc_do: it.muc_do, dang: it.dang, phan: it.phan || "" });
       await reload();
       draw();
     } catch (e) {
@@ -261,9 +269,9 @@ export async function render(el, ctx) {
 
   function edit(x) {
     editing = x;
-    const b = blank(subject(x.mon));
+    const b = blank(subject(x.mon), nhomOf(x));
     q = {
-      ...b, ...x,
+      ...b, ...x, nhom: nhomOf(x),
       lua_chon: x.lua_chon ? x.lua_chon.slice() : b.lua_chon,
       dap_an: x.dang === "mcq" ? x.dap_an : null,
       y: x.y ? x.y.map(y => ({ ...y })) : b.y,
@@ -285,6 +293,7 @@ export async function render(el, ctx) {
           <p class="small">Tệp Excel gồm trang <b>Câu hỏi</b> (mọi môn trừ Ngữ văn: nhiều lựa chọn, Đúng/Sai, trả lời ngắn), trang <b>Ngữ văn</b> (mỗi dòng một câu của đề, các dòng cùng “Đề số” là một đề), trang <b>Danh mục</b> (môn, chủ đề, dạng câu từng môn), trang <b>Ví dụ</b> và <b>Hướng dẫn</b>.</p>
           <a class="btn ghost" href="${DATA_BASE + TEMPLATE}" download="Mau bo sung cau hoi dayhocso.xlsx">⬇ Tải tệp mẫu Excel</a>
           <ul class="small muted qb-tips">
+            <li>Lớp theo mục ÔN LUYỆN: Ôn tập, Lớp 10, Lớp 11, Lớp 12 (để trống là Ôn tập). Chủ đề phải thuộc đúng môn và lớp đó.</li>
             <li>Môn, chủ đề ghi tên hoặc mã như ở trang Danh mục; mức độ: Nhận biết, Thông hiểu, Vận dụng.</li>
             <li>Đáp án: nhiều lựa chọn ghi A–D; Đúng/Sai ghi 4 giá trị theo ý a–d, ví dụ <code>Đ,S,Đ,Đ</code>; trả lời ngắn ghi đáp số (tối đa 4 kí tự), nhiều đáp số ngăn bằng dấu <code>;</code>.</li>
             <li>Công thức viết giữa hai dấu <code>$</code>. Mỗi lần tải tối đa 1.000 câu.</li>
@@ -300,14 +309,14 @@ export async function render(el, ctx) {
       ${upload ? `<div class="card" style="margin-top:16px">
         <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Kết quả kiểm tra</h3>
           <select id="uFilter" style="width:auto">${opt("", upload.filter, "Tất cả")}${opt("bad", upload.filter, "Chỉ dòng có lỗi")}${opt("ok", upload.filter, "Chỉ dòng hợp lệ")}</select></div>
-        <div class="table-wrap"><table class="qa-table"><thead><tr><th>Dòng</th><th>Môn</th><th>Chủ đề</th><th>Dạng</th><th>Nội dung</th><th>Kiểm tra</th></tr></thead>
+        <div class="table-wrap"><table class="qa-table"><thead><tr><th>Dòng</th><th>Môn</th><th>Lớp</th><th>Chủ đề</th><th>Dạng</th><th>Nội dung</th><th>Kiểm tra</th></tr></thead>
         <tbody>${upload.items.map((x, i) => (upload.filter === "bad" && !x.errors.length) || (upload.filter === "ok" && x.errors.length) ? "" : `
           <tr class="qa-row" data-i="${i}"><td class="small">${x.sheet === "van" ? "Ngữ văn, dòng " + x.rows[0] + "–" + x.rows[x.rows.length - 1] : "Câu hỏi, dòng " + x.row}</td>
-            <td>${esc(subName(x.q.mon))}</td><td class="small">${esc(topicName(x.q))}</td><td class="small">${esc(DANG[x.q.dang] || "")}</td>
+            <td>${esc(subName(x.q.mon))}</td><td class="small">${groupOf(x.q.nhom).short}</td><td class="small">${esc(topicName(x.q))}</td><td class="small">${esc(DANG[x.q.dang] || "")}</td>
             <td class="small">${esc(String(x.q.dang === "essay_set" ? x.q.tieu_de : x.q.de).slice(0, 90))}</td>
             <td>${x.errors.length ? `<ul class="qa-flags" style="margin:0">${x.errors.map(m => `<li class="bad">${esc(m)}</li>`).join("")}</ul>` : `<span class="pill good">Hợp lệ</span>`}
               ${x.dup ? `<div class="small" style="color:var(--accent-dark)">Trùng ${x.dup === "file" ? "một dòng khác trong tệp" : "câu " + esc(x.dup) + " trong ngân hàng"}</div>` : ""}</td></tr>
-          <tr class="qa-detail" data-for="${i}" hidden><td colspan="6"><div class="quiz" data-pv></div></td></tr>`).join("")}</tbody></table></div>
+          <tr class="qa-detail" data-for="${i}" hidden><td colspan="7"><div class="quiz" data-pv></div></td></tr>`).join("")}</tbody></table></div>
       </div>` : ""}`;
     $("#uFile").onchange = e => e.target.files[0] && readFile(e.target.files[0]);
     if ($("#uFilter")) $("#uFilter").onchange = () => { upload.filter = $("#uFilter").value; drawUpload(); };
@@ -394,21 +403,22 @@ export async function render(el, ctx) {
 
   // ---------- Danh sách ----------
   function drawList() {
-    const shown = list.filter(x => !filter || x.trang_thai === filter);
+    const shown = list.filter(x => (!filter || x.trang_thai === filter) && (!fLop || nhomOf(x) === fLop));
     const count = k => list.filter(x => x.trang_thai === k).length;
-    const cols = admin ? 9 : 8;
+    const cols = admin ? 10 : 9;
     $("#body").innerHTML = `
       <div class="card">
         <div class="row" style="margin-bottom:10px">
           <select id="lFilter" style="width:auto">${opt("", filter, `Mọi trạng thái (${list.length})`)}${Object.entries(STATUS).map(([k, v]) => opt(k, filter, `${v.label} (${count(k)})`)).join("")}</select>
+          <select id="lLop" style="width:auto">${opt("", fLop, "Mọi lớp")}${GROUPS.map(g => opt(g.id, fLop, `${g.short} (${list.filter(x => nhomOf(x) === g.id).length})`)).join("")}</select>
           ${admin && count("cho_duyet") > 1 ? `<button class="btn small" id="okAll">Duyệt tất cả ${count("cho_duyet")} câu chờ duyệt</button>` : ""}
         </div>
         ${list.length ? "" : `<p class="muted">Chưa có câu nào. Soạn từng câu hoặc tải lên hàng loạt bằng tệp Excel mẫu.</p>`}
         <div class="table-wrap"><table class="qa-table">
-          <thead><tr><th>Mã câu</th><th>Môn</th><th>Chủ đề</th><th>Mức độ</th><th>Dạng</th>${admin ? "<th>Người soạn</th>" : ""}<th>Cập nhật</th><th>Trạng thái</th><th></th></tr></thead>
+          <thead><tr><th>Mã câu</th><th>Môn</th><th>Lớp</th><th>Chủ đề</th><th>Mức độ</th><th>Dạng</th>${admin ? "<th>Người soạn</th>" : ""}<th>Cập nhật</th><th>Trạng thái</th><th></th></tr></thead>
           <tbody>${shown.map(x => `
             <tr class="qa-row" data-id="${esc(x.id)}">
-              <td><b>${esc(x.id)}</b></td><td>${esc(subName(x.mon))}</td><td class="small">${esc(topicName(x))}</td>
+              <td><b>${esc(x.id)}</b></td><td>${esc(subName(x.mon))}</td><td class="small">${groupOf(nhomOf(x)).short}</td><td class="small">${esc(topicName(x))}</td>
               <td class="small">${esc(MUC_DO[x.muc_do] || "")}</td><td class="small">${esc(x.dang === "essay_set" ? "Đề tự luận" : DANG[x.dang] || "")}</td>
               ${admin ? `<td class="small">${esc(x.createdByName || "")}</td>` : ""}
               <td class="small">${fmtDate(x.updatedAt || x.createdAt)}</td>
@@ -425,6 +435,7 @@ export async function render(el, ctx) {
               </div></div></td></tr>`).join("")}</tbody></table></div>
       </div>`;
     $("#lFilter").onchange = () => { filter = $("#lFilter").value; drawList(); };
+    $("#lLop").onchange = () => { fLop = $("#lLop").value; drawList(); };
     if ($("#okAll")) $("#okAll").onclick = async () => {
       const b = $("#okAll");
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Bấm lần nữa để duyệt tất cả"; return; }
