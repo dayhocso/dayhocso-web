@@ -13,6 +13,9 @@ Hệ thống ôn tập và thi thử tốt nghiệp THPT, gồm các phân hệ:
    - *Bổ sung câu hỏi* (`#/ngan-hang/bo-sung`): soạn từng câu cho mọi môn và mọi lớp của mục Ôn luyện (Ôn tập, Lớp 10, 11, 12; câu lưu `nhom`, chủ đề theo chuyên đề của lớp đó) (dạng câu theo cấu trúc đề 2025 từng môn, Ngữ văn là đề tự luận 5 câu đọc hiểu + 2 câu viết), xem trước, cảnh báo trùng; **tải lên hàng loạt** bằng tệp mẫu `data/mau/mau-bo-sung-cau-hoi.xlsx` (kiểm tra từng dòng, báo lỗi theo số dòng Excel); Quản trị hệ thống duyệt, duyệt hàng loạt, yêu cầu sửa hoặc lưu thẳng. Câu lưu ở `questions/` trên Firestore; câu đã duyệt được gộp vào ngân hàng khi dựng đề thi thử, tự đánh giá và phân tích (mã dạng `TOAN12-BS-XXXXX`).
    - Môn, dạng câu, chủ đề từng lớp (bổ sung cho chuyên đề trong catalog và chuyên đề thêm trên web): `data/question-spec.json`. Đổi xong chạy `python3 tools/tao-mau-excel.py` để tạo lại tệp mẫu.
 
+## Khóa học
+- `data/khoa-hoc/toan-on-tap.json` – Khóa Ôn tập môn Toán: 65 bài Video SCORM (30 bài, mỗi bài 1–3 phần) từ danh sách phát “Ôn thi THPT - môn Toán” của kênh @dayhocso8389, mỗi video 2 câu hỏi ở 40% và 60% thời lượng. Tạo bằng `python3 tools/tao-khoa-toan-on-tap.py`; đã nhập vào Firestore (`lessons/` mã `toan-ot-bXX-pY`, `topics/` cho 3 chuyên đề mới), nên sửa từng bài trên web (trình soạn bài học) thay vì nhập lại.
+
 ## Kiến trúc
 - Trang tĩnh (HTML + ES modules, không cần build) chạy trên GitHub Pages.
 - Firebase dự án `dayhocso-3acef`: Authentication (Email/Password), Firestore (asia-southeast1).

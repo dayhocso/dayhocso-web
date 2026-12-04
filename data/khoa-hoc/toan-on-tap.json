@@ -1,0 +1,2759 @@
+{
+ "title": "Khóa Ôn tập môn Toán",
+ "source": "https://www.youtube.com/@dayhocso8389 – danh sách phát “Ôn thi THPT - môn Toán”",
+ "topics": [
+  {
+   "id": "toan-to-hop-xac-suat",
+   "subjectId": "toan",
+   "group": "on-tap",
+   "name": "Quy tắc đếm, tổ hợp và xác suất cổ điển",
+   "order": 100
+  },
+  {
+   "id": "toan-bpt-bac-nhat-hai-an",
+   "subjectId": "toan",
+   "group": "on-tap",
+   "name": "Bất phương trình bậc nhất hai ẩn, bài toán tối ưu",
+   "order": 101
+  },
+  {
+   "id": "toan-luyen-de",
+   "subjectId": "toan",
+   "group": "on-tap",
+   "name": "Luyện đề tổng hợp",
+   "order": 102
+  }
+ ],
+ "lessons": [
+  {
+   "id": "toan-ot-b01-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 1. Tính đơn điệu và cực trị của hàm số (Phần 1/3)",
+   "status": "published",
+   "order": 11,
+   "youtube": "WYw1CohdAXQ",
+   "duration": 602,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 241,
+     "text": "Hàm số $y = f(x)$ có $f'(x) > 0$ với mọi $x \\in (a;b)$. Khẳng định nào sau đây đúng?",
+     "options": [
+      "Hàm số không đổi trên $(a;b)$",
+      "Hàm số đạt cực đại trên $(a;b)$",
+      "Hàm số nghịch biến trên $(a;b)$",
+      "Hàm số đồng biến trên $(a;b)$"
+     ],
+     "answer": 3,
+     "explain": "Đạo hàm dương trên một khoảng thì hàm số đồng biến trên khoảng đó."
+    },
+    {
+     "id": "q2",
+     "at": 361,
+     "text": "Hàm số $y = x^3 - 3x$ nghịch biến trên khoảng nào?",
+     "options": [
+      "$(-1;1)$",
+      "$(-\\infty;+\\infty)$",
+      "$(-\\infty;-1)$",
+      "$(1;+\\infty)$"
+     ],
+     "answer": 0,
+     "explain": "$y' = 3x^2 - 3 < 0 \\iff -1 < x < 1$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b01-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 1. Tính đơn điệu và cực trị của hàm số (Phần 2/3)",
+   "status": "published",
+   "order": 12,
+   "youtube": "yEoTniuJhQs",
+   "duration": 533,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 213,
+     "text": "Hàm số $y = x^3 - 3x^2 + 1$ đạt cực đại tại điểm nào?",
+     "options": [
+      "$x = 0$",
+      "$x = 2$",
+      "$x = 1$",
+      "$x = -2$"
+     ],
+     "answer": 0,
+     "explain": "$y' = 3x^2 - 6x = 0 \\iff x = 0$ hoặc $x = 2$; $y'$ đổi dấu từ dương sang âm tại $x = 0$."
+    },
+    {
+     "id": "q2",
+     "at": 320,
+     "text": "Nếu $f'(x_0) = 0$ và $f'(x)$ đổi dấu từ âm sang dương khi $x$ đi qua $x_0$ thì",
+     "options": [
+      "hàm số đồng biến tại $x_0$",
+      "hàm số không có cực trị tại $x_0$",
+      "$x_0$ là điểm cực tiểu của hàm số",
+      "$x_0$ là điểm cực đại của hàm số"
+     ],
+     "answer": 2,
+     "explain": "Đạo hàm đổi dấu từ âm sang dương: hàm số giảm rồi tăng, nên $x_0$ là điểm cực tiểu."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b01-p3",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 1. Tính đơn điệu và cực trị của hàm số (Phần 3/3)",
+   "status": "published",
+   "order": 13,
+   "youtube": "ywYk3L0m4ps",
+   "duration": 754,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 302,
+     "text": "Hàm số $y = f(x)$ có $f'(x) = (x-1)^2(x+2)$. Số điểm cực trị của hàm số là",
+     "options": [
+      "$2$",
+      "$3$",
+      "$0$",
+      "$1$"
+     ],
+     "answer": 3,
+     "explain": "$f'$ chỉ đổi dấu khi qua $x = -2$; tại $x = 1$ (nghiệm kép) $f'$ không đổi dấu."
+    },
+    {
+     "id": "q2",
+     "at": 452,
+     "text": "Giá trị cực tiểu của hàm số $y = x^3 - 3x + 2$ là",
+     "options": [
+      "$1$",
+      "$4$",
+      "$0$",
+      "$-1$"
+     ],
+     "answer": 2,
+     "explain": "$y' = 3x^2 - 3 = 0 \\iff x = \\pm 1$; hàm số đạt cực tiểu tại $x = 1$, $y(1) = 0$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b02-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 2. Giá trị lớn nhất và giá trị nhỏ nhất của hàm số (Phần 1/3)",
+   "status": "published",
+   "order": 21,
+   "youtube": "oxbA32itmZQ",
+   "duration": 691,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 276,
+     "text": "Để tìm giá trị lớn nhất của hàm số liên tục $f(x)$ trên đoạn $[a;b]$, ta so sánh các giá trị của $f$ tại",
+     "options": [
+      "mọi điểm thuộc đoạn $[a;b]$",
+      "chỉ hai đầu mút $a$ và $b$",
+      "các điểm trong $(a;b)$ mà $f'$ bằng $0$ hoặc không xác định, và hai đầu mút $a$, $b$",
+      "chỉ các điểm mà $f'(x) = 0$"
+     ],
+     "answer": 2,
+     "explain": "Giá trị lớn nhất, nhỏ nhất trên đoạn đạt tại điểm tới hạn bên trong hoặc tại đầu mút."
+    },
+    {
+     "id": "q2",
+     "at": 415,
+     "text": "Hàm số $y = f(x)$ liên tục trên đoạn $[a;b]$. Khẳng định nào sau đây đúng?",
+     "options": [
+      "Hàm số luôn có giá trị lớn nhất và giá trị nhỏ nhất trên $[a;b]$",
+      "Hàm số có thể không có giá trị nhỏ nhất trên $[a;b]$",
+      "Hàm số luôn có cực đại trên $[a;b]$",
+      "Giá trị lớn nhất luôn đạt tại $x = b$"
+     ],
+     "answer": 0,
+     "explain": "Hàm số liên tục trên một đoạn thì đạt giá trị lớn nhất và nhỏ nhất trên đoạn đó."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b02-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 2. Giá trị lớn nhất và giá trị nhỏ nhất của hàm số (Phần 2/3)",
+   "status": "published",
+   "order": 22,
+   "youtube": "icDbK1o3Tug",
+   "duration": 530,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 212,
+     "text": "Giá trị lớn nhất của hàm số $y = x^3 - 3x + 1$ trên đoạn $[0;2]$ là",
+     "options": [
+      "$1$",
+      "$3$",
+      "$-1$",
+      "$8$"
+     ],
+     "answer": 1,
+     "explain": "$y' = 0 \\iff x = \\pm 1$; xét $y(0) = 1$, $y(1) = -1$, $y(2) = 3$."
+    },
+    {
+     "id": "q2",
+     "at": 318,
+     "text": "Giá trị nhỏ nhất của hàm số $y = x + \\dfrac{4}{x}$ trên khoảng $(0;+\\infty)$ là",
+     "options": [
+      "$0$",
+      "$2$",
+      "$4$",
+      "$5$"
+     ],
+     "answer": 2,
+     "explain": "$y' = 1 - \\dfrac{4}{x^2} = 0 \\iff x = 2$; $y(2) = 4$ là giá trị nhỏ nhất."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b02-p3",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 2. Giá trị lớn nhất và giá trị nhỏ nhất của hàm số (Phần 3/3)",
+   "status": "published",
+   "order": 23,
+   "youtube": "dfXWyHKMUco",
+   "duration": 886,
+   "minWatch": 90,
+   "minutes": 15,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 354,
+     "text": "Hai số dương có tổng bằng $10$. Tích của chúng lớn nhất bằng",
+     "options": [
+      "$100$",
+      "$25$",
+      "$20$",
+      "$24$"
+     ],
+     "answer": 1,
+     "explain": "Tích $x(10 - x)$ lớn nhất khi $x = 5$, bằng $25$."
+    },
+    {
+     "id": "q2",
+     "at": 532,
+     "text": "Từ tấm bìa hình vuông cạnh $12$ cm, cắt ở bốn góc bốn hình vuông cạnh $x$ cm rồi gập thành hộp không nắp. Thể tích hộp lớn nhất khi $x$ bằng",
+     "options": [
+      "$4$",
+      "$1$",
+      "$2$",
+      "$3$"
+     ],
+     "answer": 2,
+     "explain": "$V = x(12 - 2x)^2$, $V' = (12 - 2x)(12 - 6x) = 0 \\iff x = 2$ (với $0 < x < 6$)."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b03-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 3. Đường tiệm cận của đồ thị hàm số (Phần 1/3)",
+   "status": "published",
+   "order": 31,
+   "youtube": "RB5VxCwIt7A",
+   "duration": 602,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 241,
+     "text": "Đường thẳng $y = b$ là tiệm cận ngang của đồ thị hàm số $y = f(x)$ nếu",
+     "options": [
+      "$\\lim\\limits_{x \\to +\\infty} f(x) = b$ hoặc $\\lim\\limits_{x \\to -\\infty} f(x) = b$",
+      "$\\lim\\limits_{x \\to 0} f(x) = b$",
+      "$\\lim\\limits_{x \\to b} f(x) = \\infty$",
+      "$f(b) = 0$"
+     ],
+     "answer": 0,
+     "explain": "Tiệm cận ngang xét giới hạn của hàm số khi $x \\to \\pm\\infty$."
+    },
+    {
+     "id": "q2",
+     "at": 361,
+     "text": "Tiệm cận ngang của đồ thị hàm số $y = \\dfrac{2x + 1}{x - 1}$ là",
+     "options": [
+      "$y = -1$",
+      "$x = 1$",
+      "$y = 1$",
+      "$y = 2$"
+     ],
+     "answer": 3,
+     "explain": "$\\lim\\limits_{x \\to \\pm\\infty} \\dfrac{2x + 1}{x - 1} = 2$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b03-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 3. Đường tiệm cận của đồ thị hàm số (Phần 2/3)",
+   "status": "published",
+   "order": 32,
+   "youtube": "yQv2vnfJBcU",
+   "duration": 546,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 218,
+     "text": "Tiệm cận đứng của đồ thị hàm số $y = \\dfrac{2x + 1}{x - 1}$ là",
+     "options": [
+      "$x = 2$",
+      "$y = 2$",
+      "$x = -1$",
+      "$x = 1$"
+     ],
+     "answer": 3,
+     "explain": "Khi $x \\to 1$, mẫu dần tới $0$, tử dần tới $3 \\ne 0$ nên $y \\to \\infty$."
+    },
+    {
+     "id": "q2",
+     "at": 328,
+     "text": "Đồ thị hàm số $y = \\dfrac{x - 2}{x^2 - 4}$ có bao nhiêu tiệm cận đứng?",
+     "options": [
+      "$1$",
+      "$0$",
+      "$2$",
+      "$3$"
+     ],
+     "answer": 0,
+     "explain": "$y = \\dfrac{1}{x + 2}$ với $x \\ne 2$; tại $x = 2$ giới hạn hữu hạn, chỉ $x = -2$ là tiệm cận đứng."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b03-p3",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 3. Đường tiệm cận của đồ thị hàm số (Phần 3/3)",
+   "status": "published",
+   "order": 33,
+   "youtube": "9jZfV4UmqgE",
+   "duration": 738,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 295,
+     "text": "Tiệm cận xiên của đồ thị hàm số $y = x + 1 + \\dfrac{1}{x - 2}$ là",
+     "options": [
+      "$y = x + 1$",
+      "$y = x$",
+      "$x = 2$",
+      "$y = x - 2$"
+     ],
+     "answer": 0,
+     "explain": "$\\lim\\limits_{x \\to \\pm\\infty} \\left[y - (x + 1)\\right] = \\lim \\dfrac{1}{x - 2} = 0$."
+    },
+    {
+     "id": "q2",
+     "at": 443,
+     "text": "Đồ thị hàm số $y = \\dfrac{3x - 1}{x + 2}$ có tổng cộng bao nhiêu đường tiệm cận đứng và ngang?",
+     "options": [
+      "$1$",
+      "$0$",
+      "$3$",
+      "$2$"
+     ],
+     "answer": 3,
+     "explain": "Tiệm cận đứng $x = -2$, tiệm cận ngang $y = 3$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b04-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 4. Khảo sát sự biến thiên và vẽ đồ thị của hàm số (Phần 1/3)",
+   "status": "published",
+   "order": 41,
+   "youtube": "VrO1Hqxykvc",
+   "duration": 610,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 244,
+     "text": "Bước đầu tiên trong sơ đồ khảo sát sự biến thiên và vẽ đồ thị hàm số là",
+     "options": [
+      "Vẽ đồ thị",
+      "Lập bảng biến thiên",
+      "Tìm tập xác định của hàm số",
+      "Tính đạo hàm $y'$"
+     ],
+     "answer": 2,
+     "explain": "Sơ đồ khảo sát: tập xác định → sự biến thiên → vẽ đồ thị."
+    },
+    {
+     "id": "q2",
+     "at": 366,
+     "text": "Hàm số $y = ax^3 + bx^2 + cx + d$ với $a > 0$. Khi $x \\to +\\infty$ thì",
+     "options": [
+      "$y \\to 0$",
+      "$y \\to +\\infty$",
+      "$y \\to -\\infty$",
+      "$y \\to a$"
+     ],
+     "answer": 1,
+     "explain": "Số hạng $ax^3$ quyết định dấu của giới hạn; $a > 0$ nên $y \\to +\\infty$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b04-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 4. Khảo sát sự biến thiên và vẽ đồ thị của hàm số (Phần 2/3)",
+   "status": "published",
+   "order": 42,
+   "youtube": "ygH_NfjuwLo",
+   "duration": 569,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 228,
+     "text": "Đồ thị hàm số $y = x^4 - 2x^2$ có bao nhiêu điểm cực trị?",
+     "options": [
+      "$1$",
+      "$2$",
+      "$3$",
+      "$4$"
+     ],
+     "answer": 2,
+     "explain": "$y' = 4x^3 - 4x = 4x(x^2 - 1) = 0$ có ba nghiệm đơn $x = 0$, $x = \\pm 1$."
+    },
+    {
+     "id": "q2",
+     "at": 341,
+     "text": "Tâm đối xứng của đồ thị hàm số $y = x^3 - 3x + 1$ là điểm",
+     "options": [
+      "$(0;1)$",
+      "$(1;-1)$",
+      "$(-1;3)$",
+      "$(0;0)$"
+     ],
+     "answer": 0,
+     "explain": "$y'' = 6x = 0 \\iff x = 0$, $y(0) = 1$: tâm đối xứng $I(0;1)$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b04-p3",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 4. Khảo sát sự biến thiên và vẽ đồ thị của hàm số (Phần 3/3)",
+   "status": "published",
+   "order": 43,
+   "youtube": "WeK_EwNGcM0",
+   "duration": 793,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 317,
+     "text": "Tâm đối xứng của đồ thị hàm số $y = \\dfrac{x + 1}{x - 1}$ là",
+     "options": [
+      "$(1;1)$",
+      "$(-1;1)$",
+      "$(0;-1)$",
+      "$(1;-1)$"
+     ],
+     "answer": 0,
+     "explain": "Tâm đối xứng là giao điểm hai tiệm cận $x = 1$ và $y = 1$."
+    },
+    {
+     "id": "q2",
+     "at": 476,
+     "text": "Đồ thị hàm số nào sau đây đi qua gốc tọa độ $O$?",
+     "options": [
+      "$y = x^3 - 3x$",
+      "$y = x^3 + 1$",
+      "$y = x^4 - 1$",
+      "$y = \\dfrac{x + 1}{x - 1}$"
+     ],
+     "answer": 0,
+     "explain": "Thay $x = 0$: chỉ $y = x^3 - 3x$ cho $y = 0$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b05-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 5. Ứng dụng đạo hàm giải quyết bài toán thực tiễn (Phần 1/3)",
+   "status": "published",
+   "order": 51,
+   "youtube": "1a2L8kzn-tM",
+   "duration": 639,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 256,
+     "text": "Một vật chuyển động có quãng đường $s(t) = t^3 - 3t^2 + 5$ (m), $t$ tính bằng giây. Vận tốc của vật tại $t = 3$ s là",
+     "options": [
+      "$27$ m/s",
+      "$9$ m/s",
+      "$5$ m/s",
+      "$0$ m/s"
+     ],
+     "answer": 1,
+     "explain": "$v(t) = s'(t) = 3t^2 - 6t$, $v(3) = 27 - 18 = 9$."
+    },
+    {
+     "id": "q2",
+     "at": 383,
+     "text": "Với chuyển động $s(t) = t^3 - 3t^2 + 5$ (m), gia tốc của vật tại $t = 2$ s là",
+     "options": [
+      "$3$ m/s²",
+      "$6$ m/s²",
+      "$0$ m/s²",
+      "$12$ m/s²"
+     ],
+     "answer": 1,
+     "explain": "$a(t) = s''(t) = 6t - 6$, $a(2) = 6$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b05-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 5. Ứng dụng đạo hàm giải quyết bài toán thực tiễn (Phần 2/3)",
+   "status": "published",
+   "order": 52,
+   "youtube": "OuqieZqNd9o",
+   "duration": 500,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 200,
+     "text": "Một mảnh vườn hình chữ nhật có chu vi $40$ m. Diện tích lớn nhất của mảnh vườn là",
+     "options": [
+      "$96$ m²",
+      "$80$ m²",
+      "$400$ m²",
+      "$100$ m²"
+     ],
+     "answer": 3,
+     "explain": "$S = x(20 - x)$ lớn nhất khi $x = 10$, $S = 100$."
+    },
+    {
+     "id": "q2",
+     "at": 300,
+     "text": "Chi phí sản xuất $x$ sản phẩm là $C(x) = x^2 - 20x + 500$ (nghìn đồng). Chi phí nhỏ nhất khi sản xuất bao nhiêu sản phẩm?",
+     "options": [
+      "$5$",
+      "$10$",
+      "$20$",
+      "$25$"
+     ],
+     "answer": 1,
+     "explain": "$C'(x) = 2x - 20 = 0 \\iff x = 10$; $C$ đổi dấu đạo hàm từ âm sang dương tại đó."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b05-p3",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "ung-dung-dao-ham",
+   "title": "Bài 5. Ứng dụng đạo hàm giải quyết bài toán thực tiễn (Phần 3/3)",
+   "status": "published",
+   "order": 53,
+   "youtube": "tpzDiW3omYw",
+   "duration": 705,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 282,
+     "text": "Lợi nhuận khi bán $x$ sản phẩm là $P(x) = -x^2 + 40x - 300$ (triệu đồng). Để lợi nhuận lớn nhất cần bán bao nhiêu sản phẩm?",
+     "options": [
+      "$20$",
+      "$10$",
+      "$40$",
+      "$30$"
+     ],
+     "answer": 0,
+     "explain": "$P'(x) = -2x + 40 = 0 \\iff x = 20$."
+    },
+    {
+     "id": "q2",
+     "at": 423,
+     "text": "Với $P(x) = -x^2 + 40x - 300$ (triệu đồng), lợi nhuận lớn nhất là",
+     "options": [
+      "$100$ triệu đồng",
+      "$300$ triệu đồng",
+      "$400$ triệu đồng",
+      "$80$ triệu đồng"
+     ],
+     "answer": 0,
+     "explain": "$P(20) = -400 + 800 - 300 = 100$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b06-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 6. Vectơ trong không gian (Phần 1/3)",
+   "status": "published",
+   "order": 61,
+   "youtube": "W7ahW9kkXD0",
+   "duration": 604,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 242,
+     "text": "Cho hình hộp $ABCD.A'B'C'D'$. Vectơ nào sau đây bằng vectơ $\\overrightarrow{AB}$?",
+     "options": [
+      "$\\overrightarrow{BA}$",
+      "$\\overrightarrow{D'C'}$",
+      "$\\overrightarrow{C'D'}$",
+      "$\\overrightarrow{AD}$"
+     ],
+     "answer": 1,
+     "explain": "$\\overrightarrow{D'C'}$ cùng hướng và cùng độ dài với $\\overrightarrow{DC} = \\overrightarrow{AB}$."
+    },
+    {
+     "id": "q2",
+     "at": 362,
+     "text": "Hai vectơ khác $\\vec 0$ được gọi là cùng phương khi",
+     "options": [
+      "giá của chúng song song hoặc trùng nhau",
+      "giá của chúng vuông góc với nhau",
+      "chúng có cùng độ dài",
+      "chúng có cùng điểm đầu"
+     ],
+     "answer": 0,
+     "explain": "Định nghĩa: hai vectơ cùng phương khi giá của chúng song song hoặc trùng nhau."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b06-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 6. Vectơ trong không gian (Phần 2/3)",
+   "status": "published",
+   "order": 62,
+   "youtube": "_c0CD11SEqk",
+   "duration": 523,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 209,
+     "text": "Cho hình hộp $ABCD.A'B'C'D'$. Theo quy tắc hình hộp, $\\overrightarrow{AB} + \\overrightarrow{AD} + \\overrightarrow{AA'}$ bằng",
+     "options": [
+      "$\\overrightarrow{BD'}$",
+      "$\\overrightarrow{AB'}$",
+      "$\\overrightarrow{AC}$",
+      "$\\overrightarrow{AC'}$"
+     ],
+     "answer": 3,
+     "explain": "Tổng ba vectơ cạnh xuất phát từ $A$ bằng vectơ đường chéo $\\overrightarrow{AC'}$."
+    },
+    {
+     "id": "q2",
+     "at": 314,
+     "text": "$G$ là trọng tâm tam giác $ABC$, $O$ là điểm bất kì. Khi đó $\\overrightarrow{OA} + \\overrightarrow{OB} + \\overrightarrow{OC}$ bằng",
+     "options": [
+      "$\\vec 0$",
+      "$\\overrightarrow{OG}$",
+      "$3\\overrightarrow{OG}$",
+      "$2\\overrightarrow{OG}$"
+     ],
+     "answer": 2,
+     "explain": "Từ $\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\vec 0$ suy ra tổng bằng $3\\overrightarrow{OG}$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b06-p3",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 6. Vectơ trong không gian (Phần 3/3)",
+   "status": "published",
+   "order": 63,
+   "youtube": "6mnwK2fJ1UA",
+   "duration": 708,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 283,
+     "text": "Cho $|\\vec a| = 2$, $|\\vec b| = 3$ và góc giữa hai vectơ bằng $60^\\circ$. Tích vô hướng $\\vec a \\cdot \\vec b$ bằng",
+     "options": [
+      "$3\\sqrt 3$",
+      "$6$",
+      "$3$",
+      "$1$"
+     ],
+     "answer": 2,
+     "explain": "$\\vec a \\cdot \\vec b = 2 \\cdot 3 \\cdot \\cos 60^\\circ = 3$."
+    },
+    {
+     "id": "q2",
+     "at": 425,
+     "text": "Hai vectơ $\\vec a$, $\\vec b$ khác $\\vec 0$ có $\\vec a \\cdot \\vec b = 0$ khi và chỉ khi",
+     "options": [
+      "$\\vec a = \\vec b$",
+      "$\\vec a$ vuông góc với $\\vec b$",
+      "$\\vec a$ cùng hướng với $\\vec b$",
+      "$\\vec a$ ngược hướng với $\\vec b$"
+     ],
+     "answer": 1,
+     "explain": "$\\vec a \\cdot \\vec b = |\\vec a||\\vec b|\\cos(\\vec a, \\vec b) = 0 \\iff \\cos = 0$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b07-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 7. Hệ trục tọa độ trong không gian Oxyz (Phần 1/2)",
+   "status": "published",
+   "order": 71,
+   "youtube": "C91UWI9VHJI",
+   "duration": 878,
+   "minWatch": 90,
+   "minutes": 15,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 351,
+     "text": "Trong không gian $Oxyz$, vectơ $\\vec u = 2\\vec i - \\vec j + 3\\vec k$ có tọa độ là",
+     "options": [
+      "$(2;-1;3)$",
+      "$(2;-1;-3)$",
+      "$(-1;2;3)$",
+      "$(2;1;3)$"
+     ],
+     "answer": 0,
+     "explain": "Hệ số của $\\vec i$, $\\vec j$, $\\vec k$ lần lượt là hoành độ, tung độ, cao độ."
+    },
+    {
+     "id": "q2",
+     "at": 527,
+     "text": "Hình chiếu vuông góc của điểm $M(1;2;3)$ trên mặt phẳng $(Oxy)$ là",
+     "options": [
+      "$(1;0;3)$",
+      "$(1;2;0)$",
+      "$(0;2;3)$",
+      "$(0;0;3)$"
+     ],
+     "answer": 1,
+     "explain": "Chiếu lên $(Oxy)$ giữ nguyên hoành độ, tung độ và cho cao độ bằng $0$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b07-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 7. Hệ trục tọa độ trong không gian Oxyz (Phần 2/2)",
+   "status": "published",
+   "order": 72,
+   "youtube": "j0kpo1B0fMU",
+   "duration": 780,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 312,
+     "text": "Cho $A(1;2;3)$, $B(3;0;-1)$. Tọa độ vectơ $\\overrightarrow{AB}$ là",
+     "options": [
+      "$(-2;2;4)$",
+      "$(4;2;2)$",
+      "$(2;2;-4)$",
+      "$(2;-2;-4)$"
+     ],
+     "answer": 3,
+     "explain": "$\\overrightarrow{AB} = (x_B - x_A; y_B - y_A; z_B - z_A)$."
+    },
+    {
+     "id": "q2",
+     "at": 468,
+     "text": "Cho $A(1;2;3)$, $B(3;0;-1)$. Trung điểm của đoạn $AB$ là",
+     "options": [
+      "$(4;2;2)$",
+      "$(2;1;2)$",
+      "$(1;-1;-2)$",
+      "$(2;1;1)$"
+     ],
+     "answer": 3,
+     "explain": "Trung điểm có tọa độ bằng trung bình cộng tọa độ hai đầu mút."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b08-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 8. Biểu thức tọa độ của các phép toán vectơ (Phần 1/2)",
+   "status": "published",
+   "order": 81,
+   "youtube": "WXPzouc7vdQ",
+   "duration": 893,
+   "minWatch": 90,
+   "minutes": 15,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 357,
+     "text": "Cho $\\vec a = (1;2;-1)$, $\\vec b = (3;0;2)$. Tọa độ $\\vec a + \\vec b$ là",
+     "options": [
+      "$(3;0;-2)$",
+      "$(-2;2;-3)$",
+      "$(4;2;1)$",
+      "$(4;2;-3)$"
+     ],
+     "answer": 2,
+     "explain": "Cộng từng tọa độ tương ứng."
+    },
+    {
+     "id": "q2",
+     "at": 536,
+     "text": "Cho $\\vec a = (1;2;-1)$, $\\vec b = (3;0;2)$. Tọa độ $2\\vec a - \\vec b$ là",
+     "options": [
+      "$(-1;4;-4)$",
+      "$(5;4;0)$",
+      "$(1;4;-4)$",
+      "$(-1;4;0)$"
+     ],
+     "answer": 0,
+     "explain": "$2\\vec a = (2;4;-2)$, trừ $\\vec b$: $(-1;4;-4)$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b08-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 8. Biểu thức tọa độ của các phép toán vectơ (Phần 2/2)",
+   "status": "published",
+   "order": 82,
+   "youtube": "0Kmq4BBVBbo",
+   "duration": 786,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 314,
+     "text": "Cho $\\vec a = (1;2;-1)$, $\\vec b = (3;0;2)$. Tích vô hướng $\\vec a \\cdot \\vec b$ bằng",
+     "options": [
+      "$3$",
+      "$-1$",
+      "$1$",
+      "$5$"
+     ],
+     "answer": 2,
+     "explain": "$1 \\cdot 3 + 2 \\cdot 0 + (-1) \\cdot 2 = 1$."
+    },
+    {
+     "id": "q2",
+     "at": 472,
+     "text": "Độ dài của vectơ $\\vec u = (2;-1;2)$ là",
+     "options": [
+      "$9$",
+      "$3$",
+      "$\\sqrt 5$",
+      "$5$"
+     ],
+     "answer": 1,
+     "explain": "$|\\vec u| = \\sqrt{4 + 1 + 4} = 3$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b09-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "thong-ke",
+   "title": "Bài 9. Khoảng biến thiên và khoảng tứ phân vị (mẫu ghép nhóm) (Phần 1/2)",
+   "status": "published",
+   "order": 91,
+   "youtube": "EbLqypc3P4M",
+   "duration": 789,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 316,
+     "text": "Mẫu số liệu ghép nhóm có các nhóm $[40;45), [45;50), \\dots, [60;65)$. Khoảng biến thiên của mẫu là",
+     "options": [
+      "$5$",
+      "$25$",
+      "$65$",
+      "$20$"
+     ],
+     "answer": 1,
+     "explain": "$R = 65 - 40 = 25$ (đầu mút phải nhóm cuối trừ đầu mút trái nhóm đầu)."
+    },
+    {
+     "id": "q2",
+     "at": 473,
+     "text": "Khoảng biến thiên của mẫu số liệu ghép nhóm được tính bằng",
+     "options": [
+      "giá trị đại diện nhóm cuối trừ giá trị đại diện nhóm đầu",
+      "tần số lớn nhất trừ tần số nhỏ nhất",
+      "đầu mút phải của nhóm cuối trừ đầu mút trái của nhóm đầu",
+      "$Q_3 - Q_1$"
+     ],
+     "answer": 2,
+     "explain": "Với mẫu ghép nhóm, $R = a_{k+1} - a_1$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b09-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "thong-ke",
+   "title": "Bài 9. Khoảng biến thiên và khoảng tứ phân vị (mẫu ghép nhóm) (Phần 2/2)",
+   "status": "published",
+   "order": 92,
+   "youtube": "qRUGggCmOps",
+   "duration": 799,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 320,
+     "text": "Khoảng tứ phân vị của mẫu số liệu được tính bằng công thức",
+     "options": [
+      "$\\Delta_Q = Q_2 - Q_1$",
+      "$\\Delta_Q = \\dfrac{Q_3 - Q_1}{2}$",
+      "$\\Delta_Q = Q_3 - Q_1$",
+      "$\\Delta_Q = Q_3 + Q_1$"
+     ],
+     "answer": 2,
+     "explain": "Khoảng tứ phân vị là hiệu tứ phân vị thứ ba và thứ nhất."
+    },
+    {
+     "id": "q2",
+     "at": 479,
+     "text": "Mẫu số liệu ghép nhóm có $Q_1 = 12{,}5$ và $Q_3 = 20$. Khoảng tứ phân vị là",
+     "options": [
+      "$16{,}25$",
+      "$7{,}5$",
+      "$32{,}5$",
+      "$3{,}75$"
+     ],
+     "answer": 1,
+     "explain": "$\\Delta_Q = 20 - 12{,}5 = 7{,}5$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b10-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "thong-ke",
+   "title": "Bài 10. Phương sai và độ lệch chuẩn (mẫu ghép nhóm) (Phần 1/2)",
+   "status": "published",
+   "order": 101,
+   "youtube": "JmWgm0tWsB4",
+   "duration": 811,
+   "minWatch": 90,
+   "minutes": 14,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 324,
+     "text": "Trong mẫu số liệu ghép nhóm, giá trị đại diện của nhóm $[a;b)$ là",
+     "options": [
+      "$b$",
+      "$\\dfrac{a + b}{2}$",
+      "$b - a$",
+      "$a$"
+     ],
+     "answer": 1,
+     "explain": "Giá trị đại diện là trung điểm của nhóm."
+    },
+    {
+     "id": "q2",
+     "at": 487,
+     "text": "Phương sai của mẫu số liệu ghép nhóm (cỡ mẫu $n$, giá trị đại diện $x_i$, tần số $n_i$, số trung bình $\\bar x$) là",
+     "options": [
+      "$s^2 = \\sum n_i x_i^2$",
+      "$s^2 = \\dfrac{1}{n}\\sum (x_i - \\bar x)$",
+      "$s^2 = \\dfrac{1}{n}\\sum n_i (x_i - \\bar x)$",
+      "$s^2 = \\dfrac{1}{n}\\sum n_i (x_i - \\bar x)^2$"
+     ],
+     "answer": 3,
+     "explain": "Phương sai là trung bình có trọng số của bình phương độ lệch so với số trung bình."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b10-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "thong-ke",
+   "title": "Bài 10. Phương sai và độ lệch chuẩn (mẫu ghép nhóm) (Phần 2/2)",
+   "status": "published",
+   "order": 102,
+   "youtube": "IuIwsaDuTLg",
+   "duration": 813,
+   "minWatch": 90,
+   "minutes": 14,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 325,
+     "text": "Mẫu số liệu có phương sai $s^2 = 6{,}25$. Độ lệch chuẩn của mẫu là",
+     "options": [
+      "$3{,}125$",
+      "$39{,}0625$",
+      "$6{,}25$",
+      "$2{,}5$"
+     ],
+     "answer": 3,
+     "explain": "$s = \\sqrt{6{,}25} = 2{,}5$."
+    },
+    {
+     "id": "q2",
+     "at": 488,
+     "text": "Độ lệch chuẩn của mẫu số liệu càng lớn thì",
+     "options": [
+      "số trung bình càng lớn",
+      "số liệu càng tập trung quanh số trung bình",
+      "cỡ mẫu càng lớn",
+      "số liệu càng phân tán quanh số trung bình"
+     ],
+     "answer": 3,
+     "explain": "Độ lệch chuẩn đo mức độ phân tán của số liệu."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b11-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "nguyen-ham-tich-phan",
+   "title": "Bài 11. Nguyên hàm của các hàm số cơ bản (Phần 1/2)",
+   "status": "published",
+   "order": 111,
+   "youtube": "bzcB7l0NX3g",
+   "duration": 909,
+   "minWatch": 90,
+   "minutes": 15,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 364,
+     "text": "Hàm số $F(x)$ là một nguyên hàm của $f(x)$ trên khoảng $K$ nếu",
+     "options": [
+      "$F'(x) = f(x)$ với mọi $x \\in K$",
+      "$f'(x) = F(x)$ với mọi $x \\in K$",
+      "$F'(x) = f'(x)$ với mọi $x \\in K$",
+      "$F(x) = f(x) + C$"
+     ],
+     "answer": 0,
+     "explain": "Định nghĩa nguyên hàm."
+    },
+    {
+     "id": "q2",
+     "at": 545,
+     "text": "$\\displaystyle\\int (2x + 1)\\,dx$ bằng",
+     "options": [
+      "$x^2 + C$",
+      "$x^2 + x + C$",
+      "$2x^2 + x + C$",
+      "$2 + C$"
+     ],
+     "answer": 1,
+     "explain": "$\\int 2x\\,dx = x^2$, $\\int 1\\,dx = x$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b11-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "nguyen-ham-tich-phan",
+   "title": "Bài 11. Nguyên hàm của các hàm số cơ bản (Phần 2/2)",
+   "status": "published",
+   "order": 112,
+   "youtube": "9YDY4ITms9c",
+   "duration": 803,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 321,
+     "text": "$\\displaystyle\\int \\cos x\\,dx$ bằng",
+     "options": [
+      "$\\cos x + C$",
+      "$\\sin x + C$",
+      "$-\\sin x + C$",
+      "$-\\cos x + C$"
+     ],
+     "answer": 1,
+     "explain": "$(\\sin x)' = \\cos x$."
+    },
+    {
+     "id": "q2",
+     "at": 482,
+     "text": "Với $x \\ne 0$, $\\displaystyle\\int \\dfrac{1}{x}\\,dx$ bằng",
+     "options": [
+      "$e^x + C$",
+      "$\\ln|x| + C$",
+      "$\\ln x^2 + C$",
+      "$-\\dfrac{1}{x^2} + C$"
+     ],
+     "answer": 1,
+     "explain": "$(\\ln|x|)' = \\dfrac{1}{x}$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b12-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "nguyen-ham-tich-phan",
+   "title": "Bài 12. Tích phân và các tính chất cơ bản (Phần 1/2)",
+   "status": "published",
+   "order": 121,
+   "youtube": "6hP8_fBQxQk",
+   "duration": 809,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 324,
+     "text": "$\\displaystyle\\int_0^2 3x^2\\,dx$ bằng",
+     "options": [
+      "$8$",
+      "$12$",
+      "$6$",
+      "$4$"
+     ],
+     "answer": 0,
+     "explain": "$\\int_0^2 3x^2\\,dx = x^3\\Big|_0^2 = 8$."
+    },
+    {
+     "id": "q2",
+     "at": 485,
+     "text": "Nếu $F(x)$ là một nguyên hàm của $f(x)$ trên $[a;b]$ thì $\\displaystyle\\int_a^b f(x)\\,dx$ bằng",
+     "options": [
+      "$F(a) - F(b)$",
+      "$F(b) - F(a)$",
+      "$f(b) - f(a)$",
+      "$F(b) + F(a)$"
+     ],
+     "answer": 1,
+     "explain": "Công thức Newton – Leibniz."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b12-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "nguyen-ham-tich-phan",
+   "title": "Bài 12. Tích phân và các tính chất cơ bản (Phần 2/2)",
+   "status": "published",
+   "order": 122,
+   "youtube": "LoKTXyxoxeY",
+   "duration": 762,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 305,
+     "text": "Biết $\\displaystyle\\int_0^1 f(x)\\,dx = 2$ và $\\displaystyle\\int_1^3 f(x)\\,dx = 5$. Khi đó $\\displaystyle\\int_0^3 f(x)\\,dx$ bằng",
+     "options": [
+      "$-3$",
+      "$3$",
+      "$10$",
+      "$7$"
+     ],
+     "answer": 3,
+     "explain": "Tính chất cộng đoạn: $2 + 5 = 7$."
+    },
+    {
+     "id": "q2",
+     "at": 457,
+     "text": "Biết $\\displaystyle\\int_0^2 f(x)\\,dx = 4$. Khi đó $\\displaystyle\\int_0^2 \\left[3f(x) + 1\\right]dx$ bằng",
+     "options": [
+      "$13$",
+      "$12$",
+      "$7$",
+      "$14$"
+     ],
+     "answer": 3,
+     "explain": "$3 \\cdot 4 + \\int_0^2 1\\,dx = 12 + 2 = 14$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b13-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "nguyen-ham-tich-phan",
+   "title": "Bài 13. Ứng dụng hình học của tích phân (Phần 1/2)",
+   "status": "published",
+   "order": 131,
+   "youtube": "XXQN0XpNCOg",
+   "duration": 828,
+   "minWatch": 90,
+   "minutes": 14,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 331,
+     "text": "Diện tích hình phẳng giới hạn bởi $y = x^2$, trục $Ox$ và hai đường thẳng $x = 0$, $x = 3$ là",
+     "options": [
+      "$27$",
+      "$6$",
+      "$3$",
+      "$9$"
+     ],
+     "answer": 3,
+     "explain": "$S = \\int_0^3 x^2\\,dx = \\dfrac{x^3}{3}\\Big|_0^3 = 9$."
+    },
+    {
+     "id": "q2",
+     "at": 497,
+     "text": "Diện tích hình phẳng giới hạn bởi đồ thị $y = f(x)$, $y = g(x)$ và hai đường thẳng $x = a$, $x = b$ ($a < b$) là",
+     "options": [
+      "$\\displaystyle\\int_a^b \\left[f(x) - g(x)\\right]dx$",
+      "$\\displaystyle\\int_a^b |f(x) - g(x)|\\,dx$",
+      "$\\displaystyle\\pi\\int_a^b |f(x) - g(x)|\\,dx$",
+      "$\\displaystyle\\int_a^b \\left[f(x) + g(x)\\right]dx$"
+     ],
+     "answer": 1,
+     "explain": "Diện tích luôn lấy trị tuyệt đối của hiệu hai hàm."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b13-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "nguyen-ham-tich-phan",
+   "title": "Bài 13. Ứng dụng hình học của tích phân (Phần 2/2)",
+   "status": "published",
+   "order": 132,
+   "youtube": "pNiUeLke7AU",
+   "duration": 840,
+   "minWatch": 90,
+   "minutes": 14,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 336,
+     "text": "Thể tích khối tròn xoay tạo thành khi quay hình phẳng giới hạn bởi $y = f(x)$, trục $Ox$, $x = a$, $x = b$ quanh trục $Ox$ là",
+     "options": [
+      "$V = \\displaystyle\\int_a^b f^2(x)\\,dx$",
+      "$V = \\pi\\displaystyle\\int_a^b f^2(x)\\,dx$",
+      "$V = \\pi\\displaystyle\\int_a^b f(x)\\,dx$",
+      "$V = 2\\pi\\displaystyle\\int_a^b f(x)\\,dx$"
+     ],
+     "answer": 1,
+     "explain": "Mỗi thiết diện vuông góc với $Ox$ là hình tròn bán kính $|f(x)|$."
+    },
+    {
+     "id": "q2",
+     "at": 504,
+     "text": "Quay hình phẳng giới hạn bởi $y = \\sqrt x$, trục $Ox$ và $x = 4$ quanh trục $Ox$. Thể tích khối tròn xoay là",
+     "options": [
+      "$8$",
+      "$8\\pi$",
+      "$4\\pi$",
+      "$16\\pi$"
+     ],
+     "answer": 1,
+     "explain": "$V = \\pi\\int_0^4 x\\,dx = \\pi \\cdot \\dfrac{x^2}{2}\\Big|_0^4 = 8\\pi$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b14-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 14. Phương trình mặt phẳng trong không gian Oxyz (Phần 1/2)",
+   "status": "published",
+   "order": 141,
+   "youtube": "w3jn_3fL2EU",
+   "duration": 959,
+   "minWatch": 90,
+   "minutes": 16,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 384,
+     "text": "Mặt phẳng $(P): 2x - y + 3z - 1 = 0$ có một vectơ pháp tuyến là",
+     "options": [
+      "$(2;-1;-1)$",
+      "$(-1;3;-1)$",
+      "$(2;-1;3)$",
+      "$(2;1;3)$"
+     ],
+     "answer": 2,
+     "explain": "Vectơ pháp tuyến là bộ hệ số $(A;B;C)$ của $x$, $y$, $z$."
+    },
+    {
+     "id": "q2",
+     "at": 575,
+     "text": "Mặt phẳng đi qua $M(1;0;2)$ và có vectơ pháp tuyến $\\vec n = (1;2;-1)$ có phương trình",
+     "options": [
+      "$x + 2y - z + 1 = 0$",
+      "$x + 2z - 1 = 0$",
+      "$x + 2y - z - 1 = 0$",
+      "$x + 2y - z + 3 = 0$"
+     ],
+     "answer": 0,
+     "explain": "$1(x - 1) + 2(y - 0) - 1(z - 2) = 0 \\iff x + 2y - z + 1 = 0$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b14-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 14. Phương trình mặt phẳng trong không gian Oxyz (Phần 2/2)",
+   "status": "published",
+   "order": 142,
+   "youtube": "7qWztaKY3mc",
+   "duration": 869,
+   "minWatch": 90,
+   "minutes": 14,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 348,
+     "text": "Khoảng cách từ gốc tọa độ $O$ đến mặt phẳng $(P): 2x + y - 2z + 6 = 0$ là",
+     "options": [
+      "$3$",
+      "$6$",
+      "$2$",
+      "$1$"
+     ],
+     "answer": 2,
+     "explain": "$d = \\dfrac{|6|}{\\sqrt{4 + 1 + 4}} = 2$."
+    },
+    {
+     "id": "q2",
+     "at": 521,
+     "text": "Mặt phẳng đi qua $A(2;0;0)$, $B(0;3;0)$, $C(0;0;1)$ có phương trình",
+     "options": [
+      "$\\dfrac{x}{3} + \\dfrac{y}{2} + z = 1$",
+      "$\\dfrac{x}{2} + \\dfrac{y}{3} + \\dfrac{z}{1} = 0$",
+      "$\\dfrac{x}{2} + \\dfrac{y}{3} + \\dfrac{z}{1} = 1$",
+      "$2x + 3y + z = 1$"
+     ],
+     "answer": 2,
+     "explain": "Phương trình mặt phẳng theo đoạn chắn $\\dfrac{x}{a} + \\dfrac{y}{b} + \\dfrac{z}{c} = 1$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b15-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 15. Phương trình đường thẳng trong không gian Oxyz (Phần 1/2)",
+   "status": "published",
+   "order": 151,
+   "youtube": "-1XZhmOL0NI",
+   "duration": 894,
+   "minWatch": 90,
+   "minutes": 15,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 358,
+     "text": "Đường thẳng $d: \\begin{cases} x = 1 + 2t \\\\ y = -t \\\\ z = 3 + t \\end{cases}$ có một vectơ chỉ phương là",
+     "options": [
+      "$(2;-1;1)$",
+      "$(2;1;1)$",
+      "$(1;-1;3)$",
+      "$(1;0;3)$"
+     ],
+     "answer": 0,
+     "explain": "Vectơ chỉ phương là bộ hệ số của $t$."
+    },
+    {
+     "id": "q2",
+     "at": 536,
+     "text": "Đường thẳng đi qua $A(1;2;3)$ và có vectơ chỉ phương $\\vec u = (1;-1;2)$ có phương trình tham số là",
+     "options": [
+      "$x = 1 + t,\\ y = 2 - t,\\ z = 3 + 2t$",
+      "$x = 1 - t,\\ y = 2 - t,\\ z = 3 - 2t$",
+      "$x = 1 + t,\\ y = -1 + 2t,\\ z = 2 + 3t$",
+      "$x = t,\\ y = -t,\\ z = 2t$"
+     ],
+     "answer": 0,
+     "explain": "$x = x_0 + at$, $y = y_0 + bt$, $z = z_0 + ct$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b15-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 15. Phương trình đường thẳng trong không gian Oxyz (Phần 2/2)",
+   "status": "published",
+   "order": 152,
+   "youtube": "Mz1Ebl0Fl80",
+   "duration": 864,
+   "minWatch": 90,
+   "minutes": 14,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 346,
+     "text": "Đường thẳng $\\dfrac{x - 1}{2} = \\dfrac{y + 1}{3} = \\dfrac{z - 2}{-1}$ đi qua điểm nào sau đây?",
+     "options": [
+      "$(-1;1;-2)$",
+      "$(2;3;-1)$",
+      "$(1;-1;2)$",
+      "$(1;1;2)$"
+     ],
+     "answer": 2,
+     "explain": "Phương trình chính tắc đi qua điểm $(x_0;y_0;z_0)$ ở các tử số."
+    },
+    {
+     "id": "q2",
+     "at": 518,
+     "text": "Hai đường thẳng có vectơ chỉ phương $(1;2;-1)$ và $(2;4;-2)$, không có điểm chung. Vị trí tương đối của chúng là",
+     "options": [
+      "chéo nhau",
+      "song song",
+      "cắt nhau",
+      "trùng nhau"
+     ],
+     "answer": 1,
+     "explain": "Hai vectơ chỉ phương cùng phương và không có điểm chung nên hai đường thẳng song song."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b16-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 16. Công thức tính góc trong không gian Oxyz (Phần 1/2)",
+   "status": "published",
+   "order": 161,
+   "youtube": "y7WI6U-HrfI",
+   "duration": 690,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 276,
+     "text": "Góc $\\varphi$ giữa hai đường thẳng có vectơ chỉ phương $\\vec u_1$, $\\vec u_2$ được tính bởi",
+     "options": [
+      "$\\sin\\varphi = \\dfrac{|\\vec u_1 \\cdot \\vec u_2|}{|\\vec u_1| \\cdot |\\vec u_2|}$",
+      "$\\cos\\varphi = \\dfrac{|\\vec u_1| \\cdot |\\vec u_2|}{\\vec u_1 \\cdot \\vec u_2}$",
+      "$\\cos\\varphi = \\dfrac{|\\vec u_1 \\cdot \\vec u_2|}{|\\vec u_1| \\cdot |\\vec u_2|}$",
+      "$\\cos\\varphi = \\vec u_1 \\cdot \\vec u_2$"
+     ],
+     "answer": 2,
+     "explain": "Góc giữa hai đường thẳng thuộc $[0^\\circ;90^\\circ]$ nên lấy trị tuyệt đối tích vô hướng."
+    },
+    {
+     "id": "q2",
+     "at": 414,
+     "text": "Góc giữa hai đường thẳng có vectơ chỉ phương $(1;0;0)$ và $(1;1;0)$ bằng",
+     "options": [
+      "$90^\\circ$",
+      "$60^\\circ$",
+      "$45^\\circ$",
+      "$30^\\circ$"
+     ],
+     "answer": 2,
+     "explain": "$\\cos\\varphi = \\dfrac{1}{1 \\cdot \\sqrt 2}$ nên $\\varphi = 45^\\circ$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b16-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 16. Công thức tính góc trong không gian Oxyz (Phần 2/2)",
+   "status": "published",
+   "order": 162,
+   "youtube": "Gw0mpFJCgB0",
+   "duration": 716,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 286,
+     "text": "Góc $\\alpha$ giữa đường thẳng (vectơ chỉ phương $\\vec u$) và mặt phẳng (vectơ pháp tuyến $\\vec n$) thỏa mãn",
+     "options": [
+      "$\\sin\\alpha = \\dfrac{|\\vec u \\cdot \\vec n|}{|\\vec u| \\cdot |\\vec n|}$",
+      "$\\cos\\alpha = \\dfrac{|\\vec u \\cdot \\vec n|}{|\\vec u| \\cdot |\\vec n|}$",
+      "$\\tan\\alpha = \\vec u \\cdot \\vec n$",
+      "$\\sin\\alpha = \\vec u \\cdot \\vec n$"
+     ],
+     "answer": 0,
+     "explain": "Góc giữa đường thẳng và mặt phẳng phụ với góc giữa $\\vec u$ và $\\vec n$."
+    },
+    {
+     "id": "q2",
+     "at": 430,
+     "text": "Góc giữa hai mặt phẳng $(P): z - 1 = 0$ và $(Q): y + z - 2 = 0$ bằng",
+     "options": [
+      "$30^\\circ$",
+      "$45^\\circ$",
+      "$60^\\circ$",
+      "$90^\\circ$"
+     ],
+     "answer": 1,
+     "explain": "$\\vec n_P = (0;0;1)$, $\\vec n_Q = (0;1;1)$; $\\cos\\varphi = \\dfrac{1}{\\sqrt 2}$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b17-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 17. Phương trình mặt cầu trong không gian Oxyz (Phần 1/2)",
+   "status": "published",
+   "order": 171,
+   "youtube": "S8H6YNLx_Y4",
+   "duration": 631,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 252,
+     "text": "Mặt cầu $(x - 1)^2 + (y + 2)^2 + z^2 = 9$ có tâm $I$ và bán kính $R$ là",
+     "options": [
+      "$I(1;-2;0)$, $R = 9$",
+      "$I(1;2;0)$, $R = 3$",
+      "$I(-1;2;0)$, $R = 3$",
+      "$I(1;-2;0)$, $R = 3$"
+     ],
+     "answer": 3,
+     "explain": "Phương trình $(x - a)^2 + (y - b)^2 + (z - c)^2 = R^2$ có tâm $(a;b;c)$."
+    },
+    {
+     "id": "q2",
+     "at": 379,
+     "text": "Mặt cầu tâm $I(0;1;-1)$, bán kính $2$ có phương trình",
+     "options": [
+      "$x^2 + (y + 1)^2 + (z - 1)^2 = 4$",
+      "$x^2 + (y - 1)^2 + (z + 1)^2 = 4$",
+      "$x^2 + (y - 1)^2 + (z - 1)^2 = 4$",
+      "$x^2 + (y - 1)^2 + (z + 1)^2 = 2$"
+     ],
+     "answer": 1,
+     "explain": "Thay tâm và $R^2 = 4$ vào phương trình chính tắc."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b17-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-hoc-oxyz",
+   "title": "Bài 17. Phương trình mặt cầu trong không gian Oxyz (Phần 2/2)",
+   "status": "published",
+   "order": 172,
+   "youtube": "ZuMQLYpw3Ys",
+   "duration": 736,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 294,
+     "text": "Mặt cầu $x^2 + y^2 + z^2 - 2x + 4y - 6z - 2 = 0$ có bán kính bằng",
+     "options": [
+      "$\\sqrt{14}$",
+      "$16$",
+      "$2$",
+      "$4$"
+     ],
+     "answer": 3,
+     "explain": "Tâm $(1;-2;3)$, $R^2 = 1 + 4 + 9 + 2 = 16$."
+    },
+    {
+     "id": "q2",
+     "at": 442,
+     "text": "Phương trình $x^2 + y^2 + z^2 - 2ax - 2by - 2cz + d = 0$ là phương trình mặt cầu khi và chỉ khi",
+     "options": [
+      "$a^2 + b^2 + c^2 - d > 0$",
+      "$a^2 + b^2 + c^2 - d < 0$",
+      "$d > 0$",
+      "$a^2 + b^2 + c^2 + d > 0$"
+     ],
+     "answer": 0,
+     "explain": "Khi đó $R = \\sqrt{a^2 + b^2 + c^2 - d}$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b18-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "xac-suat",
+   "title": "Bài 18. Xác suất có điều kiện (Phần 1/2)",
+   "status": "published",
+   "order": 181,
+   "youtube": "RzD7vaD3dWg",
+   "duration": 659,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 264,
+     "text": "Với $P(B) > 0$, xác suất có điều kiện của $A$ khi biết $B$ là",
+     "options": [
+      "$P(A|B) = \\dfrac{P(A \\cap B)}{P(A)}$",
+      "$P(A|B) = \\dfrac{P(A \\cap B)}{P(B)}$",
+      "$P(A|B) = P(A) + P(B)$",
+      "$P(A|B) = P(A) \\cdot P(B)$"
+     ],
+     "answer": 1,
+     "explain": "Định nghĩa xác suất có điều kiện."
+    },
+    {
+     "id": "q2",
+     "at": 395,
+     "text": "Cho $P(B) = 0{,}5$ và $P(A \\cap B) = 0{,}2$. Khi đó $P(A|B)$ bằng",
+     "options": [
+      "$0{,}7$",
+      "$2{,}5$",
+      "$0{,}1$",
+      "$0{,}4$"
+     ],
+     "answer": 3,
+     "explain": "$P(A|B) = 0{,}2 : 0{,}5 = 0{,}4$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b18-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "xac-suat",
+   "title": "Bài 18. Xác suất có điều kiện (Phần 2/2)",
+   "status": "published",
+   "order": 182,
+   "youtube": "w7_RZ5VQSgM",
+   "duration": 654,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 262,
+     "text": "Công thức nhân xác suất là",
+     "options": [
+      "$P(A \\cap B) = P(A) + P(B)$",
+      "$P(A \\cap B) = P(A|B) : P(B)$",
+      "$P(A \\cap B) = P(B) \\cdot P(A|B)$",
+      "$P(A \\cap B) = P(A) \\cdot P(A|B)$"
+     ],
+     "answer": 2,
+     "explain": "Suy ra trực tiếp từ định nghĩa xác suất có điều kiện."
+    },
+    {
+     "id": "q2",
+     "at": 392,
+     "text": "Hộp có $3$ bi đỏ và $2$ bi xanh. Lấy lần lượt $2$ bi, không hoàn lại. Xác suất cả hai bi đều đỏ là",
+     "options": [
+      "$\\dfrac{3}{5}$",
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{9}{25}$",
+      "$\\dfrac{3}{10}$"
+     ],
+     "answer": 3,
+     "explain": "$\\dfrac{3}{5} \\cdot \\dfrac{2}{4} = \\dfrac{3}{10}$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b19-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "xac-suat",
+   "title": "Bài 19. Công thức xác suất toàn phần và công thức Bayes (Phần 1/2)",
+   "status": "published",
+   "order": 191,
+   "youtube": "CYCaZql7_-Q",
+   "duration": 683,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 273,
+     "text": "Công thức xác suất toàn phần (với $0 < P(B) < 1$) là",
+     "options": [
+      "$P(A) = P(B) + P(\\bar B)$",
+      "$P(A) = P(A|B) + P(A|\\bar B)$",
+      "$P(A) = P(B)P(A|B)$",
+      "$P(A) = P(B)P(A|B) + P(\\bar B)P(A|\\bar B)$"
+     ],
+     "answer": 3,
+     "explain": "Chia $A$ thành $A \\cap B$ và $A \\cap \\bar B$ rồi dùng công thức nhân."
+    },
+    {
+     "id": "q2",
+     "at": 410,
+     "text": "Cho $P(B) = 0{,}6$, $P(A|B) = 0{,}5$, $P(A|\\bar B) = 0{,}25$. Khi đó $P(A)$ bằng",
+     "options": [
+      "$0{,}75$",
+      "$0{,}4$",
+      "$0{,}35$",
+      "$0{,}3$"
+     ],
+     "answer": 1,
+     "explain": "$0{,}6 \\cdot 0{,}5 + 0{,}4 \\cdot 0{,}25 = 0{,}3 + 0{,}1 = 0{,}4$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b19-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "xac-suat",
+   "title": "Bài 19. Công thức xác suất toàn phần và công thức Bayes (Phần 2/2)",
+   "status": "published",
+   "order": 192,
+   "youtube": "jEC1KGy7U9I",
+   "duration": 610,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 244,
+     "text": "Công thức Bayes là",
+     "options": [
+      "$P(B|A) = P(A) \\cdot P(B)$",
+      "$P(B|A) = \\dfrac{P(B) \\cdot P(A|B)}{P(A)}$",
+      "$P(B|A) = \\dfrac{P(A) \\cdot P(A|B)}{P(B)}$",
+      "$P(B|A) = P(A|B)$"
+     ],
+     "answer": 1,
+     "explain": "Từ $P(A \\cap B) = P(B)P(A|B) = P(A)P(B|A)$."
+    },
+    {
+     "id": "q2",
+     "at": 366,
+     "text": "Cho $P(B) = 0{,}6$, $P(A|B) = 0{,}5$ và $P(A) = 0{,}4$. Khi đó $P(B|A)$ bằng",
+     "options": [
+      "$0{,}48$",
+      "$0{,}75$",
+      "$0{,}3$",
+      "$0{,}5$"
+     ],
+     "answer": 1,
+     "explain": "$P(B|A) = \\dfrac{0{,}6 \\cdot 0{,}5}{0{,}4} = 0{,}75$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b20-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "luong-giac",
+   "title": "Bài 20. Hàm số lượng giác và phương trình lượng giác cơ bản (Phần 1/2)",
+   "status": "published",
+   "order": 201,
+   "youtube": "THtoDI8rZN8",
+   "duration": 654,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 262,
+     "text": "Chu kì tuần hoàn của hàm số $y = \\sin x$ là",
+     "options": [
+      "$4\\pi$",
+      "$\\dfrac{\\pi}{2}$",
+      "$\\pi$",
+      "$2\\pi$"
+     ],
+     "answer": 3,
+     "explain": "$\\sin(x + 2\\pi) = \\sin x$ và $2\\pi$ là số dương nhỏ nhất có tính chất này."
+    },
+    {
+     "id": "q2",
+     "at": 392,
+     "text": "Tập giá trị của hàm số $y = \\cos x$ là",
+     "options": [
+      "$\\mathbb R$",
+      "$[0;1]$",
+      "$[-1;1]$",
+      "$(-1;1)$"
+     ],
+     "answer": 2,
+     "explain": "$-1 \\le \\cos x \\le 1$ với mọi $x$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b20-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "luong-giac",
+   "title": "Bài 20. Hàm số lượng giác và phương trình lượng giác cơ bản (Phần 2/2)",
+   "status": "published",
+   "order": 202,
+   "youtube": "TkJ6gKEU_eA",
+   "duration": 635,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 254,
+     "text": "Phương trình $\\sin x = \\dfrac{1}{2}$ có nghiệm là",
+     "options": [
+      "$x = \\pm\\dfrac{\\pi}{6} + k2\\pi$ ($k \\in \\mathbb Z$)",
+      "$x = \\dfrac{\\pi}{6} + k\\pi$ ($k \\in \\mathbb Z$)",
+      "$x = \\pm\\dfrac{\\pi}{3} + k2\\pi$ ($k \\in \\mathbb Z$)",
+      "$x = \\dfrac{\\pi}{6} + k2\\pi$ và $x = \\dfrac{5\\pi}{6} + k2\\pi$ ($k \\in \\mathbb Z$)"
+     ],
+     "answer": 3,
+     "explain": "$\\sin x = \\sin\\alpha \\iff x = \\alpha + k2\\pi$ hoặc $x = \\pi - \\alpha + k2\\pi$."
+    },
+    {
+     "id": "q2",
+     "at": 381,
+     "text": "Phương trình $\\tan x = 1$ có nghiệm là",
+     "options": [
+      "$x = \\dfrac{\\pi}{4} + k2\\pi$ ($k \\in \\mathbb Z$)",
+      "$x = \\dfrac{\\pi}{2} + k\\pi$ ($k \\in \\mathbb Z$)",
+      "$x = \\dfrac{\\pi}{4} + k\\pi$ ($k \\in \\mathbb Z$)",
+      "$x = \\pm\\dfrac{\\pi}{4} + k2\\pi$ ($k \\in \\mathbb Z$)"
+     ],
+     "answer": 2,
+     "explain": "Hàm $\\tan$ có chu kì $\\pi$: $\\tan x = \\tan\\dfrac{\\pi}{4} \\iff x = \\dfrac{\\pi}{4} + k\\pi$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b21-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "day-so",
+   "title": "Bài 21. Dãy số, cấp số cộng, cấp số nhân (Phần 1/2)",
+   "status": "published",
+   "order": 211,
+   "youtube": "4L64Ac-PC1E",
+   "duration": 642,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 257,
+     "text": "Cấp số cộng có $u_1 = 2$ và công sai $d = 3$. Số hạng $u_{10}$ bằng",
+     "options": [
+      "$29$",
+      "$27$",
+      "$32$",
+      "$30$"
+     ],
+     "answer": 0,
+     "explain": "$u_{10} = u_1 + 9d = 2 + 27 = 29$."
+    },
+    {
+     "id": "q2",
+     "at": 385,
+     "text": "Cấp số nhân có $u_1 = 3$ và công bội $q = 2$. Số hạng $u_5$ bằng",
+     "options": [
+      "$24$",
+      "$30$",
+      "$96$",
+      "$48$"
+     ],
+     "answer": 3,
+     "explain": "$u_5 = u_1 q^4 = 3 \\cdot 16 = 48$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b22-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "mu-logarit",
+   "title": "Bài 22. Hàm số mũ và hàm số lôgarit (Phần 1/2)",
+   "status": "published",
+   "order": 221,
+   "youtube": "BssnJx-6Wnc",
+   "duration": 455,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 182,
+     "text": "Hàm số $y = a^x$ ($a > 0$, $a \\ne 1$) đồng biến trên $\\mathbb R$ khi",
+     "options": [
+      "$a > 1$",
+      "với mọi $a > 0$",
+      "$a < 0$",
+      "$0 < a < 1$"
+     ],
+     "answer": 0,
+     "explain": "Hàm số mũ đồng biến khi cơ số lớn hơn $1$, nghịch biến khi cơ số thuộc $(0;1)$."
+    },
+    {
+     "id": "q2",
+     "at": 273,
+     "text": "Giá trị của $2^3 \\cdot 2^{-1}$ là",
+     "options": [
+      "$2$",
+      "$4$",
+      "$8$",
+      "$-8$"
+     ],
+     "answer": 1,
+     "explain": "$2^3 \\cdot 2^{-1} = 2^{3 - 1} = 4$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b22-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "mu-logarit",
+   "title": "Bài 22. Hàm số mũ và hàm số lôgarit (Phần 2/2)",
+   "status": "published",
+   "order": 222,
+   "youtube": "rYyizT0qXOo",
+   "duration": 482,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 193,
+     "text": "Tập xác định của hàm số $y = \\log_2(x - 1)$ là",
+     "options": [
+      "$(1;+\\infty)$",
+      "$[1;+\\infty)$",
+      "$(0;+\\infty)$",
+      "$\\mathbb R$"
+     ],
+     "answer": 0,
+     "explain": "Điều kiện $x - 1 > 0 \\iff x > 1$."
+    },
+    {
+     "id": "q2",
+     "at": 289,
+     "text": "Giá trị của $\\log_2 8 + \\log_3 9$ là",
+     "options": [
+      "$5$",
+      "$17$",
+      "$6$",
+      "$4$"
+     ],
+     "answer": 0,
+     "explain": "$\\log_2 8 = 3$, $\\log_3 9 = 2$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b23-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "mu-logarit",
+   "title": "Bài 23. Phương trình, bất phương trình mũ và lôgarit (Phần 1/2)",
+   "status": "published",
+   "order": 231,
+   "youtube": "_uoBwIMk5MI",
+   "duration": 519,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 208,
+     "text": "Nghiệm của phương trình $2^x = 8$ là",
+     "options": [
+      "$x = 16$",
+      "$x = 4$",
+      "$x = 2$",
+      "$x = 3$"
+     ],
+     "answer": 3,
+     "explain": "$8 = 2^3$ nên $x = 3$."
+    },
+    {
+     "id": "q2",
+     "at": 311,
+     "text": "Nghiệm của phương trình $\\log_3(x + 1) = 2$ là",
+     "options": [
+      "$x = 7$",
+      "$x = 9$",
+      "$x = 5$",
+      "$x = 8$"
+     ],
+     "answer": 3,
+     "explain": "$x + 1 = 3^2 = 9 \\iff x = 8$ (thỏa mãn $x + 1 > 0$)."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b23-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "mu-logarit",
+   "title": "Bài 23. Phương trình, bất phương trình mũ và lôgarit (Phần 2/2)",
+   "status": "published",
+   "order": 232,
+   "youtube": "prLznhHQwHc",
+   "duration": 457,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 183,
+     "text": "Tập nghiệm của bất phương trình $3^x > 9$ là",
+     "options": [
+      "$(-\\infty;2)$",
+      "$(2;+\\infty)$",
+      "$[2;+\\infty)$",
+      "$(3;+\\infty)$"
+     ],
+     "answer": 1,
+     "explain": "Cơ số $3 > 1$: $3^x > 3^2 \\iff x > 2$."
+    },
+    {
+     "id": "q2",
+     "at": 274,
+     "text": "Tập nghiệm của bất phương trình $\\log_{\\frac12} x > 1$ là",
+     "options": [
+      "$\\left(0;\\dfrac12\\right)$",
+      "$(2;+\\infty)$",
+      "$\\left(\\dfrac12;+\\infty\\right)$",
+      "$(0;2)$"
+     ],
+     "answer": 0,
+     "explain": "Cơ số thuộc $(0;1)$ nên đổi chiều: $0 < x < \\dfrac12$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b24-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-khong-gian",
+   "title": "Bài 24. Quan hệ song song và vuông góc trong không gian (Phần 1/2)",
+   "status": "published",
+   "order": 241,
+   "youtube": "Dl-VCd6BTqA",
+   "duration": 464,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 186,
+     "text": "Đường thẳng $a$ song song với mặt phẳng $(P)$ nếu",
+     "options": [
+      "$a$ vuông góc với một đường thẳng nằm trong $(P)$",
+      "$a$ song song với mọi đường thẳng nằm trong $(P)$",
+      "$a$ và $(P)$ có đúng một điểm chung",
+      "$a$ không nằm trong $(P)$ và song song với một đường thẳng nằm trong $(P)$"
+     ],
+     "answer": 3,
+     "explain": "Điều kiện để đường thẳng song song với mặt phẳng."
+    },
+    {
+     "id": "q2",
+     "at": 278,
+     "text": "Hai mặt phẳng $(P)$ và $(Q)$ song song với nhau nếu",
+     "options": [
+      "$(P)$ chứa hai đường thẳng song song cùng song song với $(Q)$",
+      "$(P)$ chứa hai đường thẳng cắt nhau cùng song song với $(Q)$",
+      "$(P)$ và $(Q)$ cùng vuông góc với một mặt phẳng",
+      "$(P)$ chứa một đường thẳng song song với $(Q)$"
+     ],
+     "answer": 1,
+     "explain": "Điều kiện để hai mặt phẳng song song."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b24-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-khong-gian",
+   "title": "Bài 24. Quan hệ song song và vuông góc trong không gian (Phần 2/2)",
+   "status": "published",
+   "order": 242,
+   "youtube": "6UarLZEfpXY",
+   "duration": 448,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 179,
+     "text": "Đường thẳng $d$ vuông góc với mặt phẳng $(P)$ nếu",
+     "options": [
+      "$d$ vuông góc với một đường thẳng nằm trong $(P)$",
+      "$d$ vuông góc với hai đường thẳng song song nằm trong $(P)$",
+      "$d$ không có điểm chung với $(P)$",
+      "$d$ vuông góc với hai đường thẳng cắt nhau nằm trong $(P)$"
+     ],
+     "answer": 3,
+     "explain": "Điều kiện để đường thẳng vuông góc với mặt phẳng."
+    },
+    {
+     "id": "q2",
+     "at": 269,
+     "text": "Hình chóp $S.ABCD$ có đáy là hình vuông và $SA \\perp (ABCD)$. Khẳng định nào sau đây đúng?",
+     "options": [
+      "$BC \\perp (SAC)$",
+      "$BD \\perp (SAB)$",
+      "$AC \\perp (SBC)$",
+      "$BC \\perp (SAB)$"
+     ],
+     "answer": 3,
+     "explain": "$BC \\perp AB$ (đáy hình vuông) và $BC \\perp SA$ nên $BC \\perp (SAB)$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b25-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-khong-gian",
+   "title": "Bài 25. Góc và khoảng cách trong không gian (Hình học cổ điển) (Phần 1/2)",
+   "status": "published",
+   "order": 251,
+   "youtube": "Vu7x0P9Ukhk",
+   "duration": 430,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 172,
+     "text": "Góc giữa đường thẳng $d$ (không vuông góc với $(P)$) và mặt phẳng $(P)$ là",
+     "options": [
+      "góc giữa $d$ và hình chiếu vuông góc của $d$ trên $(P)$",
+      "góc giữa $d$ và một đường thẳng bất kì trong $(P)$",
+      "luôn bằng $90^\\circ$",
+      "góc giữa $d$ và pháp tuyến của $(P)$"
+     ],
+     "answer": 0,
+     "explain": "Định nghĩa góc giữa đường thẳng và mặt phẳng."
+    },
+    {
+     "id": "q2",
+     "at": 258,
+     "text": "Hình chóp $S.ABCD$ có đáy là hình vuông cạnh $a$, $SA \\perp (ABCD)$ và $SA = a\\sqrt 2$. Góc giữa $SC$ và mặt phẳng $(ABCD)$ bằng",
+     "options": [
+      "$60^\\circ$",
+      "$90^\\circ$",
+      "$30^\\circ$",
+      "$45^\\circ$"
+     ],
+     "answer": 3,
+     "explain": "Hình chiếu của $SC$ là $AC = a\\sqrt 2$; $\\tan\\widehat{SCA} = \\dfrac{SA}{AC} = 1$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b25-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "hinh-khong-gian",
+   "title": "Bài 25. Góc và khoảng cách trong không gian (Hình học cổ điển) (Phần 2/2)",
+   "status": "published",
+   "order": 252,
+   "youtube": "EGWowxrBOOs",
+   "duration": 480,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 192,
+     "text": "Hình chóp $S.ABC$ có $SA \\perp (ABC)$, tam giác $ABC$ vuông tại $B$. Khoảng cách từ $A$ đến mặt phẳng $(SBC)$ bằng độ dài đoạn",
+     "options": [
+      "$AH$, với $H$ là hình chiếu vuông góc của $A$ trên $SB$",
+      "$AH$, với $H$ là hình chiếu vuông góc của $A$ trên $SC$",
+      "$AB$",
+      "$SA$"
+     ],
+     "answer": 0,
+     "explain": "$BC \\perp (SAB)$ nên $(SBC) \\perp (SAB)$; hạ $AH \\perp SB$ thì $AH \\perp (SBC)$."
+    },
+    {
+     "id": "q2",
+     "at": 288,
+     "text": "Hình lập phương $ABCD.A'B'C'D'$ có cạnh $a$. Khoảng cách giữa hai mặt phẳng $(ABCD)$ và $(A'B'C'D')$ bằng",
+     "options": [
+      "$a\\sqrt 3$",
+      "$a\\sqrt 2$",
+      "$a$",
+      "$\\dfrac{a}{2}$"
+     ],
+     "answer": 2,
+     "explain": "Hai mặt phẳng song song cách nhau bằng độ dài cạnh bên $AA' = a$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b26-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-to-hop-xac-suat",
+   "title": "Bài 26. Quy tắc đếm, tổ hợp và xác suất cổ điển (Phần 1/2)",
+   "status": "published",
+   "order": 261,
+   "youtube": "hpJRtRXkNpI",
+   "duration": 427,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 171,
+     "text": "Số cách chọn $2$ học sinh từ một nhóm $10$ học sinh là",
+     "options": [
+      "$100$",
+      "$20$",
+      "$45$",
+      "$90$"
+     ],
+     "answer": 2,
+     "explain": "$C_{10}^2 = \\dfrac{10 \\cdot 9}{2} = 45$."
+    },
+    {
+     "id": "q2",
+     "at": 256,
+     "text": "Số cách xếp $5$ bạn ngồi vào $5$ ghế xếp thành hàng ngang là",
+     "options": [
+      "$5$",
+      "$25$",
+      "$60$",
+      "$120$"
+     ],
+     "answer": 3,
+     "explain": "Số hoán vị $P_5 = 5! = 120$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b26-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-to-hop-xac-suat",
+   "title": "Bài 26. Quy tắc đếm, tổ hợp và xác suất cổ điển (Phần 2/2)",
+   "status": "published",
+   "order": 262,
+   "youtube": "dsT6of9te14",
+   "duration": 437,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 175,
+     "text": "Gieo một con xúc xắc cân đối, đồng chất. Xác suất xuất hiện mặt có số chấm chẵn là",
+     "options": [
+      "$\\dfrac{1}{3}$",
+      "$\\dfrac{2}{3}$",
+      "$\\dfrac{1}{2}$",
+      "$\\dfrac{1}{6}$"
+     ],
+     "answer": 2,
+     "explain": "Có $3$ kết quả thuận lợi $\\{2;4;6\\}$ trong $6$ kết quả."
+    },
+    {
+     "id": "q2",
+     "at": 262,
+     "text": "Chọn ngẫu nhiên $2$ học sinh từ $5$ nam và $3$ nữ. Xác suất chọn được $2$ nữ là",
+     "options": [
+      "$\\dfrac{5}{14}$",
+      "$\\dfrac{3}{8}$",
+      "$\\dfrac{1}{4}$",
+      "$\\dfrac{3}{28}$"
+     ],
+     "answer": 3,
+     "explain": "$\\dfrac{C_3^2}{C_8^2} = \\dfrac{3}{28}$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b27-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-bpt-bac-nhat-hai-an",
+   "title": "Bài 27. Bất phương trình bậc nhất hai ẩn và bài toán tối ưu (Phần 1/2)",
+   "status": "published",
+   "order": 271,
+   "youtube": "k68lxH4ZvDc",
+   "duration": 440,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 176,
+     "text": "Cặp số nào sau đây là một nghiệm của bất phương trình $2x + y < 4$?",
+     "options": [
+      "$(1;1)$",
+      "$(0;5)$",
+      "$(2;1)$",
+      "$(3;0)$"
+     ],
+     "answer": 0,
+     "explain": "$2 \\cdot 1 + 1 = 3 < 4$; các cặp còn lại cho $5$, $5$, $6$."
+    },
+    {
+     "id": "q2",
+     "at": 264,
+     "text": "Miền nghiệm của bất phương trình $x + y \\le 2$ là nửa mặt phẳng (kể cả bờ) có bờ là đường thẳng $x + y = 2$ và chứa điểm",
+     "options": [
+      "$(2;2)$",
+      "$(1;2)$",
+      "$O(0;0)$",
+      "$(3;0)$"
+     ],
+     "answer": 2,
+     "explain": "$0 + 0 = 0 \\le 2$ nên miền nghiệm chứa gốc tọa độ."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b27-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-bpt-bac-nhat-hai-an",
+   "title": "Bài 27. Bất phương trình bậc nhất hai ẩn và bài toán tối ưu (Phần 2/2)",
+   "status": "published",
+   "order": 272,
+   "youtube": "Be3kwH1yf5g",
+   "duration": 427,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 171,
+     "text": "Biểu thức $F = ax + by$ trên miền nghiệm là một đa giác lồi đạt giá trị lớn nhất tại",
+     "options": [
+      "gốc tọa độ",
+      "một đỉnh của đa giác",
+      "tâm của đa giác",
+      "trung điểm một cạnh"
+     ],
+     "answer": 1,
+     "explain": "Giá trị lớn nhất, nhỏ nhất của $F$ đạt tại các đỉnh của miền đa giác."
+    },
+    {
+     "id": "q2",
+     "at": 256,
+     "text": "Miền nghiệm là tam giác $OAB$ với $O(0;0)$, $A(4;0)$, $B(0;3)$. Giá trị lớn nhất của $F = 2x + 3y$ là",
+     "options": [
+      "$9$",
+      "$0$",
+      "$8$",
+      "$17$"
+     ],
+     "answer": 0,
+     "explain": "$F(O) = 0$, $F(A) = 8$, $F(B) = 9$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b28-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-luyen-de",
+   "title": "Bài 28. Luyện đề tổng hợp số 1 (Cấu trúc 3 phần mới) (Phần 1/2)",
+   "status": "published",
+   "order": 281,
+   "youtube": "d0gDEmyn3Wk",
+   "duration": 421,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 168,
+     "text": "Đề thi tốt nghiệp THPT môn Toán từ năm 2025 gồm mấy phần?",
+     "options": [
+      "$2$ phần: trắc nghiệm và tự luận",
+      "$4$ phần",
+      "$1$ phần trắc nghiệm nhiều lựa chọn",
+      "$3$ phần: nhiều lựa chọn, Đúng/Sai, trả lời ngắn"
+     ],
+     "answer": 3,
+     "explain": "Cấu trúc mới: Phần I nhiều lựa chọn, Phần II Đúng/Sai, Phần III trả lời ngắn."
+    },
+    {
+     "id": "q2",
+     "at": 253,
+     "text": "Ở câu trắc nghiệm Đúng/Sai, học sinh chọn đúng $3$ trong $4$ ý được bao nhiêu điểm?",
+     "options": [
+      "$0{,}25$ điểm",
+      "$0{,}5$ điểm",
+      "$1$ điểm",
+      "$0{,}75$ điểm"
+     ],
+     "answer": 1,
+     "explain": "Thang điểm: đúng 1 ý 0,1; 2 ý 0,25; 3 ý 0,5; 4 ý 1 điểm."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b28-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-luyen-de",
+   "title": "Bài 28. Luyện đề tổng hợp số 1 (Cấu trúc 3 phần mới) (Phần 2/2)",
+   "status": "published",
+   "order": 282,
+   "youtube": "6mR_TYgwnqE",
+   "duration": 428,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 171,
+     "text": "Mỗi câu trắc nghiệm trả lời ngắn môn Toán làm đúng được bao nhiêu điểm?",
+     "options": [
+      "$0{,}1$ điểm",
+      "$0{,}5$ điểm",
+      "$1$ điểm",
+      "$0{,}25$ điểm"
+     ],
+     "answer": 1,
+     "explain": "Phần III gồm 6 câu, mỗi câu 0,5 điểm."
+    },
+    {
+     "id": "q2",
+     "at": 257,
+     "text": "$\\displaystyle\\int_1^e \\dfrac{1}{x}\\,dx$ bằng",
+     "options": [
+      "$1$",
+      "$e$",
+      "$0$",
+      "$e - 1$"
+     ],
+     "answer": 0,
+     "explain": "$\\ln x\\Big|_1^e = 1 - 0 = 1$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b29-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-luyen-de",
+   "title": "Bài 29. Luyện đề tổng hợp số 2 (Vận dụng thực tiễn) (Phần 1/2)",
+   "status": "published",
+   "order": 291,
+   "youtube": "0iJBakxGKz8",
+   "duration": 418,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 167,
+     "text": "Nước chảy vào bể với tốc độ $v(t) = 2t + 1$ (lít/phút). Lượng nước chảy vào bể trong $3$ phút đầu là",
+     "options": [
+      "$12$ lít",
+      "$10$ lít",
+      "$9$ lít",
+      "$7$ lít"
+     ],
+     "answer": 0,
+     "explain": "$\\int_0^3 (2t + 1)\\,dt = (t^2 + t)\\Big|_0^3 = 12$."
+    },
+    {
+     "id": "q2",
+     "at": 251,
+     "text": "Gửi $100$ triệu đồng, lãi kép $6\\%$/năm. Sau $2$ năm, số tiền cả gốc và lãi là",
+     "options": [
+      "$136$ triệu đồng",
+      "$112$ triệu đồng",
+      "$112{,}36$ triệu đồng",
+      "$106$ triệu đồng"
+     ],
+     "answer": 2,
+     "explain": "$100 \\cdot 1{,}06^2 = 112{,}36$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b29-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-luyen-de",
+   "title": "Bài 29. Luyện đề tổng hợp số 2 (Vận dụng thực tiễn) (Phần 2/2)",
+   "status": "published",
+   "order": 292,
+   "youtube": "ntsbdsHkXL8",
+   "duration": 453,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 181,
+     "text": "Hai xạ thủ bắn độc lập, xác suất trúng lần lượt là $0{,}8$ và $0{,}7$. Xác suất cả hai cùng trúng là",
+     "options": [
+      "$0{,}56$",
+      "$0{,}06$",
+      "$1{,}5$",
+      "$0{,}75$"
+     ],
+     "answer": 0,
+     "explain": "Hai biến cố độc lập: $0{,}8 \\cdot 0{,}7 = 0{,}56$."
+    },
+    {
+     "id": "q2",
+     "at": 272,
+     "text": "Một hộp không nắp dạng hình hộp chữ nhật, đáy hình vuông, thể tích $32$ dm³. Để tốn ít vật liệu nhất, cạnh đáy bằng",
+     "options": [
+      "$4$ dm",
+      "$2$ dm",
+      "$8$ dm",
+      "$\\sqrt{32}$ dm"
+     ],
+     "answer": 0,
+     "explain": "Cạnh đáy $x$, chiều cao $\\dfrac{32}{x^2}$; $S = x^2 + \\dfrac{128}{x}$, $S' = 2x - \\dfrac{128}{x^2} = 0 \\iff x = 4$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b30-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-luyen-de",
+   "title": "Bài 30. Luyện đề tổng hợp số 3 (Thi thử chuẩn Bộ GD&ĐT) (Phần 1/2)",
+   "status": "published",
+   "order": 301,
+   "youtube": "-SR-ZOS2Q4I",
+   "duration": 400,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 160,
+     "text": "Hàm số $y = \\dfrac{x - 1}{x + 1}$",
+     "options": [
+      "đồng biến trên $\\mathbb R$",
+      "có một điểm cực đại",
+      "đồng biến trên từng khoảng $(-\\infty;-1)$ và $(-1;+\\infty)$",
+      "nghịch biến trên từng khoảng xác định"
+     ],
+     "answer": 2,
+     "explain": "$y' = \\dfrac{2}{(x + 1)^2} > 0$ với mọi $x \\ne -1$."
+    },
+    {
+     "id": "q2",
+     "at": 240,
+     "text": "Trong không gian $Oxyz$, mặt phẳng $(Oxy)$ có phương trình",
+     "options": [
+      "$y = 0$",
+      "$z = 0$",
+      "$x + y = 0$",
+      "$x = 0$"
+     ],
+     "answer": 1,
+     "explain": "Mọi điểm thuộc $(Oxy)$ có cao độ bằng $0$."
+    }
+   ]
+  },
+  {
+   "id": "toan-ot-b30-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "toan",
+   "topicId": "toan-luyen-de",
+   "title": "Bài 30. Luyện đề tổng hợp số 3 (Thi thử chuẩn Bộ GD&ĐT) (Phần 2/2)",
+   "status": "published",
+   "order": 302,
+   "youtube": "hV2LpoIyTxc",
+   "duration": 396,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 158,
+     "text": "Cấp số nhân có $u_1 = 2$, công bội $q = 3$. Tổng ba số hạng đầu là",
+     "options": [
+      "$26$",
+      "$18$",
+      "$11$",
+      "$54$"
+     ],
+     "answer": 0,
+     "explain": "$2 + 6 + 18 = 26$."
+    },
+    {
+     "id": "q2",
+     "at": 238,
+     "text": "Hai biến cố $A$, $B$ độc lập với $P(A) = 0{,}3$, $P(B) = 0{,}5$. Khi đó $P(A \\cap B)$ bằng",
+     "options": [
+      "$0{,}8$",
+      "$0{,}35$",
+      "$0{,}2$",
+      "$0{,}15$"
+     ],
+     "answer": 3,
+     "explain": "$P(A \\cap B) = P(A) \\cdot P(B) = 0{,}15$."
+    }
+   ]
+  }
+ ]
+}
