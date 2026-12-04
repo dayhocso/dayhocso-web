@@ -1,10 +1,7 @@
 import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../firebase.js";
 import { PROVINCES, provinceName, ROLE_LABEL, CAN_CREATE, DEFAULT_PASSWORD } from "../provinces.js";
 import { esc, toast, downloadCSV } from "../util.js";
-
-const ROLE_IN = { hoc_sinh: "student", "học sinh": "student", hs: "student", student: "student",
-  giao_vien: "teacher", "giáo viên": "teacher", gv: "teacher", teacher: "teacher",
-  hieu_truong: "principal", "hiệu trưởng": "principal", principal: "principal" };
+import { ACCOUNT_COLS, parseAccountRows, quotaProblems } from "../account-import.js";
 
 // Tài khoản: mỗi cấp quản lý tài khoản trong phạm vi đơn vị của mình.
 export async function render(el, ctx) {
@@ -36,6 +33,12 @@ export async function render(el, ctx) {
           <div class="field"><label id="uLabel">Tên đăng nhập</label><input name="username" required></div>
           <div class="field"><label>Họ và tên</label><input name="name" required></div>
           <div class="field" id="classField"><label>Lớp</label><input name="className" placeholder="12A1"></div>
+          <div class="field" id="schoolField" style="grid-column:1/-1"><label>Trường</label>
+            <select name="school"></select>
+            ${isAdmin || isProv ? `<div class="grid two" id="newSchool" style="margin-top:8px;display:none">
+              <input name="newSchoolName" placeholder="Tên trường mới, ví dụ: Trường THPT Nguyễn Trãi">
+              <input name="newSchoolCode" placeholder="Mã viết tắt (tùy chọn), ví dụ: nguyentrai" pattern="[a-z0-9]{2,12}">
+            </div>` : ""}</div>
         </div>
         <p class="small muted" id="scopeNote"></p>
         <p class="small muted">Mật khẩu mặc định: <b>${DEFAULT_PASSWORD}</b> — phải đổi ở lần đăng nhập đầu. Tài khoản email đăng nhập được cả bằng Google.</p>
@@ -43,8 +46,9 @@ export async function render(el, ctx) {
         <button class="btn">Tạo tài khoản</button>
       </form>
       <div class="card"><h3>Nhập hàng loạt từ Excel/CSV</h3>
-        <p class="small muted">Tài khoản được tạo vào <b>trường đang chọn</b> ở trên. Cột: <code>ten_dang_nhap</code> (học sinh) hoặc email (giáo viên), <code>ho_ten</code>, <code>vai_tro</code> (hoc_sinh / giao_vien${isAdmin || isProv ? " / hieu_truong" : ""}), <code>lop</code>; cột <code>mat_khau</code> không bắt buộc (bỏ trống = <b>${DEFAULT_PASSWORD}</b>).</p>
-        <div class="row" style="margin-bottom:10px"><button class="btn small ghost" id="tpl">Tải tệp mẫu</button></div>
+        <p class="small muted">Tệp mẫu gồm các cột: Họ và tên, Tên đăng nhập / Email, Vai trò (Học sinh, Giáo viên${isAdmin || isProv ? ", Hiệu trưởng" : ""}), Lớp, <b>Trường</b>${isAdmin ? ", Tỉnh/thành phố" : ""}, Mật khẩu (bỏ trống = <b>${DEFAULT_PASSWORD}</b>).
+          ${p.role === "principal" ? "Mọi tài khoản thuộc trường của thầy/cô." : `Cột Trường chọn trong danh sách trường của tệp mẫu; để trống thì dùng <b>trường đang chọn</b> ở đầu trang.${isAdmin || isProv ? " Trường chưa có trên hệ thống sẽ được tạo mới (hạn mức 200)." : ""}`}</p>
+        <div class="row" style="margin-bottom:10px"><button class="btn small ghost" id="tpl">⬇ Tải tệp mẫu Excel</button></div>
         <input type="file" id="file" accept=".xlsx,.xls,.csv"><div id="preview" style="margin-top:12px"></div>
       </div></div>` : ""}
     <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Danh sách</h3><span class="small muted" id="cnt"></span></div>
@@ -60,9 +64,34 @@ export async function render(el, ctx) {
     fSchool.innerHTML = (isAdmin || isProv ? `<option value="">${isAdmin ? "— Cán bộ cấp Sở / chưa chọn trường —" : "— Cán bộ cấp Sở —"}</option>` : "")
       + list.map(s => `<option value="${s.id}" ${s.id === p.schoolId ? "selected" : ""}>${esc(s.name)}</option>`).join("");
   }
-  if (fProv) fProv.onchange = () => { fillSchools(); load(); };
-  fSchool.onchange = load; fClass.onchange = draw;
+  if (fProv) fProv.onchange = () => { fillSchools(); fillFormSchools(); load(); };
+  fSchool.onchange = () => { syncFormSchool(); load(); }; fClass.onchange = draw;
   fillSchools();
+
+  // Ô Trường của biểu mẫu "Tạo một tài khoản": cùng danh sách với bộ lọc ở đầu trang, thêm lựa chọn trường mới.
+  function fillFormSchools() {
+    const f = el.querySelector("#one");
+    if (!f) return;
+    const prov = isAdmin ? fProv.value : p.provinceId;
+    const list = schools.filter(s => !prov || s.provinceId === prov);
+    f.school.innerHTML = (isAdmin || isProv ? `<option value="">— Chọn trường —</option>` : "")
+      + list.map(s => `<option value="${s.id}">${esc(s.name)}${isAdmin && !prov ? ` · ${esc(provinceName(s.provinceId))}` : ""}</option>`).join("")
+      + (isAdmin || isProv ? `<option value="__new">+ Thêm trường mới…</option>` : "");
+    syncFormSchool();
+  }
+  function syncFormSchool() {
+    const f = el.querySelector("#one");
+    if (!f) return;
+    if ([...f.school.options].some(o => o.value === fSchool.value)) f.school.value = fSchool.value;
+    const nb = el.querySelector("#newSchool");
+    if (nb) nb.style.display = f.school.value === "__new" ? "" : "none";
+  }
+  async function fetchSchools() {
+    const snap = await getDocs(isAdmin ? collection(db, "schools") : isProv ? query(collection(db, "schools"), where("provinceId", "==", p.provinceId)) : collection(db, "schools"));
+    schools = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!isAdmin && !isProv) schools = schools.filter(s => s.id === p.schoolId);
+    schools.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  }
 
   let users = [];
   async function load() {
@@ -142,19 +171,43 @@ export async function render(el, ctx) {
     const s = curSchool();
     f.username.placeholder = staff ? "ten@truong.edu.vn" : `${s?.code || "truong"}.hs001`;
     el.querySelector("#classField").style.display = ["teacher", "student"].includes(r) ? "" : "none";
+    el.querySelector("#schoolField").style.display = ["province", "admin"].includes(r) ? "none" : "";
+    f.school.disabled = !isAdmin && !isProv;
     el.querySelector("#scopeNote").textContent = r === "province"
       ? `Thuộc: ${provinceName(provOf()) || "chưa chọn tỉnh/thành"}`
-      : `Thuộc: ${s ? s.name : "chưa chọn trường"} · ${provinceName(s?.provinceId || provOf())}`;
+      : r === "admin" ? "" : s ? `Tỉnh/thành: ${provinceName(s.provinceId)}` : f.school.value === "__new" ? `Trường mới thuộc: ${provinceName(provOf()) || "chọn tỉnh/thành ở đầu trang"}` : "";
   }
 
   const one = el.querySelector("#one");
   if (one) {
     one.role.onchange = updateScopeNote;
+    one.school.onchange = () => {
+      const v = one.school.value;
+      const nb = el.querySelector("#newSchool");
+      if (nb) nb.style.display = v === "__new" ? "" : "none";
+      if (v !== "__new") { fSchool.value = v; load(); } else updateScopeNote();
+    };
     one.onsubmit = async e => {
       e.preventDefault();
       const err = el.querySelector("#oneErr"); err.textContent = "";
-      const r = one.role.value, s = curSchool();
-      if (r !== "province" && r !== "admin" && !s) { err.textContent = "Chọn trường trước."; return; }
+      const r = one.role.value;
+      let s = one.school.value && one.school.value !== "__new" ? schools.find(x => x.id === one.school.value) : (!isAdmin && !isProv ? curSchool() : null);
+      if (r !== "province" && r !== "admin" && one.school.value === "__new") {
+        const name = one.newSchoolName.value.trim();
+        if (!name) { err.textContent = "Nhập tên trường mới."; return; }
+        if (!provOf()) { err.textContent = "Chọn tỉnh/thành phố ở đầu trang cho trường mới."; return; }
+        const same = schools.find(x => x.provinceId === provOf() && x.name.toLowerCase() === name.toLowerCase());
+        if (same) s = same;
+        else {
+          try {
+            const { id } = await call("upsertSchool", { provinceId: provOf(), name, code: one.newSchoolCode.value.trim(), quota: 200 });
+            await fetchSchools(); fillSchools(); fSchool.value = id; fillFormSchools();
+            s = schools.find(x => x.id === id);
+            toast(`Đã thêm ${name} (hạn mức 200 tài khoản).`);
+          } catch (ex) { err.textContent = "Không tạo được trường: " + ex.message; return; }
+        }
+      }
+      if (r !== "province" && r !== "admin" && !s) { err.textContent = "Chọn trường."; return; }
       if (r === "province" && !provOf()) { err.textContent = "Chọn tỉnh/thành phố trước."; return; }
       const user = { role: r, username: one.username.value.trim().toLowerCase(), name: one.name.value.trim(),
         className: r === "principal" ? "Ban giám hiệu" : r === "province" ? "Sở GD&ĐT" : one.className.value.trim(),
@@ -165,47 +218,142 @@ export async function render(el, ctx) {
         const x = results[0];
         if (!x.ok) { err.textContent = x.error; return; }
         toast(`Đã tạo ${x.username}. Mật khẩu mặc định: ${DEFAULT_PASSWORD} (đổi ở lần đăng nhập đầu).`, 6000);
-        one.reset(); updateScopeNote();
+        one.reset(); syncFormSchool(); updateScopeNote();
         await reloadSchools(); load();
       } catch (ex) { err.textContent = ex.message; }
     };
-    el.querySelector("#tpl").onclick = () => downloadCSV("mau-tai-khoan-dayhocso.csv", [["ten_dang_nhap", "ho_ten", "vai_tro", "lop"],
-      [`${curSchool()?.code || "truong"}.hs001`, "Nguyễn Văn An", "hoc_sinh", "12A1"], ["giaovien@truong.edu.vn", "Trần Thị Bình", "giao_vien", "12A1"]]);
+    el.querySelector("#tpl").onclick = downloadTemplate;
     el.querySelector("#file").onchange = async e => {
       const file = e.target.files[0]; if (!file) return;
-      const s = curSchool();
       const box = el.querySelector("#preview");
-      if (!s) { box.innerHTML = `<p class="error">Chọn trường trước khi nhập tệp.</p>`; return; }
-      const XLSX = await import("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs");
-      const wb = XLSX.read(await file.arrayBuffer());
-      const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-      const rows = raw.map(r => ({
-        username: String(r.ten_dang_nhap || r.email || "").trim().toLowerCase(), name: String(r.ho_ten || "").trim(),
-        role: ROLE_IN[String(r.vai_tro || "").trim().toLowerCase()] || "student", className: String(r.lop || "").trim(),
-        provinceId: s.provinceId, schoolId: s.id,
-        password: String(r.mat_khau || "").trim() || DEFAULT_PASSWORD
-      })).filter(r => r.username || r.name).filter(r => roles.includes(r.role));
-      const room = (s.quota ?? 200) - (s.used || 0);
-      box.innerHTML = `<p><b>${rows.length}</b> dòng hợp lệ về vai trò. Trường còn <b>${room}</b> suất.</p>
-        ${rows.length > room ? `<p class="error">Vượt hạn mức trường; liên hệ cấp trên để tăng hạn mức.</p>` : ""}
-        <button class="btn" id="go" ${rows.length && rows.length <= room ? "" : "disabled"}>Tạo ${rows.length} tài khoản</button> <span class="small muted" id="prog"></span>`;
+      box.innerHTML = `<p class="small muted">Đang đọc tệp…</p>`;
+      let parsed;
+      try {
+        const XLSX = await import("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs");
+        const wb = XLSX.read(await file.arrayBuffer());
+        const name = wb.SheetNames.find(n => /^t[aà]i kho[aả]n$/i.test(n.trim())) || wb.SheetNames[0];
+        const raw = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "", raw: false });
+        parsed = parseAccountRows(raw, {
+          provinces: PROVINCES, schools, roles, defaultSchool: curSchool() || null, defaultProvince: provOf(),
+          canCreateSchool: isAdmin || isProv, lockedSchoolId: p.role === "principal" ? p.schoolId : "",
+          lockedProvinceId: isProv || p.role === "principal" ? p.provinceId : "", defaultPassword: DEFAULT_PASSWORD
+        });
+      } catch (ex) { box.innerHTML = `<p class="error">Không đọc được tệp: ${esc(ex.message)}</p>`; return; }
+      const { items, newSchools } = parsed;
+      const ok = items.filter(x => !x.errors.length), bad = items.filter(x => x.errors.length);
+      const over = quotaProblems(items, schools);
+      const perSchool = {};
+      ok.forEach(x => { perSchool[x.schoolName] = (perSchool[x.schoolName] || 0) + 1; });
+      box.innerHTML = `
+        <p><b>${items.length}</b> dòng: <span style="color:var(--good)">${ok.length} hợp lệ</span>${bad.length ? `, <span style="color:var(--bad)">${bad.length} có lỗi (không tạo)</span>` : ""}.</p>
+        <p class="small">${Object.entries(perSchool).map(([n, c]) => `${esc(n)}: <b>${c}</b>`).join(" · ")}</p>
+        ${newSchools.length ? `<p class="small">Sẽ tạo <b>${newSchools.length}</b> trường mới (hạn mức 200): ${newSchools.map(x => `${esc(x.name)} (${esc(provinceName(x.provinceId))})`).join("; ")}.</p>` : ""}
+        ${over.map(o => `<p class="error">${esc(o.name)}: cần ${o.need} tài khoản, còn ${o.room} suất. Liên hệ cấp trên để tăng hạn mức.</p>`).join("")}
+        ${bad.length ? `<div class="table-wrap" style="max-height:260px;overflow:auto"><table><thead><tr><th>Dòng</th><th>Họ và tên</th><th>Tài khoản</th><th>Lỗi</th></tr></thead><tbody>
+          ${bad.map(x => `<tr><td>${x.row}</td><td>${esc(x.user.name)}</td><td class="small">${esc(x.user.username)}</td><td class="small" style="color:var(--bad)">${x.errors.map(esc).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : ""}
+        <button class="btn" id="go" style="margin-top:10px" ${ok.length && !over.length ? "" : "disabled"}>Tạo ${ok.length} tài khoản</button> <span class="small muted" id="prog"></span>`;
       box.querySelector("#go").onclick = async () => {
         const btn = box.querySelector("#go"), prog = box.querySelector("#prog");
         btn.disabled = true;
-        const out = [["tai_khoan", "ho_ten", "vai_tro", "lop", "mat_khau_tam", "ket_qua"]];
+        const out = [["tai_khoan", "ho_ten", "vai_tro", "lop", "truong", "mat_khau_tam", "ket_qua"]];
+        // Tạo trường mới trước, rồi gắn mã trường cho các dòng thuộc trường đó.
+        const used = new Set(ok.filter(x => x.newSchool).map(x => x.newSchool.key));
+        for (const ns of newSchools.filter(x => used.has(x.key))) {
+          prog.textContent = `Đang tạo trường ${ns.name}…`;
+          try {
+            const { id } = await call("upsertSchool", { provinceId: ns.provinceId, name: ns.name, quota: 200 });
+            ns.id = id;
+          } catch (ex) { ns.error = ex.message; }
+        }
+        const rows = [];
+        for (const x of ok) {
+          if (x.newSchool) {
+            if (x.newSchool.error) { out.push([x.user.username, x.user.name, ROLE_LABEL[x.user.role], x.user.className, x.schoolName, "", "Lỗi tạo trường: " + x.newSchool.error]); continue; }
+            x.user.schoolId = x.newSchool.id;
+          }
+          rows.push(x);
+        }
         for (let i = 0; i < rows.length; i += 100) {
           prog.textContent = `Đang tạo ${Math.min(i + 100, rows.length)}/${rows.length}…`;
+          const part = rows.slice(i, i + 100);
           try {
-            const { results } = await call("createUsers", { users: rows.slice(i, i + 100) });
-            results.forEach(x => out.push([x.username, x.name, ROLE_LABEL[x.role] || "", x.className || "", x.password || "", x.ok ? "Đã tạo" : "Lỗi: " + x.error]));
-          } catch (ex) { out.push(["", "", "", "", "", "Lỗi: " + ex.message]); }
+            const { results } = await call("createUsers", { users: part.map(x => x.user) });
+            results.forEach((x, k) => out.push([x.username, x.name, ROLE_LABEL[x.role] || ROLE_LABEL[part[k].user.role] || "", x.className || part[k].user.className, part[k].schoolName, x.ok ? x.password : "", x.ok ? "Đã tạo" : "Lỗi: " + x.error]));
+          } catch (ex) { part.forEach(x => out.push([x.user.username, x.user.name, "", "", x.schoolName, "", "Lỗi: " + ex.message])); }
         }
-        const good = out.filter(r => r[5] === "Đã tạo").length;
-        prog.textContent = `Xong: tạo được ${good}/${rows.length}. Mật khẩu mặc định ${DEFAULT_PASSWORD} (trừ dòng có cột mat_khau riêng); mỗi người phải đổi ở lần đăng nhập đầu. Kết quả đã được tải về.`;
-        downloadCSV(`tai-khoan-moi-${s.code || "truong"}.csv`, out);
-        await reloadSchools(); load();
+        const good = out.filter(r => r[6] === "Đã tạo").length;
+        prog.textContent = `Xong: tạo được ${good}/${ok.length}. Mỗi người phải đổi mật khẩu ở lần đăng nhập đầu. Kết quả đã được tải về.`;
+        downloadCSV(`tai-khoan-moi-${new Date().toISOString().slice(0, 10)}.csv`, out);
+        await fetchSchools(); fillSchools(); fillFormSchools(); load();
       };
     };
   }
+
+  // Tệp mẫu Excel: trang Tài khoản (danh sách chọn Vai trò, Trường, Tỉnh), trang Danh sách trường theo phạm vi người dùng, trang Hướng dẫn.
+  async function downloadTemplate() {
+    const btn = el.querySelector("#tpl");
+    btn.disabled = true;
+    try {
+      if (!window.ExcelJS) await new Promise((ok, fail) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+        sc.onload = ok; sc.onerror = () => fail(new Error("Không tải được thư viện Excel."));
+        document.head.appendChild(sc);
+      });
+      const wb = new window.ExcelJS.Workbook();
+      const head = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0E7C86" } };
+      const style = ws => { ws.getRow(1).eachCell(c => { c.fill = head; c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.alignment = { vertical: "middle", horizontal: "center", wrapText: true }; }); ws.getRow(1).height = 30; ws.views = [{ state: "frozen", ySplit: 1 }]; };
+      const isPrin = p.role === "principal";
+      const mine = isPrin ? schools.filter(s => s.id === p.schoolId) : schools.filter(s => !isAdmin || !fProv.value || s.provinceId === fProv.value);
+      const sel = curSchool();
+      const roleNames = roles.filter(r => ["student", "teacher", "principal"].includes(r)).map(r => ROLE_LABEL[r]);
+
+      const ws = wb.addWorksheet("Tài khoản");
+      ws.columns = ACCOUNT_COLS.map((h, i) => ({ header: h, width: [6, 26, 30, 14, 10, 38, 24, 18][i] }));
+      style(ws);
+      const ex = [
+        ["Nguyễn Văn An", `${sel?.code || "truong"}.hs001`, "Học sinh", "12A1"],
+        ["Lê Thị Hoa", `${sel?.code || "truong"}.hs002`, "Học sinh", "12A1"],
+        ["Trần Thị Bình", "binh.tt@truong.edu.vn", "Giáo viên", "12A1"]
+      ];
+      ex.forEach((r, i) => ws.addRow([i + 1, ...r, sel ? sel.name : (mine[0]?.name || ""), sel ? provinceName(sel.provinceId) : (mine[0] ? provinceName(mine[0].provinceId) : ""), ""]));
+      for (let r = 2; r <= 1001; r++) {
+        ws.getCell(`D${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`"${roleNames.join(",")}"`], showInputMessage: true, promptTitle: "Vai trò", prompt: roleNames.join(", ") };
+        ws.getCell(`F${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`'Danh sách trường'!$A$2:$A$${Math.max(2, mine.length + 1)}`], showErrorMessage: false, showInputMessage: true, promptTitle: "Trường", prompt: isAdmin || isProv ? "Chọn trong danh sách, hoặc ghi tên trường mới (hệ thống tạo trường, hạn mức 200)." : "Trường của thầy/cô." };
+        ws.getCell(`G${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`'Danh sách trường'!$E$2:$E$${PROVINCES.length + 1}`], showErrorMessage: false };
+        ["B", "C", "E", "H"].forEach(c => { ws.getCell(`${c}${r}`).numFmt = "@"; });
+      }
+
+      const ds = wb.addWorksheet("Danh sách trường");
+      ds.columns = [{ header: "Trường", width: 44 }, { header: "Mã", width: 12 }, { header: "Tỉnh/thành phố", width: 26 }, { header: "Còn suất", width: 10 }, { header: "Tỉnh/thành phố (34 đơn vị)", width: 28 }];
+      style(ds);
+      mine.forEach((s, i) => { const row = ds.getRow(i + 2); row.getCell(1).value = s.name; row.getCell(2).value = s.code || ""; row.getCell(3).value = provinceName(s.provinceId); row.getCell(4).value = (s.quota ?? 200) - (s.used || 0); });
+      PROVINCES.forEach((x, i) => { ds.getRow(i + 2).getCell(5).value = x.name; });
+
+      const hd = wb.addWorksheet("Hướng dẫn");
+      hd.getColumn(1).width = 110;
+      [
+        ["MẪU NHẬP TÀI KHOẢN HÀNG LOẠT – dayhocso.vn", true],
+        ["Điền mỗi tài khoản một dòng ở trang “Tài khoản” (xóa 3 dòng ví dụ), lưu tệp rồi tải lên ở Quản lý → Tài khoản → Nhập hàng loạt.", false],
+        ["Họ và tên: bắt buộc.", false],
+        ["Tên đăng nhập / Email: học sinh dùng tên đăng nhập chữ thường không dấu (ví dụ thpta.hs001); giáo viên, hiệu trưởng dùng email (đăng nhập được cả bằng Google).", false],
+        [`Vai trò: ${roleNames.join(", ")}. Lớp: bắt buộc với học sinh, giáo viên (ví dụ 12A1).`, false],
+        [isPrin ? "Trường: mọi tài khoản thuộc trường của thầy/cô, cột Trường có thể để trống." : `Trường: chọn trong danh sách (trang “Danh sách trường”). Để trống thì tài khoản vào trường đang chọn ở đầu trang Tài khoản.${isAdmin || isProv ? " Ghi tên trường chưa có thì hệ thống tạo trường mới, hạn mức 200 tài khoản." : ""}`, false],
+        [isAdmin ? "Tỉnh/thành phố: cần khi tạo trường mới hoặc khi có hai trường trùng tên ở hai tỉnh." : "Tỉnh/thành phố: có thể để trống.", false],
+        [`Mật khẩu: không bắt buộc; để trống là ${DEFAULT_PASSWORD}. Mọi người phải đổi mật khẩu ở lần đăng nhập đầu.`, false],
+        ["Mỗi trường có hạn mức tài khoản (xem cột Còn suất); vượt hạn mức thì hệ thống không tạo, cần cấp trên tăng hạn mức.", false]
+      ].forEach(([t, b], i) => { const c = hd.getCell(`A${i + 1}`); c.value = t; c.alignment = { wrapText: true, vertical: "top" }; if (b) c.font = { bold: true, size: 14, color: { argb: "FF0E7C86" } }; });
+      wb.views = [{ activeTab: 0 }];
+
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      a.download = `Mau nhap tai khoan dayhocso${sel?.code ? " " + sel.code : ""}.xlsx`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (ex) { toast(ex.message, 5000); }
+    btn.disabled = false;
+  }
+  fillFormSchools();
   load();
 }
