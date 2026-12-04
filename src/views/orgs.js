@@ -35,6 +35,8 @@ export async function render(el, ctx) {
     if (q) schools = (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name, "vi"));
     else { const s = await getDoc(doc(db, "schools", p.schoolId)); schools = s.exists() ? [{ id: s.id, ...s.data() }] : []; }
   }
+  // Đã chia của Sở = tổng hạn mức các trường thuộc tỉnh (máy chủ tính cùng cách).
+  const allocOf = pid => schools.filter(s => s.provinceId === pid).reduce((t, s) => t + (s.quota ?? 200), 0);
   const classAlloc = s => Object.values(s.classQuota || {}).reduce((t, q) => t + q, 0);
 
   // ---------- Quản trị: hạn mức từng Sở ----------
@@ -46,7 +48,7 @@ export async function render(el, ctx) {
       ${PROVINCES.map(x => {
         const d = provDocs[x.id] || {};
         return `<tr><td>${esc(x.name)}</td><td><input type="number" min="0" style="width:120px" data-p="${x.id}" value="${d.quota || ""}" placeholder="Chưa cấp"></td>
-          <td>${fmt(d.allocated)}</td><td>${d.quota ? fmt(d.quota - (d.allocated || 0)) : "–"}</td><td><button class="btn small ghost" data-save="${x.id}">Lưu</button></td></tr>`;
+          <td>${fmt(allocOf(x.id))}</td><td>${d.quota ? fmt(d.quota - allocOf(x.id)) : "–"}</td><td><button class="btn small ghost" data-save="${x.id}">Lưu</button></td></tr>`;
       }).join("")}</tbody></table></div></div>`;
   }
 
@@ -54,8 +56,8 @@ export async function render(el, ctx) {
   function drawProvCard() {
     if (!isProv) return "";
     const d = provDocs[p.provinceId] || {};
-    if (!d.quota) return `<div class="card qb-note bad" style="margin-bottom:18px">Quản trị hệ thống chưa cấp hạn mức tài khoản cho Sở. Sở chưa chia được cho các trường; liên hệ Quản trị hệ thống.</div>`;
-    return quotaCard("Hạn mức của Sở", d.quota, d.allocated || 0, "đã chia cho các trường", "còn chia được");
+    if (!d.quota) return `<div class="card qb-note bad" style="margin-bottom:18px">Quản trị hệ thống chưa cấp hạn mức tài khoản cho Sở (các trường hiện có tổng ${fmt(allocOf(p.provinceId))}). Sở chưa chia thêm được cho các trường; liên hệ Quản trị hệ thống.</div>`;
+    return quotaCard("Hạn mức của Sở", d.quota, allocOf(p.provinceId), "đã chia cho các trường", "còn chia được");
   }
   function quotaCard(title, quota, given, givenLabel, leftLabel, extra = "") {
     const pct = quota ? Math.min(100, given / quota * 100) : 0;
@@ -76,7 +78,7 @@ export async function render(el, ctx) {
     return `<div class="grid two">
       <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Trường</h3>
         ${isAdmin ? `<select id="pf" style="width:auto"><option value="">Tất cả tỉnh/thành</option>${PROVINCES.map(x => `<option value="${x.id}" ${x.id === f ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}</div>
-        ${pd ? `<p class="small">Sở ${esc(provinceName(f))}: hạn mức <b>${pd.quota ? fmt(pd.quota) : "chưa cấp"}</b>, đã chia <b>${fmt(pd.allocated)}</b>${pd.quota ? `, còn <b>${fmt(pd.quota - (pd.allocated || 0))}</b>` : ""}.</p>` : ""}
+        ${pd ? `<p class="small">Sở ${esc(provinceName(f))}: hạn mức <b>${pd.quota ? fmt(pd.quota) : "chưa cấp"}</b>, đã chia <b>${fmt(allocOf(f))}</b>${pd.quota ? `, còn <b>${fmt(pd.quota - allocOf(f))}</b>` : ""}.</p>` : ""}
         <div class="table-wrap"><table><thead><tr><th>Trường</th>${isAdmin ? "<th>Tỉnh/thành</th>" : ""}<th>Hạn mức trường</th><th>Đã chia cho lớp</th><th>Đã cấp tài khoản</th><th></th></tr></thead><tbody>
         ${list.map(s => `<tr><td><b>${esc(s.name)}</b>${s.code ? `<div class="small muted">${esc(s.code)}</div>` : ""}</td>
           ${isAdmin ? `<td class="small">${esc(provinceName(s.provinceId))}</td>` : ""}
@@ -103,7 +105,7 @@ export async function render(el, ctx) {
     const f = $("#sf"); if (!f) return;
     const pid = isAdmin ? f.provinceId.value : p.provinceId, d = provDocs[pid] || {};
     const cur = f.id.value ? (schools.find(s => s.id === f.id.value)?.quota ?? 200) : 0;
-    $("#sHint").textContent = d.quota ? `Sở ${provinceName(pid)} còn chia được ${fmt(d.quota - (d.allocated || 0) + cur)} tài khoản cho trường này.` : isAdmin ? `Sở ${provinceName(pid)} chưa được cấp hạn mức.` : "";
+    $("#sHint").textContent = d.quota ? `Sở ${provinceName(pid)} còn chia được ${fmt(d.quota - allocOf(pid) + cur)} tài khoản cho trường này.` : isAdmin ? `Sở ${provinceName(pid)} chưa được cấp hạn mức.` : "";
   }
 
   // ---------- Lớp của một trường ----------

@@ -55,6 +55,14 @@ function canManage(c, t, action) {
   return false;
 }
 
+async function provinceAllocated(provinceId, tx) {
+  const q = db.collection("schools").where("provinceId", "==", provinceId);
+  const snap = tx ? await tx.get(q) : await q.get();
+  let t = 0;
+  snap.forEach(d => { t += d.data().quota ?? DEFAULT_SCHOOL_QUOTA; });
+  return t;
+}
+
 // Số tài khoản giáo viên, học sinh theo lớp của một trường (đếm trực tiếp, không lệch khi đổi lớp).
 async function classUsage(schoolId) {
   const snap = await db.collection("users").where("schoolId", "==", schoolId).select("className", "role").get();
@@ -197,8 +205,8 @@ exports.upsertProvince = onCall(async req => {
   const quota = Math.max(0, Math.floor(Number(req.data?.quota) || 0));
   if (!id || !name) fail("invalid-argument", "Thiếu mã hoặc tên tỉnh.");
   const ref = db.doc(`provinces/${id}`);
-  const s = await ref.get();
-  const allocated = s.exists ? (s.data().allocated || 0) : 0;
+  // Đã chia = tổng hạn mức các trường của tỉnh (đếm trực tiếp, kể cả trường tạo trước khi tỉnh có hạn mức).
+  const allocated = await provinceAllocated(id);
   if (quota && quota < allocated) fail("failed-precondition", `Hạn mức tỉnh không được nhỏ hơn tổng đã chia cho các trường (${allocated}).`);
   await ref.set({ name, quota, allocated }, { merge: true });
   return { ok: true };
@@ -226,7 +234,7 @@ exports.upsertSchool = onCall(async req => {
     const oldQuota = old ? (old.data().quota ?? DEFAULT_SCHOOL_QUOTA) : 0;
     const pref = db.doc(`provinces/${provinceId}`);
     const p = await tx.get(pref);
-    const allocated = p.exists ? (p.data().allocated || 0) : 0;
+    const allocated = await provinceAllocated(provinceId, tx);
     // Tổng hạn mức các trường không vượt hạn mức Quản trị cấp cho Sở.
     const e2 = Q.provinceCheck({ role: c.role, provQuota: p.exists ? p.data().quota || 0 : 0, allocated, oldQuota, newQuota: quota });
     if (e2) fail("failed-precondition", e2);
