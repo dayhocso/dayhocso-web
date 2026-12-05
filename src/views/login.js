@@ -21,7 +21,7 @@ export function render(root) {
         <h1>Ôn tập và thi thử tốt nghiệp THPT</h1>
         <p style="opacity:.85;max-width:440px">Học theo lộ trình từng chuyên đề, rồi tự kiểm tra bằng đề đúng cấu trúc của Bộ Giáo dục và Đào tạo.</p>
         <div class="parts" style="margin-top:22px">
-          <div class="part learn"><b>ÔN LUYỆN</b><span class="small">Ôn tập thi tốt nghiệp và học theo Lớp 10, 11, 12 bằng bài giảng SCORM có câu hỏi chặn, lưu tiến độ học.</span></div>
+          <div class="part learn"><b>ÔN LUYỆN</b><span class="small">Khóa học THPT, THCS, bồi dưỡng năng lực bằng bài giảng SCORM có câu hỏi chặn, lưu tiến độ học.</span></div>
           <div class="part test"><b>KIỂM TRA – ĐÁNH GIÁ</b><span class="small">Tự đánh giá, thi thử và kì thi của nhà trường; chấm ngay, ra hồ sơ năng lực.</span></div>
         </div>
       </div>

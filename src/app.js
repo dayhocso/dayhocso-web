@@ -3,6 +3,7 @@ import { esc, toast, randomPassword } from "./util.js";
 import { ROLE_LABEL } from "./provinces.js";
 import { extraQuestions } from "./data.js";
 import { approvedQuestions } from "./question-bank.js";
+import { getCourseGroups, visibleCourses, LEGACY_GROUP, getCourse, resetCourses } from "./courses.js";
 
 // Ngân hàng câu hỏi gồm tệp data/questions/ và các câu bổ sung đã duyệt trên Firestore.
 extraQuestions.load = mon => ctx.profile ? approvedQuestions(mon) : Promise.resolve([]);
@@ -10,9 +11,18 @@ extraQuestions.load = mon => ctx.profile ? approvedQuestions(mon) : Promise.reso
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261204-11";
+export const VERSION = "20261205-1";
 const V = "?v=" + VERSION;
-export const ctx = { user: null, profile: null };
+export const ctx = { user: null, profile: null, navGroups: [] };
+
+// Nhóm khóa học hiện trên thanh điều hướng: Quản trị thấy mọi nhóm, người khác chỉ nhóm có khóa được cấp.
+async function loadNavGroups() {
+  try {
+    const [groups, courses] = await Promise.all([getCourseGroups(), visibleCourses(ctx.profile)]);
+    ctx.navGroups = ctx.profile.role === "admin" ? groups : groups.filter(g => courses.some(c => c.groupId === g.id));
+  } catch (e) { console.warn(e); ctx.navGroups = []; }
+}
+let lastGroup = "";
 
 
 // Bảng định tuyến: mẫu đường dẫn → mô-đun giao diện.
@@ -22,6 +32,7 @@ const routes = [
   { re: /^\/hoc\/([\w-]+)$/, mod: "./views/subject.js", nav: "hoc" },
   { re: /^\/bai\/([\w-]+)$/, mod: "./views/player.js", nav: "hoc", bare: false },
   { re: /^\/quan-tri\/bai-hoc\/([\w-]+)$/, mod: "./views/lesson-edit.js", nav: "hoc", roles: ["admin"] },
+  { re: /^\/quan-tri\/khoa-hoc$/, mod: "./views/courses-manage.js", nav: "khoa-hoc", roles: ["admin"] },
   { re: /^\/thi$/, mod: "./views/test-hub.js", nav: "thi" },
   { re: /^\/tu-danh-gia\/([\w-]+)$/, mod: "./views/practice.js", nav: "thi" },
   { re: /^\/thi-thu\/([\w-]+)$/, mod: "./views/mock.js", nav: "thi" },
@@ -60,10 +71,8 @@ function shell(nav) {
       <nav class="nav">
         ${link("/", "home", "Trang chủ")}
         <div class="nav-sec learn"><div class="nav-group">ÔN LUYỆN</div>
-        ${link("/hoc?nhom=on-tap", "hoc:on-tap", "Ôn tập", "learn")}
-        ${link("/hoc?nhom=lop-10", "hoc:lop-10", "Lớp 10", "learn")}
-        ${link("/hoc?nhom=lop-11", "hoc:lop-11", "Lớp 11", "learn")}
-        ${link("/hoc?nhom=lop-12", "hoc:lop-12", "Lớp 12", "learn")}</div>
+        ${ctx.navGroups.map(g => link("/hoc?nhom=" + g.id, "hoc:" + g.id, esc(g.name), "learn")).join("")
+          || `<span class="small muted" style="padding:4px 12px;display:block">Chưa được cấp khóa học</span>`}</div>
         <div class="nav-sec test"><div class="nav-group">KIỂM TRA – ĐÁNH GIÁ</div>
         ${link("/thi", "thi", "Thi thử / Tự đánh giá", "test")}
         ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Tham gia kì thi", "test") : ""}
@@ -72,6 +81,7 @@ function shell(nav) {
         ${r !== "student" ? `<div class="nav-sec admin"><div class="nav-group">QUẢN LÝ</div>
           ${["admin", "province", "principal"].includes(r) ? link("/don-vi", "don-vi", r === "principal" ? "Hạn mức các lớp" : "Đơn vị & hạn mức", "adm") : ""}
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
+          ${r === "admin" ? link("/quan-tri/khoa-hoc", "khoa-hoc", "Khóa học", "adm") : ""}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
           ${link("/ngan-hang", "ngan-hang", "Ngân hàng câu hỏi", "adm")}
           ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn", "adm") : ""}</div>` : ""}
@@ -101,8 +111,15 @@ async function render() {
   const params = p.match(route.re).slice(1);
   let navKey = route.nav || "home";
   if (route.nav === "hoc") {
-    const g = p === "/hoc" ? hashParams().get("nhom") : (p.match(/-(1[012])$/) ? "lop-" + p.match(/-(1[012])$/)[1] : "on-tap");
-    navKey = "hoc:" + (g || "on-tap");
+    // Nhóm đang xem: theo tham số ?nhom (đường dẫn cũ on-tap, lop-10… thuộc THPT), theo khóa của trang môn,
+    // còn trang bài học, soạn bài giữ nhóm vừa xem.
+    let g = "";
+    if (p === "/hoc") { const n = hashParams().get("nhom"); g = LEGACY_GROUP(n) || n || ""; }
+    else if (/^\/hoc\//.test(p)) g = (await getCourse(params[0]).catch(() => null))?.groupId || "";
+    g = g || lastGroup || ctx.navGroups[0]?.id || "";
+    if (p === "/hoc" && !ctx.navGroups.some(x => x.id === g)) g = ctx.navGroups[0]?.id || "";
+    lastGroup = g;
+    navKey = "hoc:" + g;
   }
   root.innerHTML = shell(navKey);
   document.getElementById("logoutBtn").onclick = () => logout();
@@ -180,6 +197,20 @@ onAuthStateChanged(auth, async user => {
       } catch (e) { console.warn(e); }
     }
     ctx.profile = profile;
+    resetCourses();
+    await loadNavGroups();
   }
   render();
+});
+
+// Quản trị vừa đổi nhóm/khóa học: tải lại danh sách và thanh điều hướng.
+window.addEventListener("dhs:courses", async () => {
+  if (!ctx.profile) return;
+  resetCourses();
+  await loadNavGroups();
+  const nav = document.querySelector(".nav-sec.learn");
+  if (!nav) return;
+  const active = nav.querySelector("a.active")?.getAttribute("href");
+  nav.innerHTML = `<div class="nav-group">ÔN LUYỆN</div>` + ctx.navGroups.map(g =>
+    `<a href="#/hoc?nhom=${esc(g.id)}" class="learn ${active === "#/hoc?nhom=" + g.id ? "active" : ""}">${esc(g.name)}</a>`).join("");
 });

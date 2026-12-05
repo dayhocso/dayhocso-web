@@ -2,6 +2,7 @@
  * - Tài khoản 4 cấp: Quản trị hệ thống → Quản lý cấp Sở → Hiệu trưởng → Giáo viên → Học sinh
  * - Hạn mức tài khoản theo cấp: Quản trị cấp cho Sở (tỉnh, mặc định 1000) → Sở chia cho trường → Hiệu trưởng chia cho lớp;
  *   tổng cấp cho cấp dưới không vượt hạn mức mình có (xem quota.js)
+ * - Quyền xem khóa học (Ôn luyện): cấp trên cấp/thu hồi cho cấp dưới, chỉ trong các khóa mình có (xem course-access.js)
  * - Kì thi: vào thi bằng mã phòng, đề và đáp án giữ kín trên máy chủ, ghi vi phạm, coi thi */
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { setGlobalOptions } = require("firebase-functions/v2");
@@ -10,6 +11,7 @@ const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestor
 const { getAuth } = require("firebase-admin/auth");
 const { gradeExam } = require("./grading.js");
 const Q = require("./quota.js");
+const CA = require("./course-access.js");
 
 initializeApp();
 setGlobalOptions({ region: "asia-southeast1", maxInstances: 20 });
@@ -102,10 +104,13 @@ exports.createUsers = onCall(async req => {
       className: String(raw.className || "").trim(),
       password: raw.password ? String(raw.password) : DEFAULT_PASSWORD
     };
+    // Khóa học được xem: không gửi thì giống quyền người tạo; chỉ cấp được khóa người tạo đang có.
+    const acc = CA.forNewUser(CA.accessOf(c), raw.courses);
     // Cấp dưới luôn bị gắn vào đơn vị của người cấp.
     if (c.role === "province") u.provinceId = c.provinceId;
     if (c.role === "principal") { u.provinceId = c.provinceId; u.schoolId = c.schoolId; }
-    let error = validateNew(u);
+    u.courseAccess = acc.next;
+    let error = validateNew(u) || acc.error || "";
     if (!error && !canManage(c, u, "create")) error = "Không có quyền tạo tài khoản này.";
     return { ...u, error };
   });
@@ -145,7 +150,7 @@ exports.createUsers = onCall(async req => {
       await db.doc(`users/${rec.uid}`).set({
         username: r.username, name: r.name, role: r.role,
         provinceId: r.provinceId, schoolId: r.schoolId, className: r.className,
-        canCreateExam: false, disabled: false, mustChangePassword: true,
+        canCreateExam: false, disabled: false, mustChangePassword: true, courseAccess: r.courseAccess,
         createdBy: c.uid, createdAt: FieldValue.serverTimestamp()
       });
       results.push({ username: r.username, name: r.name, role: r.role, className: r.className, password: r.password, ok: true });
@@ -195,6 +200,62 @@ exports.deleteUser = onCall(async req => {
   await db.doc(`users/${t.uid}`).delete();
   if (t.schoolId) await db.doc(`schools/${t.schoolId}`).update({ used: FieldValue.increment(-1) }).catch(() => null);
   return { ok: true };
+});
+
+// ---------- quyền xem khóa học ----------
+// Cấp, thu hồi hoặc đặt lại quyền xem khóa học cho nhiều tài khoản cấp dưới.
+//   data = { uids: [...], mode: "add" | "remove" | "set", courses: "all" | [mã khóa],
+//            allIds: [mọi mã khóa] (để tách "Tất cả" khi thu hồi), cascade: true (thu hồi cả ở tài khoản cấp dưới của người nhận) }
+exports.setCourseAccess = onCall(async req => {
+  const c = await caller(req);
+  if (!STAFF.includes(c.role)) fail("permission-denied", "Không có quyền cấp khóa học.");
+  const d = req.data || {};
+  const uids = Array.isArray(d.uids) ? [...new Set(d.uids.map(String))].slice(0, 500) : [];
+  if (!uids.length) fail("invalid-argument", "Chưa chọn tài khoản.");
+  if (!["add", "remove", "set"].includes(d.mode)) fail("invalid-argument", "Thao tác không hợp lệ.");
+  const want = CA.normalize(d.courses);
+  if (want === null) fail("invalid-argument", "Danh sách khóa học không hợp lệ.");
+  const allIds = CA.normalize(Array.isArray(d.allIds) ? d.allIds : []) || [];
+  const mine = CA.accessOf(c);
+
+  const targets = [];
+  for (let i = 0; i < uids.length; i += 100) {
+    const snaps = await db.getAll(...uids.slice(i, i + 100).map(u => db.doc(`users/${u}`)));
+    snaps.forEach(sn => { if (sn.exists) targets.push({ uid: sn.id, ...sn.data() }); });
+  }
+  // Thu hồi lan xuống: Sở → mọi tài khoản của tỉnh; Hiệu trưởng → giáo viên, học sinh của trường; Giáo viên → học sinh lớp.
+  if (d.mode === "remove" && d.cascade) {
+    const seen = new Set(targets.map(t => t.uid));
+    for (const t of targets.slice()) {
+      let q = null;
+      if (t.role === "province") q = db.collection("users").where("provinceId", "==", t.provinceId);
+      else if (t.role === "principal") q = db.collection("users").where("schoolId", "==", t.schoolId);
+      else if (t.role === "teacher") q = db.collection("users").where("schoolId", "==", t.schoolId).where("className", "==", t.className);
+      if (!q) continue;
+      const snap = await q.get();
+      snap.forEach(sn => {
+        const u = { uid: sn.id, ...sn.data() };
+        const below = { province: ["principal", "teacher", "student"], principal: ["teacher", "student"], teacher: ["student"] }[t.role];
+        if (!seen.has(u.uid) && below.includes(u.role)) { seen.add(u.uid); targets.push({ ...u, cascaded: true }); }
+      });
+    }
+  }
+
+  const results = [];
+  const writes = [];
+  for (const t of targets) {
+    if (!CA.canGrant(c, t)) { if (!t.cascaded) results.push({ uid: t.uid, name: t.name, ok: false, error: t.role === "admin" ? "Quản trị luôn xem được mọi khóa học." : "Không có quyền với tài khoản này." }); continue; }
+    const r = CA.nextAccess({ mine, cur: CA.accessOf(t), mode: d.mode, want, allIds });
+    if (r.error) { results.push({ uid: t.uid, name: t.name, ok: false, error: r.error }); continue; }
+    writes.push([t.uid, r.next]);
+    results.push({ uid: t.uid, name: t.name, ok: true, cascaded: !!t.cascaded, courseAccess: r.next });
+  }
+  for (let i = 0; i < writes.length; i += 400) {
+    const b = db.batch();
+    writes.slice(i, i + 400).forEach(([uid, next]) => b.update(db.doc(`users/${uid}`), { courseAccess: next, courseAccessBy: c.uid, courseAccessAt: FieldValue.serverTimestamp() }));
+    await b.commit();
+  }
+  return { results };
 });
 
 // ---------- đơn vị và hạn mức ----------

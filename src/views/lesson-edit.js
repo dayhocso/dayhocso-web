@@ -4,6 +4,7 @@ import {
   fmtTime, parseTime, driveFolder, buildScormZip, downloadBlob, slug
 } from "../lessons.js";
 import { esc, toast } from "../util.js";
+import { getAllCourses, getCourseGroups } from "../courses.js";
 import { go, guard, hashParams } from "../app.js";
 
 const LETTERS = "ABCDEFGH";
@@ -12,7 +13,14 @@ const LETTERS = "ABCDEFGH";
 // Định dạng: Video SCORM (YouTube + câu hỏi giữa video) hoặc Tài liệu (Drive, Docs, PDF).
 export async function render(el, ctx, lessonId) {
   const isNew = lessonId === "moi";
-  const cat = await getCatalog();
+  const catalog = await getCatalog();
+  // Nhóm chọn được: các nhóm môn có sẵn (THPT · Ôn tập, Lớp 10…) và các nhóm có khóa học thêm trên web.
+  const [allCourses, courseGroups] = await Promise.all([getAllCourses(), getCourseGroups()]);
+  const extra = courseGroups.map(g => ({
+    id: g.id, name: g.name,
+    subjects: allCourses.filter(c => !c.builtin && c.groupId === g.id).map(c => ({ id: c.id, name: c.name + (c.section ? " – " + c.section : ""), topics: [] }))
+  })).filter(g => g.subjects.length);
+  const cat = { groups: [...catalog.groups.map(g => ({ ...g, name: "THPT · " + g.name })), ...extra] };
   const subjects = cat.groups.flatMap(g => g.subjects.map(s => ({ ...s, group: g })));
   let L;
   if (isNew) {

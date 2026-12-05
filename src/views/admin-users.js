@@ -2,6 +2,18 @@ import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../
 import { PROVINCES, provinceName, ROLE_LABEL, CAN_CREATE, DEFAULT_PASSWORD } from "../provinces.js";
 import { esc, toast, downloadCSV } from "../util.js";
 import { ACCOUNT_COLS, parseAccountRows, quotaProblems } from "../account-import.js";
+import { getCourseGroups, getAllCourses, accessOf, courseLabel } from "../courses.js";
+import { modal, coursePicker, accessText } from "./course-ui.js";
+
+// Cấp trên đổi được quyền xem khóa học của cấp dưới trong phạm vi (máy chủ kiểm tra lại: functions/course-access.js).
+function canGrant(c, t) {
+  if (!t || c.uid === t.uid || t.role === "admin") return false;
+  if (c.role === "admin") return true;
+  if (c.role === "province") return t.provinceId === c.provinceId && ["principal", "teacher", "student"].includes(t.role);
+  if (c.role === "principal") return t.schoolId === c.schoolId && ["teacher", "student"].includes(t.role);
+  if (c.role === "teacher") return t.role === "student" && t.schoolId === c.schoolId && t.className === c.className;
+  return false;
+}
 
 // Tài khoản: mỗi cấp quản lý tài khoản trong phạm vi đơn vị của mình.
 export async function render(el, ctx) {
@@ -16,6 +28,23 @@ export async function render(el, ctx) {
   let schools = schoolSnap.docs.map(d => ({ id: d.id, ...d.data() }));
   if (!isAdmin && !isProv) schools = schools.filter(s => s.id === p.schoolId);
   schools.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+
+  // Khóa học: người dùng chỉ cấp được khóa mình đang có (Quản trị: mọi khóa, kể cả bản nháp).
+  const [cGroups, cAll] = await Promise.all([getCourseGroups(), getAllCourses()]);
+  const mine = accessOf(p);
+  const grantableCourses = cAll.filter(c => isAdmin || (c.status !== "draft" && (mine === "all" || mine.has(c.id))));
+  const allIds = cAll.map(c => c.id);
+  const mineVal = mine === "all" ? "all" : grantableCourses.map(c => c.id);
+  let newAccess = mineVal;
+  const accessSummary = a => a === "all" ? "Tất cả khóa học" : !a.length ? "Chưa cấp khóa nào"
+    : a.length <= 3 ? a.map(id => { const c = cAll.find(x => x.id === id); return c ? courseLabel(c) : id; }).join("; ") : `${a.length} khóa học`;
+  // Chọn khóa học trong hộp thoại; trả về "all" | mảng mã, hoặc null nếu hủy.
+  async function pickCourses(title, selected, { okText = "Xong", extra = "" } = {}) {
+    const { box, close, done } = modal(title, `${extra}<div data-pick></div>`, { okText, wide: true });
+    const picker = coursePicker(box.querySelector("[data-pick]"), { courses: grantableCourses, groups: cGroups, selected, allowAll: mine === "all" });
+    box.ok.onclick = () => close({ value: picker.value(), cascade: !!box.querySelector("[data-cascade]")?.checked });
+    return done;
+  }
 
   el.innerHTML = `
     <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Tài khoản</h1>
@@ -40,6 +69,8 @@ export async function render(el, ctx) {
               <input name="newSchoolCode" placeholder="Mã viết tắt (tùy chọn), ví dụ: nguyentrai" pattern="[a-z0-9]{2,12}">
             </div>` : ""}</div>
         </div>
+        <div class="field"><label>Khóa học được xem</label>
+          <div class="row" style="gap:8px"><span id="accSum" class="grow small"></span><button type="button" class="btn small ghost" id="accPick">Chọn khóa học…</button></div></div>
         <p class="small muted" id="scopeNote"></p>
         <p class="small muted">Mật khẩu mặc định: <b>${DEFAULT_PASSWORD}</b> — phải đổi ở lần đăng nhập đầu. Tài khoản email đăng nhập được cả bằng Google.</p>
         <p class="error" id="oneErr"></p>
@@ -48,11 +79,17 @@ export async function render(el, ctx) {
       <div class="card"><h3>Nhập hàng loạt từ Excel/CSV</h3>
         <p class="small muted">Tệp mẫu gồm các cột: Họ và tên, Tên đăng nhập / Email, Vai trò (Học sinh, Giáo viên${isAdmin || isProv ? ", Hiệu trưởng" : ""}), Lớp, <b>Trường</b>${isAdmin ? ", Tỉnh/thành phố" : ""}, Mật khẩu (bỏ trống = <b>${DEFAULT_PASSWORD}</b>).
           ${p.role === "principal" ? "Mọi tài khoản thuộc trường của thầy/cô." : `Cột Trường chọn trong danh sách trường của tệp mẫu; để trống thì dùng <b>trường đang chọn</b> ở đầu trang.${isAdmin || isProv ? " Trường chưa có trên hệ thống sẽ được tạo mới (hạn mức 200)." : ""}`}</p>
+        <p class="small">Khóa học cấp cho các tài khoản trong tệp: <b id="accSum2"></b> <span class="small muted">(đổi ở ô “Khóa học được xem” của biểu mẫu bên cạnh)</span></p>
         <div class="row" style="margin-bottom:10px"><button class="btn small ghost" id="tpl">⬇ Tải tệp mẫu Excel</button></div>
         <input type="file" id="file" accept=".xlsx,.xls,.csv"><div id="preview" style="margin-top:12px"></div>
       </div></div>` : ""}
     <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Danh sách</h3><span class="small muted" id="cnt"></span></div>
-      <div class="table-wrap"><table><thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Lớp</th><th>Trạng thái</th><th></th></tr></thead><tbody id="list"></tbody></table></div></div>`;
+      <div class="bulk-bar hidden" id="bulk"><b id="bulkN"></b>
+        <button class="btn small" data-bulk="add">Cấp thêm khóa học</button>
+        <button class="btn small ghost" data-bulk="remove">Thu hồi khóa học</button>
+        <button class="btn small ghost" data-bulk="set">Đặt lại quyền khóa học</button>
+        <button class="btn small ghost" data-bulk="clear">Bỏ chọn</button></div>
+      <div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="selAll" class="acc-sel" title="Chọn mọi tài khoản cấp được khóa học"></th><th>Tài khoản</th><th>Vai trò</th><th>Lớp</th><th>Khóa học</th><th>Trạng thái</th><th></th></tr></thead><tbody id="list"></tbody></table></div></div>`;
 
   const fProv = el.querySelector("#fProv"), fSchool = el.querySelector("#fSchool"), fClass = el.querySelector("#fClass");
   const curSchool = () => schools.find(s => s.id === fSchool.value);
@@ -126,21 +163,69 @@ export async function render(el, ctx) {
     const list = users.filter(u => !c || u.className === c)
       .sort((a, b) => (a.role === b.role ? 0 : a.role === "student" ? 1 : -1) || (a.className || "").localeCompare(b.className || "") || a.name.localeCompare(b.name, "vi"));
     el.querySelector("#cnt").textContent = `${list.length} tài khoản`;
+    shownList = list;
     const canToggleExam = isAdmin || p.role === "principal";
     el.querySelector("#list").innerHTML = list.map(u => {
       const mine = u.uid === ctx.user.uid;
-      return `<tr><td><b>${esc(u.name)}</b><div class="small muted">${esc(u.username)}</div></td>
+      const g = canGrant(p, u);
+      const acc = u.role === "admin" ? "all" : u.courseAccess;
+      return `<tr class="${selected.has(u.uid) ? "sel" : ""}"><td>${g ? `<input type="checkbox" class="acc-sel" data-sel="${u.uid}" ${selected.has(u.uid) ? "checked" : ""}>` : ""}</td>
+      <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.username)}</div></td>
       <td>${ROLE_LABEL[u.role] || u.role}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}</td>
       <td>${esc(u.className)}</td>
+      <td>${g ? `<button class="btn small ghost" data-act="courses" data-u="${u.uid}" title="${esc(accessSummary(acc === undefined || acc === "all" ? "all" : acc))}">${esc(accessText(acc, cAll))}</button>` : `<span class="small muted">${esc(accessText(acc, cAll))}</span>`}</td>
       <td>${u.disabled ? '<span class="pill bad">Đã khóa</span>' : u.mustChangePassword ? '<span class="pill grey">Chưa đổi mật khẩu</span>' : '<span class="pill good">Đang dùng</span>'}</td>
       <td><div class="row" style="gap:6px">${mine ? "" : `
         <button class="btn small ghost" data-act="reset" data-u="${u.uid}">Đặt lại mật khẩu</button>
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="${u.disabled ? "unlock" : "lock"}" data-u="${u.uid}">${u.disabled ? "Mở khóa" : "Khóa"}</button>`}
         ${canToggleExam && u.role === "teacher" ? `<button class="btn small ghost" data-act="exam" data-u="${u.uid}">${u.canCreateExam ? "Bỏ quyền tạo kì thi" : "Cho tạo kì thi"}</button>` : ""}
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="delete" data-u="${u.uid}" style="color:var(--bad)">Xóa</button>`}`}</div></td></tr>`;
-    }).join("") || `<tr><td colspan="5" class="muted">${curSchool() || provOf() ? "Chưa có tài khoản." : "Chọn tỉnh/thành và trường để xem."}</td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="muted">${curSchool() || provOf() ? "Chưa có tài khoản." : "Chọn tỉnh/thành và trường để xem."}</td></tr>`;
     el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, users.find(u => u.uid === b.dataset.u)));
+    el.querySelectorAll("[data-sel]").forEach(b => b.onchange = () => { b.checked ? selected.add(b.dataset.sel) : selected.delete(b.dataset.sel); b.closest("tr").classList.toggle("sel", b.checked); syncBulk(); });
+    syncBulk();
   }
+
+  // ---------- quyền xem khóa học ----------
+  const selected = new Set();
+  let shownList = [];
+  function syncBulk() {
+    const ids = [...selected].filter(id => shownList.some(u => u.uid === id));
+    el.querySelector("#bulk").classList.toggle("hidden", !ids.length);
+    el.querySelector("#bulkN").textContent = `Đã chọn ${ids.length} tài khoản`;
+    const able = shownList.filter(u => canGrant(p, u));
+    const sa = el.querySelector("#selAll");
+    sa.checked = able.length > 0 && able.every(u => selected.has(u.uid));
+    sa.indeterminate = !sa.checked && able.some(u => selected.has(u.uid));
+    sa.disabled = !able.length;
+  }
+  el.querySelector("#selAll").onchange = e => {
+    shownList.filter(u => canGrant(p, u)).forEach(u => e.target.checked ? selected.add(u.uid) : selected.delete(u.uid));
+    draw();
+  };
+  async function applyAccess(uids, mode, courses, cascade) {
+    const { results } = await call("setCourseAccess", { uids, mode, courses, cascade, allIds });
+    const ok = results.filter(r => r.ok), bad = results.filter(r => !r.ok), down = ok.filter(r => r.cascaded).length;
+    toast(`Đã cập nhật ${ok.length - down} tài khoản${down ? ` và ${down} tài khoản cấp dưới` : ""}.${bad.length ? ` ${bad.length} lỗi: ${bad[0].name || ""} – ${bad[0].error}` : ""}`, bad.length ? 8000 : 4000);
+    ok.forEach(r => { const u = users.find(x => x.uid === r.uid); if (u) u.courseAccess = r.courseAccess; });
+  }
+  el.querySelectorAll("[data-bulk]").forEach(b => b.onclick = async () => {
+    const mode = b.dataset.bulk;
+    if (mode === "clear") { selected.clear(); draw(); return; }
+    const uids = [...selected].filter(id => shownList.some(u => u.uid === id));
+    const picked = users.filter(u => uids.includes(u.uid));
+    const managers = picked.filter(u => ["province", "principal", "teacher"].includes(u.role)).length;
+    const title = { add: "Cấp thêm khóa học", remove: "Thu hồi khóa học", set: "Đặt lại quyền khóa học" }[mode] + ` cho ${uids.length} tài khoản`;
+    const extra = mode === "add" ? `<p class="small muted">Các khóa chọn dưới đây được thêm vào quyền đang có của từng tài khoản.</p>`
+      : mode === "remove" ? `<p class="small muted">Các khóa chọn dưới đây bị gỡ khỏi quyền của từng tài khoản.</p>
+          ${managers ? `<label class="chk" style="margin-bottom:6px"><input type="checkbox" data-cascade checked> Thu hồi cả ở các tài khoản cấp dưới của ${managers} người quản lý đã chọn (trường, lớp thuộc quyền)</label>` : ""}`
+      : `<p class="small muted">Quyền của từng tài khoản được thay bằng đúng các khóa chọn dưới đây${mine === "all" ? "" : " (khóa ngoài quyền của thầy/cô được giữ nguyên)"}.</p>`;
+    const r = await pickCourses(title, mode === "set" ? mineVal : [], { okText: { add: "Cấp", remove: "Thu hồi", set: "Lưu" }[mode], extra });
+    if (!r) return;
+    if (mode !== "set" && r.value !== "all" && !r.value.length) { toast("Chưa chọn khóa học nào."); return; }
+    try { await applyAccess(uids, mode, r.value, mode === "remove" && r.cascade); selected.clear(); draw(); }
+    catch (e) { toast(e.message, 6000); }
+  });
 
   async function act(a, u) {
     try {
@@ -156,6 +241,13 @@ export async function render(el, ctx) {
         if (!confirm(`Xóa hẳn tài khoản ${u.name} (${u.username})? Thao tác này không hoàn tác được; hạn mức được trả lại cho trường.`)) return;
         await call("deleteUser", { uid: u.uid });
         toast("Đã xóa tài khoản.");
+      } else if (a === "courses") {
+        const cur = accessOf(u);
+        const r = await pickCourses(`Khóa học của ${u.name}`, cur, { okText: "Lưu",
+          extra: `<p class="small muted">${esc(ROLE_LABEL[u.role] || "")}${u.className ? " · " + esc(u.className) : ""} — đánh dấu các khóa tài khoản này được xem.${mine === "all" ? "" : " Khóa ngoài quyền của thầy/cô (nếu có) được giữ nguyên."}</p>` });
+        if (!r) return;
+        await applyAccess([u.uid], "set", r.value, false);
+        draw(); return;
       } else if (a === "exam") {
         await updateDoc(doc(db, "users", u.uid), { canCreateExam: !u.canCreateExam });
       }
@@ -186,7 +278,18 @@ export async function render(el, ctx) {
   }
 
   const one = el.querySelector("#one");
+  function showAccess() {
+    const t = accessSummary(newAccess);
+    const a = el.querySelector("#accSum"), b = el.querySelector("#accSum2");
+    if (a) a.innerHTML = esc(t) + (newAccess === mineVal ? ' <span class="muted">(giống quyền của thầy/cô)</span>' : "");
+    if (b) b.textContent = t;
+  }
   if (one) {
+    showAccess();
+    el.querySelector("#accPick").onclick = async () => {
+      const r = await pickCourses("Khóa học được xem của tài khoản mới", newAccess);
+      if (r) { newAccess = r.value; showAccess(); }
+    };
     one.role.onchange = updateScopeNote;
     one.school.onchange = () => {
       const v = one.school.value;
@@ -219,7 +322,7 @@ export async function render(el, ctx) {
       const user = { role: r, username: one.username.value.trim().toLowerCase(), name: one.name.value.trim(),
         className: r === "principal" ? "Ban giám hiệu" : r === "province" ? "Sở GD&ĐT" : one.className.value.trim(),
         provinceId: r === "admin" ? "" : (s?.provinceId || provOf()), schoolId: ["province", "admin"].includes(r) ? "" : s.id,
-        password: DEFAULT_PASSWORD };
+        password: DEFAULT_PASSWORD, courses: newAccess };
       try {
         const { results } = await call("createUsers", { users: [user] });
         const x = results[0];
@@ -278,6 +381,7 @@ export async function render(el, ctx) {
             if (x.newSchool.error) { out.push([x.user.username, x.user.name, ROLE_LABEL[x.user.role], x.user.className, x.schoolName, "", "Lỗi tạo trường: " + x.newSchool.error]); continue; }
             x.user.schoolId = x.newSchool.id;
           }
+          x.user.courses = newAccess;
           rows.push(x);
         }
         for (let i = 0; i < rows.length; i += 100) {

@@ -2,6 +2,7 @@ import { findLesson, lessonUrl, DATA_BASE } from "../data.js";
 import { esc, toast } from "../util.js";
 import { startScorm, statusPill } from "../scorm.js";
 import { LESSON_TYPES, videoPayload, embedUrl } from "../lessons.js";
+import { courseAsSubject, canSee } from "../courses.js";
 
 // Trình học một bài trong mục Ôn luyện. Mọi định dạng đều ghi tiến độ qua phiên SCORM 1.2 dùng chung:
 //  - scorm: gói trình chiếu đóng gói sẵn trong data/scorm/...
@@ -14,12 +15,17 @@ export async function render(el, ctx, lessonId) {
   const type = lesson.type || "scorm";
   const admin = ctx.profile.role === "admin";
   if (lesson.status === "draft" && !admin) { el.innerHTML = `<div class="card">Bài học này chưa được mở.</div>`; return; }
+  const course = await courseAsSubject(subject.id);
+  if (!admin && (!course || course.course.status === "draft" || !canSee(ctx.profile, subject.id))) {
+    el.innerHTML = `<div class="card"><p>Tài khoản chưa được cấp quyền xem khóa học chứa bài này.</p><a class="btn ghost" href="#/hoc">← Về Ôn luyện</a></div>`; return;
+  }
+  const nav = course ? course.nav : subject.group;
   const docSrc = type === "doc" ? embedUrl(lesson.url) : "";
 
   el.innerHTML = `
     <div class="player ${type}">
       <div class="page-head" style="margin:0">
-        <div><div class="crumbs"><a href="#/hoc?nhom=${subject.group.id}">${esc(subject.group.name)}</a> / <a href="#/hoc/${subject.id}">${esc(subject.name)}</a> / ${esc(topic.name)}</div>
+        <div><div class="crumbs"><a href="#/hoc?nhom=${esc(nav.id)}">${esc(nav.name)}</a> / <a href="#/hoc/${subject.id}">${esc(course ? course.name : subject.name)}</a> / ${esc(topic.name)}</div>
           <h2 style="margin:0">${esc(lesson.title)} <span class="fmt fmt-${type}">${LESSON_TYPES[type].icon} ${LESSON_TYPES[type].label}</span>
             ${lesson.status === "draft" ? `<span class="pill grey">Bản nháp</span>` : ""}</h2></div>
         <div class="row"><span id="scormStatus"></span>

@@ -1,22 +1,26 @@
 import { db, collection, query, where, getDocs } from "../firebase.js";
-import { getSubject } from "../data.js";
+import { courseAsSubject, canSee } from "../courses.js";
 import { esc, toast } from "../util.js";
 import {
   LESSON_TYPES, AUTHORABLE, listDbLessons, listDbTopics, mergeSubject, saveTopic, removeTopic,
   setLessonOrder, newId, fmtTime
 } from "../lessons.js";
 
-// Trang môn trong một nhóm (Ôn tập / Lớp 10 / 11 / 12): chuyên đề → bài học nhiều định dạng.
+// Trang khóa học (môn có sẵn trong catalog hoặc khóa thêm trên web): chuyên đề → bài học nhiều định dạng.
 // Quản trị hệ thống thêm chuyên đề, thêm bài (Video SCORM, Tài liệu), sửa, sắp xếp ngay tại đây.
 export async function render(el, ctx, subjectId) {
   const admin = ctx.profile.role === "admin";
   const [s, prog, dbLessons, dbTopics] = await Promise.all([
-    getSubject(subjectId),
+    courseAsSubject(subjectId),
     getDocs(query(collection(db, "progress"), where("uid", "==", ctx.user.uid))).catch(() => null),
     listDbLessons(ctx, subjectId).catch(() => []),
     listDbTopics(subjectId).catch(() => [])
   ]);
-  if (!s) { el.innerHTML = `<div class="card">Không tìm thấy môn học.</div>`; return; }
+  if (!s || (!admin && s.course.status === "draft")) { el.innerHTML = `<div class="card">Không tìm thấy khóa học hoặc khóa chưa được mở.</div>`; return; }
+  if (!canSee(ctx.profile, s.id)) {
+    el.innerHTML = `<div class="card"><h2>${esc(s.name)}</h2><p class="muted">Tài khoản chưa được cấp quyền xem khóa học này. Liên hệ giáo viên, nhà trường hoặc cấp quản lý để được cấp quyền.</p><a class="btn ghost" href="#/hoc">← Về Ôn luyện</a></div>`;
+    return;
+  }
   // Một bài giảng có thể dùng chung ở nhiều nhóm (ví dụ Ôn tập và Lớp 12), nên tra tiến độ theo mã bài.
   const state = {};
   if (prog) prog.docs.forEach(d => { const x = d.data(); state[x.lessonId] = x; });
@@ -53,13 +57,14 @@ export async function render(el, ctx, subjectId) {
     </div>` : "";
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs"><a href="#/hoc">Ôn luyện</a> / <a href="#/hoc?nhom=${g.id}">${esc(g.name)}</a> / ${esc(s.name)}</div>
-      <h1>${esc(s.name)}${s.grade ? " " + s.grade : ""}</h1>
+    <div class="page-head"><div><div class="crumbs"><a href="#/hoc">Ôn luyện</a> / <a href="#/hoc?nhom=${esc(s.nav.id)}">${esc(s.nav.name)}</a>${s.course.section ? " / " + esc(s.course.section) : ""} / ${esc(s.name)}</div>
+      <h1>${esc(s.name)}${s.grade && !s.name.includes(String(s.grade)) ? " " + s.grade : ""}</h1>
+      ${s.course.description ? `<p style="margin:4px 0 0">${esc(s.course.description)}</p>` : ""}
       <p class="muted">${topics.length ? `${topics.length} chuyên đề · ${nLessons} bài học${g.id === "on-tap" ? " bám cấu trúc đề thi tốt nghiệp THPT" : ""}.` : ""}</p></div>
       <div class="row">
         ${admin ? `<button class="btn ghost" id="addTopic">+ Thêm chuyên đề</button>` : ""}
         ${s.bank ? `<a class="btn accent" href="#/tu-danh-gia/${s.bank}">Tự đánh giá môn ${esc(s.name)}</a>` : ""}</div></div>
-    ${topics.length ? "" : `<div class="card muted">${admin ? "Môn này chưa có chuyên đề. Bấm “Thêm chuyên đề” để bắt đầu soạn." : "Bài giảng của môn này đang được biên soạn."}</div>`}
+    ${topics.length ? "" : `<div class="card muted">${admin ? "Khóa này chưa có chuyên đề. Bấm “Thêm chuyên đề” để bắt đầu soạn." : "Bài giảng của khóa này đang được biên soạn."}</div>`}
     ${topics.map((t, i) => `<section class="topic">
         <header><div><span class="small muted">${t.virtual ? "Chưa xếp chuyên đề" : "Chuyên đề " + (i + 1)}</span><h3 style="margin:0">${esc(t.name)}</h3></div>
           <div class="row">
@@ -72,7 +77,7 @@ export async function render(el, ctx, subjectId) {
   if (!admin) return;
   const reload = () => render(el, ctx, subjectId);
   el.querySelector("#addTopic").onclick = async () => {
-    const name = (prompt(`Tên chuyên đề mới của môn ${s.name} (${g.name}):`) || "").trim();
+    const name = (prompt(`Tên chuyên đề mới của khóa ${s.name}${s.course.section ? " (" + s.course.section + ")" : ""}:`) || "").trim();
     if (!name) return;
     try { await saveTopic(newId("cd"), { subjectId: s.id, group: g.id, name, order: Date.now() }); toast("Đã thêm chuyên đề."); reload(); }
     catch (e) { toast("Không thêm được: " + e.message, 5000); }

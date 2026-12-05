@@ -102,7 +102,11 @@ export async function findLesson(lessonId) {
   const { getDbLesson, listDbTopics } = await import("./lessons.js");
   const l = await getDbLesson(lessonId).catch(() => null);
   if (!l) return null;
-  const subject = subjects.find(s => s.id === l.subjectId);
+  let subject = subjects.find(s => s.id === l.subjectId);
+  if (!subject) {
+    const { courseAsSubject } = await import("./courses.js");
+    subject = await courseAsSubject(l.subjectId).catch(() => null);
+  }
   if (!subject) return null;
   let topic = subject.topics.find(t => t.id === l.topicId);
   if (!topic) topic = (await listDbTopics(subject.id).catch(() => [])).find(t => t.id === l.topicId) || { id: l.topicId || "_khac", name: "Bài học khác" };
