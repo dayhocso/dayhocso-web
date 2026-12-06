@@ -57,4 +57,10 @@ t("lỗi lớp, tên đăng nhập, trùng trong tệp, hạn mức", () => {
   assert.ok(items[3].errors.some(e => e.includes("Trùng")));
   assert.deepEqual(quotaProblems(items, schools), [{ name: schools[0].name, need: 3, room: 2 }]);
 });
+t("học sinh dùng email (ghi rõ vai trò); email sai báo lỗi", () => {
+  const { items } = parseAccountRows([R({ "Họ và tên": "An", "Tên đăng nhập / Email": "An.HS@Gmail.com", "Vai trò": "Học sinh", "Lớp": "12A1", "Trường": "thpta" }),
+    R({ "Họ và tên": "Bình", "Tên đăng nhập / Email": "binh@gmail", "Vai trò": "Học sinh", "Lớp": "12A1", "Trường": "thpta" })], base);
+  assert.deepEqual(items[0].errors, []); assert.equal(items[0].user.role, "student"); assert.equal(items[0].user.username, "an.hs@gmail.com");
+  assert.ok(items[1].errors.some(e => e.includes("không hợp lệ")));
+});
 console.log(`\n${n} kiểm thử đạt.`);

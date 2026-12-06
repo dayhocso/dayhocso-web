@@ -266,9 +266,9 @@ export async function render(el, ctx) {
     const f = el.querySelector("#one");
     if (!f) return;
     const r = f.role.value, staff = r !== "student";
-    el.querySelector("#uLabel").textContent = staff ? "Email" : "Tên đăng nhập";
+    el.querySelector("#uLabel").textContent = staff ? "Email" : "Tên đăng nhập hoặc email";
     const s = curSchool();
-    f.username.placeholder = staff ? "ten@truong.edu.vn" : `${s?.code || "truong"}.hs001`;
+    f.username.placeholder = staff ? "ten@truong.edu.vn" : `${s?.code || "truong"}.hs001 hoặc email`;
     el.querySelector("#classField").style.display = ["teacher", "student"].includes(r) ? "" : "none";
     el.querySelector("#schoolField").style.display = ["province", "admin"].includes(r) ? "none" : "";
     f.school.disabled = !isAdmin && !isProv;
@@ -447,7 +447,7 @@ export async function render(el, ctx) {
         ["MẪU NHẬP TÀI KHOẢN HÀNG LOẠT – dayhocso.vn", true],
         ["Điền mỗi tài khoản một dòng ở trang “Tài khoản” (xóa 3 dòng ví dụ), lưu tệp rồi tải lên ở Quản lý → Tài khoản → Nhập hàng loạt.", false],
         ["Họ và tên: bắt buộc.", false],
-        ["Tên đăng nhập / Email: học sinh dùng tên đăng nhập chữ thường không dấu (ví dụ thpta.hs001); giáo viên, hiệu trưởng dùng email (đăng nhập được cả bằng Google).", false],
+        ["Tên đăng nhập / Email: học sinh dùng tên đăng nhập chữ thường không dấu (ví dụ thpta.hs001) hoặc email; giáo viên, hiệu trưởng dùng email. Tài khoản email đăng nhập được cả bằng Google. Học sinh dùng email thì ghi rõ Vai trò là Học sinh.", false],
         [`Vai trò: ${roleNames.join(", ")}. Lớp: bắt buộc với học sinh, giáo viên (ví dụ 12A1).`, false],
         [isPrin ? "Trường: mọi tài khoản thuộc trường của thầy/cô, cột Trường có thể để trống." : `Trường: chọn trong danh sách (trang “Danh sách trường”). Để trống thì tài khoản vào trường đang chọn ở đầu trang Tài khoản.${isAdmin || isProv ? " Ghi tên trường chưa có thì hệ thống tạo trường mới, hạn mức 200 tài khoản." : ""}`, false],
         [isAdmin ? "Tỉnh/thành phố: cần khi tạo trường mới hoặc khi có hai trường trùng tên ở hai tỉnh." : "Tỉnh/thành phố: có thể để trống.", false],

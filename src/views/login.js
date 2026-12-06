@@ -31,7 +31,7 @@ export function render(root) {
       <form class="card" id="f" autocomplete="on">
         <img class="form-logo" src="assets/img/logo-mark.png" alt="dhs">
         <h2 style="text-align:center">Đăng nhập dayhocso.vn</h2>
-        <div class="field"><label for="u">Tên đăng nhập</label><input id="u" name="username" autocomplete="username" required placeholder="ví dụ: thpta.hs001"></div>
+        <div class="field"><label for="u">Tên đăng nhập</label><input id="u" name="username" autocomplete="username" required placeholder="ví dụ: thpta.hs001 hoặc email"></div>
         <div class="field"><label for="p">Mật khẩu</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
         <p class="error" id="err"></p>
         <button class="btn" style="width:100%" id="b">Đăng nhập</button>

@@ -85,7 +85,8 @@ export function parseAccountRows(rows, ctx) {
     const className = role === "principal" ? (r.className || "Ban giám hiệu") : r.className;
     if (["teacher", "student"].includes(role) && !className) errors.push("Thiếu Lớp.");
     if (!r.name) errors.push("Thiếu Họ và tên.");
-    if (role === "student" && !/^[a-z0-9._-]{3,40}$/.test(username)) errors.push(`Tên đăng nhập học sinh "${username}" chỉ gồm chữ thường không dấu, số, dấu chấm, gạch (3–40 kí tự).`);
+    if (role === "student" && username.includes("@") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(username)) errors.push(`Email học sinh "${username}" không hợp lệ.`);
+    if (role === "student" && !username.includes("@") && !/^[a-z0-9._-]{3,40}$/.test(username)) errors.push(`Tên đăng nhập học sinh "${username}" chỉ gồm chữ thường không dấu, số, dấu chấm, gạch (3–40 kí tự), hoặc dùng email.`);
     if (role && role !== "student" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(username)) errors.push(`Giáo viên, hiệu trưởng đăng nhập bằng email ("${username}").`);
     if (r.password && r.password.length < 6) errors.push("Mật khẩu cần ít nhất 6 kí tự.");
     items.push({

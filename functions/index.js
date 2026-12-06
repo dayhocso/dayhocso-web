@@ -80,7 +80,10 @@ function validateNew(u) {
   if (["principal", "teacher", "student"].includes(u.role) && !u.schoolId) return "Thiếu Trường.";
   if (["teacher", "student"].includes(u.role) && !u.className) return "Thiếu Lớp.";
   if (u.role === "student") {
-    if (!/^[a-z0-9._-]{3,40}$/.test(u.username)) return `Tên đăng nhập "${u.username}" chỉ gồm chữ thường không dấu, số, dấu chấm, gạch (3–40 ký tự).`;
+    // Học sinh: tên đăng nhập ngắn (quy đổi thành ...@hs.dayhocso.vn) hoặc email riêng.
+    if (u.username.includes("@")) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u.username)) return `Email "${u.username}" không hợp lệ.`;
+    } else if (!/^[a-z0-9._-]{3,40}$/.test(u.username)) return `Tên đăng nhập "${u.username}" chỉ gồm chữ thường không dấu, số, dấu chấm, gạch (3–40 ký tự), hoặc dùng email.`;
   } else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u.username)) {
     return `Tài khoản quản lý, giáo viên phải dùng email (${u.username}).`;
   }
