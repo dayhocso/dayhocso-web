@@ -102,13 +102,13 @@
        "lessons": []
       },
       {
-       "id": "doc-hieu",
-       "name": "Đọc hiểu",
+       "id": "sap-xep-van-ban",
+       "name": "Sắp xếp câu, hoàn thành văn bản",
        "lessons": []
       },
       {
-       "id": "sap-xep-van-ban",
-       "name": "Sắp xếp câu, hoàn thành văn bản",
+       "id": "doc-hieu",
+       "name": "Đọc hiểu",
        "lessons": []
       }
      ],

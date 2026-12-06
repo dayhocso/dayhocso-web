@@ -40,9 +40,10 @@ VIDEOS = [
     (30, "Tổng ôn và giải đề thi thử nâng cao (Đề số 3 và 4)", "anh-luyen-de", [("9fq_x9vqa3U", "7:10"), ("0XHy9DvShrY", "14:10")]),
 ]
 
-# Chuyên đề thêm trên web (ngoài 4 chuyên đề có sẵn trong catalog: ngu-phap, tu-vung, doc-hieu, sap-xep-van-ban).
+# Chuyên đề thêm trên web (ngoài 4 chuyên đề có sẵn trong catalog: ngu-phap, tu-vung, sap-xep-van-ban, doc-hieu).
+# order -1: đứng trước các chuyên đề có sẵn (số thứ tự 0–3), để các bài xếp liền từ Bài 1 đến Bài 30.
 NEW_TOPICS = {
-    "anh-unit": ("Từ vựng và ngữ pháp theo Unit (Tiếng Anh 12 Global Success)", 100),
+    "anh-unit": ("Từ vựng và ngữ pháp theo Unit (Tiếng Anh 12 Global Success)", -1),
     "anh-luyen-de": ("Luyện đề tổng hợp", 101),
 }
 

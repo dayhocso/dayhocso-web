@@ -86,11 +86,14 @@ export const removeTopic = id => deleteDoc(doc(db, "topics", id));
 
 // Gộp chuyên đề và bài của danh mục với chuyên đề, bài soạn trên web.
 export function mergeSubject(subject, dbTopics, dbLessons) {
-  const topics = subject.topics.map(t => ({
-    ...t, fromCatalog: true,
+  // Thứ tự: chuyên đề trong catalog lấy số thứ tự theo vị trí (0, 1, 2…); chuyên đề thêm trên web lấy trường order
+  // (thêm mới trên web có order lớn nên đứng sau; đặt order âm để đứng trước các chuyên đề có sẵn).
+  const topics = subject.topics.map((t, i) => ({
+    ...t, fromCatalog: true, order: t.order ?? i,
     lessons: (t.lessons || []).map(l => ({ ...l, type: "scorm", fromCatalog: true }))
   }));
-  for (const t of dbTopics) topics.push({ id: t.id, name: t.name, lessons: [], fromCatalog: false, order: t.order });
+  for (const t of dbTopics) topics.push({ id: t.id, name: t.name, lessons: [], fromCatalog: false, order: t.order ?? 1e15 });
+  topics.sort((a, b) => a.order - b.order);
   const orphans = [];
   for (const l of dbLessons) {
     const t = topics.find(x => x.id === l.topicId);
