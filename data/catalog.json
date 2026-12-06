@@ -94,16 +94,7 @@
       {
        "id": "ngu-phap",
        "name": "Ngữ pháp: thì và cấu trúc câu",
-       "lessons": [
-        {
-         "id": "anh-ngu-phap-01",
-         "title": "Present perfect và past simple",
-         "path": "scorm/anh/ngu-phap/anh-ngu-phap-01/",
-         "launch": "index.html",
-         "minutes": 12,
-         "yccd": "A12.NP.1"
-        }
-       ]
+       "lessons": []
       },
       {
        "id": "tu-vung",

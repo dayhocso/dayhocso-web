@@ -1,0 +1,2659 @@
+{
+ "title": "Ôn tập môn Tiếng Anh (Ôn thi tốt nghiệp THPT)",
+ "source": "Danh sách phát “Ôn thi THPT - môn Tiếng Anh”, kênh YouTube @dayhocso8389",
+ "topics": [
+  {
+   "id": "anh-unit",
+   "subjectId": "anh",
+   "group": "on-tap",
+   "name": "Từ vựng và ngữ pháp theo Unit (Tiếng Anh 12 Global Success)",
+   "order": 100
+  },
+  {
+   "id": "anh-luyen-de",
+   "subjectId": "anh",
+   "group": "on-tap",
+   "name": "Luyện đề tổng hợp",
+   "order": 101
+  }
+ ],
+ "lessons": [
+  {
+   "id": "anh-ot-b01-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 1. Unit 1: Life stories we admire (Phần 1/2)",
+   "status": "published",
+   "order": 11,
+   "youtube": "1CgLuUdOPvc",
+   "duration": 872,
+   "minWatch": 90,
+   "minutes": 15,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 552,
+     "text": "Choose the word closest in meaning to “overcome”.",
+     "options": [
+      "pass away",
+      "set up",
+      "give up",
+      "get over"
+     ],
+     "answer": 3,
+     "explain": "overcome = get over: vượt qua (Helen Keller overcame many hardships)."
+    },
+    {
+     "id": "q2",
+     "at": 552,
+     "text": "Many people feel great ___ for Marie Curie's work.",
+     "options": [
+      "admiration",
+      "admiring",
+      "admirable",
+      "admire"
+     ],
+     "answer": 0,
+     "explain": "Sau tính từ great cần danh từ: admiration."
+    },
+    {
+     "id": "q3",
+     "at": 552,
+     "text": "Beethoven ___ his life to music.",
+     "options": [
+      "devoted",
+      "contributed",
+      "achieved",
+      "inspired"
+     ],
+     "answer": 0,
+     "explain": "devote one's life to: cống hiến cả đời cho."
+    },
+    {
+     "id": "q4",
+     "at": 869.5,
+     "text": "Stephen Hawking ___ at Cambridge when doctors found he had a serious illness.",
+     "options": [
+      "has studied",
+      "is studying",
+      "was studying",
+      "studied"
+     ],
+     "answer": 2,
+     "explain": "Hành động đang diễn ra (quá khứ tiếp diễn) thì bị hành động khác xen vào (when + V2)."
+    },
+    {
+     "id": "q5",
+     "at": 869.5,
+     "text": "Which sentence is correct?",
+     "options": [
+      "When I was arriving, she cooked.",
+      "She didn't went to school yesterday.",
+      "While I watched TV, the phone was ringing.",
+      "While I was watching TV, the phone rang."
+     ],
+     "answer": 3,
+     "explain": "Hành động dài dùng quá khứ tiếp diễn, hành động ngắn xen vào dùng quá khứ đơn."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b01-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 1. Unit 1: Life stories we admire (Phần 2/2)",
+   "status": "published",
+   "order": 12,
+   "youtube": "iR7vOneTqHk",
+   "duration": 761,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 299.6,
+     "text": "LIFE STORIES EXHIBITION – Discover the lives of people who (1) ___ the world!",
+     "options": [
+      "were changing",
+      "changing",
+      "changed",
+      "change"
+     ],
+     "answer": 2,
+     "explain": "Những người ấy đã làm thay đổi thế giới: hành động đã kết thúc, dùng quá khứ đơn."
+    },
+    {
+     "id": "q2",
+     "at": 368.3,
+     "text": "Learn about their (2) ___ and great achievements.",
+     "options": [
+      "hardly",
+      "hardship",
+      "hardships",
+      "hard"
+     ],
+     "answer": 2,
+     "explain": "Sau their cần danh từ; and great achievements là số nhiều nên chọn hardships."
+    },
+    {
+     "id": "q3",
+     "at": 368.3,
+     "text": "Students who (3) ___ it last year gave it 5 stars.",
+     "options": [
+      "visited",
+      "have visited",
+      "visit",
+      "were visiting"
+     ],
+     "answer": 0,
+     "explain": "Dấu hiệu last year: quá khứ đơn."
+    },
+    {
+     "id": "q4",
+     "at": 469.0,
+     "text": "Order the sentences: a. Later, she moved to Paris to study physics. b. Marie Curie was born in Warsaw in 1867. c. In 1903, she won the Nobel Prize in Physics. d. While she was studying there, she met Pierre. e. Eventually, she won two Nobel Prizes.",
+     "options": [
+      "b-d-a-c-e",
+      "b-a-d-c-e",
+      "a-b-d-e-c",
+      "b-a-c-d-e"
+     ],
+     "answer": 1,
+     "explain": "Mở bằng năm sinh (b); there trong d chỉ Paris nên d sau a; Eventually đứng cuối."
+    },
+    {
+     "id": "q5",
+     "at": 534.3,
+     "text": "Helen Keller ___ her sight and hearing when she was a baby.",
+     "options": [
+      "has lost",
+      "was losing",
+      "lost",
+      "loses"
+     ],
+     "answer": 2,
+     "explain": "Sự việc đã xảy ra và kết thúc trong quá khứ: quá khứ đơn."
+    },
+    {
+     "id": "q6",
+     "at": 534.3,
+     "text": "While Edison ___ on the light bulb, he tested thousands of materials.",
+     "options": [
+      "had work",
+      "was working",
+      "worked",
+      "works"
+     ],
+     "answer": 1,
+     "explain": "Sau While dùng quá khứ tiếp diễn cho hành động kéo dài."
+    },
+    {
+     "id": "q7",
+     "at": 643.5,
+     "text": "Beethoven's most “admired” works were written when he was almost deaf. The word “admired” is closest in meaning to ___.",
+     "options": [
+      "forgotten",
+      "ignored",
+      "respected",
+      "criticised"
+     ],
+     "answer": 2,
+     "explain": "admired = respected: được ngưỡng mộ, kính trọng."
+    },
+    {
+     "id": "q8",
+     "at": 643.5,
+     "text": "“Although he was almost deaf in his final years, he continued composing.” Which is TRUE about Beethoven?",
+     "options": [
+      "He composed despite hearing loss.",
+      "He lost his hearing as a child.",
+      "He was born deaf.",
+      "He stopped composing."
+     ],
+     "answer": 0,
+     "explain": "Although … he continued composing: ông vẫn sáng tác dù gần như bị điếc."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b02-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 2. Unit 2: A multicultural world (Phần 1/2)",
+   "status": "published",
+   "order": 21,
+   "youtube": "IHfftt9-r-A",
+   "duration": 698,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 314,
+     "text": "Choose the word closest in meaning to “heritage”.",
+     "options": [
+      "a foreign language",
+      "a type of food",
+      "a modern invention",
+      "things passed down from the past"
+     ],
+     "answer": 3,
+     "explain": "heritage: di sản, những gì được truyền lại từ quá khứ."
+    },
+    {
+     "id": "q2",
+     "at": 690,
+     "text": "___ Mekong flows through six countries, and ___ Vietnam is one of them.",
+     "options": [
+      "The / the",
+      "A / the",
+      "Ø / the",
+      "The / Ø"
+     ],
+     "answer": 3,
+     "explain": "Tên sông dùng the; tên quốc gia (Vietnam) không dùng mạo từ."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b02-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 2. Unit 2: A multicultural world (Phần 2/2)",
+   "status": "published",
+   "order": 22,
+   "youtube": "Ur8o7_Shlw0",
+   "duration": 653,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 163,
+     "text": "In a gap-fill, the blank is before “hour” in “It took ___ hour to cook the dish.” Which article is correct?",
+     "options": [
+      "an",
+      "a",
+      "the",
+      "no article"
+     ],
+     "answer": 0,
+     "explain": "Chọn a/an theo âm đầu: hour bắt đầu bằng âm nguyên âm /aʊ/ nên dùng an."
+    },
+    {
+     "id": "q2",
+     "at": 645,
+     "text": "She is ___ honest person who works as ___ interpreter.",
+     "options": [
+      "an / an",
+      "a / an",
+      "an / a",
+      "the / an"
+     ],
+     "answer": 0,
+     "explain": "honest (h câm) và interpreter đều bắt đầu bằng âm nguyên âm."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b03-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 3. Unit 3: Green living (Phần 1/2)",
+   "status": "published",
+   "order": 31,
+   "youtube": "dsS3KcT9c7E",
+   "duration": 699,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 315,
+     "text": "Cycling to school helps reduce your carbon ___.",
+     "options": [
+      "print",
+      "mark",
+      "step",
+      "footprint"
+     ],
+     "answer": 3,
+     "explain": "Collocation: carbon footprint – dấu chân các-bon."
+    },
+    {
+     "id": "q2",
+     "at": 691,
+     "text": "He recycles all his plastic bottles, ___ helps the environment.",
+     "options": [
+      "what",
+      "who",
+      "which",
+      "that"
+     ],
+     "answer": 2,
+     "explain": "Sau dấu phẩy, which thay cho cả mệnh đề phía trước; không dùng that."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b03-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 3. Unit 3: Green living (Phần 2/2)",
+   "status": "published",
+   "order": 32,
+   "youtube": "7YRB8bSkzUw",
+   "duration": 604,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 151,
+     "text": "Our success depends ___ every student.",
+     "options": [
+      "in",
+      "on",
+      "of",
+      "from"
+     ],
+     "answer": 1,
+     "explain": "depend on: phụ thuộc vào."
+    },
+    {
+     "id": "q2",
+     "at": 596,
+     "text": "Air pollution can result ___ serious health problems.",
+     "options": [
+      "from",
+      "of",
+      "in",
+      "on"
+     ],
+     "answer": 2,
+     "explain": "result in = gây ra (dẫn đến kết quả); result from = bắt nguồn từ."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b04-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 4. Unit 4: Urbanisation (Phần 1/2)",
+   "status": "published",
+   "order": 41,
+   "youtube": "JtiyH_vMm24",
+   "duration": 723,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 325,
+     "text": "Many young people ___ from rural areas to cities to find jobs.",
+     "options": [
+      "migrate",
+      "immigrate",
+      "emigrate abroad",
+      "commute"
+     ],
+     "answer": 0,
+     "explain": "migrate: di cư (từ nông thôn ra thành thị)."
+    },
+    {
+     "id": "q2",
+     "at": 715,
+     "text": "We ___ in this city since 2010.",
+     "options": [
+      "have lived",
+      "lived",
+      "live",
+      "are living"
+     ],
+     "answer": 0,
+     "explain": "since + mốc thời gian: thì hiện tại hoàn thành."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b04-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 4. Unit 4: Urbanisation (Phần 2/2)",
+   "status": "published",
+   "order": 42,
+   "youtube": "shqjrTJ7_Bo",
+   "duration": 644,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 161,
+     "text": "Which time expression goes with the past simple, NOT the present perfect?",
+     "options": [
+      "two years ago",
+      "since 2015",
+      "so far",
+      "for five years"
+     ],
+     "answer": 0,
+     "explain": "ago, last, in + năm: quá khứ đơn; since, for, so far: hiện tại hoàn thành."
+    },
+    {
+     "id": "q2",
+     "at": 636,
+     "text": "The more people move to the city, ___ houses become.",
+     "options": [
+      "the most expensive",
+      "the more expensive",
+      "more expensive",
+      "the expensive"
+     ],
+     "answer": 1,
+     "explain": "So sánh kép: The + so sánh hơn …, the + so sánh hơn …"
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b05-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 5. Unit 5: The world of work (Phần 1/2)",
+   "status": "published",
+   "order": 51,
+   "youtube": "dYGqG-TvNZE",
+   "duration": 689,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 310,
+     "text": "A person who is applying for a job is called a ___.",
+     "options": [
+      "colleague",
+      "candidate",
+      "employer",
+      "manager"
+     ],
+     "answer": 1,
+     "explain": "candidate: ứng viên."
+    },
+    {
+     "id": "q2",
+     "at": 681,
+     "text": "She was tired, ___ she finished the report on time.",
+     "options": [
+      "because",
+      "so",
+      "or",
+      "but"
+     ],
+     "answer": 3,
+     "explain": "but nối hai ý tương phản trong câu ghép (FANBOYS)."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b05-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 5. Unit 5: The world of work (Phần 2/2)",
+   "status": "published",
+   "order": 52,
+   "youtube": "DkVqIdVCdxQ",
+   "duration": 627,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 157,
+     "text": "___ he had little experience, he got the job.",
+     "options": [
+      "So",
+      "Although",
+      "Because",
+      "Despite"
+     ],
+     "answer": 1,
+     "explain": "Although + mệnh đề chỉ sự nhượng bộ; despite đi với danh từ / V-ing."
+    },
+    {
+     "id": "q2",
+     "at": 619,
+     "text": "Employers value soft ___ such as teamwork and communication.",
+     "options": [
+      "skills",
+      "works",
+      "abilities to",
+      "jobs"
+     ],
+     "answer": 0,
+     "explain": "soft skills: kỹ năng mềm."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b06-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 6. Unit 6: Artificial intelligence (Phần 1/2)",
+   "status": "published",
+   "order": 61,
+   "youtube": "3ERq_CMr1Rg",
+   "duration": 685,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 308,
+     "text": "Some people worry that robots will ___ human workers.",
+     "options": [
+      "replace",
+      "repair",
+      "remind",
+      "respect"
+     ],
+     "answer": 0,
+     "explain": "replace: thay thế."
+    },
+    {
+     "id": "q2",
+     "at": 677,
+     "text": "I had the technician ___ my laptop yesterday.",
+     "options": [
+      "to repair",
+      "repair",
+      "repaired",
+      "repairing"
+     ],
+     "answer": 1,
+     "explain": "Sai khiến chủ động: have sb + V nguyên mẫu."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b06-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 6. Unit 6: Artificial intelligence (Phần 2/2)",
+   "status": "published",
+   "order": 62,
+   "youtube": "j_nRCqvHagw",
+   "duration": 607,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 152,
+     "text": "She got her brother ___ the new app for her.",
+     "options": [
+      "to install",
+      "installing",
+      "install",
+      "installed"
+     ],
+     "answer": 0,
+     "explain": "get sb + to V (sai khiến chủ động với get)."
+    },
+    {
+     "id": "q2",
+     "at": 599,
+     "text": "We are going to have our house ___ next week.",
+     "options": [
+      "painting",
+      "to paint",
+      "paint",
+      "painted"
+     ],
+     "answer": 3,
+     "explain": "Sai khiến bị động: have sth + V3."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b07-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 7. Unit 7: The world of mass media (Phần 1/2)",
+   "status": "published",
+   "order": 71,
+   "youtube": "S7Q8_O1LjLk",
+   "duration": 705,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 317,
+     "text": "Always check a ___ source before sharing news online.",
+     "options": [
+      "fake",
+      "viral",
+      "reliable",
+      "careless"
+     ],
+     "answer": 2,
+     "explain": "reliable source: nguồn tin đáng tin cậy."
+    },
+    {
+     "id": "q2",
+     "at": 697,
+     "text": "The video was ___ funny that it went viral overnight.",
+     "options": [
+      "too",
+      "such",
+      "so",
+      "very"
+     ],
+     "answer": 2,
+     "explain": "so + tính từ + that: quá … đến nỗi."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b07-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 7. Unit 7: The world of mass media (Phần 2/2)",
+   "status": "published",
+   "order": 72,
+   "youtube": "Jnt475Jqz5U",
+   "duration": 638,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 160,
+     "text": "It was ___ an interesting podcast that I listened to it twice.",
+     "options": [
+      "too",
+      "such",
+      "so",
+      "very"
+     ],
+     "answer": 1,
+     "explain": "such + (a/an) + tính từ + danh từ + that."
+    },
+    {
+     "id": "q2",
+     "at": 630,
+     "text": "He talks ___ he knew everything about the news.",
+     "options": [
+      "as if",
+      "unless",
+      "such as",
+      "so that"
+     ],
+     "answer": 0,
+     "explain": "as if / as though: như thể (chỉ cách thức)."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b08-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 8. Unit 8: Wildlife conservation (Phần 1/2)",
+   "status": "published",
+   "order": 81,
+   "youtube": "YW5PcNreClY",
+   "duration": 709,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 319,
+     "text": "The Saola is an ___ species living in Vietnam's forests.",
+     "options": [
+      "danger",
+      "endangered",
+      "dangerously",
+      "endanger"
+     ],
+     "answer": 1,
+     "explain": "endangered species: loài có nguy cơ tuyệt chủng (tính từ đứng trước danh từ)."
+    },
+    {
+     "id": "q2",
+     "at": 701,
+     "text": "___ we protect their habitats, many animals will become extinct.",
+     "options": [
+      "As long as",
+      "If",
+      "Provided that",
+      "Unless"
+     ],
+     "answer": 3,
+     "explain": "Unless = if … not: nếu không bảo vệ môi trường sống thì nhiều loài sẽ tuyệt chủng."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b08-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 8. Unit 8: Wildlife conservation (Phần 2/2)",
+   "status": "published",
+   "order": 82,
+   "youtube": "b_7UYaockr0",
+   "duration": 643,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 161,
+     "text": "You can visit the national park ___ you follow the rules.",
+     "options": [
+      "unless",
+      "so that",
+      "although",
+      "as long as"
+     ],
+     "answer": 3,
+     "explain": "as long as / provided that: miễn là (điều kiện)."
+    },
+    {
+     "id": "q2",
+     "at": 635,
+     "text": "Tigers are not ___ common in the wild as they used to be.",
+     "options": [
+      "more",
+      "than",
+      "as",
+      "so much"
+     ],
+     "answer": 2,
+     "explain": "So sánh bằng: (not) as + tính từ + as."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b09-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 9. Unit 9: Career paths (Phần 1/2)",
+   "status": "published",
+   "order": 91,
+   "youtube": "IrdtFuB7TFM",
+   "duration": 605,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 272,
+     "text": "He chose an ___ instead of a university degree to learn a trade.",
+     "options": [
+      "apprenticeship",
+      "application",
+      "achievement",
+      "appointment"
+     ],
+     "answer": 0,
+     "explain": "apprenticeship: học việc, học nghề."
+    },
+    {
+     "id": "q2",
+     "at": 597,
+     "text": "I'm looking forward to ___ from the company.",
+     "options": [
+      "heard",
+      "be heard",
+      "hearing",
+      "hear"
+     ],
+     "answer": 2,
+     "explain": "look forward to + V-ing (to là giới từ)."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b09-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 9. Unit 9: Career paths (Phần 2/2)",
+   "status": "published",
+   "order": 92,
+   "youtube": "rCFm1qSvIys",
+   "duration": 636,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 159,
+     "text": "Our class needs to ___ a better plan for Career Day.",
+     "options": [
+      "come down with",
+      "come up with",
+      "put up with",
+      "get on with"
+     ],
+     "answer": 1,
+     "explain": "come up with: nghĩ ra (ý tưởng, kế hoạch)."
+    },
+    {
+     "id": "q2",
+     "at": 628,
+     "text": "Workers should not have to ___ unfair treatment at work.",
+     "options": [
+      "come up with",
+      "put up with",
+      "drop out of",
+      "look forward to"
+     ],
+     "answer": 1,
+     "explain": "put up with: chịu đựng."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b10-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 10. Unit 10: Lifelong learning (Phần 1/2)",
+   "status": "published",
+   "order": 101,
+   "youtube": "zYanxsJlyh8",
+   "duration": 771,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 347,
+     "text": "___ is the key to successful self-study.",
+     "options": [
+      "Discipline self",
+      "Self-disciplined",
+      "Self-discipline",
+      "Self-disciplining"
+     ],
+     "answer": 2,
+     "explain": "Chủ ngữ cần danh từ: self-discipline (tính kỷ luật tự giác)."
+    },
+    {
+     "id": "q2",
+     "at": 763,
+     "text": "My teacher advised me ___ an online course.",
+     "options": [
+      "taking",
+      "took",
+      "to take",
+      "take"
+     ],
+     "answer": 2,
+     "explain": "advise sb to do sth."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b10-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-unit",
+   "title": "Bài 10. Unit 10: Lifelong learning (Phần 2/2)",
+   "status": "published",
+   "order": 102,
+   "youtube": "1GFAylksJ5Q",
+   "duration": 638,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 160,
+     "text": "Mai suggested ___ a study group.",
+     "options": [
+      "form",
+      "forming",
+      "to form",
+      "formed"
+     ],
+     "answer": 1,
+     "explain": "suggest + V-ing (hoặc suggest that + S + V)."
+    },
+    {
+     "id": "q2",
+     "at": 630,
+     "text": "“Don't give up,” the coach said to us. → The coach told us ___ give up.",
+     "options": [
+      "don't",
+      "not to",
+      "not",
+      "to not"
+     ],
+     "answer": 1,
+     "explain": "Tường thuật mệnh lệnh phủ định: tell sb not to do sth."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b11-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 11. Hệ thống các thì động từ và sự phối thì (Phần 1/2)",
+   "status": "published",
+   "order": 111,
+   "youtube": "w562RkU0jNI",
+   "duration": 691,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 311,
+     "text": "Which time expression is a sign of the present perfect?",
+     "options": [
+      "last week",
+      "at the moment",
+      "yesterday",
+      "so far"
+     ],
+     "answer": 3,
+     "explain": "so far, since, for, already, yet: hiện tại hoàn thành."
+    },
+    {
+     "id": "q2",
+     "at": 683,
+     "text": "By the time we arrived, the film ___.",
+     "options": [
+      "was starting",
+      "has started",
+      "started",
+      "had started"
+     ],
+     "answer": 3,
+     "explain": "By the time + quá khứ đơn, mệnh đề chính dùng quá khứ hoàn thành."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b11-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 11. Hệ thống các thì động từ và sự phối thì (Phần 2/2)",
+   "status": "published",
+   "order": 112,
+   "youtube": "B6o12H37UOc",
+   "duration": 721,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 180,
+     "text": "I will call you as soon as I ___ home.",
+     "options": [
+      "got",
+      "will get",
+      "am getting",
+      "get"
+     ],
+     "answer": 3,
+     "explain": "Sau as soon as, when, until … chỉ tương lai dùng hiện tại đơn."
+    },
+    {
+     "id": "q2",
+     "at": 713,
+     "text": "When I came in, my mother ___ dinner, so the kitchen smelled wonderful.",
+     "options": [
+      "was cooking",
+      "cooked",
+      "cooks",
+      "has cooked"
+     ],
+     "answer": 0,
+     "explain": "Hành động đang diễn ra thì hành động khác xen vào."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b12-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 12. Câu bị động và các dạng bị động đặc biệt (Phần 1/2)",
+   "status": "published",
+   "order": 121,
+   "youtube": "8l59e9oUXF4",
+   "duration": 696,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 313,
+     "text": "The new bridge ___ next year.",
+     "options": [
+      "is building",
+      "will be built",
+      "will build",
+      "has built"
+     ],
+     "answer": 1,
+     "explain": "Bị động tương lai đơn: will be + V3."
+    },
+    {
+     "id": "q2",
+     "at": 688,
+     "text": "The homework must ___ before Friday.",
+     "options": [
+      "be finishing",
+      "be finished",
+      "finish",
+      "finished"
+     ],
+     "answer": 1,
+     "explain": "Bị động với động từ khuyết thiếu: modal + be + V3."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b12-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 12. Câu bị động và các dạng bị động đặc biệt (Phần 2/2)",
+   "status": "published",
+   "order": 122,
+   "youtube": "LB34lU9Otis",
+   "duration": 683,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 171,
+     "text": "It ___ that the museum is the oldest in the city.",
+     "options": [
+      "said",
+      "is said",
+      "is saying",
+      "says"
+     ],
+     "answer": 1,
+     "explain": "Bị động với động từ tường thuật: It is said that …"
+    },
+    {
+     "id": "q2",
+     "at": 675,
+     "text": "People believe that he is very rich. → He ___ very rich.",
+     "options": [
+      "is believed to be",
+      "is believed being",
+      "believes to be",
+      "is believing to be"
+     ],
+     "answer": 0,
+     "explain": "S + be + believed + to V (cùng thì với mệnh đề sau)."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b13-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 13. Mệnh đề quan hệ và rút gọn mệnh đề quan hệ (Phần 1/2)",
+   "status": "published",
+   "order": 131,
+   "youtube": "sAeO7f0MsTA",
+   "duration": 586,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 264,
+     "text": "The woman ___ car was stolen called the police.",
+     "options": [
+      "who",
+      "whose",
+      "whom",
+      "which"
+     ],
+     "answer": 1,
+     "explain": "whose + danh từ: chỉ sở hữu."
+    },
+    {
+     "id": "q2",
+     "at": 578,
+     "text": "Hanoi, ___ I was born, is the capital of Vietnam.",
+     "options": [
+      "when",
+      "which",
+      "that",
+      "where"
+     ],
+     "answer": 3,
+     "explain": "where thay cho trạng ngữ nơi chốn; mệnh đề không xác định có dấu phẩy."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b13-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 13. Mệnh đề quan hệ và rút gọn mệnh đề quan hệ (Phần 2/2)",
+   "status": "published",
+   "order": 132,
+   "youtube": "cygcbsLFNDU",
+   "duration": 675,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 169,
+     "text": "The boy ___ next to me is my cousin.",
+     "options": [
+      "sat",
+      "to sit",
+      "is sitting",
+      "sitting"
+     ],
+     "answer": 3,
+     "explain": "Rút gọn mệnh đề quan hệ chủ động bằng V-ing (who is sitting → sitting)."
+    },
+    {
+     "id": "q2",
+     "at": 667,
+     "text": "Neil Armstrong was the first man ___ on the moon.",
+     "options": [
+      "walking",
+      "walks",
+      "walked",
+      "to walk"
+     ],
+     "answer": 3,
+     "explain": "Sau the first / the last / the only dùng to V để rút gọn."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b14-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 14. Danh động từ (Gerund) và động từ nguyên mẫu (Infinitive) (Phần 1/2)",
+   "status": "published",
+   "order": 141,
+   "youtube": "Nweh1FBrsdc",
+   "duration": 787,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 354,
+     "text": "She avoids ___ junk food.",
+     "options": [
+      "to eat",
+      "eating",
+      "eat",
+      "eaten"
+     ],
+     "answer": 1,
+     "explain": "avoid + V-ing."
+    },
+    {
+     "id": "q2",
+     "at": 779,
+     "text": "They decided ___ a new house.",
+     "options": [
+      "buying",
+      "to buy",
+      "buy",
+      "bought"
+     ],
+     "answer": 1,
+     "explain": "decide + to V."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b14-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 14. Danh động từ (Gerund) và động từ nguyên mẫu (Infinitive) (Phần 2/2)",
+   "status": "published",
+   "order": 142,
+   "youtube": "5z8CX0TW8CM",
+   "duration": 699,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 175,
+     "text": "I'll never forget ___ the Eiffel Tower for the first time. (It happened last year.)",
+     "options": [
+      "to seeing",
+      "seeing",
+      "see",
+      "to see"
+     ],
+     "answer": 1,
+     "explain": "forget + V-ing: quên việc đã làm; forget + to V: quên phải làm."
+    },
+    {
+     "id": "q2",
+     "at": 691,
+     "text": "He stopped ___ a coffee because he was tired.",
+     "options": [
+      "bought",
+      "buy",
+      "to buy",
+      "buying"
+     ],
+     "answer": 2,
+     "explain": "stop + to V: dừng lại để làm việc khác; stop + V-ing: thôi làm việc gì."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b15-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 15. Mệnh đề danh từ và mệnh đề trạng ngữ liên kết câu (Phần 1/2)",
+   "status": "published",
+   "order": 151,
+   "youtube": "wTAvwrvtgzQ",
+   "duration": 603,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 271,
+     "text": "I don't know ___ she will come to the party or not.",
+     "options": [
+      "whether",
+      "what",
+      "that",
+      "which"
+     ],
+     "answer": 0,
+     "explain": "whether … or not: liệu … hay không (mệnh đề danh từ)."
+    },
+    {
+     "id": "q2",
+     "at": 595,
+     "text": "___ the heavy rain, the match continued.",
+     "options": [
+      "Because",
+      "Although",
+      "Despite",
+      "Since"
+     ],
+     "answer": 2,
+     "explain": "Despite + danh từ / V-ing; Although + mệnh đề."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b15-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 15. Mệnh đề danh từ và mệnh đề trạng ngữ liên kết câu (Phần 2/2)",
+   "status": "published",
+   "order": 152,
+   "youtube": "MWCeKm0L9SM",
+   "duration": 664,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 166,
+     "text": "He studied hard ___ he could pass the exam.",
+     "options": [
+      "unless",
+      "because",
+      "so that",
+      "although"
+     ],
+     "answer": 2,
+     "explain": "so that + mệnh đề: để mà (chỉ mục đích)."
+    },
+    {
+     "id": "q2",
+     "at": 656,
+     "text": "Because it was late, we took a taxi. → ___, we took a taxi.",
+     "options": [
+      "Because of the late hour",
+      "Despite the late hour",
+      "Although the late hour",
+      "Because the late hour"
+     ],
+     "answer": 0,
+     "explain": "Because of + cụm danh từ thay cho because + mệnh đề."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b16-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 16. Cấu trúc so sánh và từ loại (Word form) (Phần 1/2)",
+   "status": "published",
+   "order": 161,
+   "youtube": "Jrp0NqEKDp8",
+   "duration": 625,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 281,
+     "text": "Her ___ of the project was impressive.",
+     "options": [
+      "management",
+      "manageable",
+      "manage",
+      "managerial"
+     ],
+     "answer": 0,
+     "explain": "Sau tính từ sở hữu (her) cần danh từ; hậu tố -ment tạo danh từ."
+    },
+    {
+     "id": "q2",
+     "at": 617,
+     "text": "This is ___ book I have ever read.",
+     "options": [
+      "most interesting",
+      "more interesting",
+      "the most interesting",
+      "the more interesting"
+     ],
+     "answer": 2,
+     "explain": "So sánh nhất với tính từ dài: the most + adj; dấu hiệu have ever read."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b16-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 16. Cấu trúc so sánh và từ loại (Word form) (Phần 2/2)",
+   "status": "published",
+   "order": 162,
+   "youtube": "BN99bhBT0Jw",
+   "duration": 675,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 169,
+     "text": "He drives very ___.",
+     "options": [
+      "care",
+      "carefully",
+      "careful",
+      "carefulness"
+     ],
+     "answer": 1,
+     "explain": "Sau động từ thường cần trạng từ."
+    },
+    {
+     "id": "q2",
+     "at": 667,
+     "text": "This phone is ___ more expensive than that one.",
+     "options": [
+      "very",
+      "so",
+      "much",
+      "most"
+     ],
+     "answer": 2,
+     "explain": "Nhấn mạnh so sánh hơn: much / far / a lot + so sánh hơn."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b17-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 17. Giới từ, mạo từ và lượng từ (Quantifiers) (Phần 1/2)",
+   "status": "published",
+   "order": 171,
+   "youtube": "qDW1x7Lb624",
+   "duration": 638,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 287,
+     "text": "The meeting starts ___ 9 a.m. ___ Monday.",
+     "options": [
+      "at / in",
+      "on / at",
+      "at / on",
+      "in / on"
+     ],
+     "answer": 2,
+     "explain": "at + giờ; on + thứ, ngày."
+    },
+    {
+     "id": "q2",
+     "at": 630,
+     "text": "There isn't ___ milk left in the fridge.",
+     "options": [
+      "much",
+      "many",
+      "few",
+      "a few"
+     ],
+     "answer": 0,
+     "explain": "milk không đếm được: much / little."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b17-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 17. Giới từ, mạo từ và lượng từ (Quantifiers) (Phần 2/2)",
+   "status": "published",
+   "order": 172,
+   "youtube": "6iPpONhRi0Q",
+   "duration": 671,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 168,
+     "text": "Only ___ students passed the test, so the teacher was disappointed.",
+     "options": [
+      "a little",
+      "a few",
+      "much",
+      "little"
+     ],
+     "answer": 1,
+     "explain": "students đếm được số nhiều: a few / few (ở đây nghĩa “một vài”)."
+    },
+    {
+     "id": "q2",
+     "at": 663,
+     "text": "She is good ___ maths but afraid ___ public speaking.",
+     "options": [
+      "at / with",
+      "on / of",
+      "in / of",
+      "at / of"
+     ],
+     "answer": 3,
+     "explain": "good at, afraid of."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b18-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 18. Động từ khuyết thiếu và câu điều kiện nâng cao (Phần 1/2)",
+   "status": "published",
+   "order": 181,
+   "youtube": "-q5w0XRs95s",
+   "duration": 603,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 271,
+     "text": "The lights are off. They ___ be at home.",
+     "options": [
+      "must",
+      "can't",
+      "need",
+      "should"
+     ],
+     "answer": 1,
+     "explain": "can't: suy đoán chắc chắn là không (hiện tại)."
+    },
+    {
+     "id": "q2",
+     "at": 595,
+     "text": "The road is wet. It ___ last night.",
+     "options": [
+      "should rain",
+      "must rain",
+      "can't have rained",
+      "must have rained"
+     ],
+     "answer": 3,
+     "explain": "must have + V3: suy đoán chắc chắn về quá khứ."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b18-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "ngu-phap",
+   "title": "Bài 18. Động từ khuyết thiếu và câu điều kiện nâng cao (Phần 2/2)",
+   "status": "published",
+   "order": 182,
+   "youtube": "L0FL6nan5bY",
+   "duration": 678,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 170,
+     "text": "If I ___ you, I would accept the offer.",
+     "options": [
+      "were",
+      "will be",
+      "had been",
+      "am"
+     ],
+     "answer": 0,
+     "explain": "Câu điều kiện loại 2: If + quá khứ đơn (be → were)."
+    },
+    {
+     "id": "q2",
+     "at": 670,
+     "text": "___ I known about the problem, I would have helped you.",
+     "options": [
+      "If",
+      "Had",
+      "Were",
+      "Have"
+     ],
+     "answer": 1,
+     "explain": "Đảo ngữ điều kiện loại 3: Had + S + V3, …"
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b19-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "tu-vung",
+   "title": "Bài 19. Cụm động từ (Phrasal verbs) thông dụng THPT (Phần 1/2)",
+   "status": "published",
+   "order": 191,
+   "youtube": "MCSpsgOxqkE",
+   "duration": 726,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 327,
+     "text": "Please ___ your shoes before entering the room.",
+     "options": [
+      "put on",
+      "get off",
+      "take up",
+      "take off"
+     ],
+     "answer": 3,
+     "explain": "take off: cởi (giày, áo)."
+    },
+    {
+     "id": "q2",
+     "at": 718,
+     "text": "The meeting was ___ because the manager was sick.",
+     "options": [
+      "called on",
+      "put up",
+      "called off",
+      "taken off"
+     ],
+     "answer": 2,
+     "explain": "call off = cancel: hủy bỏ."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b19-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "tu-vung",
+   "title": "Bài 19. Cụm động từ (Phrasal verbs) thông dụng THPT (Phần 2/2)",
+   "status": "published",
+   "order": 192,
+   "youtube": "i04IGtsnFRc",
+   "duration": 655,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 164,
+     "text": "I need to ___ this word in the dictionary.",
+     "options": [
+      "look for",
+      "look into",
+      "look after",
+      "look up"
+     ],
+     "answer": 3,
+     "explain": "look up: tra cứu (từ điển)."
+    },
+    {
+     "id": "q2",
+     "at": 647,
+     "text": "Which sentence is correct?",
+     "options": [
+      "I'll turn off it.",
+      "I'll look it after.",
+      "I'll pick up it.",
+      "I'll look after it."
+     ],
+     "answer": 3,
+     "explain": "look after không tách được; pick up, turn off tách được nên phải nói pick it up, turn it off."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b20-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "tu-vung",
+   "title": "Bài 20. Kết hợp từ (Collocations) và từ cùng trường nghĩa (Phần 1/2)",
+   "status": "published",
+   "order": 201,
+   "youtube": "_7-Ky-KvzAw",
+   "duration": 772,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 347,
+     "text": "Students should ___ an effort to improve their English.",
+     "options": [
+      "do",
+      "make",
+      "have",
+      "take"
+     ],
+     "answer": 1,
+     "explain": "make an effort: cố gắng."
+    },
+    {
+     "id": "q2",
+     "at": 764,
+     "text": "The researchers ___ a survey of 500 teenagers.",
+     "options": [
+      "played",
+      "conducted",
+      "made",
+      "did"
+     ],
+     "answer": 1,
+     "explain": "conduct a survey: tiến hành khảo sát."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b20-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "tu-vung",
+   "title": "Bài 20. Kết hợp từ (Collocations) và từ cùng trường nghĩa (Phần 2/2)",
+   "status": "published",
+   "order": 202,
+   "youtube": "fOz5Z72iq8o",
+   "duration": 675,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 169,
+     "text": "Could you ___ me a favour?",
+     "options": [
+      "give",
+      "do",
+      "make",
+      "take"
+     ],
+     "answer": 1,
+     "explain": "do sb a favour: giúp ai một việc."
+    },
+    {
+     "id": "q2",
+     "at": 667,
+     "text": "Teachers play an important ___ in students' lives.",
+     "options": [
+      "work",
+      "job",
+      "part of",
+      "role"
+     ],
+     "answer": 3,
+     "explain": "play an important role in: đóng vai trò quan trọng."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b21-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "tu-vung",
+   "title": "Bài 21. Thành ngữ (Idioms) và ngôn ngữ giao tiếp thực tế (Phần 1/2)",
+   "status": "published",
+   "order": 211,
+   "youtube": "C7ughSIEERQ",
+   "duration": 710,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 320,
+     "text": "The test was a piece of ___; everyone finished it in ten minutes.",
+     "options": [
+      "bread",
+      "pie",
+      "cake",
+      "candy"
+     ],
+     "answer": 2,
+     "explain": "a piece of cake: rất dễ."
+    },
+    {
+     "id": "q2",
+     "at": 702,
+     "text": "“Would you like some more tea?” – “___”",
+     "options": [
+      "Yes, I would like.",
+      "No, I don't.",
+      "You're welcome.",
+      "Yes, please."
+     ],
+     "answer": 3,
+     "explain": "Đáp lời mời lịch sự: Yes, please / No, thanks."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b21-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "tu-vung",
+   "title": "Bài 21. Thành ngữ (Idioms) và ngôn ngữ giao tiếp thực tế (Phần 2/2)",
+   "status": "published",
+   "order": 212,
+   "youtube": "HsGRLl7suf4",
+   "duration": 698,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 174,
+     "text": "“Thank you for helping me.” – “___”",
+     "options": [
+      "Yes, I do.",
+      "Of course not.",
+      "It's my pleasure.",
+      "Never mind."
+     ],
+     "answer": 2,
+     "explain": "Đáp lời cảm ơn: It's my pleasure / You're welcome."
+    },
+    {
+     "id": "q2",
+     "at": 690,
+     "text": "I felt under the ___, so I stayed at home.",
+     "options": [
+      "weather",
+      "cloud",
+      "rain",
+      "sun"
+     ],
+     "answer": 0,
+     "explain": "under the weather: hơi mệt, không khỏe."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b22-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "tu-vung",
+   "title": "Bài 22. Ôn tập từ vựng mở rộng theo chủ điểm Xã hội và Công nghệ (Phần 1/2)",
+   "status": "published",
+   "order": 221,
+   "youtube": "06NbVGLKs8s",
+   "duration": 755,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 340,
+     "text": "The word “essential” is closest in meaning to ___.",
+     "options": [
+      "expensive",
+      "harmful",
+      "optional",
+      "necessary"
+     ],
+     "answer": 3,
+     "explain": "essential = necessary: cần thiết."
+    },
+    {
+     "id": "q2",
+     "at": 747,
+     "text": "The instructions were so ___ that nobody understood them.",
+     "options": [
+      "unclear",
+      "misclear",
+      "inclear",
+      "disclear"
+     ],
+     "answer": 0,
+     "explain": "Tiền tố un- tạo nghĩa phủ định: unclear."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b22-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "tu-vung",
+   "title": "Bài 22. Ôn tập từ vựng mở rộng theo chủ điểm Xã hội và Công nghệ (Phần 2/2)",
+   "status": "published",
+   "order": 222,
+   "youtube": "tH8g1RHIiK0",
+   "duration": 674,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 168,
+     "text": "The word “decline” is OPPOSITE in meaning to ___.",
+     "options": [
+      "decrease",
+      "increase",
+      "fall",
+      "drop"
+     ],
+     "answer": 1,
+     "explain": "decline (giảm) trái nghĩa với increase (tăng)."
+    },
+    {
+     "id": "q2",
+     "at": 666,
+     "text": "Spending too much time online can make teenagers ___.",
+     "options": [
+      "isolated",
+      "isolate",
+      "isolating",
+      "isolation"
+     ],
+     "answer": 0,
+     "explain": "make sb + tính từ; isolated: bị cô lập."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b23-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "sap-xep-van-ban",
+   "title": "Bài 23. Chiến thuật đọc điền thông báo và tờ rơi (12 câu) (Phần 1/2)",
+   "status": "published",
+   "order": 231,
+   "youtube": "0P5eYGjVMWY",
+   "duration": 578,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 260,
+     "text": "Choose the correct order of adjectives: “a ___ bag”.",
+     "options": [
+      "beautiful small brown leather",
+      "brown beautiful small leather",
+      "small beautiful leather brown",
+      "leather small brown beautiful"
+     ],
+     "answer": 0,
+     "explain": "OSASCOMP: Opinion – Size – Age – Shape – Colour – Origin – Material – Purpose."
+    },
+    {
+     "id": "q2",
+     "at": 570,
+     "text": "Don't miss this ___ opportunity to learn English with native speakers!",
+     "options": [
+      "fantasise",
+      "fantasy",
+      "fantastically",
+      "fantastic"
+     ],
+     "answer": 3,
+     "explain": "Trước danh từ opportunity cần tính từ."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b23-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "sap-xep-van-ban",
+   "title": "Bài 23. Chiến thuật đọc điền thông báo và tờ rơi (12 câu) (Phần 2/2)",
+   "status": "published",
+   "order": 232,
+   "youtube": "1Q0NxZOPvxg",
+   "duration": 605,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 151,
+     "text": "Join us ___ Saturday, 12th October!",
+     "options": [
+      "for",
+      "at",
+      "in",
+      "on"
+     ],
+     "answer": 3,
+     "explain": "on + ngày cụ thể."
+    },
+    {
+     "id": "q2",
+     "at": 597,
+     "text": "The festival offers a wide ___ of local food.",
+     "options": [
+      "various",
+      "variety",
+      "variously",
+      "vary"
+     ],
+     "answer": 1,
+     "explain": "a wide variety of: nhiều loại khác nhau (collocation)."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b24-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "sap-xep-van-ban",
+   "title": "Bài 24. Chiến thuật sắp xếp hội thoại, thư và đoạn văn (5 câu) (Phần 1/2)",
+   "status": "published",
+   "order": 241,
+   "youtube": "KW4z3DyYHu8",
+   "duration": 657,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 296,
+     "text": "Which linking word usually begins the LAST sentence of a paragraph?",
+     "options": [
+      "Finally",
+      "For example",
+      "Firstly",
+      "Moreover"
+     ],
+     "answer": 0,
+     "explain": "Finally / In conclusion báo hiệu câu kết."
+    },
+    {
+     "id": "q2",
+     "at": 649,
+     "text": "In a letter, “I look forward to hearing from you.” usually comes ___.",
+     "options": [
+      "before the date",
+      "at the beginning",
+      "after the greeting",
+      "at the end"
+     ],
+     "answer": 3,
+     "explain": "Câu kết thư trang trọng, đứng trước lời chào cuối."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b24-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "sap-xep-van-ban",
+   "title": "Bài 24. Chiến thuật sắp xếp hội thoại, thư và đoạn văn (5 câu) (Phần 2/2)",
+   "status": "published",
+   "order": 242,
+   "youtube": "m_uIaJr6y1I",
+   "duration": 646,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 162,
+     "text": "In “I bought a new laptop. It is very light.”, the word “It” is a clue that this sentence comes ___.",
+     "options": [
+      "in a different paragraph",
+      "after the sentence about the laptop",
+      "at the very beginning",
+      "before the sentence about the laptop"
+     ],
+     "answer": 1,
+     "explain": "Đại từ thay thế phải đứng sau danh từ mà nó thay thế."
+    },
+    {
+     "id": "q2",
+     "at": 638,
+     "text": "Arrange the dialogue: a. Sure, what time? b. Would you like to go to the cinema tonight? c. How about 7 p.m.?",
+     "options": [
+      "a-b-c",
+      "c-a-b",
+      "b-c-a",
+      "b-a-c"
+     ],
+     "answer": 3,
+     "explain": "Lời mời (b) → đồng ý, hỏi giờ (a) → đề xuất giờ (c)."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b25-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "sap-xep-van-ban",
+   "title": "Bài 25. Chiến thuật đọc điền khuyết đoạn văn 5 câu (ngữ pháp và ngữ nghĩa) (Phần 1/2)",
+   "status": "published",
+   "order": 251,
+   "youtube": "lcGiJRwGIvs",
+   "duration": 621,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 279,
+     "text": "“Bamboo, ___, can be used to build houses.” Which option fits the blank?",
+     "options": [
+      "it grows very fast",
+      "grows very fast",
+      "that grows very fast",
+      "which grows very fast"
+     ],
+     "answer": 3,
+     "explain": "Câu đã có động từ chính (can be used); chỗ trống giữa hai dấu phẩy cần mệnh đề quan hệ không xác định với which."
+    },
+    {
+     "id": "q2",
+     "at": 613,
+     "text": "“___ in many Asian countries, bamboo is a popular material.” Choose the best option.",
+     "options": [
+      "Found",
+      "It is found",
+      "Which is found",
+      "Finding"
+     ],
+     "answer": 0,
+     "explain": "Cụm phân từ bị động (V3) mở đầu câu; câu đã có động từ chính is."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b25-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "sap-xep-van-ban",
+   "title": "Bài 25. Chiến thuật đọc điền khuyết đoạn văn 5 câu (ngữ pháp và ngữ nghĩa) (Phần 2/2)",
+   "status": "published",
+   "order": 252,
+   "youtube": "AW2qAEazoME",
+   "duration": 658,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 164,
+     "text": "If a sentence with a blank has NO main verb, the correct option must ___.",
+     "options": [
+      "be a relative clause",
+      "start with a comma",
+      "be a prepositional phrase",
+      "contain a main verb"
+     ],
+     "answer": 3,
+     "explain": "Câu thiếu động từ chính thì đáp án phải bổ sung động từ chính."
+    },
+    {
+     "id": "q2",
+     "at": 650,
+     "text": "“Many people ___ bamboo because it is cheap and strong.” Choose the best option.",
+     "options": [
+      "choose",
+      "chosen",
+      "choosing",
+      "to choose"
+     ],
+     "answer": 0,
+     "explain": "Câu thiếu động từ chính: chủ ngữ Many people + động từ chia thì (choose)."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b26-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "sap-xep-van-ban",
+   "title": "Bài 26. Thực hành tổng hợp đọc điền và sắp xếp nâng cao (Phần 1/2)",
+   "status": "published",
+   "order": 261,
+   "youtube": "Xr0JxN3TBqY",
+   "duration": 570,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 256,
+     "text": "When you are not sure about a gap-fill question, the best strategy is to ___.",
+     "options": [
+      "leave it blank forever",
+      "spend as long as needed on it",
+      "mark it and come back after finishing the others",
+      "choose the longest option"
+     ],
+     "answer": 2,
+     "explain": "Chiến lược ba vòng: làm câu dễ trước, đánh dấu câu khó và quay lại sau."
+    },
+    {
+     "id": "q2",
+     "at": 562,
+     "text": "Students are encouraged ___ their own ideas to the workshop.",
+     "options": [
+      "brought",
+      "bringing",
+      "to bring",
+      "bring"
+     ],
+     "answer": 2,
+     "explain": "be encouraged to do sth."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b26-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "sap-xep-van-ban",
+   "title": "Bài 26. Thực hành tổng hợp đọc điền và sắp xếp nâng cao (Phần 2/2)",
+   "status": "published",
+   "order": 262,
+   "youtube": "o6L2-BgpevI",
+   "duration": 605,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 151,
+     "text": "The workshop is open to students ___ are interested in science.",
+     "options": [
+      "where",
+      "which",
+      "whose",
+      "who"
+     ],
+     "answer": 3,
+     "explain": "who thay cho danh từ chỉ người làm chủ ngữ."
+    },
+    {
+     "id": "q2",
+     "at": 597,
+     "text": "___ registered, you will receive a confirmation email.",
+     "options": [
+      "Unless",
+      "Despite",
+      "Once",
+      "Although"
+     ],
+     "answer": 2,
+     "explain": "Once (một khi) + phân từ/mệnh đề chỉ thời gian; hợp nghĩa câu."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b27-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "doc-hieu",
+   "title": "Bài 27. Kỹ năng đọc hiểu 8 câu: tìm chi tiết, từ vựng và paraphrase (Phần 1/2)",
+   "status": "published",
+   "order": 271,
+   "youtube": "a0TfWt95wP0",
+   "duration": 595,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 268,
+     "text": "Reading quickly to find a specific name, number or date is called ___.",
+     "options": [
+      "summarising",
+      "skimming",
+      "paraphrasing",
+      "scanning"
+     ],
+     "answer": 3,
+     "explain": "Scanning: đọc lướt tìm chi tiết; skimming: đọc lướt lấy ý chính."
+    },
+    {
+     "id": "q2",
+     "at": 587,
+     "text": "“The project was postponed.” Which is the best paraphrase?",
+     "options": [
+      "The project was delayed.",
+      "The project was finished early.",
+      "The project was cancelled forever.",
+      "The project was started again."
+     ],
+     "answer": 0,
+     "explain": "postpone = delay: hoãn lại."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b27-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "doc-hieu",
+   "title": "Bài 27. Kỹ năng đọc hiểu 8 câu: tìm chi tiết, từ vựng và paraphrase (Phần 2/2)",
+   "status": "published",
+   "order": 272,
+   "youtube": "V-_I2Oys92g",
+   "duration": 611,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 153,
+     "text": "For a “NOT mentioned” question, you should ___.",
+     "options": [
+      "choose the option you remember best",
+      "pick the option with the most difficult words",
+      "find the three options that ARE in the passage and eliminate them",
+      "read only the first paragraph"
+     ],
+     "answer": 2,
+     "explain": "Loại trừ ba phương án có trong bài; phương án còn lại là đáp án."
+    },
+    {
+     "id": "q2",
+     "at": 603,
+     "text": "“Bees are important because they pollinate many crops.” The word “they” refers to ___.",
+     "options": [
+      "gardens",
+      "bees",
+      "people",
+      "crops"
+     ],
+     "answer": 1,
+     "explain": "Câu hỏi quy chiếu: they thay cho danh từ số nhiều đứng trước (bees)."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b28-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "doc-hieu",
+   "title": "Bài 28. Kỹ năng đọc hiểu 10 câu: suy luận, chèn câu và tóm tắt đoạn (Phần 1/2)",
+   "status": "published",
+   "order": 281,
+   "youtube": "D75vBdbOhtM",
+   "duration": 572,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 257,
+     "text": "“The author implies that …” is a question about ___.",
+     "options": [
+      "inference",
+      "detail",
+      "vocabulary",
+      "reference"
+     ],
+     "answer": 0,
+     "explain": "imply / infer / suggest: câu hỏi suy luận."
+    },
+    {
+     "id": "q2",
+     "at": 564,
+     "text": "To choose where to insert a sentence, the strongest clue is usually ___.",
+     "options": [
+      "the length of the sentence",
+      "the number of commas",
+      "the first word of the paragraph",
+      "a linking word or pronoun that connects to the sentence before or after"
+     ],
+     "answer": 3,
+     "explain": "Từ nối, đại từ, từ thay thế là manh mối chèn câu."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b28-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "doc-hieu",
+   "title": "Bài 28. Kỹ năng đọc hiểu 10 câu: suy luận, chèn câu và tóm tắt đoạn (Phần 2/2)",
+   "status": "published",
+   "order": 282,
+   "youtube": "sBjT8EH-fjk",
+   "duration": 657,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 164,
+     "text": "Words like “sceptical” and “critical” show that the author's attitude is ___.",
+     "options": [
+      "neutral",
+      "doubtful or negative",
+      "amused",
+      "enthusiastic"
+     ],
+     "answer": 1,
+     "explain": "sceptical: hoài nghi; critical: phê phán."
+    },
+    {
+     "id": "q2",
+     "at": 649,
+     "text": "A good summary of a passage should ___.",
+     "options": [
+      "copy the first sentence",
+      "cover the main ideas of the whole passage",
+      "add the reader's own opinion",
+      "repeat one small detail"
+     ],
+     "answer": 1,
+     "explain": "Câu tóm tắt bao quát ý chính của toàn bài."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b29-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-luyen-de",
+   "title": "Bài 29. Giải đề thi thử chuẩn cấu trúc Bộ GD&ĐT (Đề số 1 và 2) (Phần 1/2)",
+   "status": "published",
+   "order": 291,
+   "youtube": "t6QEWtXNbDU",
+   "duration": 628,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 283,
+     "text": "The English graduation exam (from 2025) has ___ questions in ___ minutes.",
+     "options": [
+      "40 / 50",
+      "50 / 60",
+      "40 / 60",
+      "50 / 90"
+     ],
+     "answer": 0,
+     "explain": "Đề thi tốt nghiệp THPT môn Tiếng Anh từ 2025: 40 câu, 50 phút."
+    },
+    {
+     "id": "q2",
+     "at": 620,
+     "text": "Which question type asks for the word OPPOSITE in meaning?",
+     "options": [
+      "antonym question",
+      "inference question",
+      "reference question",
+      "synonym question"
+     ],
+     "answer": 0,
+     "explain": "OPPOSITE: câu hỏi trái nghĩa."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b29-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-luyen-de",
+   "title": "Bài 29. Giải đề thi thử chuẩn cấu trúc Bộ GD&ĐT (Đề số 1 và 2) (Phần 2/2)",
+   "status": "published",
+   "order": 292,
+   "youtube": "BUGpdB6QHpQ",
+   "duration": 591,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 148,
+     "text": "After finishing a practice test, the most useful thing to do is ___.",
+     "options": [
+      "memorise the answer key",
+      "check only your score",
+      "review your mistakes and note the reasons",
+      "start another test immediately"
+     ],
+     "answer": 2,
+     "explain": "Sau khi làm đề: rà lỗi sai và ghi lại nguyên nhân."
+    },
+    {
+     "id": "q2",
+     "at": 583,
+     "text": "All students ___ take the mock exam must register before Friday.",
+     "options": [
+      "who",
+      "whom",
+      "which",
+      "whose"
+     ],
+     "answer": 0,
+     "explain": "who làm chủ ngữ cho take, thay cho students."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b30-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-luyen-de",
+   "title": "Bài 30. Tổng ôn và giải đề thi thử nâng cao (Đề số 3 và 4) (Phần 1/2)",
+   "status": "published",
+   "order": 301,
+   "youtube": "9fq_x9vqa3U",
+   "duration": 430,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 194,
+     "text": "Not until he failed the test ___ how important revision was.",
+     "options": [
+      "did he realise",
+      "he realised",
+      "he did realise",
+      "realised he"
+     ],
+     "answer": 0,
+     "explain": "Not until … + đảo ngữ: did + S + V."
+    },
+    {
+     "id": "q2",
+     "at": 422,
+     "text": "In a question with EXCEPT, the correct answer is the option that is ___.",
+     "options": [
+      "mentioned twice",
+      "the longest",
+      "NOT true or NOT mentioned",
+      "true"
+     ],
+     "answer": 2,
+     "explain": "EXCEPT / NOT: chọn phương án không đúng hoặc không được nhắc đến."
+    }
+   ]
+  },
+  {
+   "id": "anh-ot-b30-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "anh",
+   "topicId": "anh-luyen-de",
+   "title": "Bài 30. Tổng ôn và giải đề thi thử nâng cao (Đề số 3 và 4) (Phần 2/2)",
+   "status": "published",
+   "order": 302,
+   "youtube": "0XHy9DvShrY",
+   "duration": 850,
+   "minWatch": 90,
+   "minutes": 14,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 212,
+     "text": "No sooner had we arrived ___ it started to rain.",
+     "options": [
+      "that",
+      "than",
+      "then",
+      "when"
+     ],
+     "answer": 1,
+     "explain": "No sooner … than: vừa mới … thì."
+    },
+    {
+     "id": "q2",
+     "at": 842,
+     "text": "The final review session will take place ___ Saturday morning.",
+     "options": [
+      "on",
+      "in",
+      "for",
+      "at"
+     ],
+     "answer": 0,
+     "explain": "on + thứ/ngày cụ thể (kể cả on Saturday morning)."
+    }
+   ]
+  }
+ ]
+}
