@@ -11,7 +11,7 @@ extraQuestions.load = mon => ctx.profile ? approvedQuestions(mon) : Promise.reso
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261207-1";
+export const VERSION = "20261207-2";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -45,8 +45,14 @@ const routes = [
   { re: /^\/quan-tri\/tai-khoan$/, mod: "./views/admin-users.js", nav: "tai-khoan", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province", "principal"] },
   { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
-  { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./views/quality.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
-  { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./views/question-add.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
+  // Ngân hàng câu hỏi (phân tích, cơ cấu, bổ sung câu hỏi): chỉ Quản trị hệ thống xem và sửa.
+  { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./views/quality.js", nav: "ngan-hang", roles: ["admin"] },
+  { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./views/question-add.js", nav: "ngan-hang", roles: ["admin"] },
+  { re: /^\/tu-luan$/, mod: "./views/essay-hub.js", nav: "tu-luan" },
+  { re: /^\/tu-luan\/de\/([\w-]+)$/, mod: "./views/essay-edit.js", nav: "tu-luan", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/tu-luan\/lam\/([\w-]+)$/, mod: "./views/essay-take.js", nav: "tu-luan", roles: ["student"] },
+  { re: /^\/tu-luan\/cham\/([\w-]+)$/, mod: "./views/essay-mark.js", nav: "tu-luan", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/tu-luan\/bai\/([\w-]+)$/, mod: "./views/essay-view.js", nav: "tu-luan" },
   { re: /^\/cham-van$/, mod: "./views/essay-grading.js", nav: "cham-van", roles: ["admin", "principal", "teacher"] }
 ];
 
@@ -77,13 +83,14 @@ function shell(nav) {
         ${link("/thi", "thi", "Thi thử / Tự đánh giá", "test")}
         ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Tham gia kì thi", "test") : ""}
         ${school ? link("/ki-thi", "ki-thi", "Quản lý kì thi", "test") : ""}
+        ${r !== "province" ? link("/tu-luan", "tu-luan", r === "student" ? "Thi tự luận" : "Thi tự luận & chấm bài", "test") : ""}
         ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}</div>
         ${r !== "student" ? `<div class="nav-sec admin"><div class="nav-group">QUẢN LÝ</div>
           ${["admin", "province", "principal"].includes(r) ? link("/don-vi", "don-vi", r === "principal" ? "Hạn mức các lớp" : "Đơn vị & hạn mức", "adm") : ""}
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
           ${r === "admin" ? link("/quan-tri/khoa-hoc", "khoa-hoc", "Khóa học", "adm") : ""}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
-          ${link("/ngan-hang", "ngan-hang", "Ngân hàng câu hỏi", "adm")}
+          ${r === "admin" ? link("/ngan-hang", "ngan-hang", "Ngân hàng câu hỏi", "adm") : ""}
           ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn", "adm") : ""}</div>` : ""}
       </nav>
       <div class="who">
