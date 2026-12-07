@@ -17,9 +17,10 @@ export async function render(el, ctx) {
   const [subs, bps, examSnap, staffSnap] = await Promise.all([
     getBankSubjects(), getBlueprints(),
     getDocs(query(collection(db, "exams"), where("schoolId", "==", p.schoolId))),
-    getDocs(query(collection(db, "users"), where("schoolId", "==", p.schoolId)))
+    // Hiệu trưởng đọc giáo viên, học sinh của trường; giáo viên chỉ đọc học sinh (không xem tài khoản ngang cấp).
+    getDocs(query(collection(db, "users"), where("schoolId", "==", p.schoolId), where("role", "in", p.role === "principal" ? ["teacher", "student"] : ["student"])))
   ]);
-  const people = staffSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
+  const people = [{ uid: ctx.user.uid, ...p }, ...staffSnap.docs.map(d => ({ uid: d.id, ...d.data() }))];
   const teachers = people.filter(u => ["teacher", "principal"].includes(u.role));
   const classes = [...new Set(people.filter(u => u.role === "student").map(u => u.className))].sort();
   const exams = examSnap.docs.map(d => ({ id: d.id, ...d.data() }))

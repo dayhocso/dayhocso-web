@@ -1,5 +1,5 @@
 import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../firebase.js";
-import { PROVINCES, provinceName, ROLE_LABEL, CAN_CREATE, DEFAULT_PASSWORD } from "../provinces.js";
+import { PROVINCES, provinceName, ROLE_LABEL, CAN_CREATE, DEFAULT_PASSWORD, BELOW, isBelow } from "../provinces.js";
 import { esc, toast, downloadCSV } from "../util.js";
 import { ACCOUNT_COLS, parseAccountRows, quotaProblems } from "../account-import.js";
 import { getCourseGroups, getAllCourses, accessOf, courseLabel } from "../courses.js";
@@ -98,7 +98,7 @@ export async function render(el, ctx) {
   function fillSchools() {
     const prov = isAdmin ? fProv.value : p.provinceId;
     const list = schools.filter(s => !prov || s.provinceId === prov);
-    fSchool.innerHTML = (isAdmin || isProv ? `<option value="">${isAdmin ? "— Cán bộ cấp Sở / chưa chọn trường —" : "— Cán bộ cấp Sở —"}</option>` : "")
+    fSchool.innerHTML = (isAdmin || isProv ? `<option value="">${isAdmin ? "— Cán bộ cấp Sở / chưa chọn trường —" : "— Chọn trường —"}</option>` : "")
       + list.map(s => `<option value="${s.id}" ${s.id === p.schoolId ? "selected" : ""}>${esc(s.name)}</option>`).join("");
   }
   if (fProv) fProv.onchange = () => { fillSchools(); fillFormSchools(); load(); };
@@ -135,16 +135,18 @@ export async function render(el, ctx) {
     const s = curSchool();
     el.querySelector("#quota").innerHTML = s ? `Hạn mức trường: <b>${s.used || 0}/${s.quota ?? 200}</b>` : (provOf() ? esc(provinceName(provOf())) : "");
     let q = null;
+    // Chỉ đọc tài khoản cấp dưới (quy tắc Firestore cũng chỉ cho đọc như vậy).
+    const lower = isAdmin ? [] : [where("role", "in", BELOW[p.role] || ["-"])];
     if (s) {
-      q = isProv ? query(collection(db, "users"), where("provinceId", "==", p.provinceId), where("schoolId", "==", s.id))
-        : query(collection(db, "users"), where("schoolId", "==", s.id));
-    } else if (provOf() && (isAdmin || isProv)) {
+      q = isProv ? query(collection(db, "users"), where("provinceId", "==", p.provinceId), where("schoolId", "==", s.id), ...lower)
+        : query(collection(db, "users"), where("schoolId", "==", s.id), ...lower);
+    } else if (provOf() && isAdmin) {
       q = query(collection(db, "users"), where("provinceId", "==", provOf()), where("role", "==", "province"));
     } else if (isAdmin) {
       q = query(collection(db, "users"), where("role", "in", ["admin", "province"]));
     }
     users = q ? (await getDocs(q)).docs.map(d => ({ uid: d.id, ...d.data() })) : [];
-    if (isTeacher) users = users.filter(u => u.role === "student" && u.className === p.className);
+    users = users.filter(u => isBelow({ ...p, uid: ctx.user.uid }, { ...u }));
     const classes = [...new Set(users.map(u => u.className).filter(Boolean))].sort();
     fClass.innerHTML = `<option value="">Tất cả</option>` + classes.map(c => `<option ${isTeacher && c === p.className ? "selected" : ""}>${esc(c)}</option>`).join("");
     updateScopeNote();
@@ -180,7 +182,7 @@ export async function render(el, ctx) {
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="${u.disabled ? "unlock" : "lock"}" data-u="${u.uid}">${u.disabled ? "Mở khóa" : "Khóa"}</button>`}
         ${canToggleExam && u.role === "teacher" ? `<button class="btn small ghost" data-act="exam" data-u="${u.uid}">${u.canCreateExam ? "Bỏ quyền tạo kì thi" : "Cho tạo kì thi"}</button>` : ""}
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="delete" data-u="${u.uid}" style="color:var(--bad)">Xóa</button>`}`}</div></td></tr>`;
-    }).join("") || `<tr><td colspan="7" class="muted">${curSchool() || provOf() ? "Chưa có tài khoản." : "Chọn tỉnh/thành và trường để xem."}</td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="muted">${curSchool() || (isAdmin && provOf()) ? "Chưa có tài khoản cấp dưới." : isProv ? "Chọn trường để xem tài khoản cấp dưới." : "Chọn tỉnh/thành và trường để xem."}</td></tr>`;
     el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, users.find(u => u.uid === b.dataset.u)));
     el.querySelectorAll("[data-sel]").forEach(b => b.onchange = () => { b.checked ? selected.add(b.dataset.sel) : selected.delete(b.dataset.sel); b.closest("tr").classList.toggle("sel", b.checked); syncBulk(); });
     syncBulk();
