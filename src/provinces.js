@@ -32,3 +32,21 @@ export const CAN_CREATE = {
 
 // Mật khẩu mặc định khi cấp tài khoản mới; người dùng phải đổi ở lần đăng nhập đầu.
 export const DEFAULT_PASSWORD = "dayhocso@123";
+
+// Cấp dưới mà mỗi vai trò được xem, quản lý (không thấy tài khoản ngang cấp hoặc cấp trên; Quản trị thấy tất cả).
+export const BELOW = {
+  province: ["principal", "teacher", "student"],
+  principal: ["teacher", "student"],
+  teacher: ["student"],
+  student: []
+};
+export function isBelow(c, t) {
+  if (!t) return false;
+  if (c.role === "admin") return true;
+  if (t.uid && c.uid && t.uid === c.uid) return false;
+  if (!(BELOW[c.role] || []).includes(t.role)) return false;
+  if (c.role === "province") return t.provinceId === c.provinceId;
+  if (c.role === "principal") return t.schoolId === c.schoolId;
+  if (c.role === "teacher") return t.schoolId === c.schoolId && t.className === c.className;
+  return false;
+}

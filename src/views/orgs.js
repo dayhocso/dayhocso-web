@@ -1,5 +1,5 @@
 import { db, collection, getDocs, getDoc, doc, query, where, call } from "../firebase.js";
-import { PROVINCES, provinceName } from "../provinces.js";
+import { PROVINCES, provinceName, BELOW } from "../provinces.js";
 import { esc, toast } from "../util.js";
 
 // Đơn vị & hạn mức – chia hạn mức tài khoản từ cao xuống thấp: Quản trị → Sở → Trường → Lớp.
@@ -117,8 +117,9 @@ export async function render(el, ctx) {
     const s = schools.find(x => x.id === id);
     if (!s) return;
     $("#cls").innerHTML = `<div class="card" style="margin-top:18px"><p class="muted">Đang tải các lớp…</p></div>`;
-    const q = isProv ? query(collection(db, "users"), where("provinceId", "==", p.provinceId), where("schoolId", "==", s.id))
-      : query(collection(db, "users"), where("schoolId", "==", s.id));
+    const lower = p.role === "admin" ? [] : [where("role", "in", BELOW[p.role] || ["-"])];
+    const q = isProv ? query(collection(db, "users"), where("provinceId", "==", p.provinceId), where("schoolId", "==", s.id), ...lower)
+      : query(collection(db, "users"), where("schoolId", "==", s.id), ...lower);
     let used = {}, principals = 0;
     try {
       (await getDocs(q)).docs.forEach(d => { const u = d.data(); if (CLASS_ROLES.includes(u.role) && u.className) used[u.className] = (used[u.className] || 0) + 1; else principals++; });

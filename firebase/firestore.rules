@@ -24,7 +24,11 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || inScope(resource.data));
+      // Mỗi cấp chỉ xem tài khoản của mình và tài khoản cấp dưới trong đơn vị, không xem tài khoản ngang cấp hay cấp trên.
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin()
+        || (isProvince() && resource.data.provinceId == me().provinceId && resource.data.role in ['principal', 'teacher', 'student'])
+        || (isPrincipal() && resource.data.schoolId == me().schoolId && resource.data.role in ['teacher', 'student'])
+        || (isTeacher() && resource.data.schoolId == me().schoolId && resource.data.role == 'student'));
       allow create: if isOwnerEmail() && request.auth.uid == uid && request.resource.data.role == 'admin';
       allow update: if isAdmin()
         || (request.auth.uid == uid
