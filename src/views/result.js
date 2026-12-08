@@ -1,5 +1,5 @@
-import { db, doc, getDoc } from "../firebase.js";
-import { getQuestions, getSubject } from "../data.js";
+import { db, doc, getDoc, call } from "../firebase.js";
+import { getSubject } from "../data.js";
 import { esc, rich, fmtDate, fmtClock, renderMath } from "../util.js";
 import { topicProfile } from "../grading.js";
 import { renderParts } from "./quiz-ui.js";
@@ -8,7 +8,9 @@ export async function render(el, ctx, attemptId) {
   const snap = await getDoc(doc(db, "attempts", attemptId));
   if (!snap.exists()) { el.innerHTML = `<div class="card">Không tìm thấy bài làm.</div>`; return; }
   const a = snap.data();
-  const [s, bank] = await Promise.all([getSubject(a.subject), getQuestions(a.subject)]);
+  // Câu hỏi của bài này (kèm đáp án, lời giải) do máy chủ trả về; không tải cả ngân hàng.
+  const [s, rv] = await Promise.all([getSubject(a.subject), a.hideAnswers ? Promise.resolve({ questions: [] }) : call("reviewAttempt", { attemptId }).catch(() => ({ questions: [] }))]);
+  const bank = rv.essay ? [rv.essay] : rv.questions || [];
   const responses = JSON.parse(a.responses || "{}");
   const topicName = id => (s.topics.find(t => t.id === id) || {}).name || id;
 
@@ -18,7 +20,7 @@ export async function render(el, ctx, attemptId) {
       <div class="row"><a class="btn ghost" href="#/thi">Làm bài khác</a></div></div>`;
 
   if (a.essaySetId) {
-    const de = bank.find(x => x.id === a.essaySetId);
+    const de = bank.find(x => x.id === a.essaySetId) || { cau: [] };
     el.innerHTML = head + `
       <div class="card" style="margin-bottom:16px">${a.pending
         ? `<span class="pill grey">Chờ giáo viên chấm</span><p class="muted" style="margin-top:8px">Bài tự luận được giáo viên chấm theo hướng dẫn. Quay lại trang này để xem điểm và nhận xét.</p>`

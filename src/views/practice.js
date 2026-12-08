@@ -1,4 +1,5 @@
-import { getSubject, buildPractice } from "../data.js";
+import { getSubject } from "../data.js";
+import { call } from "../firebase.js";
 import { esc } from "../util.js";
 import { hashParams } from "../app.js";
 import { runAttempt } from "./attempt.js";
@@ -26,16 +27,16 @@ export async function render(el, ctx, subjectId) {
     const topics = [...el.querySelectorAll("input[name=t]:checked")].map(i => i.value);
     if (!topics.length) { el.querySelector("#err").textContent = "Chọn ít nhất một chủ đề."; return; }
     const n = Number(el.querySelector("#n").value), minutes = Number(el.querySelector("#m").value);
-    const parts = await buildPractice(subjectId, topics, n);
-    const total = parts.reduce((a, p) => a + p.items.length, 0);
-    if (!total) { el.querySelector("#err").textContent = "Ngân hàng câu hỏi của chủ đề này chưa có câu nào."; return; }
     const names = s.topics.filter(t => topics.includes(t.id)).map(t => t.name);
-    parts.forEach(p => { p.label = { mcq: "Trắc nghiệm nhiều lựa chọn", true_false: "Trắc nghiệm Đúng/Sai", short_answer: "Trả lời ngắn" }[p.dang]; });
+    const title = `Tự đánh giá ${s.name}: ${names.length > 1 ? names.length + " chủ đề" : names[0]}`;
+    const btn = el.querySelector("#cfg button"); btn.disabled = true; btn.textContent = "Đang rút câu hỏi…";
+    let r;
+    try { r = await call("startPaper", { kind: "practice", subject: subjectId, topics, n, minutes, title }); }
+    catch (ex) { el.querySelector("#err").textContent = "Chưa tạo được bài: " + ex.message; btn.disabled = false; btn.textContent = "Bắt đầu làm bài"; return; }
+    if (!r.total) { el.querySelector("#err").textContent = "Ngân hàng câu hỏi của chủ đề này chưa có câu nào."; btn.disabled = false; btn.textContent = "Bắt đầu làm bài"; return; }
     runAttempt(el, ctx, {
-      kind: "practice", subject: subjectId, topics,
-      title: `Tự đánh giá ${s.name}: ${names.length > 1 ? names.length + " chủ đề" : names[0]}`,
-      parts, minutes,
-      note: total < n ? `Ngân hàng hiện có ${total} câu phù hợp, bài này gồm ${total} câu.` : ""
+      paperId: r.paperId, title, parts: r.parts, minutes,
+      note: r.total < n ? `Ngân hàng hiện có ${r.total} câu phù hợp, bài này gồm ${r.total} câu.` : ""
     });
   };
 }

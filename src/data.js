@@ -22,7 +22,9 @@ export const getBlueprints = () => getJSON("exams.json");
 // Câu bổ sung trên web (đã duyệt) được gộp vào qua extraQuestions; trên Node (tools/) không có nguồn này.
 const banks = {};
 export const extraQuestions = { load: null };
+// Trên trang web: ngân hàng chỉ lấy qua máy chủ (getBank, cần quyền) – xem app.js. Trên Node (tools/): đọc tệp.
 export function getQuestions(subject) {
+  if (!banks[subject] && extraQuestions.remote) banks[subject] = extraQuestions.remote(subject).then(prepareBank);
   if (!banks[subject]) {
     banks[subject] = Promise.all([
       // Môn chưa có tệp ngân hàng (Vật lí, Hóa học…) chỉ gồm câu bổ sung trên web.

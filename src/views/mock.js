@@ -1,6 +1,6 @@
-import { getSubject, buildMock, getBlueprints, getQuestions } from "../data.js";
-import { db, addDoc, collection, serverTimestamp } from "../firebase.js";
-import { esc, rich, fmtClock, shuffle } from "../util.js";
+import { getSubject, getBlueprints } from "../data.js";
+import { call } from "../firebase.js";
+import { esc, rich, fmtClock } from "../util.js";
 import { guard, go } from "../app.js";
 import { runAttempt } from "./attempt.js";
 
@@ -24,21 +24,21 @@ export async function render(el, ctx, subjectId) {
     </div>`;
 
   el.querySelector("#go").onclick = async () => {
-    if (bp.kind === "essay_set") return runEssay(el, ctx, s, bp);
-    const { parts, short } = await buildMock(subjectId);
+    const btn = el.querySelector("#go"); btn.disabled = true; btn.textContent = "Đang rút đề…";
+    let r;
+    try { r = await call("startPaper", { kind: "mock", subject: subjectId }); }
+    catch (e) { btn.disabled = false; btn.textContent = "Bắt đầu làm bài"; alert("Chưa tạo được đề: " + e.message); return; }
+    if (r.essay) return runEssay(el, ctx, s, bp, r);
     runAttempt(el, ctx, {
-      kind: "mock", subject: subjectId, title: bp.title, parts, minutes: bp.minutes,
-      topics: [...new Set(parts.flatMap(p => p.items.map(q => q.chu_de)))],
-      note: short ? "Ngân hàng câu hỏi chưa đủ số câu của đề chính thức; đây là đề rút gọn, điểm được quy về thang 10." : ""
+      paperId: r.paperId, title: r.title, parts: r.parts, minutes: r.minutes,
+      note: r.short ? "Ngân hàng câu hỏi chưa đủ số câu của đề chính thức; đây là đề rút gọn, điểm được quy về thang 10." : ""
     });
   };
 }
 
 // Ngữ văn: đề tự luận gồm đoạn trích đọc hiểu và hai câu viết.
-async function runEssay(el, ctx, s, bp) {
-  const sets = (await getQuestions(s.id)).filter(x => x.dang === "essay_set");
-  if (!sets.length) { el.innerHTML = `<div class="card">Chưa có đề Ngữ văn.</div>`; return; }
-  const de = shuffle(sets)[0];
+async function runEssay(el, ctx, s, bp, paper) {
+  const de = paper.essay;
   const startedAt = Date.now(), deadline = startedAt + bp.minutes * 60000;
   el.innerHTML = `
     <div class="exam-bar"><div><b>${esc(bp.title)}</b><div class="small muted">${esc(de.tieu_de || "")}</div></div>
@@ -72,18 +72,9 @@ async function runEssay(el, ctx, s, bp) {
     if (!auto && empty && !confirm(`Còn ${empty} câu để trống. Nộp bài ngay?`)) return;
     done = true; clearInterval(tick);
     try {
-      const ref = await addDoc(collection(db, "attempts"), {
-        uid: ctx.user.uid, name: ctx.profile.name || "", className: ctx.profile.className || "",
-        schoolId: ctx.profile.schoolId || "", provinceId: ctx.profile.provinceId || "",
-        kind: "mock", subject: s.id, title: bp.title, essaySetId: de.id, topics: ["doc-hieu", "nghi-luan"],
-        earned: null, max: 10, score10: null, pending: true,
-        detail: de.cau.map(c => ({ id: c.id, chu_de: c.phan === "viet" ? "nghi-luan" : "doc-hieu", dang: "essay", earned: null, max: c.diem })),
-        responses: JSON.stringify(answers),
-        durationSec: Math.round((Date.now() - startedAt) / 1000),
-        submittedAt: serverTimestamp()
-      });
+      const ref = await call("submitPaper", { paperId: paper.paperId, responses: JSON.stringify(answers) });
       guard.message = null;
-      go(`/ket-qua/${ref.id}`);
+      go(`/ket-qua/${ref.attemptId}`);
     } catch (e) {
       done = false;
       alert("Chưa nộp được bài. Đừng đóng trang, bấm Nộp bài lại.\n" + e.message);

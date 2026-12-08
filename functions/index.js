@@ -12,6 +12,8 @@ const { getAuth } = require("firebase-admin/auth");
 const { gradeExam } = require("./grading.js");
 const Q = require("./quota.js");
 const CA = require("./course-access.js");
+const EX = require("./exam-core.js");
+const BANK = require("./bank.js");
 
 initializeApp();
 setGlobalOptions({ region: "asia-southeast1", maxInstances: 20 });
@@ -33,6 +35,7 @@ async function caller(req) {
   const snap = await db.doc(`users/${req.auth.uid}`).get();
   if (!snap.exists) fail("permission-denied", "Tài khoản chưa được cấp quyền.");
   const p = { uid: req.auth.uid, ...snap.data() };
+  req.__caller = p;
   if (p.disabled) fail("permission-denied", "Tài khoản đang bị khóa.");
   return p;
 }
@@ -92,7 +95,7 @@ function validateNew(u) {
 }
 
 // ---------- tài khoản ----------
-exports.createUsers = onCall(async req => {
+exports.createUsers = logged("user.create", async req => {
   const c = await caller(req);
   const list = Array.isArray(req.data?.users) ? req.data.users.slice(0, 500) : [];
   if (!list.length) fail("invalid-argument", "Danh sách trống.");
@@ -167,7 +170,7 @@ exports.createUsers = onCall(async req => {
     await db.doc(`schools/${schoolId}`).update({ used: FieldValue.increment(-n) });
   }
   return { results };
-});
+}, (d, r) => ({ count: (d.users || []).length, created: r ? r.results.filter(x => x.ok).map(x => x.username).slice(0, 200) : [], failed: r ? r.results.filter(x => !x.ok).length : null }));
 
 async function target(uid) {
   const snap = await db.doc(`users/${uid}`).get();
@@ -175,7 +178,7 @@ async function target(uid) {
   return { uid, ...snap.data() };
 }
 
-exports.resetPassword = onCall(async req => {
+exports.resetPassword = logged("user.resetPassword", async req => {
   const c = await caller(req);
   const t = await target(req.data?.uid);
   if (!canManage(c, t, "reset")) fail("permission-denied", "Không có quyền đặt lại mật khẩu tài khoản này.");
@@ -183,9 +186,9 @@ exports.resetPassword = onCall(async req => {
   await authAdmin.updateUser(t.uid, { password });
   await db.doc(`users/${t.uid}`).update({ mustChangePassword: true });
   return { username: t.username, password };
-});
+}, d => ({ target: d.uid }));
 
-exports.setUserDisabled = onCall(async req => {
+exports.setUserDisabled = logged("user.disable", async req => {
   const c = await caller(req);
   const t = await target(req.data?.uid);
   if (!canManage(c, t, "disable") || t.uid === c.uid) fail("permission-denied", "Không có quyền khóa/mở tài khoản này.");
@@ -193,9 +196,9 @@ exports.setUserDisabled = onCall(async req => {
   await authAdmin.updateUser(t.uid, { disabled });
   await db.doc(`users/${t.uid}`).update({ disabled });
   return { ok: true };
-});
+}, d => ({ target: d.uid, disabled: !!d.disabled }));
 
-exports.deleteUser = onCall(async req => {
+exports.deleteUser = logged("user.delete", async req => {
   const c = await caller(req);
   const t = await target(req.data?.uid);
   if (!canManage(c, t, "delete") || t.uid === c.uid) fail("permission-denied", "Không có quyền xóa tài khoản này.");
@@ -203,13 +206,13 @@ exports.deleteUser = onCall(async req => {
   await db.doc(`users/${t.uid}`).delete();
   if (t.schoolId) await db.doc(`schools/${t.schoolId}`).update({ used: FieldValue.increment(-1) }).catch(() => null);
   return { ok: true };
-});
+}, d => ({ target: d.uid }));
 
 // ---------- quyền xem khóa học ----------
 // Cấp, thu hồi hoặc đặt lại quyền xem khóa học cho nhiều tài khoản cấp dưới.
 //   data = { uids: [...], mode: "add" | "remove" | "set", courses: "all" | [mã khóa],
 //            allIds: [mọi mã khóa] (để tách "Tất cả" khi thu hồi), cascade: true (thu hồi cả ở tài khoản cấp dưới của người nhận) }
-exports.setCourseAccess = onCall(async req => {
+exports.setCourseAccess = logged("user.courseAccess", async req => {
   const c = await caller(req);
   if (!STAFF.includes(c.role)) fail("permission-denied", "Không có quyền cấp khóa học.");
   const d = req.data || {};
@@ -259,10 +262,10 @@ exports.setCourseAccess = onCall(async req => {
     await b.commit();
   }
   return { results };
-});
+}, (d, r) => ({ mode: d.mode, courses: d.courses, count: (d.uids || []).length, cascade: !!d.cascade }));
 
 // ---------- đơn vị và hạn mức ----------
-exports.upsertProvince = onCall(async req => {
+exports.upsertProvince = logged("org.province", async req => {
   const c = await caller(req);
   if (c.role !== "admin") fail("permission-denied", "Chỉ Quản trị hệ thống đặt hạn mức tỉnh.");
   const { id, name } = req.data || {};
@@ -275,9 +278,9 @@ exports.upsertProvince = onCall(async req => {
   if (Q.provinceQuotaOf(quota) < allocated) fail("failed-precondition", `Hạn mức của Sở không được nhỏ hơn tổng đã chia cho các trường (${allocated}).`);
   await ref.set({ name, quota, allocated }, { merge: true });
   return { ok: true };
-});
+}, d => ({ id: d.id, name: d.name, quota: d.quota }));
 
-exports.upsertSchool = onCall(async req => {
+exports.upsertSchool = logged("org.school", async req => {
   const c = await caller(req);
   if (!["admin", "province"].includes(c.role)) fail("permission-denied", "Chỉ Quản trị hệ thống hoặc cấp Sở quản lý trường.");
   const d = req.data || {};
@@ -307,11 +310,11 @@ exports.upsertSchool = onCall(async req => {
     tx.set(ref, { name, provinceId, quota, used, code: String(d.code || "").trim().toLowerCase(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return { id: ref.id };
   });
-});
+}, (d, r) => ({ id: d.id || (r && r.id) || "", name: d.name, quota: d.quota, provinceId: d.provinceId || "" }));
 
 // Xóa trường. Quản trị xóa được mọi trường, kể cả trường còn tài khoản (withUsers: xóa luôn các tài khoản đó);
 // Sở chỉ xóa được trường của tỉnh mình khi trường chưa có tài khoản. Hạn mức trường được trả lại cho Sở.
-exports.deleteSchool = onCall(async req => {
+exports.deleteSchool = logged("org.deleteSchool", async req => {
   const c = await caller(req);
   const id = String(req.data?.id || "");
   const ref = db.doc(`schools/${id}`);
@@ -334,11 +337,11 @@ exports.deleteSchool = onCall(async req => {
   }
   await ref.delete();
   return { ok: true, deletedUsers: deleted };
-});
+}, (d, r) => ({ id: d.id, withUsers: !!d.withUsers, deletedUsers: r ? r.deletedUsers : null }));
 
 // Hiệu trưởng (hoặc Sở, Quản trị) chia hạn mức của trường cho các lớp.
 // data: { schoolId, quotas: { "12A1": 45, ... } } – thay toàn bộ bảng; lớp không có trong bảng thì không còn hạn mức riêng.
-exports.setClassQuotas = onCall(async req => {
+exports.setClassQuotas = logged("org.classQuota", async req => {
   const c = await caller(req);
   const schoolId = String(req.data?.schoolId || "");
   if (!schoolId) fail("invalid-argument", "Thiếu trường.");
@@ -356,142 +359,450 @@ exports.setClassQuotas = onCall(async req => {
     tx.update(ref, { classQuota: quotas, classQuotaAt: FieldValue.serverTimestamp(), classQuotaBy: c.uid });
     return { ok: true, classUsed };
   });
-});
+}, d => ({ schoolId: d.schoolId, quotas: d.quotas }));
 
-// ---------- kì thi ----------
+// ---------- kì thi (Công văn 8709/BGDĐT-QLCL, Phụ lục IV) ----------
 async function examWithPrivate(examId) {
   const [e, p] = await Promise.all([db.doc(`exams/${examId}`).get(), db.doc(`exams/${examId}/private/data`).get()]);
   if (!e.exists || !p.exists) fail("not-found", "Không tìm thấy kì thi.");
   return { exam: { id: examId, ...e.data() }, priv: p.data() };
 }
 
-// Bỏ đáp án và lời giải trước khi gửi đề cho học sinh.
-function strip(q) {
-  const { dap_an, loi_giai, sai_so, ...rest } = q;
-  if (rest.y) rest.y = rest.y.map(({ nd }) => ({ nd }));
-  return rest;
-}
+const papersOf = (exam, priv, uid) => EX.paperFor(priv, uid, { shuffleOptions: exam.shuffleOptions !== false });
+const ms = t => (t && t.toMillis ? t.toMillis() : Number(t) || 0);
+const ts = n => Timestamp.fromMillis(n);
+const sessionView = s => ({ ...s, deadlineMs: ms(s.deadline) });
 
-function shuffled(arr, seed) {
-  const a = arr.slice();
-  let x = 0;
-  for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
-  for (let i = a.length - 1; i > 0; i--) {
-    x = (x * 1103515245 + 12345) >>> 0;
-    const j = x % (i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+// Ghi các trường của chuyển trạng thái (deadlineMs → deadline kiểu Timestamp).
+function toWrite(set) {
+  const w = { ...set };
+  if (w.deadlineMs !== undefined) { w.deadline = ts(w.deadlineMs); delete w.deadlineMs; }
+  if (w.pausedAt !== undefined) w.pausedAt = ts(w.pausedAt);
+  return w;
 }
-
-// Đề của từng học sinh: cùng bộ câu, đảo thứ tự câu trong mỗi phần.
-function partsFor(priv, uid) {
-  return priv.parts.map((p, k) => ({ ...p, items: shuffled(p.items, uid + k) }));
-}
-
-function penaltyPct(v) { return v >= 2 ? Math.min(100, (v - 1) * 10) : 0; }
 
 async function finish(sessionRef, exam, priv, s, reason) {
-  const parts = partsFor(priv, s.uid);
+  const parts = papersOf(exam, priv, s.uid);
   const responses = s.responses ? JSON.parse(s.responses) : {};
+  const ids = parts.flatMap(p => p.items.map(q => q.id));
+  const timing = EX.cleanTiming(s.timing, ids, exam.durationMin * 60 + 3600);
+  if (reason === "suspended") {
+    await sessionRef.update({ status: "suspended", score10: null, submittedAt: FieldValue.serverTimestamp(), endReason: reason });
+    return { score10: null, suspended: true };
+  }
   const r = gradeExam(parts, responses);
-  const pen = penaltyPct(s.violations || 0);
+  const pen = EX.penaltyPct(s.violations || 0);
   const score10 = Math.round(r.score10 * (100 - pen)) / 100;
   await sessionRef.update({ status: reason === "locked" ? "locked" : "submitted", earned: r.earned, max: r.max, rawScore10: r.score10, penaltyPct: pen, score10, detail: r.detail, submittedAt: FieldValue.serverTimestamp(), endReason: reason });
+  // Lưu bài làm theo phương án gốc để phân tích câu hỏi, đáp án nhiễu.
   await db.collection("attempts").doc(`exam__${exam.id}__${s.uid}`).set({
-    uid: s.uid, name: s.name, className: s.className, schoolId: exam.schoolId, kind: "exam", examId: exam.id,
+    uid: s.uid, name: s.name, className: s.className, schoolId: exam.schoolId, provinceId: exam.provinceId || "", kind: "exam", examId: exam.id,
     subject: exam.subject, title: exam.name, earned: r.earned, max: r.max, score10, pending: false, detail: r.detail,
     parts: parts.map(p => ({ dang: p.dang, label: p.label || "", points: p.points || 0, pointsPerQuestion: p.pointsPerQuestion || 1, ids: p.items.map(q => q.id) })),
-    responses: s.responses || "{}", violations: s.violations || 0, penaltyPct: pen,
-    durationSec: s.startedAt ? Math.round((Date.now() - s.startedAt.toMillis()) / 1000) : 0,
+    responses: JSON.stringify(EX.toOriginal(parts, responses)), timing, maDe: s.maDe || "", violations: s.violations || 0, penaltyPct: pen,
+    durationSec: s.startedAt ? Math.round((Date.now() - ms(s.startedAt)) / 1000) : 0,
     submittedAt: FieldValue.serverTimestamp(), hideAnswers: true
   });
   return { score10, penaltyPct: pen };
 }
 
-exports.joinExam = onCall(async req => {
+function canProctor(c, exam, roomId) {
+  if (c.role === "admin" || exam.createdBy === c.uid) return true;
+  if (c.role === "principal" && c.schoolId === exam.schoolId) return true;
+  return (exam.rooms || []).some(r => (!roomId || r.id === roomId) && (r.proctors || []).includes(c.uid));
+}
+
+// Tạo kì thi trên máy chủ: dựng một hoặc nhiều đề gốc từ ngân hàng (giáo viên không tải ngân hàng về máy).
+exports.createExam = logged("exam.create", async req => {
+  const c = await caller(req);
+  if (!(c.role === "principal" || (c.role === "teacher" && c.canCreateExam))) fail("permission-denied", "Không có quyền tạo kì thi.");
+  const d = req.data || {};
+  const name = String(d.name || "").trim().slice(0, 200);
+  const subject = String(d.subject || "");
+  const start = Number(d.start), end = Number(d.end), durationMin = Math.floor(Number(d.durationMin));
+  const classes = Array.isArray(d.classes) ? [...new Set(d.classes.map(String))].slice(0, 60) : [];
+  if (!name || !subject || !classes.length) fail("invalid-argument", "Thiếu tên kì thi, môn hoặc lớp dự thi.");
+  if (!(end > start) || !(durationMin >= 5 && durationMin <= 240)) fail("invalid-argument", "Thời gian kì thi không hợp lệ.");
+  const staff = await db.collection("users").where("schoolId", "==", c.schoolId).where("role", "in", ["principal", "teacher"]).get();
+  const staffIds = new Set([c.uid, ...staff.docs.map(x => x.id)]);
+  const rooms = (Array.isArray(d.rooms) ? d.rooms : []).slice(0, 50).map((r, i) => ({
+    id: "p" + (i + 1), name: String(r.name || `Phòng ${i + 1}`).slice(0, 60),
+    proctors: (r.proctors || []).map(String).filter(u => staffIds.has(u)).slice(0, 5)
+  }));
+  if (!rooms.length || rooms.some(r => !r.proctors.length)) fail("invalid-argument", "Mỗi phòng thi cần ít nhất một người coi thi của trường.");
+  if (c.role === "teacher" && rooms.some(r => r.proctors.some(u => u !== c.uid))) fail("permission-denied", "Giáo viên chỉ tự phân mình coi thi.");
+
+  const bps = await BANK.getBlueprints();
+  const bp = bps[subject];
+  if (!bp || bp.kind === "essay_set") fail("invalid-argument", "Môn này chưa có cấu trúc đề trắc nghiệm.");
+  const nVar = Math.max(1, Math.min(4, Math.floor(Number(d.variants) || 1)));
+  let papers = [], short = false;
+  if (d.source === "upload") {
+    const qs = Array.isArray(d.questions) ? d.questions.slice(0, 500) : [];
+    const bank = BANK.prepareBank(qs);
+    const byDang = [];
+    for (const { phan, ...pt } of bp.parts) if (!byDang.some(x => x.dang === pt.dang)) byDang.push({ ...pt, label: phan ? "Trắc nghiệm nhiều phương án lựa chọn" : pt.label });
+    const parts = byDang.map(pt => { const items = BANK.groupByPassage(bank.filter(q => q.dang === pt.dang)); return { ...pt, count: items.length, items }; }).filter(pt => pt.items.length);
+    if (!parts.length) fail("invalid-argument", "Tệp đề không có câu hỏi đúng định dạng.");
+    papers = [parts];
+  } else {
+    const bank = await BANK.loadBank(db, subject);
+    const used = new Set();
+    for (let v = 0; v < nVar; v++) {
+      const r = BANK.buildMock(bp, bank, Math.random, used);
+      if (r.short) short = true;
+      r.parts.forEach(p => p.items.forEach(q => used.add(q.id)));
+      papers.push(r.parts);
+    }
+  }
+  const codes = Object.fromEntries(rooms.map(r => [r.id, roomCode()]));
+  const ref = db.collection("exams").doc();
+  const spec = ["basic", "pl3"].includes(d.minSpec) ? d.minSpec : "basic";
+  await ref.set({
+    name, subject, subjectName: String(d.subjectName || subject).slice(0, 80),
+    schoolId: c.schoolId, provinceId: c.provinceId || "", classes,
+    start: ts(start), end: ts(end), durationMin, source: d.source === "upload" ? "upload" : "bank",
+    questionCount: papers[0].reduce((a, x) => a + x.items.length, 0), variants: papers.length,
+    shuffleOptions: d.shuffleOptions !== false, releaseMode: d.releaseMode === "manual" ? "manual" : "auto", releasedRooms: [],
+    requireFullscreen: d.requireFullscreen !== false, minSpec: spec, graceMin: Math.max(1, Math.min(30, Number(d.graceMin) || 5)),
+    rooms, proctorUids: [...new Set(rooms.flatMap(r => r.proctors))], status: d.status === "draft" ? "draft" : "open",
+    createdBy: c.uid, createdByName: c.name || "", createdAt: FieldValue.serverTimestamp()
+  });
+  await db.doc(`exams/${ref.id}/private/data`).set({ codes, papers, parts: papers[0] });
+  req.__log = { examId: ref.id, schoolId: c.schoolId, name, subject, variants: papers.length, short };
+  return { id: ref.id, short };
+});
+
+function roomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(require("crypto").randomBytes(6), b => chars[b % chars.length]).join("");
+}
+
+function paperForClient(exam, priv, uid) {
+  return papersOf(exam, priv, uid).map(p => ({ ...p, items: p.items.map(EX.strip) }));
+}
+
+exports.joinExam = logged("exam.join", async req => {
   const c = await caller(req);
   if (c.role !== "student") fail("permission-denied", "Chỉ học sinh tham gia kì thi.");
   const { exam, priv } = await examWithPrivate(req.data?.examId);
+  req.__log = { examId: exam.id, schoolId: exam.schoolId, device: deviceSummary(req.data?.device) };
   const now = Date.now();
   if (exam.schoolId !== c.schoolId || !(exam.classes || []).includes(c.className)) fail("permission-denied", "Em không thuộc danh sách dự thi.");
-  if (exam.status !== "open" || now < exam.start.toMillis() || now > exam.end.toMillis()) fail("failed-precondition", "Kì thi chưa mở hoặc đã kết thúc.");
-  const code = String(req.data?.code || "").trim().toUpperCase();
-  const roomId = Object.keys(priv.codes || {}).find(k => String(priv.codes[k]).toUpperCase() === code);
-  if (!roomId) fail("permission-denied", "Mã phòng thi không đúng.");
-
   const ref = db.doc(`examSessions/${exam.id}__${c.uid}`);
-  let s = await ref.get();
-  if (s.exists && s.data().status !== "doing") fail("failed-precondition", "Em đã nộp bài kì thi này.");
-  if (!s.exists) {
-    await ref.set({
-      examId: exam.id, schoolId: exam.schoolId, uid: c.uid, name: c.name, username: c.username, className: c.className,
-      roomId, status: "doing", startedAt: FieldValue.serverTimestamp(),
-      deadline: Timestamp.fromMillis(Math.min(now + exam.durationMin * 60000, exam.end.toMillis() + 0)),
-      violations: 0, responses: "{}"
-    });
-    s = await ref.get();
+  let snap = await ref.get();
+  const s0 = snap.exists ? sessionView(snap.data()) : null;
+  // Bài đang làm dở hoặc đang chờ được vào lại sau giờ mở phòng; vào mới thì phải trong giờ mở.
+  if (!s0 && (exam.status !== "open" || now < ms(exam.start) || now > ms(exam.end))) fail("failed-precondition", "Kì thi chưa mở hoặc đã kết thúc.");
+  if (exam.status === "closed" && s0 && s0.status === "waiting") fail("failed-precondition", "Kì thi đã đóng.");
+  const code = String(req.data?.code || "").trim().toUpperCase();
+  let roomId = s0 ? s0.roomId : Object.keys(priv.codes || {}).find(k => String(priv.codes[k]).toUpperCase() === code);
+  if (!s0 && !roomId) fail("permission-denied", "Mã phòng thi không đúng.");
+  if (s0 && code && String(priv.codes[roomId] || "").toUpperCase() !== code && !Object.values(priv.codes || {}).some(v => String(v).toUpperCase() === code)) fail("permission-denied", "Mã phòng thi không đúng.");
+  const deviceId = String(req.data?.deviceId || "").slice(0, 64);
+  const durationMs = exam.durationMin * 60000;
+  const dec = EX.joinDecision(s0, deviceId, now, durationMs, EX.released(exam, roomId));
+  if (dec.error) { req.__log.refused = dec.error; fail("failed-precondition", dec.error); }
+  const device = deviceSummary(req.data?.device);
+  if (dec.create) {
+    const base = {
+      examId: exam.id, schoolId: exam.schoolId, provinceId: exam.provinceId || "", uid: c.uid, name: c.name, username: c.username, className: c.className,
+      roomId, status: dec.create, deviceId, device, maDe: EX.maDe(priv, c.uid, exam.id), violations: 0, responses: "{}", timing: "{}",
+      joinedAt: FieldValue.serverTimestamp()
+    };
+    if (dec.create === "doing") { base.startedAt = FieldValue.serverTimestamp(); base.deadline = ts(Math.min(now + durationMs, ms(exam.end) + durationMs)); }
+    await ref.set(base);
+  } else if (dec.set && Object.keys(dec.set).length) {
+    const w = toWrite(dec.set);
+    w.device = device;
+    if (dec.set.status === "doing" && !s0.startedAt) w.startedAt = FieldValue.serverTimestamp();
+    await ref.update(w);
+    if (dec.transferred) req.__log.transferred = true;
   }
-  const parts = partsFor(priv, c.uid).map(p => ({ ...p, items: p.items.map(strip) }));
-  return { parts, deadline: s.data().deadline.toMillis(), violations: s.data().violations, responses: s.data().responses };
+  snap = await ref.get();
+  const s = sessionView(snap.data());
+  if (s.status === "waiting") return { waiting: true, status: "waiting", maDe: s.maDe, roomId };
+  if (s.status === "paused") return { paused: true, status: "paused", maDe: s.maDe, roomId };
+  return {
+    status: s.status, parts: paperForClient(exam, priv, c.uid), deadline: s.deadlineMs, serverNow: Date.now(),
+    violations: s.violations || 0, responses: s.responses || "{}", timing: s.timing || "{}", savedAt: ms(s.savedAt), maDe: s.maDe, roomId
+  };
 });
 
-exports.submitExam = onCall(async req => {
+function deviceSummary(dv) {
+  if (!dv || typeof dv !== "object") return {};
+  const n = (x, m) => Math.max(0, Math.min(m, Number(x) || 0));
+  return { cores: n(dv.cores, 512), memGb: n(dv.memGb, 1024), screen: String(dv.screen || "").slice(0, 20), extended: !!dv.extended,
+    ua: String(dv.ua || "").slice(0, 160), ok: !!dv.ok, spec: String(dv.spec || "").slice(0, 10) };
+}
+
+exports.submitExam = logged("exam.submit", async req => {
   const c = await caller(req);
   const { exam, priv } = await examWithPrivate(req.data?.examId);
+  req.__log = { examId: exam.id, schoolId: exam.schoolId };
   const ref = db.doc(`examSessions/${exam.id}__${c.uid}`);
   const snap = await ref.get();
   if (!snap.exists) fail("not-found", "Chưa vào phòng thi.");
-  const s = snap.data();
-  if (s.status !== "doing") fail("failed-precondition", "Bài đã được nộp.");
-  // Cho phép trễ 2 phút do mạng; quá hạn thì chấm bài đã lưu.
-  const late = Date.now() > s.deadline.toMillis() + 120000;
+  const s = sessionView(snap.data());
+  if (s.status !== "doing") {
+    if (["submitted", "locked"].includes(s.status)) return { score10: s.score10, penaltyPct: s.penaltyPct || 0, already: true };
+    fail("failed-precondition", s.status === "paused" ? "Bài thi đang tạm dừng." : "Bài thi đã kết thúc.");
+  }
+  const late = Date.now() > s.deadlineMs + EX.graceMs(exam);
+  req.__log.late = late;
   if (!late && typeof req.data?.responses === "string") s.responses = req.data.responses.slice(0, 200000);
-  await ref.update({ responses: s.responses || "{}" });
+  if (!late && typeof req.data?.timing === "string") s.timing = req.data.timing.slice(0, 50000);
+  await ref.update({ responses: s.responses || "{}", timing: s.timing || "{}" });
   return finish(ref, exam, priv, s, late ? "timeout" : "submitted");
 });
 
-exports.reportViolation = onCall(async req => {
+const VIOLATION_KINDS = { tab: "Chuyển tab/ứng dụng", fullscreen: "Thoát toàn màn hình" };
+exports.reportViolation = logged("exam.violation", async req => {
   const c = await caller(req);
   const { exam, priv } = await examWithPrivate(req.data?.examId);
+  const kind = VIOLATION_KINDS[req.data?.kind] ? req.data.kind : "tab";
+  req.__log = { examId: exam.id, schoolId: exam.schoolId, kind };
   const ref = db.doc(`examSessions/${exam.id}__${c.uid}`);
   const snap = await ref.get();
   if (!snap.exists || snap.data().status !== "doing") return { locked: snap.exists && snap.data().status === "locked" };
   const violations = (snap.data().violations || 0) + 1;
-  await ref.update({ violations, lastViolationAt: FieldValue.serverTimestamp() });
+  await ref.update({ violations, lastViolationAt: FieldValue.serverTimestamp(), [`violationKinds.${kind}`]: FieldValue.increment(1) });
+  req.__log.count = violations;
   if (violations >= 5) {
-    const s = { ...snap.data(), violations };
+    const s = { ...sessionView(snap.data()), violations };
     if (typeof req.data?.responses === "string") s.responses = req.data.responses.slice(0, 200000);
     const r = await finish(ref, exam, priv, s, "locked");
     return { violations, penaltyPct: r.penaltyPct, locked: true };
   }
-  return { violations, penaltyPct: penaltyPct(violations), locked: false };
+  return { violations, penaltyPct: EX.penaltyPct(violations), locked: false };
 });
 
-exports.proctorAction = onCall(async req => {
+// Học sinh báo cần hỗ trợ kỹ thuật (hiện ngay trên màn hình giám thị).
+exports.examHelp = logged("exam.help", async req => {
+  const c = await caller(req);
+  const examId = String(req.data?.examId || "");
+  const ref = db.doc(`examSessions/${examId}__${c.uid}`);
+  const snap = await ref.get();
+  if (!snap.exists) fail("not-found", "Chưa vào phòng thi.");
+  const msg = String(req.data?.message || "").trim().slice(0, 300);
+  req.__log = { examId, schoolId: snap.data().schoolId, message: msg, cancel: !!req.data?.cancel };
+  await ref.update(req.data?.cancel ? { helpAt: null, helpMsg: "" } : { helpAt: FieldValue.serverTimestamp(), helpMsg: msg || "Cần hỗ trợ kỹ thuật" });
+  return { ok: true };
+});
+
+exports.proctorAction = logged("exam.proctor", async req => {
   const c = await caller(req);
   const { exam, priv } = await examWithPrivate(req.data?.examId);
-  const isProctor = (exam.rooms || []).some(r => (r.proctors || []).includes(c.uid));
-  const allowed = c.role === "admin" || (c.role === "principal" && c.schoolId === exam.schoolId) || exam.createdBy === c.uid || isProctor;
-  if (!allowed) fail("permission-denied", "Không có quyền coi thi kì thi này.");
+  const action = String(req.data?.action || "");
+  req.__log = { examId: exam.id, schoolId: exam.schoolId, action, target: req.data?.uid || "", roomId: req.data?.roomId || "", reason: req.data?.reason || "", minutes: req.data?.minutes || "" };
+  const now = Date.now();
+
+  // Thao tác cả phòng: phát đề, tạm dừng / tiếp tục cả phòng.
+  if (["release", "pauseRoom", "resumeRoom"].includes(action)) {
+    const roomId = String(req.data?.roomId || "");
+    if (!(exam.rooms || []).some(r => r.id === roomId)) fail("not-found", "Không tìm thấy phòng thi.");
+    if (!canProctor(c, exam, roomId)) fail("permission-denied", "Không có quyền coi thi phòng này.");
+    const snap = await db.collection("examSessions").where("examId", "==", exam.id).where("roomId", "==", roomId).get();
+    let n = 0;
+    const b = db.batch();
+    if (action === "release") {
+      await db.doc(`exams/${exam.id}`).update({ releasedRooms: FieldValue.arrayUnion(roomId), [`releasedAt.${roomId}`]: FieldValue.serverTimestamp() });
+      // Học sinh đang chờ nhận đề cùng lúc: giờ làm bài tính từ lúc phát.
+      snap.forEach(d => { if (d.data().status === "waiting") { b.update(d.ref, { status: "doing", startedAt: FieldValue.serverTimestamp(), deadline: ts(now + exam.durationMin * 60000) }); n++; } });
+    } else {
+      snap.forEach(d => {
+        const s = sessionView(d.data());
+        const t = EX.proctorTransition(s, action === "pauseRoom" ? "pause" : "resume", now);
+        if (!t.error) { b.update(d.ref, toWrite(t.set)); n++; }
+      });
+    }
+    if (n) await b.commit();
+    req.__log.count = n;
+    return { ok: true, count: n };
+  }
+
   const ref = db.doc(`examSessions/${exam.id}__${req.data?.uid}`);
   const snap = await ref.get();
   if (!snap.exists) fail("not-found", "Thí sinh chưa vào phòng thi.");
-  const s = snap.data();
-  const action = req.data?.action;
-  if (action === "extend") {
-    const minutes = Math.max(1, Math.min(60, Number(req.data?.minutes) || 5));
-    await ref.update({ deadline: Timestamp.fromMillis(s.deadline.toMillis() + minutes * 60000), extraMin: (s.extraMin || 0) + minutes });
-    return { ok: true };
-  }
+  const s = sessionView(snap.data());
+  if (!canProctor(c, exam, s.roomId)) fail("permission-denied", "Không có quyền coi thi phòng này.");
+  req.__log.targetName = s.name;
   if (action === "reset") {
     await ref.delete();
     await db.doc(`attempts/exam__${exam.id}__${s.uid}`).delete().catch(() => null);
     return { ok: true };
   }
   if (action === "collect") {
-    if (s.status !== "doing") return { ok: true };
+    if (s.status !== "doing" && s.status !== "paused") return { ok: true };
     return finish(ref, exam, priv, s, "collected");
   }
-  fail("invalid-argument", "Thao tác không hợp lệ.");
+  if (action === "helpDone") { await ref.update({ helpAt: null, helpMsg: "", helpDoneBy: c.name || c.uid }); return { ok: true }; }
+  const t = EX.proctorTransition(s, action, now, { minutes: req.data?.minutes, reason: req.data?.reason });
+  if (t.error) fail("failed-precondition", t.error);
+  const w = toWrite(t.set);
+  if (action === "extend") w.extraMin = FieldValue.increment(t.minutes);
+  await ref.update(w);
+  if (t.finish) return finish(ref, exam, priv, { ...s, ...t.set }, t.finish);
+  return { ok: true };
+});
+
+// Nhật ký một kì thi cho người coi thi, hiệu trưởng (máy chủ kiểm tra quyền).
+exports.getExamLog = onCall(async req => {
+  const c = await caller(req);
+  const snapE = await db.doc(`exams/${req.data?.examId}`).get();
+  if (!snapE.exists) fail("not-found", "Không tìm thấy kì thi.");
+  const exam = { id: snapE.id, ...snapE.data() };
+  if (!canProctor(c, exam) && !(c.role === "province" && c.provinceId === exam.provinceId)) fail("permission-denied", "Không có quyền xem nhật ký kì thi.");
+  const snap = await db.collection("auditLogs").where("examId", "==", exam.id).orderBy("at", "desc").limit(1000).get();
+  return { logs: snap.docs.map(d => { const x = d.data(); return { ...x, at: ms(x.at) }; }) };
+});
+
+// ---------- nhật ký người dùng ----------
+// Sự kiện phát sinh trên máy người dùng: đăng nhập, mất mạng, rời toàn màn hình, sao chép, phím bị chặn, kiểm tra thiết bị…
+const CLIENT_EVENTS = new Set(["login", "logout", "exam.offline", "exam.online", "exam.blur", "exam.copy", "exam.key", "exam.screens", "exam.check", "exam.devicecheck",
+  "bank.edit", "bank.review", "bank.import", "exam.open", "exam.close", "essay.grade", "page.error"]);
+exports.logEvent = onCall(async req => {
+  const c = await caller(req);
+  const type = String(req.data?.type || "");
+  if (!CLIENT_EVENTS.has(type)) fail("invalid-argument", "Loại sự kiện không hợp lệ.");
+  let data = req.data?.data || {};
+  try { data = JSON.parse(JSON.stringify(data).slice(0, 4000)); } catch (e) { data = { raw: String(data).slice(0, 2000) }; }
+  await writeLog(req, c, type, { ...data, source: "client" }, true);
+  return { ok: true };
+});
+
+async function writeLog(req, c, type, data, ok) {
+  const h = (req.rawRequest && req.rawRequest.headers) || {};
+  const ip = String(h["x-forwarded-for"] || (req.rawRequest && req.rawRequest.ip) || "").split(",")[0].trim();
+  const examId = data && data.examId ? String(data.examId) : null;
+  await db.collection("auditLogs").add({
+    at: FieldValue.serverTimestamp(), type, ok,
+    uid: c ? c.uid : (req.auth ? req.auth.uid : ""), name: c ? c.name || "" : "", role: c ? c.role || "" : "", username: c ? c.username || "" : "",
+    schoolId: (data && data.schoolId) || (c ? c.schoolId || "" : ""), provinceId: c ? c.provinceId || "" : "", className: c ? c.className || "" : "",
+    examId, data: data || {}, ip, ua: String(h["user-agent"] || "").slice(0, 200)
+  });
+}
+
+// Bọc chức năng máy chủ: ghi nhật ký mọi lần gọi (thành công hay bị từ chối). Dữ liệu ghi lấy từ req.__log (không ghi mật khẩu).
+function logged(type, fn, pick) {
+  return onCall(async req => {
+    try {
+      const r = await fn(req);
+      const data = req.__log || (pick ? pick(req.data || {}, r) : {});
+      await writeLog(req, req.__caller, type, data, true).catch(e => console.error("log", e));
+      return r;
+    } catch (e) {
+      await writeLog(req, req.__caller, type, { ...(req.__log || (pick ? pick(req.data || {}, null) : {})), error: String(e.message || e).slice(0, 300) }, false).catch(() => null);
+      throw e;
+    }
+  });
+}
+
+// ---------- đề thi thử, tự đánh giá rút trên máy chủ (ngân hàng không gửi xuống trình duyệt) ----------
+// startPaper: { kind: "mock" | "practice", subject, topics, n, minutes } → đề không có đáp án, lưu bản đầy đủ ở papers/{id}.
+exports.startPaper = onCall(async req => {
+  const c = await caller(req);
+  const d = req.data || {};
+  const subject = String(d.subject || "");
+  const bps = await BANK.getBlueprints();
+  const bank = await BANK.loadBank(db, subject);
+  let parts = [], short = false, title = "", minutes = 0, essay = null;
+  if (d.kind === "mock") {
+    const bp = bps[subject];
+    if (!bp) fail("not-found", "Môn này chưa có đề thi thử.");
+    title = bp.title; minutes = bp.minutes;
+    if (bp.kind === "essay_set") {
+      const sets = bank.filter(x => x.dang === "essay_set");
+      if (!sets.length) fail("not-found", "Chưa có đề Ngữ văn.");
+      essay = sets[Math.floor(Math.random() * sets.length)];
+    } else {
+      const r = BANK.buildMock(bp, bank);
+      parts = r.parts; short = r.short;
+    }
+  } else if (d.kind === "practice") {
+    const n = Math.max(1, Math.min(40, Math.floor(Number(d.n) || 10)));
+    parts = BANK.buildPractice(bank, Array.isArray(d.topics) ? d.topics.map(String).slice(0, 50) : [], n);
+    short = parts.reduce((a, p) => a + p.items.length, 0) < n;
+    title = String(d.title || "Tự đánh giá").slice(0, 200);
+    minutes = Math.max(0, Math.min(180, Math.floor(Number(d.minutes) || 0)));
+  } else fail("invalid-argument", "Loại bài không hợp lệ.");
+  const ref = db.collection("papers").doc();
+  await ref.set({ uid: c.uid, kind: d.kind, subject, title, minutes, topics: Array.isArray(d.topics) ? d.topics.slice(0, 50) : [],
+    parts: JSON.stringify(parts), essaySetId: essay ? essay.id : null, createdAt: FieldValue.serverTimestamp(), used: false });
+  return { paperId: ref.id, title, minutes, short, total: parts.reduce((a, p) => a + p.items.length, 0),
+    parts: parts.map(p => ({ ...p, items: p.items.map(EX.strip) })), essay: essay ? BANK.stripEssaySet(essay) : null };
+});
+
+exports.submitPaper = onCall(async req => {
+  const c = await caller(req);
+  const ref = db.doc(`papers/${req.data?.paperId}`);
+  const snap = await ref.get();
+  if (!snap.exists || snap.data().uid !== c.uid) fail("not-found", "Không tìm thấy bài làm.");
+  const pp = snap.data();
+  if (pp.used) fail("failed-precondition", "Bài này đã nộp.");
+  const responses = (() => { try { return JSON.parse(String(req.data?.responses || "{}").slice(0, 200000)); } catch (e) { return {}; } })();
+  const durationSec = Math.max(0, Math.round((Date.now() - ms(pp.createdAt)) / 1000));
+  const base = { uid: c.uid, name: c.name || "", className: c.className || "", schoolId: c.schoolId || "", provinceId: c.provinceId || "",
+    kind: pp.kind, subject: pp.subject, title: pp.title, durationSec, paperId: ref.id, submittedAt: FieldValue.serverTimestamp() };
+  let data;
+  if (pp.essaySetId) {
+    const de = (await BANK.loadBank(db, pp.subject)).find(x => x.id === pp.essaySetId);
+    data = { ...base, essaySetId: pp.essaySetId, topics: ["doc-hieu", "nghi-luan"], earned: null, max: 10, score10: null, pending: true,
+      detail: (de ? de.cau : []).map(q => ({ id: q.id, chu_de: q.phan === "viet" ? "nghi-luan" : "doc-hieu", dang: "essay", earned: null, max: q.diem })),
+      responses: JSON.stringify(responses) };
+  } else {
+    const parts = JSON.parse(pp.parts || "[]");
+    const r = gradeExam(parts, responses);
+    const ids = parts.flatMap(p => p.items.map(q => q.id));
+    data = { ...base, topics: pp.topics && pp.topics.length ? pp.topics : [...new Set(parts.flatMap(p => p.items.map(q => q.chu_de)))],
+      earned: r.earned, max: r.max, score10: r.score10, pending: r.pending, detail: r.detail,
+      parts: parts.map(p => ({ dang: p.dang, label: p.label || "", points: p.points || 0, pointsPerQuestion: p.pointsPerQuestion || 1, ids: p.items.map(q => q.id) })),
+      responses: JSON.stringify(responses), timing: EX.cleanTiming(req.data?.timing, ids, durationSec + 60) };
+  }
+  const a = await db.collection("attempts").add(data);
+  await ref.update({ used: true, attemptId: a.id });
+  return { attemptId: a.id };
+});
+
+// Xem lại bài thi thử, tự đánh giá đã nộp: chỉ câu của bài đó (kèm đáp án, lời giải). Kì thi chính thức không xem đáp án.
+exports.reviewAttempt = onCall(async req => {
+  const c = await caller(req);
+  const snap = await db.doc(`attempts/${req.data?.attemptId}`).get();
+  if (!snap.exists) fail("not-found", "Không tìm thấy bài làm.");
+  const a = snap.data();
+  const staffOk = c.role === "admin" || (c.role === "province" && a.provinceId === c.provinceId) || (["principal", "teacher"].includes(c.role) && a.schoolId === c.schoolId);
+  if (a.uid !== c.uid && !staffOk) fail("permission-denied", "Không có quyền xem bài làm này.");
+  const bank = await BANK.loadBank(db, a.subject);
+  if (a.essaySetId) {
+    const de = bank.find(x => x.id === a.essaySetId);
+    return { essay: de ? (staffOk && a.uid !== c.uid ? de : BANK.stripEssaySet(de)) : null };
+  }
+  if (a.hideAnswers && !staffOk) return { questions: [] };
+  const ids = new Set((a.parts || []).flatMap(p => p.ids || []));
+  return { questions: bank.filter(q => ids.has(q.id)) };
+});
+
+// Ngân hàng một môn cho người có quyền (Quản trị; giáo viên, hiệu trưởng chỉ nhận đề tự luận Ngữ văn để chấm).
+exports.getBank = onCall(async req => {
+  const c = await caller(req);
+  const subject = String(req.data?.subject || "");
+  const bank = await BANK.loadBank(db, subject);
+  if (c.role === "admin" || (c.bankRole && ["editor", "reviewer"].includes(c.bankRole))) return { items: bank };
+  if (["principal", "teacher"].includes(c.role) && subject === "van") return { items: bank.filter(q => q.dang === "essay_set") };
+  fail("permission-denied", "Không có quyền xem ngân hàng câu hỏi.");
+});
+
+// Nạp ngân hàng gốc của một môn vào Firestore (chỉ Quản trị). data: { subject, items: [...] }
+exports.importBankFile = logged("bank.import", async req => {
+  const c = await caller(req);
+  if (c.role !== "admin") fail("permission-denied", "Chỉ Quản trị hệ thống.");
+  const subject = String(req.data?.subject || "");
+  const items = Array.isArray(req.data?.items) ? req.data.items : null;
+  if (!/^[a-z]{2,6}$/.test(subject) || !items) fail("invalid-argument", "Dữ liệu không hợp lệ.");
+  const json = JSON.stringify(items);
+  if (json.length > 900000) fail("invalid-argument", "Ngân hàng quá lớn cho một bản ghi.");
+  await db.doc(`bankFiles/${subject}`).set({ json, count: items.length, updatedAt: FieldValue.serverTimestamp(), updatedBy: c.uid });
+  BANK.forgetBank(subject);
+  req.__log = { subject, count: items.length };
+  return { ok: true, count: items.length };
 });

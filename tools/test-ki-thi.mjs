@@ -1,0 +1,127 @@
+// Kiểm thử lõi kì thi (functions/exam-core.js, functions/bank.js): node tools/test-ki-thi.mjs
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const req = createRequire(import.meta.url);
+const EX = req("../functions/exam-core.js");
+const BANK = req("../functions/bank.js");
+const { gradeExam } = req("../functions/grading.js");
+let n = 0; const t = (name, fn) => { fn(); n++; console.log("✓", name); };
+
+const mcq = (id, extra = {}) => ({ id, dang: "mcq", de: id, lua_chon: ["a" + id, "b" + id, "c" + id, "d" + id], dap_an: 2, ...extra });
+const priv = { parts: [
+  { dang: "mcq", points: 0.25, items: [mcq("Q1"), mcq("Q2"), mcq("Q3", { lua_chon: ["x", "y", "Cả A và B", "z"] }), mcq("G1", { nhom: "P", so: 1 }), mcq("G2", { nhom: "P", so: 2 }), mcq("Q4")] },
+  { dang: "true_false", pointsPerQuestion: 1, items: [{ id: "T1", dang: "true_false", y: [{ nd: "a", dung: true }, { nd: "b", dung: false }, { nd: "c", dung: true }, { nd: "d", dung: false }] }] }
+] };
+
+t("mỗi học sinh một thứ tự câu, cố định khi vào lại; câu cùng đoạn văn không bị tách", () => {
+  const a1 = EX.paperFor(priv, "hs1"), a2 = EX.paperFor(priv, "hs1"), b = EX.paperFor(priv, "hs2");
+  assert.deepEqual(a1, a2);
+  const ids = p => p[0].items.map(q => q.id).join(",");
+  const many = new Set(["hs1", "hs2", "hs3", "hs4", "hs5", "hs6"].map(u => ids(EX.paperFor(priv, u))));
+  assert.ok(many.size > 1);
+  for (const u of ["hs1", "hs2", "hs3", "hs4", "hs5"]) {
+    const s = ids(EX.paperFor(priv, u));
+    assert.match(s, /G1,G2/);
+  }
+  assert.equal(ids(b).split(",").length, 6);
+});
+
+t("trộn phương án: đáp án đổi chỗ theo, chấm đúng; câu có 'Cả A và B' giữ nguyên", () => {
+  for (const u of ["u1", "u2", "u3", "u4", "u5", "u6", "u7"]) {
+    const parts = EX.paperFor(priv, u);
+    const q1 = parts[0].items.find(q => q.id === "Q1");
+    assert.equal(q1.lua_chon[q1.dap_an], "cQ1");
+    const q3 = parts[0].items.find(q => q.id === "Q3");
+    assert.deepEqual(q3.lua_chon, ["x", "y", "Cả A và B", "z"]); assert.equal(q3.perm, undefined);
+    // Học sinh chọn đúng theo vị trí hiển thị → được điểm; quy về phương án gốc = 2.
+    const resp = { Q1: q1.dap_an };
+    const r = gradeExam(parts, resp);
+    assert.equal(r.detail.find(d => d.id === "Q1").correct, true);
+    assert.equal(EX.toOriginal(parts, resp).Q1, 2);
+  }
+  const off = EX.paperFor(priv, "u1", { shuffleOptions: false });
+  assert.deepEqual(off[0].items.find(q => q.id === "Q1").lua_chon, ["aQ1", "bQ1", "cQ1", "dQ1"]);
+});
+
+t("nhiều đề gốc: học sinh được chia đều vào các đề, mã đề bắt đầu bằng số đề gốc", () => {
+  const p2 = { papers: [priv.parts, [{ dang: "mcq", points: 0.25, items: [mcq("R1"), mcq("R2")] }]] };
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) { const v = EX.variantOf(p2, "hs" + i); seen.add(v); assert.equal(EX.maDe(p2, "hs" + i, "e1")[0], String(v + 1)); }
+  assert.deepEqual([...seen].sort(), [0, 1]);
+  assert.match(EX.maDe(p2, "hs1", "e1"), /^\d{4}$/);
+});
+
+t("đề gửi học sinh không còn đáp án, lời giải, hoán vị", () => {
+  const q = EX.strip({ ...mcq("Q"), loi_giai: "x", perm: [1, 0, 2, 3], y: [{ nd: "a", dung: true }] });
+  assert.equal(q.dap_an, undefined); assert.equal(q.loi_giai, undefined); assert.equal(q.perm, undefined); assert.deepEqual(q.y, [{ nd: "a" }]);
+});
+
+t("tạm dừng giữ thời gian còn lại; tiếp tục cộng lại đúng", () => {
+  const now = 1_000_000;
+  const p = EX.proctorTransition({ status: "doing", deadlineMs: now + 600000 }, "pause", now);
+  assert.equal(p.set.status, "paused"); assert.equal(p.set.remainingMs, 600000);
+  const r = EX.proctorTransition({ status: "paused", remainingMs: 600000 }, "resume", now + 300000);
+  assert.equal(r.set.deadlineMs, now + 300000 + 600000);
+  assert.ok(EX.proctorTransition({ status: "submitted" }, "pause", now).error);
+});
+
+t("đổi máy: máy mới vào được, thời gian còn lại giữ nguyên; máy lạ bị chặn khi chưa cho đổi", () => {
+  const now = 5_000_000;
+  const s = { status: "doing", deadlineMs: now + 1200000, deviceId: "A" };
+  assert.match(EX.joinDecision(s, "B", now, 3600000, true).error, /máy khác/);
+  assert.deepEqual(EX.joinDecision(s, "A", now, 3600000, true).set, {});
+  const tr = EX.proctorTransition(s, "transfer", now + 60000);
+  assert.equal(tr.set.remainingMs, 1140000); assert.equal(tr.set.allowTransfer, true);
+  const s2 = { ...s, ...tr.set };
+  const j = EX.joinDecision(s2, "B", now + 200000, 3600000, true);
+  assert.equal(j.transferred, true); assert.equal(j.set.deviceId, "B"); assert.equal(j.set.deadlineMs, now + 200000 + 1140000);
+  assert.equal(EX.joinDecision({ status: "paused", deviceId: "A" }, "A", now, 1, true).paused, true);
+});
+
+t("phát đề đồng loạt: chưa phát thì chờ, phát rồi mới tính giờ", () => {
+  const exam = { releaseMode: "manual", releasedRooms: ["p1"] };
+  assert.equal(EX.released(exam, "p1"), true); assert.equal(EX.released(exam, "p2"), false);
+  assert.equal(EX.released({}, "p9"), true);
+  assert.deepEqual(EX.joinDecision(null, "A", 0, 1, false), { create: "waiting" });
+  assert.equal(EX.joinDecision({ status: "waiting" }, "A", 0, 1, false).waiting, true);
+  assert.equal(EX.joinDecision({ status: "waiting" }, "A", 100, 3000, true).set.deadlineMs, 3100);
+});
+
+t("đình chỉ phải ghi lý do; cộng giờ khi tạm dừng cộng vào thời gian còn lại", () => {
+  assert.match(EX.proctorTransition({ status: "doing" }, "suspend", 0, { reason: "" }).error, /lý do/);
+  assert.equal(EX.proctorTransition({ status: "doing" }, "suspend", 0, { reason: "Sử dụng tài liệu" }).finish, "suspended");
+  assert.equal(EX.proctorTransition({ status: "paused", remainingMs: 1000 }, "extend", 0, { minutes: 5 }).set.remainingMs, 301000);
+});
+
+t("thời gian từng câu: bỏ mã lạ, số âm; tổng không vượt thời gian làm bài", () => {
+  assert.deepEqual(EX.cleanTiming('{"Q1":30,"Q2":-5,"X":99,"Q3":"12.7"}', ["Q1", "Q2", "Q3"], 0), { Q1: 30, Q3: 12 });
+  const c = EX.cleanTiming({ Q1: 600, Q2: 600 }, ["Q1", "Q2"], 600);
+  assert.ok(c.Q1 + c.Q2 <= 600);
+  assert.deepEqual(EX.cleanTiming("hỏng", ["Q1"], 0), {});
+});
+
+t("ân hạn nộp bài khi mất mạng: mặc định 2 phút, giới hạn 1–30", () => {
+  assert.equal(EX.graceMs({}), 120000); assert.equal(EX.graceMs({ graceMin: 5 }), 300000); assert.equal(EX.graceMs({ graceMin: 99 }), 1800000);
+});
+
+t("dựng nhiều đề gốc từ ngân hàng: các đề khác câu khi ngân hàng đủ", () => {
+  const bank = Array.from({ length: 30 }, (_, i) => mcq("B" + i));
+  const bp = { parts: [{ dang: "mcq", count: 10, points: 0.25 }] };
+  const used = new Set();
+  const a = BANK.buildMock(bp, bank, Math.random, used); a.parts[0].items.forEach(q => used.add(q.id));
+  const b = BANK.buildMock(bp, bank, Math.random, used);
+  assert.equal(a.parts[0].items.length, 10); assert.equal(b.parts[0].items.length, 10);
+  assert.equal(b.parts[0].items.filter(q => used.has(q.id)).length, 0);
+  // Ngân hàng không đủ: đề sau được dùng lại câu.
+  const c = BANK.buildMock({ parts: [{ dang: "mcq", count: 25 }] }, bank, Math.random, used);
+  assert.equal(c.parts[0].items.length, 25);
+});
+
+t("đề tự luận gửi học sinh không có hướng dẫn chấm; câu bổ sung bỏ trường quản lý", () => {
+  const de = BANK.stripEssaySet({ id: "V1", doan_trich: "x", cau: [{ id: "c1", hoi: "?", diem: 1, huong_dan: "bí mật" }] });
+  assert.equal(de.cau[0].huong_dan, undefined);
+  const q = BANK.cleanItem({ id: "X", de: "?", trang_thai: "da_duyet", createdBy: "u", ghi_chu: "n" });
+  assert.deepEqual(Object.keys(q), ["id", "de"]);
+});
+
+console.log(`\n${n} nhóm kiểm thử đạt.`);

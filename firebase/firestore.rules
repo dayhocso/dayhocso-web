@@ -102,15 +102,16 @@ service cloud.firestore {
                && d.de is string && d.de.size() > 0 && d.de.size() < 20000
                && d.loi_giai is string && d.loi_giai.size() > 0));
       }
-      allow read: if hasProfile() && (resource.data.trang_thai == 'da_duyet' || isAdmin());
+      // Ngân hàng không mở cho mọi tài khoản: đề được rút trên máy chủ. Người soạn xem câu mình gửi.
+      allow read: if isAdmin() || (hasProfile() && resource.data.createdBy == request.auth.uid);
       allow create, update: if isAdmin() && validQ(request.resource.data);
       allow delete: if isAdmin();
     }
 
     match /attempts/{id} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || inScope(resource.data));
-      allow create: if hasProfile() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.kind in ['practice', 'mock'];
+      // Bài thi thử, tự đánh giá được máy chủ chấm và ghi (submitPaper); trình duyệt không tự ghi điểm.
+      allow create: if false;
       // Giáo viên, hiệu trưởng cùng trường chấm bài tự luận.
       allow update: if (isAdmin() || (isSchoolStaff() && resource.data.schoolId == me().schoolId))
         && request.resource.data.uid == resource.data.uid;
@@ -217,9 +218,22 @@ service cloud.firestore {
       // Học sinh chỉ được lưu tạm bài làm khi đang thi.
       allow update: if signedIn() && resource.data.uid == request.auth.uid
         && resource.data.status == 'doing'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['responses', 'savedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['responses', 'savedAt', 'timing'])
+        && request.resource.data.responses is string && request.resource.data.responses.size() < 200000
+        && (!('timing' in request.resource.data) || (request.resource.data.timing is string && request.resource.data.timing.size() < 50000));
       allow create, delete: if false;
     }
+
+    // Nhật ký người dùng (Công văn 8709, Phụ lục IV): chỉ máy chủ ghi; không ai sửa, xóa.
+    match /auditLogs/{id} {
+      allow read: if isAdmin()
+        || (isProvince() && resource.data.provinceId == me().provinceId)
+        || (isPrincipal() && resource.data.schoolId == me().schoolId);
+      allow write: if false;
+    }
+    // Đề thi thử, tự đánh giá đang làm (còn đáp án) và ngân hàng gốc: chỉ máy chủ đọc, ghi.
+    match /papers/{id} { allow read, write: if false; }
+    match /bankFiles/{id} { allow read: if isAdmin(); allow write: if false; }
 
     match /{document=**} {
       allow read, write: if false;

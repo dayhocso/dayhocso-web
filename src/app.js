@@ -1,17 +1,17 @@
-import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword } from "./firebase.js";
+import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword, call } from "./firebase.js";
 import { esc, toast, randomPassword } from "./util.js";
 import { ROLE_LABEL } from "./provinces.js";
 import { extraQuestions } from "./data.js";
-import { approvedQuestions } from "./question-bank.js";
 import { getCourseGroups, visibleCourses, LEGACY_GROUP, getCourse, resetCourses } from "./courses.js";
 
 // Ngân hàng câu hỏi gồm tệp data/questions/ và các câu bổ sung đã duyệt trên Firestore.
-extraQuestions.load = mon => ctx.profile ? approvedQuestions(mon) : Promise.resolve([]);
+// Ngân hàng câu hỏi chỉ đọc qua máy chủ (đã gộp câu bổ sung đã duyệt); người không có quyền bị từ chối.
+extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.items || []);
 
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261207-3";
+export const VERSION = "20261209-1";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -39,6 +39,8 @@ const routes = [
   { re: /^\/ket-qua\/([\w-]+)$/, mod: "./views/result.js", nav: "thi" },
   { re: /^\/ho-so$/, mod: "./views/profile.js", nav: "ho-so" },
   { re: /^\/doi-mat-khau$/, mod: "./views/password.js", nav: "" },
+  { re: /^\/kiem-tra-may$/, mod: "./views/device-test.js", nav: "kiem-tra-may" },
+  { re: /^\/nhat-ky$/, mod: "./views/audit-log.js", nav: "nhat-ky", roles: ["admin", "province", "principal"] },
   { re: /^\/tham-gia-ki-thi$/, mod: "./views/exam-join.js", nav: "tham-gia", roles: ["student"] },
   { re: /^\/ki-thi$/, mod: "./views/exams-manage.js", nav: "ki-thi", roles: ["principal", "teacher"] },
   { re: /^\/coi-thi\/([\w-]+)$/, mod: "./views/exam-monitor.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
@@ -82,6 +84,7 @@ function shell(nav) {
         <div class="nav-sec test"><div class="nav-group">KIỂM TRA – ĐÁNH GIÁ</div>
         ${link("/thi", "thi", "Thi thử / Tự đánh giá", "test")}
         ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Tham gia kì thi", "test") : ""}
+        ${r === "student" ? link("/kiem-tra-may", "kiem-tra-may", "Kiểm tra máy trước khi thi", "test") : ""}
         ${school ? link("/ki-thi", "ki-thi", "Quản lý kì thi", "test") : ""}
         ${r !== "province" ? link("/tu-luan", "tu-luan", r === "student" ? "Thi tự luận" : "Thi tự luận & chấm bài", "test") : ""}
         ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}</div>
@@ -90,6 +93,7 @@ function shell(nav) {
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
           ${r === "admin" ? link("/quan-tri/khoa-hoc", "khoa-hoc", "Khóa học", "adm") : ""}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
+          ${["admin", "province", "principal"].includes(r) ? link("/nhat-ky", "nhat-ky", "Nhật ký hệ thống", "adm") : ""}
           ${r === "admin" ? link("/ngan-hang", "ngan-hang", "Ngân hàng câu hỏi", "adm") : ""}
           ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn", "adm") : ""}</div>` : ""}
       </nav>
@@ -129,7 +133,7 @@ async function render() {
     navKey = "hoc:" + g;
   }
   root.innerHTML = shell(navKey);
-  document.getElementById("logoutBtn").onclick = () => logout();
+  document.getElementById("logoutBtn").onclick = async () => { await call("logEvent", { type: "logout" }).catch(() => null); try { sessionStorage.removeItem("dhs-login"); } catch (e) { /* bỏ qua */ } logout(); };
   const shellEl = document.getElementById("shell");
   document.getElementById("menuBtn").onclick = () => shellEl.classList.toggle("open");
   // Ẩn/hiện thanh điều hướng trên máy tính; ghi nhớ lựa chọn trong trình duyệt.
@@ -204,6 +208,13 @@ onAuthStateChanged(auth, async user => {
       } catch (e) { console.warn(e); }
     }
     ctx.profile = profile;
+    // Nhật ký đăng nhập: mỗi phiên trình duyệt ghi một lần (máy chủ ghi giờ, IP, trình duyệt).
+    try {
+      if (sessionStorage.getItem("dhs-login") !== user.uid) {
+        sessionStorage.setItem("dhs-login", user.uid);
+        call("logEvent", { type: "login", data: { method: signedInWithGoogle(user) ? "google" : "password" } }).catch(() => null);
+      }
+    } catch (e) { /* bỏ qua */ }
     resetCourses();
     await loadNavGroups();
   }

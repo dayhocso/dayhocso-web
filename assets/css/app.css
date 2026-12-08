@@ -420,3 +420,31 @@ tr.sel td { background: var(--aqua-soft); }
 .radar text { font-family: inherit; }
 .radar-legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; font-size: .85rem; color: var(--muted); }
 .radar-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* Làm bài: bảng số câu, đánh dấu, ghi chú, phóng to (Công văn 8709, Phụ lục IV mục 3b) */
+.sit-tools { position: sticky; top: 80px; z-index: 9; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; margin: -8px 0 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow); }
+.qnav { display: flex; flex-wrap: wrap; gap: 4px; max-height: 72px; overflow: auto; }
+.qnav button { min-width: 34px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: .85rem; cursor: pointer; padding: 0 6px; }
+.qnav button.done { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.qnav button.flag { box-shadow: inset 0 -3px 0 var(--accent); }
+.qnav button.cur { outline: 2px solid var(--accent-dark); }
+.nav-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-left: 4px; }
+.nav-dot.done { background: var(--good-soft); border: 1px solid var(--good); }
+.nav-dot.flag { background: #fff; border: 1px solid var(--line); box-shadow: inset 0 -3px 0 var(--accent); }
+.q-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: flex-start; }
+.q-tools .btn { font-size: .8rem; padding: 3px 10px; }
+.q-note { width: 100%; font-size: .9rem; }
+.q.flagged { border-left: 4px solid var(--accent); }
+.timer.warn { color: var(--bad); }
+.exam-overlay { position: fixed; inset: 0; background: rgba(20, 24, 28, .55); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.exam-overlay[hidden] { display: none; }
+.exam-overlay .card { max-width: 520px; width: 100%; }
+.spinner { width: 34px; height: 34px; margin: 16px auto 0; border: 4px solid var(--accent-soft); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.check-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.check-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.check-table td:first-child { width: 28px; }
+.keys { display: flex; flex-wrap: wrap; gap: 6px; }
+.key { min-width: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; text-align: center; background: #fff; font-weight: 600; }
+.key.ok { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.wheel-box { height: 120px; overflow: auto; border: 1px dashed var(--line); border-radius: 10px; margin-top: 10px; }

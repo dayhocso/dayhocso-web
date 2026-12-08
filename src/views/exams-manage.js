@@ -1,5 +1,6 @@
-import { db, collection, getDocs, query, where, doc, setDoc, updateDoc, Timestamp, serverTimestamp } from "../firebase.js";
-import { getBankSubjects, getBlueprints, buildMock, prepareBank, groupByPassage } from "../data.js";
+import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../firebase.js";
+import { getBankSubjects, getBlueprints } from "../data.js";
+import { SPEC_LABEL } from "../device-check.js";
 import { esc, toast, fmtDate } from "../util.js";
 
 const STATUS = { draft: ["grey", "Nháp"], open: ["good", "Đang mở"], closed: ["bad", "Đã đóng"] };
@@ -36,7 +37,7 @@ export async function render(el, ctx) {
       <p class="muted">Kì thi của nhà trường. Học sinh chỉ thấy kì thi khi kì thi đang mở, đúng lớp, và phải nhập mã phòng thi.</p></div></div>
     <div class="card" style="margin-bottom:18px"><h3>Danh sách kì thi</h3><div class="table-wrap"><table>
       <thead><tr><th>Kì thi</th><th>Thời gian</th><th>Lớp</th><th>Trạng thái</th><th></th></tr></thead>
-      <tbody>${exams.map(e => `<tr><td><b>${esc(e.name)}</b><div class="small muted">${esc(e.subjectName || e.subject)} · ${e.durationMin} phút · ${(e.rooms || []).length} phòng</div></td>
+      <tbody>${exams.map(e => `<tr><td><b>${esc(e.name)}</b><div class="small muted">${esc(e.subjectName || e.subject)} · ${e.durationMin} phút · ${(e.rooms || []).length} phòng${e.variants ? ` · ${e.variants} đề gốc` : ""}${e.releaseMode === "manual" ? " · giám thị phát đề" : ""}</div></td>
         <td class="small">${fmtDate(e.start)} → ${fmtDate(e.end)}</td><td class="small">${esc((e.classes || []).join(", "))}</td>
         <td><span class="pill ${STATUS[e.status][0]}">${STATUS[e.status][1]}</span></td>
         <td><div class="row" style="gap:6px"><a class="btn small accent" href="#/coi-thi/${e.id}">Coi thi</a>
@@ -52,7 +53,18 @@ export async function render(el, ctx) {
         <div class="field"><label>Nguồn đề</label><select name="source">
           <option value="bank">Rút ngẫu nhiên từ ngân hàng câu hỏi (theo cấu trúc đề)</option>
           <option value="upload">Tải lên tệp đề riêng (JSON, giữ kín đáp án)</option></select></div>
+        <div class="field" id="varField"><label>Số đề gốc</label><select name="variants">
+          <option value="1">1 đề gốc</option><option value="2">2 đề gốc</option><option value="3">3 đề gốc</option><option value="4" selected>4 đề gốc</option></select>
+          <div class="small muted">Học sinh được chia vào các đề gốc; mỗi em nhận thứ tự câu, phương án và mã đề riêng.</div></div>
+        <div class="field"><label>Phát đề</label><select name="releaseMode">
+          <option value="auto">Tự động khi học sinh vào phòng trong giờ thi</option>
+          <option value="manual">Giám thị bấm “Phát đề” cho cả phòng cùng lúc</option></select></div>
+        <div class="field"><label>Kiểm tra máy trước khi vào phòng</label><select name="minSpec">
+          ${Object.entries(SPEC_LABEL).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
+        <div class="field"><label>Ân hạn nộp bài khi mất mạng (phút)</label><input name="graceMin" type="number" min="1" max="30" value="5"></div>
       </div>
+      <div class="field"><label class="opt" style="margin:0 0 6px"><input type="checkbox" name="shuffleOptions" checked> <span>Trộn thứ tự phương án A, B, C, D (câu có “Cả A và B”, “Tất cả…” giữ nguyên)</span></label>
+        <label class="opt" style="margin:0"><input type="checkbox" name="requireFullscreen" checked> <span>Bắt buộc làm bài ở chế độ toàn màn hình (thoát ra tính là vi phạm)</span></label></div>
       <div class="field" id="upField" style="display:none"><label>Tệp đề (.json, cùng định dạng ngân hàng câu hỏi)</label><input type="file" name="file" accept=".json"></div>
       <div class="field"><label>Lớp dự thi</label><div class="row">${classes.map(c => `<label class="opt" style="margin:0"><input type="checkbox" name="cls" value="${esc(c)}"> <span>${esc(c)}</span></label>`).join("") || '<span class="muted small">Trường chưa có học sinh.</span>'}</div></div>
       <div class="field"><label>Phòng thi và người coi thi</label><div id="rooms"></div>
@@ -63,6 +75,7 @@ export async function render(el, ctx) {
 
   el.querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
     await updateDoc(doc(db, "exams", b.dataset.st), { status: b.dataset.to });
+    call("logEvent", { type: b.dataset.to === "open" ? "exam.open" : "exam.close", data: { examId: b.dataset.st } }).catch(() => null);
     toast(b.dataset.to === "open" ? "Đã mở kì thi." : "Đã đóng kì thi.");
     render(el, ctx);
   });
@@ -80,7 +93,10 @@ export async function render(el, ctx) {
   };
   addRoom();
   el.querySelector("#addRoom").onclick = addRoom;
-  f.source.onchange = () => { el.querySelector("#upField").style.display = f.source.value === "upload" ? "" : "none"; };
+  f.source.onchange = () => {
+    el.querySelector("#upField").style.display = f.source.value === "upload" ? "" : "none";
+    el.querySelector("#varField").style.display = f.source.value === "upload" ? "none" : "";
+  };
 
   let mode = "open";
   f.querySelector("[name=open]").onclick = () => { mode = "open"; };
@@ -92,40 +108,25 @@ export async function render(el, ctx) {
     if (!cls.length) { err.textContent = "Chọn ít nhất một lớp dự thi."; return; }
     const start = new Date(f.start.value), end = new Date(f.end.value);
     if (!(end > start)) { err.textContent = "Thời gian kết thúc phải sau thời gian bắt đầu."; return; }
-    const subject = f.subject.value, bp = bps[subject];
-    let parts;
+    const subject = f.subject.value;
+    let questions = null;
+    if (f.source.value === "upload") {
+      const file = f.file.files[0];
+      if (!file) { err.textContent = "Chọn tệp đề."; return; }
+      try { questions = JSON.parse(await file.text()); if (!Array.isArray(questions)) throw new Error("Tệp phải là danh sách câu hỏi."); }
+      catch (ex) { err.textContent = "Không đọc được đề: " + ex.message; return; }
+    }
+    const rooms = [...roomsBox.querySelectorAll(".room")].map((r, i) => ({ name: r.querySelector(".rname").value.trim() || `Phòng ${i + 1}`, proctors: [r.querySelector(".rproc").value] }));
+    const btns = f.querySelectorAll("button"); btns.forEach(b => b.disabled = true);
     try {
-      if (f.source.value === "bank") {
-        parts = (await buildMock(subject)).parts;
-      } else {
-        const file = f.file.files[0];
-        if (!file) { err.textContent = "Chọn tệp đề."; return; }
-        const qs = JSON.parse(await file.text());
-        // Tệp đề tự soạn: gộp các phần cùng dạng câu (đề Tiếng Anh có nhiều phần cùng dạng trắc nghiệm).
-        const byDang = [];
-        for (const { phan, ...pt } of bp.parts) if (!byDang.some(x => x.dang === pt.dang)) byDang.push({ ...pt, label: phan ? "Trắc nghiệm nhiều phương án lựa chọn" : pt.label });
-        const bank = prepareBank(qs);
-        parts = byDang.map(pt => {
-          const items = groupByPassage(bank.filter(q => q.dang === pt.dang));
-          return { ...pt, count: items.length, items };
-        }).filter(pt => pt.items.length);
-        if (!parts.length) throw new Error("Tệp đề không có câu hỏi đúng định dạng.");
-      }
-    } catch (ex) { err.textContent = "Không đọc được đề: " + ex.message; return; }
-    const rooms = [...roomsBox.querySelectorAll(".room")].map((r, i) => ({ id: "p" + (i + 1), name: r.querySelector(".rname").value.trim() || `Phòng ${i + 1}`, proctors: [r.querySelector(".rproc").value] }));
-    const codes = Object.fromEntries(rooms.map(r => [r.id, roomCode()]));
-    const ref = doc(collection(db, "exams"));
-    try {
-      await setDoc(ref, {
-        name: f.name.value.trim(), subject, subjectName: subs.find(s => s.id === subject).name,
-        schoolId: p.schoolId, provinceId: p.provinceId, classes: cls,
-        start: Timestamp.fromDate(start), end: Timestamp.fromDate(end), durationMin: Number(f.duration.value),
-        source: f.source.value, questionCount: parts.reduce((a, x) => a + x.items.length, 0),
-        rooms, proctorUids: [...new Set(rooms.flatMap(r => r.proctors))], status: mode, createdBy: ctx.user.uid, createdByName: p.name, createdAt: serverTimestamp()
+      const r = await call("createExam", {
+        name: f.name.value.trim(), subject, subjectName: subs.find(x => x.id === subject).name, classes: cls,
+        start: start.getTime(), end: end.getTime(), durationMin: Number(f.duration.value), source: f.source.value, questions,
+        variants: Number(f.variants.value), releaseMode: f.releaseMode.value, minSpec: f.minSpec.value, graceMin: Number(f.graceMin.value),
+        shuffleOptions: f.shuffleOptions.checked, requireFullscreen: f.requireFullscreen.checked, rooms, status: mode
       });
-      await setDoc(doc(db, "exams", ref.id, "private", "data"), { codes, parts });
-      toast("Đã tạo kì thi. Mã phòng xem trong trang Coi thi.");
-      location.hash = `#/coi-thi/${ref.id}`;
-    } catch (ex) { err.textContent = "Không lưu được kì thi: " + ex.message; }
+      toast(r.short ? "Đã tạo kì thi. Lưu ý: ngân hàng chưa đủ câu cho đề đầy đủ." : "Đã tạo kì thi. Mã phòng xem trong trang Coi thi.", 5000);
+      location.hash = `#/coi-thi/${r.id}`;
+    } catch (ex) { err.textContent = "Không tạo được kì thi: " + ex.message; btns.forEach(b => b.disabled = false); }
   };
 }
