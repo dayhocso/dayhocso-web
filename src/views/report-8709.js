@@ -12,7 +12,7 @@ export async function render(el, ctx) {
       Phạm vi: ${p.role === "admin" ? "toàn hệ thống" : p.role === "province" ? "các trường trong tỉnh/thành" : "trường"}.</p></div></div>
     <div class="card" style="margin-bottom:14px"><div class="row">
       <label style="margin:0">Từ ngày <input id="from" type="date" value="${y}-09-01" style="width:auto"></label>
-      <label style="margin:0">Đến ngày <input id="to" type="date" value="${new Date().toISOString().slice(0, 10)}" style="width:auto"></label>
+      <label style="margin:0">Đến ngày <input id="to" type="date" value="${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}" style="width:auto"></label>
       <button class="btn accent" id="go">Tổng hợp</button>
       <button class="btn ghost" id="doc" disabled>Tải đề cương báo cáo (Word)</button>
       <button class="btn ghost" id="csv" disabled>Xuất số liệu CSV</button></div></div>
