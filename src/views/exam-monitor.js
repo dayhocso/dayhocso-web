@@ -31,6 +31,7 @@ export async function render(el, ctx, examId) {
       <h1>${esc(exam.name)}</h1><p class="muted">${esc(exam.subjectName || exam.subject)} · ${exam.durationMin} phút · ${fmtDate(exam.start)} → ${fmtDate(exam.end)} · Lớp ${esc(exam.classes.join(", "))}
       ${exam.variants ? ` · ${exam.variants} đề gốc` : ""}${exam.shuffleOptions !== false ? " · trộn phương án" : ""}${exam.releaseMode === "manual" ? " · giám thị phát đề" : ""}</p></div>
       <div class="row"><button class="btn ghost small" id="csv">Xuất kết quả CSV</button><button class="btn ghost small" id="logBtn">Nhật ký kì thi</button>
+        ${all ? `<button class="btn ghost small" id="sebBtn" title="Tệp cấu hình Safe Exam Browser cho kì thi">Tệp cấu hình SEB</button>` : ""}
         ${all ? `<button class="btn ghost small" id="arc" title="Đề gốc, đáp án, bài làm từng học sinh, thời gian từng câu, nhật ký, mã băm SHA-256">Xuất hồ sơ lưu trữ</button>` : ""}</div></div>
     <div class="grid three" style="margin-bottom:16px" id="rooms"></div>
     <div class="card" style="margin-bottom:16px" id="stats"></div>
@@ -97,6 +98,7 @@ export async function render(el, ctx, examId) {
         ${s.status === "paused" ? `<button class="btn small ghost" data-a="resume" data-u="${s.uid}">Tiếp tục</button>` : ""}
         ${running && !s.allowTransfer ? `<button class="btn small ghost" data-a="transfer" data-u="${s.uid}">Đổi máy</button>` : ""}
         ${running ? `<button class="btn small ghost" data-a="collect" data-u="${s.uid}">Thu bài</button><button class="btn small ghost" data-a="suspend" data-u="${s.uid}">Đình chỉ</button>` : ""}
+        ${exam.identityPhoto ? `<button class="btn small ghost" data-a="photos" data-u="${s.uid}">Ảnh${s.photoAt ? "" : " (chưa có)"}</button>` : ""}
         <button class="btn small ghost" data-a="reset" data-u="${s.uid}">Cho thi lại</button></div></td></tr>`;
     }).join("") || `<tr><td colspan="8" class="muted">Chưa có thí sinh vào phòng.</td></tr>`;
 
@@ -123,6 +125,18 @@ export async function render(el, ctx, examId) {
     const b = e.target.closest("[data-a]");
     if (!b) return;
     const a = b.dataset.a, uid = b.dataset.u, s = sessions.find(x => x.uid === uid) || {};
+    if (a === "photos") {
+      try {
+        const r = await call("getExamPhotos", { examId, uid });
+        const w = document.createElement("div");
+        w.className = "exam-overlay";
+        w.innerHTML = `<div class="card" style="max-width:760px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Ảnh xác minh: ${esc(s.name)}</h3><button class="btn small ghost" data-close>Đóng</button></div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${r.photos.map(ph => `<figure style="margin:0"><img src="${ph.data}" width="180" alt="Ảnh lúc ${new Date(ph.at).toLocaleTimeString("vi-VN")}"><figcaption class="small muted">${ph.kind === "join" ? "Vào phòng" : "Định kỳ"} · ${new Date(ph.at).toLocaleTimeString("vi-VN")}</figcaption></figure>`).join("") || '<p class="muted">Chưa có ảnh.</p>'}</div></div>`;
+        document.body.appendChild(w);
+        w.onclick = e => { if (e.target === w || e.target.closest("[data-close]")) w.remove(); };
+      } catch (e) { toast(e.message, 5000); }
+      return;
+    }
     if (a === "extend") {
       const m = prompt(`Cộng thêm bao nhiêu phút cho ${s.name}?`, "5");
       if (m === null) return;
@@ -160,6 +174,17 @@ export async function render(el, ctx, examId) {
   el.querySelector("#logCsv").onclick = () => downloadCSV(`nhat-ky-${exam.name}.csv`, [["Thời gian", "Người", "Tên đăng nhập", "Lớp/vai trò", "Sự kiện", "Kết quả", "Chi tiết", "IP", "Trình duyệt"],
     ...logs.map(l => [new Date(l.at).toLocaleString("vi-VN"), l.name, l.username, l.className || l.role, LOG_LABEL[l.type] || l.type, l.ok === false ? "bị từ chối" : "", logDetail(l), l.ip, l.ua])]);
 
+  if (el.querySelector("#sebBtn")) el.querySelector("#sebBtn").onclick = async () => {
+    const pw = prompt("Đặt mật khẩu thoát Safe Exam Browser (giám thị giữ, học sinh không biết):");
+    if (!pw) return;
+    const { sebConfig, sha256Hex } = await import("../seb.js");
+    const text = sebConfig({ examName: exam.name, quitPasswordHash: await sha256Hex(pw) });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type: "application/seb" }));
+    link.download = `dayhocso-${exam.name}.seb`.replace(/[\\/:*?"<>|]/g, "-");
+    link.click();
+    toast("Đã tải tệp .seb. Cài Safe Exam Browser trên máy thi (safeexambrowser.org), mở tệp này để vào trang thi.", 7000);
+  };
   if (el.querySelector("#arc")) el.querySelector("#arc").onclick = async () => {
     const b = el.querySelector("#arc"); b.disabled = true; b.textContent = "Đang xuất…";
     try { await exportArchive(exam); toast("Đã tải hồ sơ lưu trữ (.zip)."); }

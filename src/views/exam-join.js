@@ -4,6 +4,23 @@ import { renderParts } from "./quiz-ui.js";
 import { attachTools } from "./sitting.js";
 import { runChecks, renderChecks, deviceId, SPEC_LABEL } from "../device-check.js";
 import { guard } from "../app.js";
+import { inSEB } from "../seb.js";
+
+// Ảnh webcam nhỏ (JPEG 240px) để xác minh danh tính; luồng camera giữ lại để chụp định kỳ.
+let camStream = null;
+async function snap() {
+  if (!camStream) camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+  const v = document.createElement("video");
+  v.srcObject = camStream; v.muted = true; v.playsInline = true;
+  await v.play();
+  await new Promise(r => setTimeout(r, 400));
+  const c = document.createElement("canvas");
+  c.width = 240; c.height = Math.round(240 * (v.videoHeight || 240) / (v.videoWidth || 320));
+  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  v.pause();
+  return c.toDataURL("image/jpeg", 0.6);
+}
+function stopCam() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
 
 // Tham gia kì thi (Công văn 8709/BGDĐT-QLCL): kiểm tra máy → vào phòng bằng mã → chờ phát đề → làm bài.
 // Bài làm lưu ngay trên máy và đồng bộ lên máy chủ; mất mạng vẫn làm tiếp, có mạng lại thì tự gửi.
@@ -32,7 +49,8 @@ export async function render(el, ctx) {
         : live ? `<span class="pill good">Đang diễn ra</span>` : now < e.start.toMillis() ? `<span class="pill grey">Sắp diễn ra</span>` : `<span class="pill bad">Đã hết giờ</span>`;
       return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(e.name)}</h3>${state}</div>
         <p class="small muted" style="margin:6px 0 12px">${esc(e.subjectName || e.subject)} · ${e.durationMin} phút · ${e.questionCount || ""} câu<br>Mở từ ${fmtDate(e.start)} đến ${fmtDate(e.end)}
-        <br>Kiểm tra máy: ${esc(SPEC_LABEL[e.minSpec || "basic"])}${e.requireFullscreen !== false ? " · làm bài toàn màn hình" : ""}</p>
+        <br>Kiểm tra máy: ${esc(SPEC_LABEL[e.minSpec || "basic"])}${e.requireFullscreen !== false ? " · làm bài toàn màn hình" : ""}${e.requireSEB ? " · làm trong Safe Exam Browser" : ""}${e.identityPhoto ? " · chụp ảnh xác minh danh tính" : ""}</p>
+        ${e.requireSEB && !inSEB() ? `<p class="small error">Kì thi này phải làm trong ứng dụng thi Safe Exam Browser. Mở tệp cấu hình (.seb) do nhà trường cung cấp; ứng dụng tự mở trang này.</p>` : ""}
         ${(!s || active(s)) && (live || active(s)) ? `<form class="row" data-exam="${e.id}"><input name="code" placeholder="Mã phòng thi" required style="max-width:180px;text-transform:uppercase;letter-spacing:.1em" autocomplete="off">
           <button class="btn accent">${s ? "Vào làm tiếp" : "Vào thi"}</button></form><div data-err="${e.id}"></div>` : ""}</div>`;
     }).join("")}</div>`
@@ -54,9 +72,15 @@ export async function render(el, ctx) {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => null);
       return;
     }
+    let photo = "";
+    if (exam.identityPhoto) {
+      btn.textContent = "Đang chụp ảnh xác minh…";
+      try { photo = await snap(); }
+      catch (ex) { err.innerHTML = `<p class="error">Kì thi yêu cầu chụp ảnh xác minh danh tính. Cho phép trình duyệt dùng webcam rồi bấm Vào thi lại.</p>`; btn.disabled = false; btn.textContent = "Vào thi"; return; }
+    }
     btn.textContent = "Đang vào phòng…";
     try {
-      await enter(el, ctx, exam, f.code.value.trim().toUpperCase(), chk.summary);
+      await enter(el, ctx, exam, f.code.value.trim().toUpperCase(), chk.summary, photo);
     } catch (ex) {
       err.innerHTML = `<p class="error">${esc(ex.message)}</p>`; btn.disabled = false; btn.textContent = "Vào thi";
       if (document.fullscreenElement) document.exitFullscreen().catch(() => null);
@@ -64,8 +88,8 @@ export async function render(el, ctx) {
   });
 }
 
-async function enter(el, ctx, exam, code, device) {
-  const data = await call("joinExam", { examId: exam.id, code, deviceId: deviceId(), device });
+async function enter(el, ctx, exam, code, device, photo = "") {
+  const data = await call("joinExam", { examId: exam.id, code, deviceId: deviceId(), device, photo });
   if (data.waiting || data.paused) return hold(el, ctx, exam, code, device, data);
   sit(el, ctx, exam, data, { code, device });
 }
@@ -207,6 +231,12 @@ function sit(el, ctx, exam, data, join) {
   const onScreen = () => { if (screen.isExtended) { queueLog("exam.screens", { extended: true }); notice("Phát hiện màn hình phụ. Tháo màn hình phụ; giám thị đã được thông báo."); } };
   if (screen.addEventListener) screen.addEventListener("change", onScreen);
 
+  // ---- ảnh xác minh định kỳ (5 phút một lần) ----
+  const photoT = exam.identityPhoto ? setInterval(async () => {
+    if (done || paused) return;
+    try { await call("examPhoto", { examId: exam.id, photo: await snap() }); } catch (e) { /* mất mạng, camera bận */ }
+  }, 300000) : null;
+
   // ---- cần hỗ trợ ----
   let helpOn = false;
   $("#help").onclick = async () => {
@@ -255,6 +285,7 @@ function sit(el, ctx, exam, data, join) {
 
   function stopAll() {
     done = true;
+    clearInterval(photoT); stopCam();
     clearInterval(tick); clearInterval(saver); clearTimeout(saveTimer); clearTimeout(blurT); unsub(); tools.destroy();
     document.removeEventListener("visibilitychange", onHide); document.removeEventListener("fullscreenchange", onFs);
     window.removeEventListener("blur", onBlur); window.removeEventListener("focus", onFocus);

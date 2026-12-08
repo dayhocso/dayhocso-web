@@ -32,6 +32,10 @@ Hệ thống ôn tập và thi thử tốt nghiệp THPT, gồm các phân hệ:
 - **Làm phách** (Thi tự luận, tùy chọn “Chấm theo số phách”): hiệu trưởng hoặc người ra đề làm phách (`essayPhach`), giáo viên chấm bản không tên `essayBlind/` (`gradeBlind`), ghép phách xem ở trang chấm. Lưu ý: bài làm gốc `essaySubs/` vẫn đọc được với cán bộ trường như trước; chế độ phách ẩn tên trên giao diện chấm.
 - **Hồ sơ lưu trữ kì thi** (Coi thi → “Xuất hồ sơ lưu trữ”, `exportExamArchive`): tệp .zip gồm hoso.json, đề gốc và đáp án, kết quả, bài làm từng câu (theo đề của học sinh và theo phương án gốc, thời gian từng câu), nhật ký; mã băm SHA-256 lưu ở `archives/`.
 - **Báo cáo theo mẫu Công văn 8709** (`#/bao-cao-8709`, `report8709`): số liệu mục I.3 (cơ sở giáo dục, kì thi, lượt dự thi, điểm, sự cố) và tệp Word đề cương báo cáo điền sẵn số liệu.
+Đợt 3:
+- **Ứng dụng thi khóa máy**: kì thi có tùy chọn “Bắt buộc làm bài trong Safe Exam Browser” (máy chủ kiểm tra User-Agent khi vào phòng). Trang Coi thi tải tệp cấu hình `.seb` (`src/seb.js`, kiểm thử `node tools/test-seb.mjs`): chỉ truy cập địa chỉ của hệ thống, một màn hình, chặn chuyển ứng dụng, chụp màn hình, máy ảo, phần mềm điều khiển từ xa (UltraViewer, TeamViewer, AnyDesk…); thoát cần mật khẩu giám thị.
+- **Xác minh danh tính** (khuyến khích): tùy chọn chụp ảnh webcam khi vào phòng và 5 phút một lần (`examSessions/{id}/photos`, chỉ máy chủ đọc; giám thị xem bằng `getExamPhotos`).
+- Chưa làm: bản cài máy chủ tại trường (Phương án 2, 3 của Phụ lục II) và đồng bộ điểm sang phần mềm quản lý trường, học bạ (cần chọn hệ thống, định dạng cụ thể).
 - Triển khai: `npx -y firebase-tools@14 deploy --only functions,firestore:indexes,firestore:rules --project dayhocso-3acef`.
 
 ## Khóa học

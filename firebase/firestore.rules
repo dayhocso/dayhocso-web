@@ -232,6 +232,8 @@ service cloud.firestore {
     }
 
     match /examSessions/{id} {
+      // Ảnh xác minh danh tính: chỉ máy chủ đọc, ghi (giám thị xem qua getExamPhotos).
+      match /photos/{p} { allow read, write: if false; }
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || inScope(resource.data));
       // Học sinh chỉ được lưu tạm bài làm khi đang thi.
       allow update: if signedIn() && resource.data.uid == request.auth.uid

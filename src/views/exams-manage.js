@@ -65,7 +65,9 @@ export async function render(el, ctx) {
         <div class="field"><label>Ân hạn nộp bài khi mất mạng (phút)</label><input name="graceMin" type="number" min="1" max="30" value="5"></div>
       </div>
       <div class="field"><label class="opt" style="margin:0 0 6px"><input type="checkbox" name="shuffleOptions" checked> <span>Trộn thứ tự phương án A, B, C, D (câu có “Cả A và B”, “Tất cả…” giữ nguyên)</span></label>
-        <label class="opt" style="margin:0"><input type="checkbox" name="requireFullscreen" checked> <span>Bắt buộc làm bài ở chế độ toàn màn hình (thoát ra tính là vi phạm)</span></label></div>
+        <label class="opt" style="margin:0 0 6px"><input type="checkbox" name="requireFullscreen" checked> <span>Bắt buộc làm bài ở chế độ toàn màn hình (thoát ra tính là vi phạm)</span></label>
+        <label class="opt" style="margin:0 0 6px"><input type="checkbox" name="requireSEB"> <span>Bắt buộc làm bài trong ứng dụng thi Safe Exam Browser (khóa máy: không mở được ứng dụng khác, điều khiển từ xa, màn hình phụ). Tải tệp cấu hình ở trang Coi thi.</span></label>
+        <label class="opt" style="margin:0"><input type="checkbox" name="identityPhoto"> <span>Xác minh danh tính bằng ảnh webcam (chụp khi vào phòng và 5 phút một lần; dùng cho kì thi có học sinh nhiều trường)</span></label></div>
       <div class="field" id="mxField"><label>Cấu trúc đề</label><select name="structure">
           <option value="bp">Theo cấu trúc định dạng đề thi tốt nghiệp THPT của môn</option>
           <option value="matrix">Theo ma trận tự lập (dạng câu × chủ đề × mức độ)</option></select>
@@ -176,7 +178,7 @@ export async function render(el, ctx) {
         start: start.getTime(), end: end.getTime(), durationMin: Number(f.duration.value), source: f.source.value, questions,
         matrix: f.source.value === "bank" && f.structure.value === "matrix" ? rows.filter(r => r.count > 0) : null,
         variants: Number(f.variants.value), releaseMode: f.releaseMode.value, minSpec: f.minSpec.value, graceMin: Number(f.graceMin.value),
-        shuffleOptions: f.shuffleOptions.checked, requireFullscreen: f.requireFullscreen.checked, rooms, status: mode
+        shuffleOptions: f.shuffleOptions.checked, requireFullscreen: f.requireFullscreen.checked, requireSEB: f.requireSEB.checked, identityPhoto: f.identityPhoto.checked, rooms, status: mode
       });
       toast(r.short ? `Đã tạo kì thi. Lưu ý: ngân hàng chưa đủ câu${r.missing && r.missing.length ? ` ở dòng ${r.missing.map(m => m.row).join(", ")} của ma trận` : " cho đề đầy đủ"}.` : "Đã tạo kì thi. Mã phòng xem trong trang Coi thi.", 6000);
       location.hash = `#/coi-thi/${r.id}`;

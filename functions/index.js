@@ -469,7 +469,7 @@ exports.createExam = logged("exam.create", async req => {
     start: ts(start), end: ts(end), durationMin, source: d.source === "upload" ? "upload" : "bank",
     questionCount: papers[0].reduce((a, x) => a + x.items.length, 0), variants: papers.length,
     shuffleOptions: d.shuffleOptions !== false, releaseMode: d.releaseMode === "manual" ? "manual" : "auto", releasedRooms: [],
-    requireFullscreen: d.requireFullscreen !== false, minSpec: spec, graceMin: Math.max(1, Math.min(30, Number(d.graceMin) || 5)),
+    requireFullscreen: d.requireFullscreen !== false, minSpec: spec, requireSEB: !!d.requireSEB, identityPhoto: !!d.identityPhoto, graceMin: Math.max(1, Math.min(30, Number(d.graceMin) || 5)),
     matrix: Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200) : null,
     rooms, proctorUids: [...new Set(rooms.flatMap(r => r.proctors))], status: d.status === "draft" ? "draft" : "open",
     createdBy: c.uid, createdByName: c.name || "", createdAt: FieldValue.serverTimestamp()
@@ -505,6 +505,12 @@ exports.joinExam = logged("exam.join", async req => {
   let roomId = s0 ? s0.roomId : Object.keys(priv.codes || {}).find(k => String(priv.codes[k]).toUpperCase() === code);
   if (!s0 && !roomId) fail("permission-denied", "Mã phòng thi không đúng.");
   if (s0 && code && String(priv.codes[roomId] || "").toUpperCase() !== code && !Object.values(priv.codes || {}).some(v => String(v).toUpperCase() === code)) fail("permission-denied", "Mã phòng thi không đúng.");
+  // Kì thi bắt buộc làm trong Safe Exam Browser (ứng dụng khóa máy): kiểm tra trình duyệt gửi yêu cầu.
+  const ua = String(((req.rawRequest && req.rawRequest.headers) || {})["user-agent"] || "");
+  if (exam.requireSEB && !/\bSEB\//.test(ua)) { req.__log.refused = "không dùng Safe Exam Browser"; fail("failed-precondition", "Kì thi này phải làm trong ứng dụng thi Safe Exam Browser. Mở tệp cấu hình do nhà trường cung cấp."); }
+  // Xác minh danh tính bằng ảnh chụp từ webcam khi vào phòng (nếu kì thi yêu cầu).
+  const photo = typeof req.data?.photo === "string" && /^data:image\/jpeg;base64,/.test(req.data.photo) && req.data.photo.length < 120000 ? req.data.photo : "";
+  if (exam.identityPhoto && !photo && !s0) fail("failed-precondition", "Kì thi yêu cầu chụp ảnh xác minh danh tính. Cho phép trình duyệt dùng webcam rồi vào lại.");
   const deviceId = String(req.data?.deviceId || "").slice(0, 64);
   const durationMs = exam.durationMin * 60000;
   const dec = EX.joinDecision(s0, deviceId, now, durationMs, EX.released(exam, roomId));
@@ -524,6 +530,10 @@ exports.joinExam = logged("exam.join", async req => {
     if (dec.set.status === "doing" && !s0.startedAt) w.startedAt = FieldValue.serverTimestamp();
     await ref.update(w);
     if (dec.transferred) req.__log.transferred = true;
+  }
+  if (photo) {
+    await ref.collection("photos").add({ at: FieldValue.serverTimestamp(), kind: "join", data: photo });
+    await ref.update({ photoAt: FieldValue.serverTimestamp() });
   }
   snap = await ref.get();
   const s = sessionView(snap.data());
@@ -990,4 +1000,33 @@ exports.report8709 = onCall(async req => {
     });
   }
   return { rows, scope: c.role, from, to };
+});
+
+// Ảnh chụp định kỳ trong khi thi (kì thi có xác minh danh tính); giám thị xem ở trang Coi thi.
+exports.examPhoto = onCall(async req => {
+  const c = await caller(req);
+  const examId = String(req.data?.examId || "");
+  const ref = db.doc(`examSessions/${examId}__${c.uid}`);
+  const snap = await ref.get();
+  if (!snap.exists || !["doing", "paused"].includes(snap.data().status)) fail("failed-precondition", "Không trong giờ thi.");
+  const photo = typeof req.data?.photo === "string" && /^data:image\/jpeg;base64,/.test(req.data.photo) && req.data.photo.length < 120000 ? req.data.photo : "";
+  if (!photo) fail("invalid-argument", "Ảnh không hợp lệ.");
+  const last = snap.data().photoAt;
+  if (last && Date.now() - ms(last) < 60000) return { ok: true, skipped: true };
+  await ref.collection("photos").add({ at: FieldValue.serverTimestamp(), kind: "periodic", data: photo });
+  await ref.update({ photoAt: FieldValue.serverTimestamp() });
+  return { ok: true };
+});
+
+exports.getExamPhotos = onCall(async req => {
+  const c = await caller(req);
+  const snapE = await db.doc(`exams/${req.data?.examId}`).get();
+  if (!snapE.exists) fail("not-found", "Không tìm thấy kì thi.");
+  const exam = { id: snapE.id, ...snapE.data() };
+  const ref = db.doc(`examSessions/${exam.id}__${req.data?.uid}`);
+  const s = await ref.get();
+  if (!s.exists) fail("not-found", "Thí sinh chưa vào phòng.");
+  if (!canProctor(c, exam, s.data().roomId)) fail("permission-denied", "Không có quyền.");
+  const ph = await ref.collection("photos").orderBy("at", "desc").limit(30).get();
+  return { photos: ph.docs.map(d => ({ at: ms(d.data().at), kind: d.data().kind, data: d.data().data })) };
 });
