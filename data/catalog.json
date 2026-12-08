@@ -72,18 +72,7 @@
      "id": "van",
      "name": "Ngữ văn",
      "short": "Vă",
-     "topics": [
-      {
-       "id": "doc-hieu",
-       "name": "Đọc hiểu văn bản",
-       "lessons": []
-      },
-      {
-       "id": "nghi-luan",
-       "name": "Viết đoạn văn và bài văn nghị luận",
-       "lessons": []
-      }
-     ],
+     "topics": [],
      "bank": "van"
     },
     {

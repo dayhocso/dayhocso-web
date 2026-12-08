@@ -1,0 +1,2325 @@
+{
+ "title": "Ôn tập môn Ngữ văn (Ôn thi tốt nghiệp THPT)",
+ "source": "Danh sách phát “Ôn thi THPT - môn Ngữ văn”, kênh YouTube @dayhocso8389",
+ "topics": [
+  {
+   "id": "van-truyen",
+   "subjectId": "van",
+   "group": "on-tap",
+   "name": "Chuyên đề 1. Truyện và tiểu thuyết hiện đại",
+   "order": 1
+  },
+  {
+   "id": "van-tho",
+   "subjectId": "van",
+   "group": "on-tap",
+   "name": "Chuyên đề 2. Thơ hiện đại và kĩ năng phân tích thơ",
+   "order": 2
+  },
+  {
+   "id": "van-kich-ki",
+   "subjectId": "van",
+   "group": "on-tap",
+   "name": "Chuyên đề 3. Kịch, kí, nhật kí và văn bản thông tin",
+   "order": 3
+  },
+  {
+   "id": "van-nghi-luan",
+   "subjectId": "van",
+   "group": "on-tap",
+   "name": "Chuyên đề 4. Văn bản nghị luận và viết nghị luận xã hội",
+   "order": 4
+  },
+  {
+   "id": "van-dan-gian-trung-dai",
+   "subjectId": "van",
+   "group": "on-tap",
+   "name": "Chuyên đề 5. Văn học dân gian, trung đại và văn học 1930–1945",
+   "order": 5
+  },
+  {
+   "id": "van-tieng-viet",
+   "subjectId": "van",
+   "group": "on-tap",
+   "name": "Chuyên đề 6. Tiếng Việt và kĩ năng đọc hiểu",
+   "order": 6
+  },
+  {
+   "id": "van-luyen-de",
+   "subjectId": "van",
+   "group": "on-tap",
+   "name": "Chuyên đề 7. Kĩ năng viết và luyện đề",
+   "order": 7
+  }
+ ],
+ "lessons": [
+  {
+   "id": "van-ot-b01-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 1. Khả năng lớn lao của tiểu thuyết (Xuân Tóc Đỏ cứu quốc – Vũ Trọng Phụng) (Phần 1/2)",
+   "status": "published",
+   "order": 11,
+   "youtube": "KEAZind_6-k",
+   "duration": 553,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 233,
+     "text": "Đoạn trích Xuân Tóc Đỏ cứu quốc được trích từ tiểu thuyết nào của Vũ Trọng Phụng?",
+     "options": [
+      "Vỡ đê",
+      "Làm đĩ",
+      "Giông tố",
+      "Số đỏ"
+     ],
+     "answer": 3,
+     "explain": "Đoạn trích là chương XX của tiểu thuyết Số đỏ (1936)."
+    },
+    {
+     "id": "q2",
+     "at": 476,
+     "text": "Tình huống trào phúng trong đoạn trích được xây dựng chủ yếu dựa trên điều gì?",
+     "options": [
+      "Nghịch lí: kẻ vô học, lưu manh lại được tôn vinh là “anh hùng cứu quốc”",
+      "Cuộc đấu tranh giai cấp gay gắt",
+      "Một bi kịch tình yêu không lối thoát",
+      "Sự hiểu lầm giữa hai nhân vật chính diện"
+     ],
+     "answer": 0,
+     "explain": "Tiếng cười bật ra từ nghịch lí: Xuân Tóc Đỏ đánh thua lại được xã hội thượng lưu tung hô."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b01-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 1. Khả năng lớn lao của tiểu thuyết (Xuân Tóc Đỏ cứu quốc – Vũ Trọng Phụng) (Phần 2/2)",
+   "status": "published",
+   "order": 12,
+   "youtube": "BUlWvYi07Ps",
+   "duration": 570,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 83,
+     "text": "Điểm nhìn trần thuật trong đoạn trích chủ yếu là điểm nhìn của ai?",
+     "options": [
+      "Người kể chuyện ngôi thứ ba, khách quan mà giễu cợt",
+      "Xuân Tóc Đỏ, xưng “tôi”",
+      "Bà Phó Đoan, kể từ bên trong",
+      "Đám đông khán giả, xưng “chúng tôi”"
+     ],
+     "answer": 0,
+     "explain": "Người kể giấu mình, kể khách quan nhưng giọng điệu mỉa mai, giễu nhại."
+    },
+    {
+     "id": "q2",
+     "at": 273,
+     "text": "Khi viết đoạn văn phân tích đoạn trích, sai lầm nào cần tránh?",
+     "options": [
+      "Có câu mở và câu kết đoạn",
+      "Nêu ý nghĩa phê phán của tiếng cười",
+      "Kể lại diễn biến thay cho phân tích thủ pháp trào phúng",
+      "Trích dẫn ngắn chi tiết tiêu biểu"
+     ],
+     "answer": 2,
+     "explain": "Đoạn văn nghị luận phải phân tích nghệ thuật và ý nghĩa, không kể lại cốt truyện."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b02-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 2. Nỗi buồn chiến tranh (Bảo Ninh) và ngôi kể hiện đại (Phần 1/2)",
+   "status": "published",
+   "order": 21,
+   "youtube": "uE0sEFeyoRg",
+   "duration": 774,
+   "minWatch": 90,
+   "minutes": 13,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 321,
+     "text": "Nhà văn Bảo Ninh, tác giả Nỗi buồn chiến tranh, có tên thật là gì?",
+     "options": [
+      "Hoàng Văn Ninh",
+      "Lê Bảo Ninh",
+      "Nguyễn Văn Bảo",
+      "Hoàng Ấu Phương"
+     ],
+     "answer": 3,
+     "explain": "Bảo Ninh tên thật là Hoàng Ấu Phương, sinh năm 1952, từng chiến đấu ở Tây Nguyên."
+    },
+    {
+     "id": "q2",
+     "at": 575,
+     "text": "Kết cấu phi tuyến tính trong Nỗi buồn chiến tranh có đặc điểm nào?",
+     "options": [
+      "Mỗi chương kể về một nhân vật khác nhau, không liên quan",
+      "Sự kiện kể đúng trình tự thời gian",
+      "Hiện tại và quá khứ đan xen theo dòng kí ức của nhân vật",
+      "Chỉ kể những gì diễn ra ở hiện tại"
+     ],
+     "answer": 2,
+     "explain": "Thời gian bị đảo lộn, kí ức dẫn dắt mạch truyện; tác dụng: tái hiện chân thực tâm lí chấn thương."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b02-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 2. Nỗi buồn chiến tranh (Bảo Ninh) và ngôi kể hiện đại (Phần 2/2)",
+   "status": "published",
+   "order": 22,
+   "youtube": "s2KXlpXdj8c",
+   "duration": 739,
+   "minWatch": 90,
+   "minutes": 12,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 208,
+     "text": "Trong dàn ý đoạn văn phân tích nhân vật Kiên, ý nào nêu đúng tâm trạng nhân vật?",
+     "options": [
+      "Kiên căm ghét những người đồng đội cũ",
+      "Kiên vui vẻ hòa nhập ngay với đời sống mới",
+      "Kiên cô độc giữa thời bình, bị kí ức chiến tranh ám ảnh và viết để giải thoát",
+      "Kiên quên hết quá khứ chiến tranh"
+     ],
+     "answer": 2,
+     "explain": "Dàn ý: Kiên cô độc, bị kí ức đan xen ám ảnh, viết để giải thoát; nỗi buồn mang tính nhân bản."
+    },
+    {
+     "id": "q2",
+     "at": 457,
+     "text": "Sai lầm nào thường gặp khi làm bài về Nỗi buồn chiến tranh?",
+     "options": [
+      "Đánh giá nỗi buồn trong tác phẩm là bi quan, tiêu cực",
+      "Viết đoạn văn trọn vẹn một đoạn",
+      "Phân biệt ngôi kể với điểm nhìn",
+      "Gắn tác dụng với chi tiết cụ thể"
+     ],
+     "answer": 0,
+     "explain": "Nỗi buồn trong tác phẩm không bi lụy mà nhân bản, giúp thấu hiểu cái giá của chiến tranh."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b03-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 3. Truyện ngắn hiện đại: Muối của rừng (Nguyễn Huy Thiệp) (Phần 1/2)",
+   "status": "published",
+   "order": 31,
+   "youtube": "XIXng2RgFJU",
+   "duration": 660,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 279,
+     "text": "Điều gì khiến ông Diểu động lòng, tha cho con khỉ đực?",
+     "options": [
+      "Ông bị con khỉ tấn công",
+      "Con khỉ cái liều mình quay lại đỡ con khỉ đực bị thương",
+      "Trời đổ mưa lớn, ông không mang được con khỉ về",
+      "Người dân trong bản ngăn ông lại"
+     ],
+     "answer": 1,
+     "explain": "Chứng kiến tình nghĩa của đôi khỉ, ông Diểu thức tỉnh, băng bó và tha cho con khỉ."
+    },
+    {
+     "id": "q2",
+     "at": 499,
+     "text": "Nhan đề “Muối của rừng” mang ý nghĩa biểu tượng gì?",
+     "options": [
+      "Sự giận dữ của thiên nhiên",
+      "Món muối người miền núi làm từ cây rừng",
+      "Tinh túy, điềm lành, sự sống mà rừng ban tặng cho người biết yêu thương tự nhiên",
+      "Nỗi vất vả của người đi rừng"
+     ],
+     "answer": 2,
+     "explain": "Nghĩa thực: tên dân gian của hoa tử huyền; nghĩa biểu tượng: tinh túy, điềm lành của rừng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b03-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 3. Truyện ngắn hiện đại: Muối của rừng (Nguyễn Huy Thiệp) (Phần 2/2)",
+   "status": "published",
+   "order": 32,
+   "youtube": "BeWOOzUjqOg",
+   "duration": 672,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 140,
+     "text": "Ý nào nêu đúng hành trình thức tỉnh của ông Diểu trong dàn ý đoạn văn?",
+     "options": [
+      "Tha con khỉ → săn con khác → bị thương",
+      "Hăm hở săn bắn → day dứt, động lòng → băng bó, tha con khỉ, thanh thản",
+      "Thương con khỉ → bắn chết con khỉ → hối hận",
+      "Sợ rừng → bỏ về → quay lại săn tiếp"
+     ],
+     "answer": 1,
+     "explain": "Hành trình đi từ coi con vật là chiến lợi phẩm đến lòng trắc ẩn và sự thanh thản."
+    },
+    {
+     "id": "q2",
+     "at": 398,
+     "text": "Sai lầm nào cần tránh khi phân tích Muối của rừng?",
+     "options": [
+      "Dẫn chứng thực tế cho nghị luận xã hội",
+      "Đi từ nghĩa thực đến nghĩa biểu tượng",
+      "Chỉ nêu nghĩa thực của hình ảnh, bỏ qua nghĩa biểu tượng",
+      "Gắn chi tiết kì ảo với thông điệp"
+     ],
+     "answer": 2,
+     "explain": "Phân tích biểu tượng luôn đi từ nghĩa thực đến nghĩa biểu tượng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b04-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 4. Tình huống truyện và yếu tố kì ảo: Chiếc thuyền ngoài xa (mở rộng) (Phần 1/2)",
+   "status": "published",
+   "order": 41,
+   "youtube": "o5s5iUF7iQg",
+   "duration": 648,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 236,
+     "text": "Nguyễn Minh Châu được xem là nhà văn có vai trò gì đối với văn học Việt Nam?",
+     "options": [
+      "Người “mở đường” cho văn học thời kì Đổi mới",
+      "Nhà văn tiêu biểu của văn học trung đại",
+      "Người khởi xướng phong trào Thơ mới",
+      "Người viết Tuyên ngôn văn học hiện thực đầu tiên"
+     ],
+     "answer": 0,
+     "explain": "Sau 1980, ông chuyển sang cảm hứng thế sự, được xem là người mở đường cho văn học Đổi mới."
+    },
+    {
+     "id": "q2",
+     "at": 469,
+     "text": "Chi tiết tấm ảnh ở cuối truyện Chiếc thuyền ngoài xa gợi ý nghĩa gì?",
+     "options": [
+      "Người đàn bà hàng chài muốn được nổi tiếng",
+      "Phùng là nghệ sĩ không có tài",
+      "Nghệ thuật hoàn toàn tách biệt với đời sống",
+      "Đằng sau cái đẹp nghệ thuật là hiện thực đời sống cần được thấu hiểu"
+     ],
+     "answer": 3,
+     "explain": "Mỗi lần nhìn kĩ tấm ảnh, Phùng thấy người đàn bà bước ra: nghệ thuật không được xa rời con người."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b04-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 4. Tình huống truyện và yếu tố kì ảo: Chiếc thuyền ngoài xa (mở rộng) (Phần 2/2)",
+   "status": "published",
+   "order": 42,
+   "youtube": "FHl95VJZmD0",
+   "duration": 633,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 133,
+     "text": "Tình huống truyện Chiếc thuyền ngoài xa thuộc loại tình huống nào?",
+     "options": [
+      "Tình huống hài hước do nhầm lẫn danh tính",
+      "Tình huống tâm trạng: nhân vật chờ đợi người yêu",
+      "Tình huống hành động: nhân vật phải lựa chọn sống chết",
+      "Tình huống nhận thức: nhân vật “vỡ lẽ” về nghệ thuật và cuộc đời"
+     ],
+     "answer": 3,
+     "explain": "Hai phát hiện của Phùng và cuộc gặp ở tòa án giúp Phùng, Đẩu nhận thức lại cuộc đời."
+    },
+    {
+     "id": "q2",
+     "at": 375,
+     "text": "Cách đánh giá nào về người đàn bà hàng chài là sai lầm thường gặp?",
+     "options": [
+      "Cho rằng chị nhu nhược, đáng trách",
+      "Chị thấu hiểu lẽ đời, giàu đức hi sinh",
+      "Chị có vẻ đẹp khuất lấp sau vẻ ngoài thô kệch",
+      "Chị chấp nhận đau khổ vì các con"
+     ],
+     "answer": 0,
+     "explain": "Người đàn bà có vẻ đẹp khuất lấp: thấu hiểu, vị tha, hi sinh vì con."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b05-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 5. Viết bài văn nghị luận so sánh, đánh giá hai tác phẩm truyện (Phần 1/2)",
+   "status": "published",
+   "order": 51,
+   "youtube": "Y8tLTcA24qo",
+   "duration": 524,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 224,
+     "text": "Tiêu chí nào KHÔNG thuộc các tiêu chí so sánh hai tác phẩm truyện được nêu trong bài?",
+     "options": [
+      "Số trang và giá bán của hai cuốn sách",
+      "Đề tài, chủ đề",
+      "Nhân vật, tình huống",
+      "Nghệ thuật kể: ngôi kể, điểm nhìn, giọng điệu"
+     ],
+     "answer": 0,
+     "explain": "Bốn tiêu chí: đề tài – chủ đề, nhân vật – tình huống, nghệ thuật kể, thông điệp."
+    },
+    {
+     "id": "q2",
+     "at": 409,
+     "text": "Khi lí giải sự khác biệt giữa hai tác phẩm, ta dựa vào đâu?",
+     "options": [
+      "Sở thích riêng của người đọc",
+      "Độ dài của nhan đề",
+      "Số lượng nhân vật trong truyện",
+      "Hoàn cảnh sáng tác, phong cách tác giả, quan niệm nghệ thuật, đặc trưng thể loại"
+     ],
+     "answer": 3,
+     "explain": "Bốn căn cứ lí giải: hoàn cảnh, phong cách, quan niệm nghệ thuật, thể loại."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b05-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-truyen",
+   "title": "Bài 5. Viết bài văn nghị luận so sánh, đánh giá hai tác phẩm truyện (Phần 2/2)",
+   "status": "published",
+   "order": 52,
+   "youtube": "_DXKgrpPmU0",
+   "duration": 549,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 75,
+     "text": "So sánh Muối của rừng và Chiếc thuyền ngoài xa, điểm khác biệt về sự thức tỉnh của nhân vật là gì?",
+     "options": [
+      "Cả hai nhân vật không có sự thay đổi",
+      "Ông Diểu thức tỉnh nhận thức nghệ thuật; Phùng thức tỉnh lòng trắc ẩn với loài vật",
+      "Ông Diểu thức tỉnh đạo đức, lòng trắc ẩn; Phùng thức tỉnh nhận thức, cách nhìn đời",
+      "Cả hai đều thức tỉnh về tình yêu đôi lứa"
+     ],
+     "answer": 2,
+     "explain": "Muối của rừng: quan hệ con người – tự nhiên; Chiếc thuyền ngoài xa: quan hệ nghệ thuật – đời sống."
+    },
+    {
+     "id": "q2",
+     "at": 360,
+     "text": "Sai lầm nào thường gặp khi viết bài văn so sánh hai tác phẩm?",
+     "options": [
+      "Lí giải nguyên nhân giống, khác",
+      "Viết thành hai bài phân tích rời rạc, không đặt cạnh nhau",
+      "So sánh theo cùng tiêu chí",
+      "Đánh giá đóng góp riêng của mỗi tác phẩm"
+     ],
+     "answer": 1,
+     "explain": "Bài so sánh phải đặt hai tác phẩm cạnh nhau theo cùng tiêu chí, có lí giải, không khen chê hơn kém."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b06-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 6. Những thế giới thơ: Cảm hoài và Tây Tiến (Quang Dũng) (Phần 1/2)",
+   "status": "published",
+   "order": 61,
+   "youtube": "BBa0XNI5c5c",
+   "duration": 641,
+   "minWatch": 90,
+   "minutes": 11,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 266,
+     "text": "Bài thơ Cảm hoài của Đặng Dung được viết theo thể thơ nào?",
+     "options": [
+      "Lục bát",
+      "Song thất lục bát",
+      "Thất ngôn bát cú Đường luật, chữ Hán",
+      "Thơ tự do"
+     ],
+     "answer": 2,
+     "explain": "Cảm hoài là thơ chữ Hán, thất ngôn bát cú Đường luật; nỗi lòng người anh hùng thất thế."
+    },
+    {
+     "id": "q2",
+     "at": 498,
+     "text": "Chân dung người lính Tây Tiến được khắc họa với vẻ đẹp nào?",
+     "options": [
+      "Bi tráng: gian khổ mà oai hùng, hào hoa và sẵn sàng hi sinh",
+      "Bi lụy, yếu đuối, chán nản",
+      "Hài hước, vô tư, không màng nguy hiểm",
+      "Giàu có, sung túc"
+     ],
+     "answer": 0,
+     "explain": "Ngoại hình khác thường, khí phách oai hùng, tâm hồn hào hoa, sự hi sinh bi tráng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b06-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 6. Những thế giới thơ: Cảm hoài và Tây Tiến (Quang Dũng) (Phần 2/2)",
+   "status": "published",
+   "order": 62,
+   "youtube": "J6SW-f-scJA",
+   "duration": 611,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 109,
+     "text": "Khi viết đoạn văn phân tích đoạn thơ, cách làm đúng là gì?",
+     "options": [
+      "Phân tích theo hình ảnh hoặc cặp câu, có trích dẫn ngắn và chỉ ra nghệ thuật",
+      "Chép lại toàn bộ đoạn thơ rồi diễn xuôi",
+      "Kể lại hoàn cảnh sáng tác là đủ",
+      "Chỉ nêu cảm xúc của người viết"
+     ],
+     "answer": 0,
+     "explain": "Dàn ý: câu mở, phân tích hình ảnh/cặp câu có trích dẫn, nghệ thuật, khái quát cảm xúc, câu kết."
+    },
+    {
+     "id": "q2",
+     "at": 348,
+     "text": "Hiểu thế nào về cảm hứng bi tráng trong Tây Tiến cho đúng?",
+     "options": [
+      "Cái bi (mất mát) gắn với cái tráng (hào hùng), không phải bi lụy, ủy mị",
+      "Nỗi buồn bi lụy, tuyệt vọng",
+      "Sự châm biếm người lính",
+      "Niềm vui thuần túy, không có mất mát"
+     ],
+     "answer": 0,
+     "explain": "Hiểu bi tráng là bi lụy là sai lầm thường gặp."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b07-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 7. Thơ có yếu tố siêu thực: Đàn ghi ta của Lor-ca (Thanh Thảo) (Phần 1/2)",
+   "status": "published",
+   "order": 71,
+   "youtube": "VuMhCZu7o04",
+   "duration": 555,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 231,
+     "text": "Gác-xi-a Lor-ca là ai?",
+     "options": [
+      "Nhạc sĩ Việt Nam sáng tác bài Tây Tiến",
+      "Nhà thơ, nhà viết kịch, nhạc sĩ thiên tài Tây Ban Nha, bị phát xít sát hại năm 1936",
+      "Nhà thơ Pháp viết bài Tự do",
+      "Danh họa người Ý thời Phục hưng"
+     ],
+     "answer": 1,
+     "explain": "Lor-ca (1898–1936) gắn với An-đa-lu-xi-a, cây đàn ghi ta, bị sát hại tại Gra-na-đa."
+    },
+    {
+     "id": "q2",
+     "at": 400,
+     "text": "Trong Đàn ghi ta của Lor-ca, hình ảnh tiếng đàn, cây đàn ghi ta biểu tượng cho điều gì?",
+     "options": [
+      "Chiến thắng của phát xít",
+      "Nghệ thuật, tâm hồn, sinh mệnh của Lor-ca",
+      "Sự giàu có của Tây Ban Nha",
+      "Một nhạc cụ dân tộc của Việt Nam"
+     ],
+     "answer": 1,
+     "explain": "Cây đàn, tiếng đàn: nghệ thuật và sinh mệnh Lor-ca; dòng sông: ranh giới sống chết, sự giải thoát."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b07-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 7. Thơ có yếu tố siêu thực: Đàn ghi ta của Lor-ca (Thanh Thảo) (Phần 2/2)",
+   "status": "published",
+   "order": 72,
+   "youtube": "qs-KfVSicu4",
+   "duration": 609,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 105,
+     "text": "Ý nào thể hiện sự bất tử của Lor-ca trong bài thơ?",
+     "options": [
+      "Lor-ca từ bỏ nghệ thuật",
+      "Lor-ca trốn thoát khỏi phát xít",
+      "Cây đàn ghi ta bị đốt cháy hoàn toàn",
+      "Nghệ thuật của Lor-ca sống mãi, vượt qua cái chết"
+     ],
+     "answer": 3,
+     "explain": "Dàn ý: cái chết bi thảm qua tiếng đàn đứt lìa, nhưng nghệ thuật sống mãi, đó là sự bất tử."
+    },
+    {
+     "id": "q2",
+     "at": 345,
+     "text": "Với hình ảnh siêu thực trong bài thơ, sai lầm thường gặp là gì?",
+     "options": [
+      "Chú ý lời đề từ của bài thơ",
+      "Cố giải thích theo nghĩa đen",
+      "Giải mã ý nghĩa biểu tượng",
+      "Gắn hình ảnh với cảm xúc"
+     ],
+     "answer": 1,
+     "explain": "Hình ảnh siêu thực cần được giải mã theo nghĩa biểu tượng, không hiểu theo nghĩa đen."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b08-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 8. Cấu tứ và hình ảnh thơ: Tiếng thu, Tự do, Mùa xuân chín (Phần 1/2)",
+   "status": "published",
+   "order": 81,
+   "youtube": "WZO17HnFAn4",
+   "duration": 543,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 232,
+     "text": "Cấu tứ bài Tiếng thu của Lưu Trọng Lư được tạo nên bởi yếu tố nào?",
+     "options": [
+      "Chuỗi câu hỏi tu từ “Em không nghe…?” trùng điệp",
+      "Phép liệt kê các mùa trong năm",
+      "Các con số chỉ thời gian",
+      "Lời kể về một câu chuyện tình"
+     ],
+     "answer": 0,
+     "explain": "Bài thơ năm chữ, cấu tứ là chuỗi câu hỏi tu từ; hình ảnh trung tâm: con nai vàng ngơ ngác."
+    },
+    {
+     "id": "q2",
+     "at": 421,
+     "text": "Bài Mùa xuân chín của Hàn Mặc Tử viết theo thể thơ nào?",
+     "options": [
+      "Bảy chữ",
+      "Năm chữ",
+      "Lục bát",
+      "Tự do"
+     ],
+     "answer": 0,
+     "explain": "Mùa xuân chín: thể thơ bảy chữ, cấu tứ từ cảnh xuân rực rỡ đến nỗi nhớ bâng khuâng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b08-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 8. Cấu tứ và hình ảnh thơ: Tiếng thu, Tự do, Mùa xuân chín (Phần 2/2)",
+   "status": "published",
+   "order": 82,
+   "youtube": "_ZrSJgbb9uo",
+   "duration": 544,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 98,
+     "text": "Đoạn văn phân tích cấu tứ bài thơ cần chỉ ra điều gì?",
+     "options": [
+      "Số chữ của từng dòng thơ",
+      "Yếu tố tạo cấu tứ và mạch vận động của cảm xúc qua các đoạn",
+      "Tiểu sử đầy đủ của nhà thơ",
+      "Giá bán của tập thơ"
+     ],
+     "answer": 1,
+     "explain": "Dàn ý: chỉ ra yếu tố tạo cấu tứ, phân tích mạch vận động, nêu tác dụng."
+    },
+    {
+     "id": "q2",
+     "at": 298,
+     "text": "Sai lầm thường gặp khi làm bài về cấu tứ là gì?",
+     "options": [
+      "Nhầm cấu tứ với bố cục",
+      "Chú ý kết thúc bất ngờ của bài",
+      "Chỉ ra mạch vận động của tứ thơ",
+      "Nêu tác dụng của cấu tứ"
+     ],
+     "answer": 0,
+     "explain": "Cấu tứ là ý tưởng, mạch tổ chức hình ảnh, cảm xúc; bố cục chỉ là sự chia phần."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b09-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 9. Kĩ năng phân tích cấu tứ, hình ảnh và ngôn ngữ thơ hiện đại (Phần 1/2)",
+   "status": "published",
+   "order": 91,
+   "youtube": "mtTsvDGGNxk",
+   "duration": 454,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 182,
+     "text": "Bài thơ có các dòng với số chữ không đều, không theo luật thuộc thể thơ nào?",
+     "options": [
+      "Thơ bảy chữ",
+      "Song thất lục bát",
+      "Lục bát",
+      "Thơ tự do"
+     ],
+     "answer": 3,
+     "explain": "Thơ tự do: số chữ các dòng không đều, không theo luật."
+    },
+    {
+     "id": "q2",
+     "at": 331,
+     "text": "Hình ảnh tượng trưng trong thơ khác hình ảnh tả thực ở điểm nào?",
+     "options": [
+      "Chỉ xuất hiện trong thơ cổ",
+      "Luôn là hình ảnh thiên nhiên",
+      "Gợi ý nghĩa sâu xa, vượt ra ngoài nghĩa thực",
+      "Không có nghĩa gì"
+     ],
+     "answer": 2,
+     "explain": "Hình ảnh tả thực cụ thể, gần gũi; hình ảnh tượng trưng gợi ý nghĩa sâu xa."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b09-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 9. Kĩ năng phân tích cấu tứ, hình ảnh và ngôn ngữ thơ hiện đại (Phần 2/2)",
+   "status": "published",
+   "order": 92,
+   "youtube": "r0kAKsAKc8o",
+   "duration": 472,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 204,
+     "text": "Khi viết đoạn văn phân tích một bài thơ lạ, nên phân tích hình ảnh, chi tiết theo trình tự nào?",
+     "options": [
+      "Từ dòng cuối lên dòng đầu",
+      "Theo thứ tự bảng chữ cái",
+      "Theo mạch cảm xúc của bài thơ",
+      "Theo độ dài của từng câu"
+     ],
+     "answer": 2,
+     "explain": "Dàn ý: phân tích hình ảnh, chi tiết theo mạch cảm xúc, chỉ ra nghệ thuật, khái quát chủ đề."
+    },
+    {
+     "id": "q2",
+     "at": 327,
+     "text": "Phương thức biểu đạt chính của thơ trữ tình là gì?",
+     "options": [
+      "Nghị luận",
+      "Biểu cảm",
+      "Thuyết minh",
+      "Hành chính – công vụ"
+     ],
+     "answer": 1,
+     "explain": "Nhầm phương thức biểu đạt chính là sai lầm thường gặp; thơ trữ tình chủ yếu biểu cảm."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b10-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 10. Viết bài văn nghị luận so sánh, đánh giá hai tác phẩm thơ (Phần 1/2)",
+   "status": "published",
+   "order": 101,
+   "youtube": "6WmvZVm4Ptg",
+   "duration": 547,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 223,
+     "text": "Cơ sở nào giúp đặt hai bài thơ cạnh nhau để so sánh?",
+     "options": [
+      "Cùng đề tài, cùng thể thơ, hình ảnh, cùng giai đoạn hoặc cùng cảm hứng",
+      "Hai tác giả cùng quê",
+      "Cùng một nhà xuất bản",
+      "Cùng số trang trong sách giáo khoa"
+     ],
+     "answer": 0,
+     "explain": "Cơ sở so sánh: đề tài, thể thơ – hình ảnh, giai đoạn, cảm hứng."
+    },
+    {
+     "id": "q2",
+     "at": 403,
+     "text": "Trong dàn ý bài văn so sánh hai bài thơ, luận điểm lí giải giống, khác thường đặt ở đâu?",
+     "options": [
+      "Thay cho kết bài",
+      "Sau khi phân tích điểm tương đồng và khác biệt",
+      "Không cần có luận điểm này",
+      "Ngay ở câu đầu mở bài"
+     ],
+     "answer": 1,
+     "explain": "Thứ tự: tương đồng → khác biệt theo bình diện → lí giải, đánh giá → kết bài."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b10-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tho",
+   "title": "Bài 10. Viết bài văn nghị luận so sánh, đánh giá hai tác phẩm thơ (Phần 2/2)",
+   "status": "published",
+   "order": 102,
+   "youtube": "nepeojHNC3M",
+   "duration": 567,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 49,
+     "text": "Trong bảng so sánh mẫu, hai bài thơ về quê hương khác nhau về giọng điệu thế nào?",
+     "options": [
+      "Bài A trầm lắng; bài B vui tươi",
+      "Cả hai đều hào hùng",
+      "Cả hai đều châm biếm",
+      "Bài A vui tươi, ấm áp; bài B trầm lắng, bâng khuâng"
+     ],
+     "answer": 3,
+     "explain": "Bảng so sánh theo cấu tứ, hình ảnh, giọng điệu, thông điệp."
+    },
+    {
+     "id": "q2",
+     "at": 379,
+     "text": "Câu đánh giá nào nên tránh trong bài so sánh hai bài thơ?",
+     "options": [
+      "“Mỗi bài thơ có một vẻ đẹp riêng”",
+      "“Cả hai cùng thể hiện tình yêu quê hương”",
+      "“Sở dĩ có sự khác biệt ấy là vì…”",
+      "“Bài A hay hơn bài B”"
+     ],
+     "answer": 3,
+     "explain": "Không khen chê hơn kém; đánh giá đóng góp riêng của mỗi tác phẩm."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b11-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-kich-ki",
+   "title": "Bài 11. Nghệ thuật trào phúng trong hài kịch: Nhân vật quan trọng (Gô-gôn) (Phần 1/2)",
+   "status": "published",
+   "order": 111,
+   "youtube": "tl8BU6EQ39Y",
+   "duration": 568,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 234,
+     "text": "Tình huống kịch trong Quan thanh tra của Gô-gôn là gì?",
+     "options": [
+      "Một nhà khoa học phát minh ra máy bay",
+      "Hai gia đình thù hận nhau",
+      "Quan lại một thị trấn nhầm một viên chức quèn là quan thanh tra",
+      "Một vị vua bị lật đổ"
+     ],
+     "answer": 2,
+     "explain": "Vở hài kịch năm hồi (1836), đề từ: “Mặt mình méo thì đừng trách gương”."
+    },
+    {
+     "id": "q2",
+     "at": 415,
+     "text": "Lời nhân vật nói riêng với khán giả, các nhân vật khác coi như “không nghe thấy” gọi là gì?",
+     "options": [
+      "Bàng thoại",
+      "Đối thoại",
+      "Chỉ dẫn sân khấu",
+      "Độc thoại"
+     ],
+     "answer": 0,
+     "explain": "Bàng thoại: nói riêng với khán giả; độc thoại: nói một mình, bộc lộ nội tâm."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b11-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-kich-ki",
+   "title": "Bài 11. Nghệ thuật trào phúng trong hài kịch: Nhân vật quan trọng (Gô-gôn) (Phần 2/2)",
+   "status": "published",
+   "order": 112,
+   "youtube": "Ih9GWe5Fa-w",
+   "duration": 581,
+   "minWatch": 90,
+   "minutes": 10,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 344,
+     "text": "Thủ pháp trào phúng nào tiêu biểu trong đoạn trích Nhân vật quan trọng?",
+     "options": [
+      "Liệt kê, điệp ngữ, chơi chữ",
+      "Đồng hiện, dòng ý thức",
+      "Ngộ nhận, phóng đại, tương phản",
+      "Ẩn dụ, hoán dụ, nhân hóa"
+     ],
+     "answer": 2,
+     "explain": "Tiếng cười từ ngộ nhận (nhầm thanh tra), phóng đại (khoác lác), tương phản."
+    },
+    {
+     "id": "q2",
+     "at": 482,
+     "text": "Trong nghị luận xã hội về thói khoác lác, ý phản đề đúng là gì?",
+     "options": [
+      "Ai giới thiệu về mình cũng là khoác lác",
+      "Tự tin giới thiệu bản thân đúng mực không phải là khoác lác",
+      "Khoác lác giúp con người thành công",
+      "Không nên nói về bản thân bao giờ"
+     ],
+     "answer": 1,
+     "explain": "Phản đề phân biệt khoác lác với sự tự tin chính đáng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b12-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-kich-ki",
+   "title": "Bài 12. Phóng sự và hồi kí: Nghệ thuật ghi chép sự thật (Phần 1/2)",
+   "status": "published",
+   "order": 121,
+   "youtube": "zMn7xTVLxKM",
+   "duration": 493,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 180,
+     "text": "Thể kí nào nhớ lại quá khứ của chính người viết, có độ lùi thời gian?",
+     "options": [
+      "Nhật kí",
+      "Hồi kí",
+      "Tùy bút",
+      "Phóng sự"
+     ],
+     "answer": 1,
+     "explain": "Hồi kí nhớ lại quá khứ của mình; phóng sự điều tra sự việc thời sự; nhật kí ghi hằng ngày."
+    },
+    {
+     "id": "q2",
+     "at": 378,
+     "text": "Dấu hiệu nào cho thấy tính xác thực của văn bản kí?",
+     "options": [
+      "Kết thúc có hậu",
+      "Có nhiều yếu tố kì ảo",
+      "Thời gian, địa điểm cụ thể, nhân vật có thật, số liệu, tư liệu",
+      "Nhân vật là thần linh"
+     ],
+     "answer": 2,
+     "explain": "Tính xác thực thể hiện qua thời gian, địa điểm, nhân vật thật, số liệu và lời khẳng định của tác giả."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b12-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-kich-ki",
+   "title": "Bài 12. Phóng sự và hồi kí: Nghệ thuật ghi chép sự thật (Phần 2/2)",
+   "status": "published",
+   "order": 122,
+   "youtube": "OqpUcyF6yGE",
+   "duration": 496,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 264,
+     "text": "Khi phân tích một chi tiết đắt giá trong văn bản kí, cần nêu được gì?",
+     "options": [
+      "Số chữ của chi tiết",
+      "Tên nhà xuất bản",
+      "Ý nghĩa của chi tiết về sự thật, con người, cảm xúc và nét nghệ thuật của kí",
+      "Chi tiết đó có thật hay không"
+     ],
+     "answer": 2,
+     "explain": "Dàn ý: mô tả chi tiết trong ngữ cảnh, ý nghĩa, nghệ thuật (tính xác thực, giọng kể, cái tôi)."
+    },
+    {
+     "id": "q2",
+     "at": 394,
+     "text": "Ý phản đề phù hợp khi bàn về giữ gìn kí ức, truyền thống là gì?",
+     "options": [
+      "Chỉ người già mới cần giữ truyền thống",
+      "Giữ gìn truyền thống không phải là bảo thủ, từ chối đổi mới",
+      "Truyền thống không có giá trị gì",
+      "Nên quên quá khứ để sống hiện tại"
+     ],
+     "answer": 1,
+     "explain": "Phản đề giúp bài nghị luận toàn diện, tránh cực đoan."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b13-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-kich-ki",
+   "title": "Bài 13. Nhật kí và cái tôi tự sự: Nhật kí Đặng Thùy Trâm (Phần 1/2)",
+   "status": "published",
+   "order": 131,
+   "youtube": "HUj50X0NuHQ",
+   "duration": 489,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 182,
+     "text": "Đặc trưng nào là của thể nhật kí?",
+     "options": [
+      "Kể chuyện thần linh",
+      "Ghi theo ngày, viết cho mình, thành thật, cái tôi là trung tâm",
+      "Chỉ dùng số liệu thống kê",
+      "Viết cho đông đảo công chúng đọc ngay"
+     ],
+     "answer": 1,
+     "explain": "Nhật kí ghi theo ngày, riêng tư, cái tôi tự sự, ngôn ngữ tự bạch."
+    },
+    {
+     "id": "q2",
+     "at": 384,
+     "text": "Ngôn ngữ tự bạch trong Nhật kí Đặng Thùy Trâm thường dùng kiểu câu nào?",
+     "options": [
+      "Thuật ngữ khoa học",
+      "Câu đối thoại kịch",
+      "Câu mệnh lệnh hành chính",
+      "Câu hỏi tu từ, câu cảm thán, lời tự nhắc với chính mình"
+     ],
+     "answer": 3,
+     "explain": "Xưng hô với chính mình, câu hỏi tu từ, câu cảm thán, đan xen kể và cảm."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b13-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-kich-ki",
+   "title": "Bài 13. Nhật kí và cái tôi tự sự: Nhật kí Đặng Thùy Trâm (Phần 2/2)",
+   "status": "published",
+   "order": 132,
+   "youtube": "PcWo21k6XZ8",
+   "duration": 466,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 215,
+     "text": "Đoạn văn phân tích tâm trạng trong một trang nhật kí cần bám vào yếu tố nào?",
+     "options": [
+      "Các nhân vật thần thoại",
+      "Giá trị kinh tế của cuốn nhật kí",
+      "Tiểu sử của người đọc",
+      "Hoàn cảnh viết, diễn biến tâm trạng qua từ ngữ tự bạch, nghệ thuật ngôi thứ nhất"
+     ],
+     "answer": 3,
+     "explain": "Dàn ý: hoàn cảnh, diễn biến tâm trạng, nghệ thuật, vẻ đẹp tâm hồn."
+    },
+    {
+     "id": "q2",
+     "at": 313,
+     "text": "Phản đề phù hợp khi bàn về lí tưởng sống của tuổi trẻ là gì?",
+     "options": [
+      "Lí tưởng chỉ dành cho người nổi tiếng",
+      "Tuổi trẻ không cần lí tưởng",
+      "Lí tưởng là kiếm thật nhiều tiền",
+      "Phê phán lối sống không mục tiêu và lí tưởng xa rời thực tế"
+     ],
+     "answer": 3,
+     "explain": "Lí tưởng là mục đích sống cao đẹp; phản đề phê phán sống không mục tiêu hoặc ảo tưởng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b14-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-kich-ki",
+   "title": "Bài 14. Văn bản thông tin tổng hợp: Dữ liệu và phương tiện phi ngôn ngữ (Phần 1/2)",
+   "status": "published",
+   "order": 141,
+   "youtube": "XnF4GsOCu5o",
+   "duration": 470,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 182,
+     "text": "Phương thức biểu đạt chính của văn bản thông tin tổng hợp là gì?",
+     "options": [
+      "Thuyết minh (kết hợp tự sự, miêu tả, nghị luận)",
+      "Biểu cảm",
+      "Tự sự thuần túy",
+      "Hành chính – công vụ"
+     ],
+     "answer": 0,
+     "explain": "Văn bản thông tin cung cấp thông tin chính xác, khách quan; thuyết minh là chính."
+    },
+    {
+     "id": "q2",
+     "at": 299,
+     "text": "Bước đầu tiên khi đọc một biểu đồ là gì?",
+     "options": [
+      "Rút ra kết luận",
+      "Đọc tên biểu đồ, đơn vị và nguồn",
+      "Tìm ngay giá trị lớn nhất",
+      "Bỏ qua biểu đồ, chỉ đọc chữ"
+     ],
+     "answer": 1,
+     "explain": "5 bước: tên – đơn vị – nguồn; đối tượng so sánh; lớn nhất, nhỏ nhất, xu hướng; đối chiếu văn bản; kết luận."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b14-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-kich-ki",
+   "title": "Bài 14. Văn bản thông tin tổng hợp: Dữ liệu và phương tiện phi ngôn ngữ (Phần 2/2)",
+   "status": "published",
+   "order": 142,
+   "youtube": "ctv-YvCDxNU",
+   "duration": 436,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 157,
+     "text": "Yếu tố nào giúp đánh giá độ tin cậy của văn bản thông tin?",
+     "options": [
+      "Nhiều câu cảm thán",
+      "Nguồn dẫn, ý kiến chuyên gia, số liệu cụ thể",
+      "Nhan đề dài",
+      "Hình ảnh đẹp"
+     ],
+     "answer": 1,
+     "explain": "Độ tin cậy dựa vào nguồn, chuyên gia, số liệu; hạn chế: mẫu khảo sát nhỏ, thiếu nguồn."
+    },
+    {
+     "id": "q2",
+     "at": 298,
+     "text": "Ý phản đề phù hợp khi bàn về cân bằng mạng xã hội và đọc sách là gì?",
+     "options": [
+      "Chỉ người lớn mới cần đọc sách",
+      "Mạng xã hội cũng là kênh học tập nếu dùng đúng cách",
+      "Đọc sách là vô ích",
+      "Phải cấm hoàn toàn mạng xã hội"
+     ],
+     "answer": 1,
+     "explain": "Phản đề nhìn nhận mặt tích cực của mạng xã hội khi dùng hợp lí."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b15-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-nghi-luan",
+   "title": "Bài 15. Hồ Chí Minh: Tuyên ngôn Độc lập và phong cách chính luận (Phần 1/2)",
+   "status": "published",
+   "order": 151,
+   "youtube": "655fOclzP8w",
+   "duration": 476,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 190,
+     "text": "Tác phẩm nào thuộc văn chính luận của Hồ Chí Minh?",
+     "options": [
+      "Lời kêu gọi toàn quốc kháng chiến",
+      "Vi hành",
+      "Nhật kí trong tù",
+      "Những trò lố hay là Va-ren và Phan Bội Châu"
+     ],
+     "answer": 0,
+     "explain": "Văn chính luận: Tuyên ngôn Độc lập, Lời kêu gọi toàn quốc kháng chiến; Vi hành là truyện; Nhật kí trong tù là thơ."
+    },
+    {
+     "id": "q2",
+     "at": 332,
+     "text": "Phần mở đầu Tuyên ngôn Độc lập dẫn hai bản tuyên ngôn nào làm cơ sở pháp lí?",
+     "options": [
+      "Hiến pháp Anh và Hiến pháp Nhật",
+      "Tuyên ngôn Độc lập của Mỹ và Tuyên ngôn Nhân quyền và Dân quyền của Pháp",
+      "Tuyên ngôn của Liên Hợp Quốc và của Nga",
+      "Bình Ngô đại cáo và Hịch tướng sĩ"
+     ],
+     "answer": 1,
+     "explain": "Cơ sở pháp lí: dẫn hai bản tuyên ngôn của Mỹ (1776) và Pháp (1791)."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b15-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-nghi-luan",
+   "title": "Bài 15. Hồ Chí Minh: Tuyên ngôn Độc lập và phong cách chính luận (Phần 2/2)",
+   "status": "published",
+   "order": 152,
+   "youtube": "MibCANU0xOI",
+   "duration": 474,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 110,
+     "text": "Vấn đề bao trùm cả văn bản nghị luận được gọi là gì?",
+     "options": [
+      "Bằng chứng",
+      "Luận điểm",
+      "Lí lẽ",
+      "Luận đề"
+     ],
+     "answer": 3,
+     "explain": "Luận đề bao trùm văn bản; luận điểm là ý lớn từng phần; lí lẽ, bằng chứng làm sáng tỏ luận điểm."
+    },
+    {
+     "id": "q2",
+     "at": 328,
+     "text": "Đoạn văn phân tích nghệ thuật lập luận cần chỉ ra những gì?",
+     "options": [
+      "Tiểu sử tác giả và năm sinh",
+      "Số câu trong đoạn trích",
+      "Cảm xúc riêng của người viết là đủ",
+      "Cách lập luận (lí lẽ), sức thuyết phục của bằng chứng, ngôn ngữ và giọng điệu"
+     ],
+     "answer": 3,
+     "explain": "Dàn ý: lí lẽ, bằng chứng, ngôn ngữ – giọng điệu, đánh giá hiệu quả."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b16-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-nghi-luan",
+   "title": "Bài 16. Đọc hiểu văn bản nghị luận xã hội và nghị luận văn học (Phần 1/2)",
+   "status": "published",
+   "order": 161,
+   "youtube": "LYxkT_aI4hk",
+   "duration": 367,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 172,
+     "text": "Thứ tự “từ lớn đến nhỏ” trong cấu trúc lập luận là gì?",
+     "options": [
+      "Bằng chứng → lí lẽ → luận đề → luận điểm",
+      "Lí lẽ → luận đề → luận điểm → bằng chứng",
+      "Luận điểm → luận đề → bằng chứng → lí lẽ",
+      "Luận đề → luận điểm → lí lẽ → bằng chứng"
+     ],
+     "answer": 3,
+     "explain": "Luận đề bao trùm, luận điểm triển khai, lí lẽ và bằng chứng làm sáng tỏ."
+    },
+    {
+     "id": "q2",
+     "at": 275,
+     "text": "Để nhận ra thái độ của tác giả văn bản nghị luận, cần chú ý điều gì?",
+     "options": [
+      "Độ dài văn bản",
+      "Từ ngữ đánh giá, kiểu câu và cách chọn bằng chứng",
+      "Số đoạn văn",
+      "Phông chữ"
+     ],
+     "answer": 1,
+     "explain": "Cách trả lời: gọi tên thái độ và dẫn từ ngữ thể hiện."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b16-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-nghi-luan",
+   "title": "Bài 16. Đọc hiểu văn bản nghị luận xã hội và nghị luận văn học (Phần 2/2)",
+   "status": "published",
+   "order": 162,
+   "youtube": "JYN1eU5ECa0",
+   "duration": 365,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 269,
+     "text": "Với câu hỏi “Em có đồng tình với ý kiến … không?”, bước đầu tiên là gì?",
+     "options": [
+      "Chép lại ý kiến trong ngữ liệu",
+      "Nêu rõ quan điểm: đồng tình, không đồng tình hoặc đồng tình một phần",
+      "Kể một câu chuyện dài",
+      "Nêu bài học trước"
+     ],
+     "answer": 1,
+     "explain": "Khung trả lời: quan điểm rõ → lí lẽ 1 + dẫn chứng → lí lẽ 2 → câu chốt bài học."
+    },
+    {
+     "id": "q2",
+     "at": 295,
+     "text": "Sai lầm nào thường gặp khi đọc hiểu văn bản nghị luận?",
+     "options": [
+      "Phân biệt chứng minh với phân tích",
+      "Nhầm luận đề với nhan đề hoặc với một luận điểm",
+      "Nêu quan điểm ngay từ đầu câu vận dụng",
+      "Chỉ ra dấu hiệu của thao tác lập luận"
+     ],
+     "answer": 1,
+     "explain": "Cần phân biệt luận đề (bao trùm) với nhan đề và luận điểm."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b17-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-nghi-luan",
+   "title": "Bài 17. Viết bài văn nghị luận về một vấn đề liên quan đến tuổi trẻ (Phần 1/2)",
+   "status": "published",
+   "order": 171,
+   "youtube": "00evJtLjURA",
+   "duration": 459,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 171,
+     "text": "Đề “Sống ảo, áp lực đồng trang lứa ở người trẻ” thuộc dạng đề nào?",
+     "options": [
+      "Thuyết minh",
+      "Nghị luận văn học",
+      "Hiện tượng đời sống",
+      "Tư tưởng, đạo lí"
+     ],
+     "answer": 2,
+     "explain": "Các dạng: tư tưởng đạo lí; hiện tượng đời sống; vấn đề từ văn bản đọc hiểu; đề hai chiều."
+    },
+    {
+     "id": "q2",
+     "at": 336,
+     "text": "Dàn ý đề hiện tượng đời sống gồm những phần nào ở thân bài?",
+     "options": [
+      "Thực trạng, nguyên nhân, tác động, giải pháp và bài học",
+      "Đề tài, cấu tứ, giọng điệu",
+      "Tiểu sử tác giả, hoàn cảnh sáng tác",
+      "Chỉ cần nêu cảm xúc cá nhân"
+     ],
+     "answer": 0,
+     "explain": "Thực trạng (số liệu, ví dụ) → nguyên nhân → tác động → giải pháp, bài học."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b17-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-nghi-luan",
+   "title": "Bài 17. Viết bài văn nghị luận về một vấn đề liên quan đến tuổi trẻ (Phần 2/2)",
+   "status": "published",
+   "order": 172,
+   "youtube": "LI1q7QAwqKo",
+   "duration": 428,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 158,
+     "text": "Phần giải thích trong bài nghị luận xã hội nhằm mục đích gì?",
+     "options": [
+      "Kết luận vấn đề",
+      "Kể lại cuộc đời một người nổi tiếng",
+      "Làm rõ khái niệm, ý nghĩa của vấn đề cần bàn",
+      "Đưa ra giải pháp"
+     ],
+     "answer": 2,
+     "explain": "Giải thích giúp người đọc hiểu đúng vấn đề trước khi bàn luận."
+    },
+    {
+     "id": "q2",
+     "at": 306,
+     "text": "Sai lầm nào thường gặp trong bài văn nghị luận xã hội?",
+     "options": [
+      "Luận điểm trả lời câu hỏi “vì sao”",
+      "Có phản đề rõ ràng",
+      "Dẫn chứng bịa, sai tên, sai số liệu",
+      "Bài học gắn với bản thân"
+     ],
+     "answer": 2,
+     "explain": "Dẫn chứng phải chính xác; ngoài ra tránh lạc đề, phản đề sơ sài, bài học chung chung."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b18-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-dan-gian-trung-dai",
+   "title": "Bài 18. Thần thoại, sử thi và truyện thơ dân gian (Phần 1/2)",
+   "status": "published",
+   "order": 181,
+   "youtube": "FujVlbIjF2w",
+   "duration": 387,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 171,
+     "text": "Thể loại nào có nhân vật là thần, giải thích nguồn gốc vũ trụ, muôn loài?",
+     "options": [
+      "Thần thoại",
+      "Truyện thơ",
+      "Truyện cười",
+      "Sử thi"
+     ],
+     "answer": 0,
+     "explain": "Thần thoại: nhân vật thần; sử thi: anh hùng đại diện cộng đồng; truyện thơ: kể chuyện bằng thơ."
+    },
+    {
+     "id": "q2",
+     "at": 278,
+     "text": "Nhân vật anh hùng sử thi tiêu biểu của dân tộc Ê-đê là ai?",
+     "options": [
+      "Đăm Săn",
+      "Thạch Sanh",
+      "Uy-lít-xơ",
+      "Thánh Gióng"
+     ],
+     "answer": 0,
+     "explain": "Đăm Săn (sử thi Ê-đê); Uy-lít-xơ là anh hùng trong Ô-đi-xê của Hô-me-rơ."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b18-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-dan-gian-trung-dai",
+   "title": "Bài 18. Thần thoại, sử thi và truyện thơ dân gian (Phần 2/2)",
+   "status": "published",
+   "order": 182,
+   "youtube": "jzG6K5WUmgE",
+   "duration": 377,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 200,
+     "text": "Khi viết đoạn văn về vẻ đẹp nhân vật anh hùng sử thi, cần nêu hành động của nhân vật hướng tới điều gì?",
+     "options": [
+      "Vì một mối tình riêng tư",
+      "Vì danh lợi cá nhân",
+      "Vì cộng đồng, buôn làng",
+      "Vì sợ hãi thần linh"
+     ],
+     "answer": 2,
+     "explain": "Anh hùng sử thi đại diện cộng đồng, được cộng đồng ngưỡng mộ, tôn vinh."
+    },
+    {
+     "id": "q2",
+     "at": 289,
+     "text": "Ý phản đề phù hợp khi bàn về gìn giữ di sản văn hóa là gì?",
+     "options": [
+      "Chỉ Nhà nước mới có trách nhiệm",
+      "Gìn giữ không phải đóng khung, cần sáng tạo, làm mới",
+      "Di sản không cần gìn giữ",
+      "Nên thay di sản bằng văn hóa nước ngoài"
+     ],
+     "answer": 1,
+     "explain": "Giải pháp: học, ghi chép, số hóa, lan tỏa di sản."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b19-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-dan-gian-trung-dai",
+   "title": "Bài 19. Thơ Đường luật và thơ Nôm (Phần 1/2)",
+   "status": "published",
+   "order": 191,
+   "youtube": "_JgGi0jFpnY",
+   "duration": 380,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 163,
+     "text": "Thơ thất ngôn bát cú Đường luật có bao nhiêu câu, mỗi câu mấy chữ?",
+     "options": [
+      "4 câu, mỗi câu 7 chữ",
+      "6 câu, mỗi câu 8 chữ",
+      "8 câu, mỗi câu 7 chữ",
+      "8 câu, mỗi câu 5 chữ"
+     ],
+     "answer": 2,
+     "explain": "Bát cú: 8 câu × 7 chữ (đề, thực, luận, kết); tứ tuyệt: 4 câu × 7 chữ."
+    },
+    {
+     "id": "q2",
+     "at": 291,
+     "text": "Nhà thơ nào được mệnh danh là “Bà chúa thơ Nôm”?",
+     "options": [
+      "Xuân Quỳnh",
+      "Đoàn Thị Điểm",
+      "Hồ Xuân Hương",
+      "Bà Huyện Thanh Quan"
+     ],
+     "answer": 2,
+     "explain": "Hồ Xuân Hương dùng từ ngữ táo bạo, đậm chất dân gian trong thơ Nôm."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b19-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-dan-gian-trung-dai",
+   "title": "Bài 19. Thơ Đường luật và thơ Nôm (Phần 2/2)",
+   "status": "published",
+   "order": 192,
+   "youtube": "nuHSgFxtnKM",
+   "duration": 349,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 86,
+     "text": "Giá trị nhân đạo trong văn học trung đại thể hiện ở điều nào?",
+     "options": [
+      "Cảm thông với số phận người phụ nữ, khát vọng hạnh phúc, quyền sống",
+      "Ca ngợi chiến tranh xâm lược",
+      "Đề cao lễ giáo khắt khe",
+      "Chế giễu người lao động"
+     ],
+     "answer": 0,
+     "explain": "Cảm thông, tố cáo bất công, trân trọng phẩm giá, khát vọng hạnh phúc."
+    },
+    {
+     "id": "q2",
+     "at": 282,
+     "text": "Trong thơ thất ngôn bát cú, phép đối thường nằm ở cặp câu nào?",
+     "options": [
+      "Hai câu đề (1–2)",
+      "Hai câu thực và hai câu luận (3–4, 5–6)",
+      "Hai câu kết (7–8)",
+      "Câu 1 và câu 8"
+     ],
+     "answer": 1,
+     "explain": "Nhầm vị trí phép đối (đối ở câu 1–2) là sai lầm thường gặp."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b20-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-dan-gian-trung-dai",
+   "title": "Bài 20. Chữ người tử tù và Chí Phèo: Nhân vật điển hình và giá trị nhân đạo (Phần 1/2)",
+   "status": "published",
+   "order": 201,
+   "youtube": "IYIL1ZNSDuI",
+   "duration": 408,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 182,
+     "text": "Chữ người tử tù được viết bằng bút pháp nào?",
+     "options": [
+      "Siêu thực",
+      "Phóng sự điều tra",
+      "Hiện thực phê phán: nhân vật đời thường bị tha hóa",
+      "Lãng mạn: nhân vật phi thường, thủ pháp tương phản"
+     ],
+     "answer": 3,
+     "explain": "Chữ người tử tù: lãng mạn; Chí Phèo: hiện thực, nhân vật điển hình."
+    },
+    {
+     "id": "q2",
+     "at": 317,
+     "text": "Ý nghĩa của cảnh cho chữ trong Chữ người tử tù là gì?",
+     "options": [
+      "Sự sợ hãi của tử tù trước cái chết",
+      "Cái đẹp, cái thiện chiến thắng cái xấu, cái ác",
+      "Nghệ thuật thư pháp không còn giá trị",
+      "Viên quản ngục trừng phạt Huấn Cao"
+     ],
+     "answer": 1,
+     "explain": "“Cảnh tượng xưa nay chưa từng có”: ngục tối mà cái đẹp ngời sáng, quản ngục khúm núm."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b20-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-dan-gian-trung-dai",
+   "title": "Bài 20. Chữ người tử tù và Chí Phèo: Nhân vật điển hình và giá trị nhân đạo (Phần 2/2)",
+   "status": "published",
+   "order": 202,
+   "youtube": "OtSgKuI4TP0",
+   "duration": 409,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 76,
+     "text": "Điểm chung về giá trị nhân đạo của Chữ người tử tù và Chí Phèo là gì?",
+     "options": [
+      "Cùng phê phán lối sống thành thị",
+      "Cùng tố cáo chiến tranh",
+      "Cùng ca ngợi tình yêu đôi lứa",
+      "Trân trọng phẩm giá con người, tin vào thiên lương"
+     ],
+     "answer": 3,
+     "explain": "Huấn Cao: cái đẹp đi liền cái thiện; Chí Phèo: phát hiện bản chất lương thiện, đòi quyền làm người."
+    },
+    {
+     "id": "q2",
+     "at": 272,
+     "text": "Khi so sánh Huấn Cao và Chí Phèo, nét khác biệt về bút pháp là gì?",
+     "options": [
+      "Huấn Cao: bút pháp lãng mạn; Chí Phèo: bút pháp hiện thực",
+      "Cả hai là nhân vật thần thoại",
+      "Huấn Cao: hiện thực; Chí Phèo: lãng mạn",
+      "Cả hai đều dùng bút pháp siêu thực"
+     ],
+     "answer": 0,
+     "explain": "Dàn ý so sánh: vẻ đẹp lí tưởng (lãng mạn) và bi kịch (hiện thực), cùng niềm tin vào thiên lương."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b21-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-dan-gian-trung-dai",
+   "title": "Bài 21. Bi kịch Vũ Như Tô và Thơ mới 1932–1945 (Phần 1/2)",
+   "status": "published",
+   "order": 211,
+   "youtube": "fYaL2Ffm4cI",
+   "duration": 333,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 166,
+     "text": "Đặc trưng của xung đột trong bi kịch là gì?",
+     "options": [
+      "Nhẹ nhàng, dễ giải quyết",
+      "Gay gắt, không thể hòa giải",
+      "Không có xung đột",
+      "Chỉ là hiểu lầm hài hước"
+     ],
+     "answer": 1,
+     "explain": "Bi kịch: xung đột không thể hòa giải, kết thúc thường là cái chết, đổ vỡ, gợi thương cảm, thanh lọc."
+    },
+    {
+     "id": "q2",
+     "at": 247,
+     "text": "Mâu thuẫn “muôn đời” trong Vũ Như Tô là gì?",
+     "options": [
+      "Vũ Như Tô và Đan Thiềm",
+      "Người già và người trẻ",
+      "Nhân dân và quân xâm lược nước ngoài",
+      "Khát vọng nghệ thuật thuần túy và lợi ích thiết thực của nhân dân"
+     ],
+     "answer": 3,
+     "explain": "Mâu thuẫn cơ bản: nhân dân và hôn quân; mâu thuẫn muôn đời: nghệ thuật thuần túy và lợi ích nhân dân."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b21-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-dan-gian-trung-dai",
+   "title": "Bài 21. Bi kịch Vũ Như Tô và Thơ mới 1932–1945 (Phần 2/2)",
+   "status": "published",
+   "order": 212,
+   "youtube": "x3hZNuGmOTE",
+   "duration": 343,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 200,
+     "text": "Đoạn văn phân tích nhân vật bi kịch Vũ Như Tô cần nêu điều gì về nhân vật?",
+     "options": [
+      "Chỉ khen tài năng của nhân vật",
+      "Chỉ chê nhân vật là kẻ ác",
+      "Cả khát vọng đáng trân trọng lẫn sai lầm dẫn đến bi kịch",
+      "Chỉ kể lại kết cục"
+     ],
+     "answer": 2,
+     "explain": "Dàn ý: khát vọng, phẩm chất; sai lầm, mâu thuẫn; kết cục và ý nghĩa thức tỉnh."
+    },
+    {
+     "id": "q2",
+     "at": 271,
+     "text": "Sai lầm nào thường gặp khi bàn về Thơ mới 1932–1945?",
+     "options": [
+      "Nhận ra cái tôi trữ tình lãng mạn",
+      "Chú ý khát vọng giao cảm với đời",
+      "Gắn hình ảnh thơ với tâm trạng",
+      "Coi Thơ mới chỉ là “buồn”, bỏ qua khát vọng sống"
+     ],
+     "answer": 3,
+     "explain": "Thơ mới có nỗi buồn nhưng cũng tha thiết yêu đời, khát vọng sống."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b22-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tieng-viet",
+   "title": "Bài 22. Các biện pháp tu từ thường gặp trong đề thi (Phần 1/2)",
+   "status": "published",
+   "order": 221,
+   "youtube": "c6PfyB1RC6U",
+   "duration": 330,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 138,
+     "text": "Biện pháp nào thuộc nhóm tu từ cú pháp?",
+     "options": [
+      "Nhân hóa",
+      "Ẩn dụ",
+      "Hoán dụ",
+      "Điệp cấu trúc"
+     ],
+     "answer": 3,
+     "explain": "Tu từ cú pháp: điệp ngữ, điệp cấu trúc, liệt kê, đảo ngữ, câu hỏi tu từ, đối."
+    },
+    {
+     "id": "q2",
+     "at": 259,
+     "text": "Đảo ngữ có tác dụng chủ yếu gì?",
+     "options": [
+      "Kể đầy đủ các sự vật",
+      "Nhấn mạnh, gợi hình bằng cách đưa vị ngữ, bổ ngữ lên trước",
+      "Hỏi để tìm câu trả lời",
+      "Lặp lại từ ngữ để tạo nhịp"
+     ],
+     "answer": 1,
+     "explain": "Đảo ngữ: đưa vị ngữ, bổ ngữ lên trước để nhấn mạnh, gợi hình."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b22-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tieng-viet",
+   "title": "Bài 22. Các biện pháp tu từ thường gặp trong đề thi (Phần 2/2)",
+   "status": "published",
+   "order": 222,
+   "youtube": "t3ia8NhWSL0",
+   "duration": 336,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 129,
+     "text": "Trong câu “Sân trường hôm nay rộn rã đón khai giảng”, “sân trường” là biện pháp gì?",
+     "options": [
+      "Đảo ngữ",
+      "Hoán dụ (chỉ thầy trò trong trường)",
+      "So sánh",
+      "Nói quá"
+     ],
+     "answer": 1,
+     "explain": "Hoán dụ dựa trên quan hệ gần gũi: nơi chốn chỉ người ở nơi đó."
+    },
+    {
+     "id": "q2",
+     "at": 254,
+     "text": "Khi dùng biện pháp tu từ trong bài nghị luận, điều cần lưu ý là gì?",
+     "options": [
+      "Không bao giờ dùng",
+      "Dùng vừa đủ, không lạm dụng, không sáo rỗng",
+      "Dùng càng nhiều càng tốt",
+      "Chỉ dùng trong mở bài"
+     ],
+     "answer": 1,
+     "explain": "Điệp cấu trúc, câu hỏi tu từ, so sánh giúp lí lẽ sinh động nhưng phải có liều lượng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b23-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tieng-viet",
+   "title": "Bài 23. Phương thức biểu đạt, phong cách ngôn ngữ và lỗi câu (Phần 1/2)",
+   "status": "published",
+   "order": 231,
+   "youtube": "ZkTJskj0_Ig",
+   "duration": 335,
+   "minWatch": 90,
+   "minutes": 6,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 148,
+     "text": "Văn bản cung cấp tri thức khách quan về một sự vật thuộc phương thức biểu đạt nào?",
+     "options": [
+      "Nghị luận",
+      "Tự sự",
+      "Biểu cảm",
+      "Thuyết minh"
+     ],
+     "answer": 3,
+     "explain": "Thuyết minh cung cấp tri thức khách quan; nghị luận bàn luận có luận điểm, lí lẽ."
+    },
+    {
+     "id": "q2",
+     "at": 227,
+     "text": "Phong cách ngôn ngữ dùng thuật ngữ, chính xác, khách quan là phong cách nào?",
+     "options": [
+      "Nghệ thuật",
+      "Sinh hoạt",
+      "Khoa học",
+      "Báo chí"
+     ],
+     "answer": 2,
+     "explain": "Sáu phong cách: sinh hoạt, nghệ thuật, báo chí, chính luận, khoa học, hành chính."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b23-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tieng-viet",
+   "title": "Bài 23. Phương thức biểu đạt, phong cách ngôn ngữ và lỗi câu (Phần 2/2)",
+   "status": "published",
+   "order": 232,
+   "youtube": "nxB6KdAxWKw",
+   "duration": 305,
+   "minWatch": 90,
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 91,
+     "text": "Câu “Em thích hoa quả, cam và sách” mắc lỗi gì?",
+     "options": [
+      "Lỗi chính tả",
+      "Thiếu chủ ngữ",
+      "Dùng sai từ Hán Việt",
+      "Liệt kê sai cấp độ (lỗi logic)"
+     ],
+     "answer": 3,
+     "explain": "“Hoa quả” bao hàm “cam”, lại đặt ngang “sách”: liệt kê sai cấp độ."
+    },
+    {
+     "id": "q2",
+     "at": 235,
+     "text": "Câu trả lời “Phương thức biểu đạt chính là thơ lục bát” sai ở đâu?",
+     "options": [
+      "Sai chính tả từ “lục bát”",
+      "Câu quá ngắn",
+      "Nhầm thể loại (thể thơ) với phương thức biểu đạt",
+      "Thiếu dấu chấm"
+     ],
+     "answer": 2,
+     "explain": "Lục bát là thể thơ, không phải phương thức biểu đạt."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b24-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tieng-viet",
+   "title": "Bài 24. Trả lời câu hỏi đọc hiểu theo ba mức độ (Phần 1/2)",
+   "status": "published",
+   "order": 241,
+   "youtube": "tNVfd1qOB4c",
+   "duration": 270,
+   "minWatch": 90,
+   "minutes": 4,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 116,
+     "text": "Câu hỏi mức nhận biết nên trả lời thế nào?",
+     "options": [
+      "Ngắn gọn, đúng thuật ngữ, trích chính xác và đủ số lượng",
+      "Chỉ ghi “có” hoặc “không”",
+      "Viết thành một đoạn văn dài",
+      "Nêu cảm nghĩ cá nhân"
+     ],
+     "answer": 0,
+     "explain": "Mức nhận biết: 1 câu, đúng thuật ngữ, trích trong ngoặc kép, đủ số lượng; 2–3 phút."
+    },
+    {
+     "id": "q2",
+     "at": 189,
+     "text": "Câu vận dụng “rút ra thông điệp” nên trình bày ra sao?",
+     "options": [
+      "Chỉ nêu thông điệp, không lí giải",
+      "Chép lại câu cuối ngữ liệu",
+      "Liệt kê thật nhiều thông điệp",
+      "Nêu một thông điệp và 2–3 câu lí giải"
+     ],
+     "answer": 3,
+     "explain": "Mức vận dụng: 1 thông điệp + lí giải; độ dài 5–7 dòng; 6–7 phút."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b24-p2",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tieng-viet",
+   "title": "Bài 24. Trả lời câu hỏi đọc hiểu theo ba mức độ (Phần 2/2)",
+   "status": "published",
+   "order": 242,
+   "youtube": "ITUWf4yu1jg",
+   "duration": 316,
+   "minWatch": 90,
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 158,
+     "text": "Mẫu câu mở đầu nào phù hợp với câu hỏi tác dụng của biện pháp tu từ?",
+     "options": [
+      "“Biện pháp … trong “…” có tác dụng: …”",
+      "“Em không đồng ý vì…”",
+      "“Văn bản trên được viết theo thể…”",
+      "“Theo em, bài thơ rất hay vì…”"
+     ],
+     "answer": 0,
+     "explain": "Mẫu câu giúp trả lời đúng trọng tâm, không lạc ý."
+    },
+    {
+     "id": "q2",
+     "at": 255,
+     "text": "Sai lầm nào thường gặp khi trả lời đọc hiểu?",
+     "options": [
+      "Nêu rõ quan điểm ở câu vận dụng",
+      "Chép lại ngữ liệu thay vì diễn đạt bằng lời mình",
+      "Trả lời câu nhận biết ngắn gọn",
+      "Câu thông hiểu có đủ ý"
+     ],
+     "answer": 1,
+     "explain": "Ngoài ra: câu nhận biết viết dài, câu thông hiểu thiếu ý, câu vận dụng không rõ quan điểm."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b25-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-tieng-viet",
+   "title": "Bài 25. Kĩ năng đọc hiểu ngữ liệu ngoài sách giáo khoa",
+   "status": "published",
+   "order": 251,
+   "youtube": "Re5s9RDMwOk",
+   "duration": 474,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 190,
+     "text": "Thông điệp rút ra từ ngữ liệu cần đáp ứng yêu cầu nào?",
+     "options": [
+      "Xuất phát từ ngữ liệu, diễn đạt tích cực và có lí giải",
+      "Càng chung chung càng tốt (“sống tốt”)",
+      "Chép nguyên câu kết ngữ liệu",
+      "Không liên quan đến ngữ liệu"
+     ],
+     "answer": 0,
+     "explain": "Thông điệp đúng hướng: từ ngữ liệu, câu khẳng định tích cực, lí giải vì sao quan trọng."
+    },
+    {
+     "id": "q2",
+     "at": 409,
+     "text": "Sai lầm nào khi đọc ngữ liệu ngoài sách giáo khoa?",
+     "options": [
+      "Đọc một lần rồi làm ngay, bỏ qua nguồn trích và chú thích",
+      "Chú ý nguồn trích",
+      "Đọc nhiều lượt theo chiến thuật",
+      "Giải mã hình ảnh ẩn dụ"
+     ],
+     "answer": 0,
+     "explain": "Chiến thuật 4 lượt đọc; nguồn trích là đầu mối quan trọng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b26-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-luyen-de",
+   "title": "Bài 26. Kĩ năng viết đoạn văn nghị luận xã hội khoảng 200 chữ",
+   "status": "published",
+   "order": 261,
+   "youtube": "LKssPx00PTI",
+   "duration": 526,
+   "minWatch": 90,
+   "minutes": 9,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 175,
+     "text": "Hình thức đoạn văn nghị luận xã hội khoảng 200 chữ cần đảm bảo điều gì?",
+     "options": [
+      "Dài khoảng 600 chữ",
+      "Chia thành nhiều đoạn có tiêu đề",
+      "Viết dưới dạng gạch đầu dòng",
+      "Một đoạn duy nhất, khoảng 180–220 chữ, không gạch đầu dòng"
+     ],
+     "answer": 3,
+     "explain": "Một đoạn, lùi đầu dòng, không xuống dòng giữa chừng, dùng từ nối liên kết."
+    },
+    {
+     "id": "q2",
+     "at": 360,
+     "text": "Trong đoạn văn mẫu về “việc tốt nhỏ”, phần phản đề nêu ý gì?",
+     "options": [
+      "Không nên giúp đỡ người lạ",
+      "Chỉ người giàu mới làm việc tốt",
+      "Việc tốt nhỏ không có ý nghĩa",
+      "Làm việc tốt không phải để khoe"
+     ],
+     "answer": 3,
+     "explain": "Đoạn mẫu: mở đoạn, giải thích, bàn luận – dẫn chứng (dọn rác bãi biển), phản đề, bài học."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b27-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-luyen-de",
+   "title": "Bài 27. Kĩ năng viết bài văn nghị luận văn học với ngữ liệu mới",
+   "status": "published",
+   "order": 271,
+   "youtube": "C-QC6zJvunk",
+   "duration": 444,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 189,
+     "text": "Kĩ thuật “trích – phân – bình” trong bài nghị luận văn học nghĩa là gì?",
+     "options": [
+      "Chép cả đoạn → kể lại → khen hay",
+      "Dẫn chi tiết ngắn → chỉ ra nghệ thuật, nghĩa → nêu tác dụng, giá trị",
+      "Giới thiệu tác giả → năm sinh → tác phẩm",
+      "Tóm tắt → bình luận đời sống → kết"
+     ],
+     "answer": 1,
+     "explain": "Trích ngắn, chính xác; phân tích nghệ thuật; bình tác dụng, cảm xúc, giá trị; nối ý mượt."
+    },
+    {
+     "id": "q2",
+     "at": 329,
+     "text": "Khi phân tích câu kết của một bài thơ, cần làm nổi bật điều gì?",
+     "options": [
+      "Vai trò khép lại, nâng tầm cảm xúc, tư tưởng của bài",
+      "Bỏ qua vì câu kết không quan trọng",
+      "Số chữ của câu kết",
+      "Câu kết luôn là câu buồn nhất"
+     ],
+     "answer": 0,
+     "explain": "Câu kết thường là nơi tứ thơ được mở khóa, kết tinh tư tưởng."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b28-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-luyen-de",
+   "title": "Bài 28. Luyện đề tổng hợp số 1 (cấu trúc 2025)",
+   "status": "published",
+   "order": 281,
+   "youtube": "PFQcR3Nc7vA",
+   "duration": 465,
+   "minWatch": 90,
+   "minutes": 8,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 63,
+     "text": "Theo cấu trúc đề luyện tập 2025, phần viết bài văn nghị luận xã hội (~600 chữ) chiếm bao nhiêu điểm?",
+     "options": [
+      "3 điểm",
+      "2 điểm",
+      "6 điểm",
+      "4 điểm"
+     ],
+     "answer": 3,
+     "explain": "Đọc hiểu 4 điểm; đoạn văn ~200 chữ 2 điểm; bài văn ~600 chữ 4 điểm."
+    },
+    {
+     "id": "q2",
+     "at": 364,
+     "text": "Trong dàn ý bài văn về trách nhiệm của người trẻ với quê hương, ý phản đề là gì?",
+     "options": [
+      "Quê hương không thay đổi",
+      "Phê phán người rời quê thờ ơ, hoặc giữ quê một cách bảo thủ",
+      "Chỉ người già mới có trách nhiệm",
+      "Người trẻ không cần quan tâm quê hương"
+     ],
+     "answer": 1,
+     "explain": "Dàn ý: giải thích, biểu hiện, ý nghĩa, phản đề, bài học hành động."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b29-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-luyen-de",
+   "title": "Bài 29. Luyện đề tổng hợp số 2 (ngữ liệu truyện)",
+   "status": "published",
+   "order": 291,
+   "youtube": "DAxGy0_rOLY",
+   "duration": 425,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 309,
+     "text": "Trong dàn ý về “lòng tốt không cần đáp lại”, ý phản đề hợp lí là gì?",
+     "options": [
+      "Không nên làm việc tốt",
+      "Làm việc tốt phải đòi trả ơn",
+      "Lòng tốt là yếu đuối",
+      "Lòng tốt cần sáng suốt; biết ơn vẫn là điều cần thiết"
+     ],
+     "answer": 3,
+     "explain": "Bàn luận: giá trị nằm ở việc cho đi; phản đề: lòng tốt cần sáng suốt."
+    },
+    {
+     "id": "q2",
+     "at": 348,
+     "text": "Cách sửa câu “Qua câu chuyện cho thấy lòng tốt rất là quan trọng” là gì?",
+     "options": [
+      "“Qua câu chuyện cho thấy lòng tốt là rất là quan trọng.”",
+      "“Qua câu chuyện, cho thấy rất là quan trọng.”",
+      "Giữ nguyên vì câu đã đúng",
+      "“Câu chuyện cho thấy lòng tốt rất quan trọng.”"
+     ],
+     "answer": 3,
+     "explain": "Câu gốc thiếu chủ ngữ (“Qua…cho thấy”) và thừa từ “là”."
+    }
+   ]
+  },
+  {
+   "id": "van-ot-b30-p1",
+   "type": "video",
+   "group": "on-tap",
+   "subjectId": "van",
+   "topicId": "van-luyen-de",
+   "title": "Bài 30. Luyện đề tổng hợp số 3 và chiến thuật phòng thi",
+   "status": "published",
+   "order": 301,
+   "youtube": "P5sS_mFOkR8",
+   "duration": 424,
+   "minWatch": 90,
+   "minutes": 7,
+   "questions": [
+    {
+     "id": "q1",
+     "at": 303,
+     "text": "Lời khuyên nào đúng cho đêm trước ngày thi?",
+     "options": [
+      "Ngủ đủ, không thức khuya ôn dồn",
+      "Thức trắng để ôn hết bài",
+      "Đến phòng thi đúng giờ phát đề",
+      "Học thuộc toàn bộ văn mẫu"
+     ],
+     "answer": 0,
+     "explain": "Trước giờ thi: ngủ đủ, chuẩn bị dụng cụ, đến sớm 30 phút, giữ tâm lí ổn định."
+    },
+    {
+     "id": "q2",
+     "at": 342,
+     "text": "Thứ tự làm bài hợp lí trong 120 phút là gì?",
+     "options": [
+      "Viết đoạn văn trước khi đọc đề",
+      "Làm câu khó trước, câu dễ để cuối",
+      "Bài văn trước, đọc hiểu sau cùng",
+      "Đọc hiểu → đoạn văn → bài văn, chừa 5 phút cuối soát lỗi"
+     ],
+     "answer": 3,
+     "explain": "5 phút đầu đọc đề; đọc hiểu 25–30 phút; đoạn văn 25 phút; bài văn 55 phút; 5 phút soát lỗi."
+    }
+   ]
+  }
+ ]
+}

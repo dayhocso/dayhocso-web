@@ -5,6 +5,9 @@ import { esc, fmtDate } from "../util.js";
 import { radarSVG } from "../radar.js";
 import { mySubs } from "../essay.js";
 
+// Kĩ năng của bài thi tự luận Ngữ văn (không còn là chuyên đề của khóa học).
+const SKILL = { "doc-hieu": "Đọc hiểu", "nghi-luan": "Viết nghị luận" };
+
 // Hồ sơ năng lực: tỉ lệ đúng theo chủ đề qua mọi lượt làm bài, kèm gợi ý bài giảng.
 export async function render(el, ctx) {
   const [subs, snap, essays] = await Promise.all([
@@ -36,7 +39,7 @@ export async function render(el, ctx) {
     const mine = all.filter(a => a.subject === s.id && !a.pending);
     const prof = topicProfile(mine);
     const mocks = mine.filter(a => a.kind === "mock").map(a => a.score10);
-    const name = id => (s.topics.find(t => t.id === id) || {}).name || id;
+    const name = id => (s.topics.find(t => t.id === id) || {}).name || SKILL[id] || id;
     if (prof.length) {
       const e = prof.reduce((t, x) => t + x.ratio * x.n, 0), n = prof.reduce((t, x) => t + x.n, 0);
       overall.push({ name: s.name, ratio: n ? e / n : 0 });

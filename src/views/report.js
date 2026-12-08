@@ -5,6 +5,9 @@ import { listDbLessons } from "../lessons.js";
 import { topicProfile } from "../grading.js";
 import { radarSVG } from "../radar.js";
 
+// Kĩ năng của bài thi tự luận Ngữ văn (không còn là chuyên đề của khóa học).
+const SKILL = { "doc-hieu": "Đọc hiểu", "nghi-luan": "Viết nghị luận" };
+
 // Báo cáo lớp: tiến độ học SCORM và điểm thi thử của từng học sinh.
 export async function render(el, ctx) {
   const p = ctx.profile;
@@ -92,7 +95,7 @@ function drawRadar(box, banks, attempts, students, cls) {
     const xs = attempts.filter(a => a.subject === sub.id);
     const cp = topicProfile(xs);
     const order = id => { const i = sub.topics.findIndex(t => t.id === id); return i < 0 ? 999 : i; };
-    const name = id => (sub.topics.find(t => t.id === id) || {}).name || id;
+    const name = id => (sub.topics.find(t => t.id === id) || {}).name || SKILL[id] || id;
     const topics = cp.map(p => p.topic).sort((a, b) => order(a) - order(b));
     const stu = uid ? students.find(s => s.uid === uid) : null;
     const sp = stu ? topicProfile(xs.filter(a => a.uid === uid)) : [];
