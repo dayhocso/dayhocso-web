@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { prepare, bankStructure } from "./_bank.mjs";
 
 const root = new URL("../data/", import.meta.url);
+// Ngân hàng không còn trong kho công khai: đọc bản sao ở bank-private/ (hoặc thư mục BANK_DIR).
+const bankDir = process.env.BANK_DIR ? new URL("file://" + process.env.BANK_DIR.replace(/\/?$/, "/")) : new URL("../bank-private/", import.meta.url);
 const exams = JSON.parse(readFileSync(new URL("exams.json", root)));
 const catalog = JSON.parse(readFileSync(new URL("catalog.json", root)));
 const onTap = catalog.groups.find(g => g.id === "on-tap").subjects;
@@ -12,7 +14,7 @@ const err = (id, m) => { errors++; console.log(`  ✗ ${id}: ${m}`); };
 const seen = new Set();
 
 for (const mon of ["toan", "anh", "van"]) {
-  const raw = JSON.parse(readFileSync(new URL(`questions/${mon}.json`, root)));
+  const raw = JSON.parse(readFileSync(new URL(`${mon}.json`, bankDir)));
   const topics = new Set((onTap.find(s => s.id === mon) || { topics: [] }).topics.map(t => t.id));
   const passages = new Map(raw.filter(q => q.dang === "doan_van").map(p => [p.id, p]));
   console.log(`\n== ${mon}: ${raw.length} bản ghi`);
