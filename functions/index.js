@@ -448,13 +448,18 @@ exports.createExam = logged("exam.create", async req => {
   } else {
     const bank = await BANK.loadBank(db, subject);
     const used = new Set();
+    const matrix = Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200).map(r => ({
+      dang: String(r.dang || ""), chu_de: String(r.chu_de || ""), muc_do: String(r.muc_do || ""), phan: String(r.phan || ""), count: Number(r.count) || 0 })) : null;
+    const partCfg = Object.fromEntries(bp.parts.map(p => [p.dang, p]));
     for (let v = 0; v < nVar; v++) {
-      const r = BANK.buildMock(bp, bank, Math.random, used);
+      const r = matrix ? BANK.buildFromMatrix(matrix, bank, partCfg, Math.random, used) : BANK.buildMock(bp, bank, Math.random, used);
+      if (r.missing && r.missing.length) req.__missing = r.missing;
       if (r.short) short = true;
       r.parts.forEach(p => p.items.forEach(q => used.add(q.id)));
       papers.push(r.parts);
     }
   }
+  if (!papers[0].length) fail("failed-precondition", "Ngân hàng chưa có câu nào phù hợp với cấu trúc, ma trận đã chọn.");
   const codes = Object.fromEntries(rooms.map(r => [r.id, roomCode()]));
   const ref = db.collection("exams").doc();
   const spec = ["basic", "pl3"].includes(d.minSpec) ? d.minSpec : "basic";
@@ -465,12 +470,13 @@ exports.createExam = logged("exam.create", async req => {
     questionCount: papers[0].reduce((a, x) => a + x.items.length, 0), variants: papers.length,
     shuffleOptions: d.shuffleOptions !== false, releaseMode: d.releaseMode === "manual" ? "manual" : "auto", releasedRooms: [],
     requireFullscreen: d.requireFullscreen !== false, minSpec: spec, graceMin: Math.max(1, Math.min(30, Number(d.graceMin) || 5)),
+    matrix: Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200) : null,
     rooms, proctorUids: [...new Set(rooms.flatMap(r => r.proctors))], status: d.status === "draft" ? "draft" : "open",
     createdBy: c.uid, createdByName: c.name || "", createdAt: FieldValue.serverTimestamp()
   });
   await db.doc(`exams/${ref.id}/private/data`).set({ codes, papers, parts: papers[0] });
-  req.__log = { examId: ref.id, schoolId: c.schoolId, name, subject, variants: papers.length, short };
-  return { id: ref.id, short };
+  req.__log = { examId: ref.id, schoolId: c.schoolId, name, subject, variants: papers.length, short, matrix: !!d.matrix };
+  return { id: ref.id, short, missing: req.__missing || [] };
 });
 
 function roomCode() {
@@ -660,7 +666,7 @@ exports.getExamLog = onCall(async req => {
 // ---------- nhật ký người dùng ----------
 // Sự kiện phát sinh trên máy người dùng: đăng nhập, mất mạng, rời toàn màn hình, sao chép, phím bị chặn, kiểm tra thiết bị…
 const CLIENT_EVENTS = new Set(["login", "logout", "exam.offline", "exam.online", "exam.blur", "exam.copy", "exam.key", "exam.screens", "exam.check", "exam.devicecheck",
-  "bank.edit", "bank.review", "bank.import", "exam.open", "exam.close", "essay.grade", "page.error"]);
+  "bank.edit", "bank.review", "bank.import", "bank.export", "exam.archive", "essay.phach", "exam.open", "exam.close", "essay.grade", "page.error"]);
 exports.logEvent = onCall(async req => {
   const c = await caller(req);
   const type = String(req.data?.type || "");
@@ -787,7 +793,8 @@ exports.getBank = onCall(async req => {
   const c = await caller(req);
   const subject = String(req.data?.subject || "");
   const bank = await BANK.loadBank(db, subject);
-  if (c.role === "admin" || (c.bankRole && ["editor", "reviewer"].includes(c.bankRole))) return { items: bank };
+  const subs = Array.isArray(c.bankSubjects) ? c.bankSubjects : [];
+  if (c.role === "admin" || (c.bankRole === "reviewer" && (subs.includes("*") || subs.includes(subject)))) return { items: bank };
   if (["principal", "teacher"].includes(c.role) && subject === "van") return { items: bank.filter(q => q.dang === "essay_set") };
   fail("permission-denied", "Không có quyền xem ngân hàng câu hỏi.");
 });
@@ -805,4 +812,182 @@ exports.importBankFile = logged("bank.import", async req => {
   BANK.forgetBank(subject);
   req.__log = { subject, count: items.length };
   return { ok: true, count: items.length };
+});
+
+// ---------- phân quyền biên soạn, duyệt câu hỏi (Công văn 8709, Phụ lục IV mục 2) ----------
+// data: { uid, role: "" | "editor" | "reviewer", subjects: ["toan", ...] | ["*"] }
+// Quản trị giao cho mọi tài khoản cán bộ; Sở giao cho hiệu trưởng, giáo viên trong tỉnh; Hiệu trưởng giao cho giáo viên của trường.
+const BANK_SUBJECTS = ["toan", "van", "anh", "li", "hoa", "sinh", "su", "dia", "ktpl", "tin", "cn"];
+exports.setBankRole = logged("user.bankRole", async req => {
+  const c = await caller(req);
+  const t = await target(req.data?.uid);
+  const role = ["", "editor", "reviewer"].includes(req.data?.role) ? req.data.role : null;
+  if (role === null) fail("invalid-argument", "Quyền không hợp lệ.");
+  const subjects = Array.isArray(req.data?.subjects) ? [...new Set(req.data.subjects.map(String))].filter(x => x === "*" || BANK_SUBJECTS.includes(x)) : [];
+  if (role && !subjects.length) fail("invalid-argument", "Chọn ít nhất một môn.");
+  if (!["province", "principal", "teacher"].includes(t.role)) fail("failed-precondition", "Chỉ giao cho cán bộ Sở, hiệu trưởng, giáo viên.");
+  const ok = c.role === "admin" || (c.role === "province" && t.provinceId === c.provinceId && ["principal", "teacher"].includes(t.role))
+    || (c.role === "principal" && t.schoolId === c.schoolId && t.role === "teacher");
+  if (!ok) fail("permission-denied", "Không có quyền giao biên soạn, duyệt cho tài khoản này.");
+  await db.doc(`users/${t.uid}`).update({ bankRole: role, bankSubjects: role ? subjects : [], bankRoleBy: c.uid, bankRoleAt: FieldValue.serverTimestamp() });
+  req.__log = { target: t.uid, targetName: t.name, role, subjects, schoolId: t.schoolId || "" };
+  return { ok: true };
+});
+
+// Số câu đã duyệt theo dạng × chủ đề × mức độ (không gửi nội dung) để lập ma trận đề.
+exports.bankStats = onCall(async req => {
+  const c = await caller(req);
+  if (!(c.role === "admin" || c.role === "principal" || (c.role === "teacher" && c.canCreateExam) || c.bankRole === "reviewer")) fail("permission-denied", "Không có quyền.");
+  const bank = await BANK.loadBank(db, String(req.data?.subject || ""));
+  return { stats: BANK.bankStats(bank) };
+});
+
+// ---------- làm phách, chấm tự luận theo số phách (Công văn 8709, Phụ lục IV mục 4) ----------
+// essayBlind/{examId}__{phách}: bài làm không có thông tin học sinh (giáo viên chấm đọc bản này).
+// essayExams/{id}/private/phach: { map: { phách: mã bài làm } } – chỉ hiệu trưởng, người ra đề, Quản trị đọc (ghép phách).
+async function essayExamFor(c, examId, manage) {
+  const s = await db.doc(`essayExams/${examId}`).get();
+  if (!s.exists) fail("not-found", "Không tìm thấy đề.");
+  const e = { id: s.id, ...s.data() };
+  const sameSchool = c.schoolId && (e.schoolId === c.schoolId || e.schoolId === "*");
+  const isMgr = c.role === "admin" || (c.role === "principal" && sameSchool) || e.createdBy === c.uid;
+  if (manage && !isMgr) fail("permission-denied", "Chỉ hiệu trưởng, người ra đề hoặc Quản trị làm phách, ghép phách.");
+  if (!manage && !(isMgr || (["principal", "teacher"].includes(c.role) && sameSchool))) fail("permission-denied", "Không có quyền chấm đề này.");
+  return e;
+}
+
+exports.essayPhach = logged("essay.phach", async req => {
+  const c = await caller(req);
+  const e = await essayExamFor(c, String(req.data?.examId || ""), true);
+  const subs = await db.collection("essaySubs").where("examId", "==", e.id).get();
+  const pref = db.doc(`essayExams/${e.id}/private/phach`);
+  const cur = (await pref.get()).data() || { map: {} };
+  const used = new Set(Object.keys(cur.map || {}));
+  const bySub = Object.fromEntries(Object.entries(cur.map || {}).map(([k, v]) => [v, k]));
+  const crypto = require("crypto");
+  let made = 0;
+  const b = db.batch();
+  for (const d of subs.docs) {
+    const s = d.data();
+    if (c.role !== "admin" && e.schoolId === "*" && s.schoolId !== c.schoolId) continue;
+    if (!["submitted", "graded"].includes(s.status) || bySub[d.id]) continue;
+    let code;
+    do { code = String(1000 + crypto.randomInt(9000)); } while (used.has(code));
+    used.add(code); cur.map[code] = d.id; bySub[d.id] = code; made++;
+    b.set(db.doc(`essayBlind/${e.id}__${code}`), { examId: e.id, schoolId: s.schoolId, phach: code, answers: s.answers || {}, status: s.status,
+      scores: s.scores || {}, notes: s.notes || {}, total: s.total ?? null, max: e.maxScore || null, comment: s.comment || "", submittedAt: s.submittedAt || null });
+  }
+  b.set(pref, { map: cur.map, updatedAt: FieldValue.serverTimestamp(), by: c.uid });
+  await b.commit();
+  req.__log = { examId: e.id, schoolId: e.schoolId, count: made, total: Object.keys(cur.map).length };
+  return { made, total: Object.keys(cur.map).length };
+});
+
+// Giáo viên chấm theo số phách; máy chủ ghi điểm vào bản không tên và chép sang bài làm của học sinh.
+exports.gradeBlind = logged("essay.grade", async req => {
+  const c = await caller(req);
+  const e = await essayExamFor(c, String(req.data?.examId || ""), false);
+  const phach = String(req.data?.phach || "");
+  const bref = db.doc(`essayBlind/${e.id}__${phach}`);
+  const bl = await bref.get();
+  if (!bl.exists) fail("not-found", "Không tìm thấy bài theo số phách.");
+  if (c.role !== "admin" && bl.data().schoolId !== c.schoolId) fail("permission-denied", "Bài không thuộc trường của thầy/cô.");
+  const map = ((await db.doc(`essayExams/${e.id}/private/phach`).get()).data() || {}).map || {};
+  const subId = map[phach];
+  if (!subId) fail("not-found", "Chưa có ghép phách cho bài này.");
+  const scores = {}, notes = {};
+  let total = 0;
+  for (const q of e.cau || []) {
+    const v = Number((req.data?.scores || {})[q.id]);
+    if (!(v >= 0 && v <= Number(q.diem))) fail("invalid-argument", `Điểm câu ${q.id} không hợp lệ.`);
+    scores[q.id] = v; total += v;
+    notes[q.id] = String((req.data?.notes || {})[q.id] || "").slice(0, 1000);
+  }
+  total = Math.round(total * 100) / 100;
+  const g = { scores, notes, total, max: e.maxScore || null, comment: String(req.data?.comment || "").slice(0, 3000), status: "graded",
+    gradedBy: c.name || "", gradedByUid: c.uid, gradedAt: FieldValue.serverTimestamp() };
+  await bref.update(g);
+  await db.doc(`essaySubs/${subId}`).update(g);
+  req.__log = { examId: e.id, schoolId: bl.data().schoolId, phach, total };
+  return { ok: true, total };
+});
+
+// ---------- hồ sơ lưu trữ kì thi (Công văn 8709, Phụ lục IV mục 6; nguyên tắc: toàn vẹn, xác thực, truy xuất) ----------
+// Trả về toàn bộ dữ liệu một kì thi: thông tin, đề gốc kèm đáp án, bài làm từng học sinh (theo mã đề và theo phương án gốc),
+// thời gian từng câu, điểm, nhật ký. Mã băm SHA-256 của hồ sơ lưu ở archives/ để hậu kiểm.
+exports.exportExamArchive = logged("exam.archive", async req => {
+  const c = await caller(req);
+  const { exam, priv } = await examWithPrivate(req.data?.examId);
+  if (!(c.role === "admin" || exam.createdBy === c.uid || (c.role === "principal" && c.schoolId === exam.schoolId)
+    || (c.role === "province" && c.provinceId === exam.provinceId))) fail("permission-denied", "Chỉ hiệu trưởng, người tạo kì thi, Sở hoặc Quản trị xuất hồ sơ.");
+  const [sessions, logs] = await Promise.all([
+    db.collection("examSessions").where("examId", "==", exam.id).get(),
+    db.collection("auditLogs").where("examId", "==", exam.id).orderBy("at", "desc").get()
+  ]);
+  const papers = EX.basePapers(priv);
+  const students = sessions.docs.map(d => {
+    const s = d.data();
+    const parts = papersOf(exam, priv, s.uid);
+    const resp = (() => { try { return JSON.parse(s.responses || "{}"); } catch (e) { return {}; } })();
+    return {
+      uid: s.uid, name: s.name, username: s.username, className: s.className, roomId: s.roomId, maDe: s.maDe || "", variant: EX.variantOf(priv, s.uid) + 1,
+      status: s.status, endReason: s.endReason || "", suspendReason: s.suspendReason || "", violations: s.violations || 0, violationKinds: s.violationKinds || {},
+      penaltyPct: s.penaltyPct || 0, transfers: s.transfers || 0, extraMin: s.extraMin || 0, rawScore10: s.rawScore10 ?? null, score10: s.score10 ?? null,
+      startedAt: ms(s.startedAt) || null, submittedAt: ms(s.submittedAt) || null, device: s.device || {},
+      order: parts.map(p => p.items.map(q => ({ id: q.id, perm: q.perm || null }))),
+      responses: resp, responsesOriginal: EX.toOriginal(parts, resp),
+      timing: (() => { try { return JSON.parse(s.timing || "{}"); } catch (e) { return {}; } })(), detail: s.detail || []
+    };
+  });
+  const archive = {
+    format: "dayhocso-exam-archive/1", createdAt: new Date().toISOString(), createdBy: { uid: c.uid, name: c.name || "" },
+    exam: { ...exam, start: ms(exam.start), end: ms(exam.end), createdAt: ms(exam.createdAt) },
+    papers, rooms: exam.rooms || [], students,
+    logs: logs.docs.map(d => { const x = d.data(); return { ...x, at: ms(x.at) }; }).reverse()
+  };
+  const json = JSON.stringify(archive);
+  const hash = require("crypto").createHash("sha256").update(json).digest("hex");
+  await db.collection("archives").add({ examId: exam.id, schoolId: exam.schoolId, provinceId: exam.provinceId || "", hash, bytes: json.length,
+    students: students.length, createdAt: FieldValue.serverTimestamp(), createdBy: c.uid });
+  req.__log = { examId: exam.id, schoolId: exam.schoolId, hash, students: students.length };
+  return { json, hash };
+});
+
+// ---------- số liệu báo cáo theo mẫu kèm Công văn 8709 (Sở báo cáo Bộ trước 30/4/2027) ----------
+// data: { from, to } (mili giây). Phạm vi: Quản trị toàn hệ thống, Sở trong tỉnh, Hiệu trưởng trong trường.
+exports.report8709 = onCall(async req => {
+  const c = await caller(req);
+  if (!["admin", "province", "principal"].includes(c.role)) fail("permission-denied", "Chỉ Quản trị, Sở, Hiệu trưởng.");
+  const from = Number(req.data?.from) || 0, to = Number(req.data?.to) || Date.now();
+  let q = db.collection("exams");
+  if (c.role === "province") q = q.where("provinceId", "==", c.provinceId);
+  if (c.role === "principal") q = q.where("schoolId", "==", c.schoolId);
+  const exams = (await q.get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(e => ms(e.start) >= from && ms(e.start) <= to);
+  const schoolNames = {};
+  const ids = [...new Set(exams.map(e => e.schoolId))];
+  for (let i = 0; i < ids.length; i += 100) {
+    const snaps = await db.getAll(...ids.slice(i, i + 100).map(id => db.doc(`schools/${id}`)));
+    snaps.forEach(s => { schoolNames[s.id] = s.exists ? s.data().name : s.id; });
+  }
+  const rows = [];
+  for (const e of exams) {
+    const [ss, lg] = await Promise.all([
+      db.collection("examSessions").where("examId", "==", e.id).get(),
+      db.collection("auditLogs").where("examId", "==", e.id).get()
+    ]);
+    const s = ss.docs.map(d => d.data());
+    const logs = lg.docs.map(d => d.data());
+    const done = s.filter(x => ["submitted", "locked"].includes(x.status));
+    const cnt = t => logs.filter(l => l.type === t).length;
+    rows.push({
+      examId: e.id, name: e.name, subject: e.subjectName || e.subject, schoolId: e.schoolId, school: schoolNames[e.schoolId] || e.schoolId,
+      start: ms(e.start), durationMin: e.durationMin, variants: e.variants || 1, classes: (e.classes || []).length,
+      joined: s.length, submitted: done.length, avg: done.length ? Math.round(done.reduce((a, x) => a + (x.score10 || 0), 0) / done.length * 100) / 100 : null,
+      locked: s.filter(x => x.status === "locked").length, suspended: s.filter(x => x.status === "suspended").length,
+      transfers: s.reduce((a, x) => a + (x.transfers || 0), 0), violations: s.reduce((a, x) => a + (x.violations || 0), 0),
+      help: cnt("exam.help"), offline: cnt("exam.offline"), deviceFail: logs.filter(l => l.type === "exam.devicecheck" && l.data && l.data.ok === false).length,
+      paused: logs.filter(l => l.type === "exam.proctor" && l.data && ["pause", "pauseRoom"].includes(l.data.action)).length
+    });
+  }
+  return { rows, scope: c.role, from, to };
 });

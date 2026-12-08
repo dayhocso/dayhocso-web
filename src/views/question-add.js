@@ -7,8 +7,9 @@ import { listDbTopics } from "../lessons.js";
 import {
   STATUS, ANH_PHAN, MUC_DO, DANG, PHAN_VAN, GROUPS, groupOf, nhomOf, topicsOf, makeCode, validate, normStem, toBankItem,
   parseQuestionRows, parseVanRows, fold,
-  listQuestions, getQuestion, saveQuestion, saveMany, review, removeQuestion
+  listQuestions, getQuestion, saveQuestion, saveMany, review, removeQuestion, bankPerm
 } from "../question-bank.js";
+import { call } from "../firebase.js";
 
 // Ngân hàng câu hỏi → Bổ sung câu hỏi: soạn từng câu, tải lên hàng loạt từ tệp Excel mẫu, theo dõi và duyệt.
 // Giáo viên, cán bộ quản lí gửi câu chờ duyệt; Quản trị hệ thống duyệt (hoặc lưu thẳng vào ngân hàng).
@@ -17,8 +18,13 @@ const TEMPLATE = "mau/mau-bo-sung-cau-hoi.xlsx";
 
 export async function render(el, ctx) {
   const p = ctx.profile, admin = p.role === "admin";
+  const perm = bankPerm(p), reviewer = perm.role === "reviewer" || admin;
+  const canRev = x => perm.canReview(x.mon, x.createdBy, ctx.user.uid);
   const dbTopics = await listDbTopics().catch(() => []);
-  const subs = await getQuestionSubjects(dbTopics);
+  // Người soạn, người duyệt chỉ làm việc với các môn được giao.
+  const subs = (await getQuestionSubjects(dbTopics)).filter(s => perm.canEdit(s.id));
+  if (!subs.length) { el.innerHTML = `<div class="card">Tài khoản chưa được giao môn nào để soạn câu hỏi. Liên hệ Quản trị hoặc Hiệu trưởng.</div>`; return; }
+  const logBank = (type, data) => call("logEvent", { type, data }).catch(() => null);
   const spec = await fetch(DATA_BASE + "question-spec.json", { cache: "no-cache" }).then(r => r.json());
   const hp = hashParams();
   const sub0 = subs.find(s => s.id === hp.get("mon")) || subs[0];
@@ -31,7 +37,7 @@ export async function render(el, ctx) {
     return {
       id: "", mon: s.id, nhom, lop: groupOf(nhom).lop, chu_de: "", muc_do: "nhan_biet", dang: s.dang[0], de: "",
       lua_chon: ["", "", "", ""], dap_an: null, y: [0, 1, 2, 3].map(() => ({ nd: "", dung: null })),
-      short: "", sai_so: "", phan: "", loi_giai: "", ghi_chu: "",
+      short: "", sai_so: "", phan: "", loi_giai: "", ghi_chu: "", yccd: "", khong_tron: false,
       tieu_de: "", the_loai: "", doan_trich: "", nguon: "",
       cau: spec.van_cau.map(c => ({ phan: c.phan, diem: c.diem, hoi: "", huong_dan: "" }))
     };
@@ -44,8 +50,8 @@ export async function render(el, ctx) {
   el.innerHTML = `
     <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Ngân hàng câu hỏi</h1>
       <p class="muted">Bổ sung câu hỏi cho mọi môn theo định dạng đề tốt nghiệp THPT: soạn từng câu hoặc tải lên hàng loạt bằng tệp Excel mẫu.
-      ${admin ? "Câu Quản trị hệ thống lưu được đưa thẳng vào ngân hàng; câu giáo viên gửi chờ duyệt." : "Câu gửi lên được Quản trị hệ thống duyệt trước khi vào ngân hàng."}</p></div></div>
-    <div class="tabs" style="margin-bottom:12px">${bankTabs("bo-sung", { mon: sub0.id })}</div>
+      ${admin ? "Câu Quản trị hệ thống lưu được đưa thẳng vào ngân hàng; câu người soạn gửi chờ duyệt." : `Câu gửi lên được người duyệt (tổ trưởng chuyên môn hoặc Quản trị) duyệt trước khi vào ngân hàng; người duyệt không tự duyệt câu mình soạn. Môn được giao: ${esc(subs.map(s => s.name).join(", "))}.`}</p></div></div>
+    <div class="tabs" style="margin-bottom:12px">${perm.canSeeBank(sub0.id) ? bankTabs("bo-sung", { mon: sub0.id }) : ""}</div>
     <div class="seg" id="subtabs"></div>
     <div id="body"><div class="card"><p class="muted">Đang tải…</p></div></div>`;
   const $ = s => el.querySelector(s);
@@ -61,8 +67,8 @@ export async function render(el, ctx) {
 
   function subtabs() {
     const pending = list.filter(x => x.trang_thai === "cho_duyet").length;
-    const t = [["soan", editing ? "Sửa câu " + editing.id : "Soạn từng câu"], ["tai-len", "Tải lên hàng loạt"], ["ds", (admin ? "Câu bổ sung" : "Câu đã gửi") + ` (${list.length})`]];
-    $("#subtabs").innerHTML = t.map(([k, v]) => `<a href="#" class="${tab === k ? "active" : ""}" data-t="${k}">${esc(v)}${k === "ds" && admin && pending ? ` <span class="pill accent">${pending} chờ duyệt</span>` : ""}</a>`).join("");
+    const t = [["soan", editing ? "Sửa câu " + editing.id : "Soạn từng câu"], ["tai-len", "Tải lên hàng loạt"], ["ds", (reviewer ? "Câu bổ sung" : "Câu đã gửi") + ` (${list.length})`]];
+    $("#subtabs").innerHTML = t.map(([k, v]) => `<a href="#" class="${tab === k ? "active" : ""}" data-t="${k}">${esc(v)}${k === "ds" && reviewer && pending ? ` <span class="pill accent">${pending} chờ duyệt</span>` : ""}</a>`).join("");
     $("#subtabs").querySelectorAll("a").forEach(a => a.onclick = e => { e.preventDefault(); tab = a.dataset.t; draw(); });
   }
 
@@ -110,7 +116,9 @@ export async function render(el, ctx) {
               <p class="small muted" style="margin-top:-6px">Câu theo đoạn văn (quảng cáo, tờ rơi, đọc hiểu) vẫn bổ sung qua tệp ngân hàng.</p>` : ""}
             <label>Đề bài<textarea id="fDe" rows="4" placeholder="${q.dang === "true_false" ? "Phần dẫn chung cho 4 ý" : "Nội dung câu hỏi"}">${esc(q.de)}</textarea></label>
             <div>${bodyFields()}</div>
-            <label>Lời giải<textarea id="fLoiGiai" rows="4" placeholder="Lời giải ngắn gọn, học sinh xem sau khi làm bài">${esc(q.loi_giai)}</textarea></label>`}
+            <label>Lời giải<textarea id="fLoiGiai" rows="4" placeholder="Lời giải ngắn gọn, học sinh xem sau khi làm bài">${esc(q.loi_giai)}</textarea></label>
+            <label>Yêu cầu cần đạt <span class="muted small">(theo chương trình môn học; dùng khi lập ma trận đề)</span><input id="fYccd" value="${esc(q.yccd || "")}" placeholder="Ví dụ: Nhận biết được tính đơn điệu của hàm số qua bảng biến thiên"></label>
+            ${q.dang === "mcq" ? `<label class="opt" style="margin:0 0 8px"><input type="checkbox" id="fKhongTron" ${q.khong_tron ? "checked" : ""}> <span>Không trộn thứ tự phương án khi thi (phương án nhắc tới phương án khác)</span></label>` : ""}`}
           <label>Nguồn, ghi chú cho người duyệt <span class="muted small">(không bắt buộc)</span><input id="fGhiChu" value="${esc(q.ghi_chu)}" placeholder="Ví dụ: tự biên soạn; phỏng theo đề tham khảo 2025"></label>
           <p class="small muted">Công thức viết giữa hai dấu <code>$</code>, ví dụ <code>$x^2 + 1$</code>; xuống dòng bằng Enter.</p>
           <div id="fErr"></div>
@@ -172,6 +180,8 @@ export async function render(el, ctx) {
     q.phan = q.mon === "anh" ? v("fPhan") : "";
     q.de = v("fDe");
     q.loi_giai = v("fLoiGiai");
+    q.yccd = v("fYccd");
+    q.khong_tron = !!($("#fKhongTron") && $("#fKhongTron").checked);
     el.querySelectorAll("[data-o]").forEach(x => { q.lua_chon[+x.dataset.o] = x.value; });
     const k = el.querySelector("input[name=fKey]:checked");
     if (q.dang === "mcq") q.dap_an = k ? Number(k.value) : null;
@@ -253,7 +263,8 @@ export async function render(el, ctx) {
       await saveQuestion(it, ctx, editing);
       resetBank(it.mon);
       delete stemsCache[it.mon];
-      toast(admin ? `Đã lưu ${it.id} vào ngân hàng.` : `Đã gửi ${it.id}, chờ Quản trị duyệt.`, 4000);
+      toast(admin ? `Đã lưu ${it.id} vào ngân hàng.` : `Đã gửi ${it.id}, chờ duyệt.`, 4000);
+      logBank("bank.edit", { id: it.id, mon: it.mon, action: editing ? "update" : "create" });
       editing = null;
       q = blank(subject(it.mon), it.nhom);
       // Giữ lớp, chủ đề, mức độ, dạng để soạn tiếp câu cùng loại.
@@ -388,7 +399,8 @@ export async function render(el, ctx) {
     try {
       await saveMany(good, ctx, n => { btn.textContent = `Đang lưu ${n}/${good.length}…`; });
       for (const m of new Set(good.map(x => x.mon))) { resetBank(m); delete stemsCache[m]; }
-      toast(admin ? `Đã lưu ${good.length} câu vào ngân hàng.` : `Đã gửi ${good.length} câu, chờ Quản trị duyệt.`, 5000);
+      toast(admin ? `Đã lưu ${good.length} câu vào ngân hàng.` : `Đã gửi ${good.length} câu, chờ duyệt.`, 5000);
+      logBank("bank.edit", { action: "upload", count: good.length });
       upload = null;
       await reload();
       tab = "ds";
@@ -405,33 +417,34 @@ export async function render(el, ctx) {
   function drawList() {
     const shown = list.filter(x => (!filter || x.trang_thai === filter) && (!fLop || nhomOf(x) === fLop));
     const count = k => list.filter(x => x.trang_thai === k).length;
-    const cols = admin ? 10 : 9;
+    const cols = reviewer ? 10 : 9;
     $("#body").innerHTML = `
       <div class="card">
         <div class="row" style="margin-bottom:10px">
           <select id="lFilter" style="width:auto">${opt("", filter, `Mọi trạng thái (${list.length})`)}${Object.entries(STATUS).map(([k, v]) => opt(k, filter, `${v.label} (${count(k)})`)).join("")}</select>
           <select id="lLop" style="width:auto">${opt("", fLop, "Mọi lớp")}${GROUPS.map(g => opt(g.id, fLop, `${g.short} (${list.filter(x => nhomOf(x) === g.id).length})`)).join("")}</select>
-          ${admin && count("cho_duyet") > 1 ? `<button class="btn small" id="okAll">Duyệt tất cả ${count("cho_duyet")} câu chờ duyệt</button>` : ""}
+          ${reviewer && list.filter(x => x.trang_thai === "cho_duyet" && canRev(x)).length > 1 ? `<button class="btn small" id="okAll">Duyệt tất cả ${list.filter(x => x.trang_thai === "cho_duyet" && canRev(x)).length} câu chờ duyệt</button>` : ""}
         </div>
         ${list.length ? "" : `<p class="muted">Chưa có câu nào. Soạn từng câu hoặc tải lên hàng loạt bằng tệp Excel mẫu.</p>`}
         <div class="table-wrap"><table class="qa-table">
-          <thead><tr><th>Mã câu</th><th>Môn</th><th>Lớp</th><th>Chủ đề</th><th>Mức độ</th><th>Dạng</th>${admin ? "<th>Người soạn</th>" : ""}<th>Cập nhật</th><th>Trạng thái</th><th></th></tr></thead>
+          <thead><tr><th>Mã câu</th><th>Môn</th><th>Lớp</th><th>Chủ đề</th><th>Mức độ</th><th>Dạng</th>${reviewer ? "<th>Người soạn</th>" : ""}<th>Cập nhật</th><th>Trạng thái</th><th></th></tr></thead>
           <tbody>${shown.map(x => `
             <tr class="qa-row" data-id="${esc(x.id)}">
               <td><b>${esc(x.id)}</b></td><td>${esc(subName(x.mon))}</td><td class="small">${groupOf(nhomOf(x)).short}</td><td class="small">${esc(topicName(x))}</td>
               <td class="small">${esc(MUC_DO[x.muc_do] || "")}</td><td class="small">${esc(x.dang === "essay_set" ? "Đề tự luận" : DANG[x.dang] || "")}</td>
-              ${admin ? `<td class="small">${esc(x.createdByName || "")}</td>` : ""}
+              ${reviewer ? `<td class="small">${esc(x.createdByName || "")}</td>` : ""}
               <td class="small">${fmtDate(x.updatedAt || x.createdAt)}</td>
               <td><span class="pill ${STATUS[x.trang_thai]?.cls || "grey"}">${STATUS[x.trang_thai]?.label || esc(x.trang_thai)}</span></td>
               <td class="small muted">Xem ▾</td></tr>
             <tr class="qa-detail" data-for="${esc(x.id)}" hidden><td colspan="${cols}"><div class="qa-box">
               ${x.ly_do ? `<p class="small qb-note bad"><b>Yêu cầu sửa:</b> ${esc(x.ly_do)}</p>` : ""}
               ${x.ghi_chu ? `<p class="small muted">Ghi chú: ${esc(x.ghi_chu)}</p>` : ""}
+              ${x.yccd ? `<p class="small muted">Yêu cầu cần đạt: ${esc(x.yccd)}</p>` : ""}
               <div class="quiz" data-pv></div>
               <div class="row" style="margin-top:10px">
-                ${admin && x.trang_thai !== "da_duyet" ? `<button class="btn small" data-act="ok">Duyệt vào ngân hàng</button>` : ""}
-                ${admin && x.trang_thai !== "tu_choi" ? `<input data-reason placeholder="Lí do, nội dung cần sửa" style="width:260px"><button class="btn small light" data-act="no">${x.trang_thai === "da_duyet" ? "Rút khỏi ngân hàng, yêu cầu sửa" : "Yêu cầu sửa"}</button>` : ""}
-                ${admin || x.trang_thai !== "da_duyet" ? `<button class="btn small ghost" data-act="edit">Sửa</button><button class="btn small ghost" data-act="del">Xóa</button>` : ""}
+                ${canRev(x) && x.trang_thai !== "da_duyet" ? `<button class="btn small" data-act="ok">Duyệt vào ngân hàng</button>` : ""}
+                ${canRev(x) && x.trang_thai !== "tu_choi" ? `<input data-reason placeholder="Lí do, nội dung cần sửa" style="width:260px"><button class="btn small light" data-act="no">${x.trang_thai === "da_duyet" ? "Rút khỏi ngân hàng, yêu cầu sửa" : "Yêu cầu sửa"}</button>` : ""}
+                ${admin || (x.createdBy === ctx.user.uid && x.trang_thai !== "da_duyet") ? `<button class="btn small ghost" data-act="edit">Sửa</button><button class="btn small ghost" data-act="del">Xóa</button>` : ""}
               </div></div></td></tr>`).join("")}</tbody></table></div>
       </div>`;
     $("#lFilter").onchange = () => { filter = $("#lFilter").value; drawList(); };
@@ -440,9 +453,10 @@ export async function render(el, ctx) {
       const b = $("#okAll");
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Bấm lần nữa để duyệt tất cả"; return; }
       b.disabled = true;
-      const pend = list.filter(x => x.trang_thai === "cho_duyet");
+      const pend = list.filter(x => x.trang_thai === "cho_duyet" && canRev(x));
       try {
         for (const x of pend) await review(x.id, true, "", ctx.user.uid);
+        logBank("bank.review", { ok: true, count: pend.length, ids: pend.map(x => x.id).slice(0, 100) });
         for (const m of new Set(pend.map(x => x.mon))) resetBank(m);
         toast(`Đã duyệt ${pend.length} câu.`);
       } catch (e) { toast("Không duyệt được: " + e.message, 5000); }
@@ -465,6 +479,7 @@ export async function render(el, ctx) {
       try {
         if (act === "del") await removeQuestion(id);
         else await review(id, act === "ok", reason, ctx.user.uid);
+        logBank(act === "del" ? "bank.edit" : "bank.review", { id, mon: x.mon, action: act === "del" ? "delete" : act === "ok" ? "approve" : "return", reason });
         resetBank(x.mon);
         toast(act === "del" ? `Đã xóa ${id}.` : act === "ok" ? `Đã duyệt ${id} vào ngân hàng.` : `Đã chuyển ${id} về người soạn để sửa.`);
         await reload();
@@ -474,6 +489,6 @@ export async function render(el, ctx) {
   }
 
   await reload();
-  if (admin && list.some(x => x.trang_thai === "cho_duyet")) filter = "cho_duyet";
+  if (reviewer && list.some(x => x.trang_thai === "cho_duyet" && canRev(x))) filter = "cho_duyet";
   draw();
 }

@@ -30,7 +30,8 @@ export async function render(el, ctx, examId) {
     <div class="page-head"><div><div class="crumbs"><a href="#/ki-thi">Quản lý kì thi</a> / Coi thi</div>
       <h1>${esc(exam.name)}</h1><p class="muted">${esc(exam.subjectName || exam.subject)} · ${exam.durationMin} phút · ${fmtDate(exam.start)} → ${fmtDate(exam.end)} · Lớp ${esc(exam.classes.join(", "))}
       ${exam.variants ? ` · ${exam.variants} đề gốc` : ""}${exam.shuffleOptions !== false ? " · trộn phương án" : ""}${exam.releaseMode === "manual" ? " · giám thị phát đề" : ""}</p></div>
-      <div class="row"><button class="btn ghost small" id="csv">Xuất kết quả CSV</button><button class="btn ghost small" id="logBtn">Nhật ký kì thi</button></div></div>
+      <div class="row"><button class="btn ghost small" id="csv">Xuất kết quả CSV</button><button class="btn ghost small" id="logBtn">Nhật ký kì thi</button>
+        ${all ? `<button class="btn ghost small" id="arc" title="Đề gốc, đáp án, bài làm từng học sinh, thời gian từng câu, nhật ký, mã băm SHA-256">Xuất hồ sơ lưu trữ</button>` : ""}</div></div>
     <div class="grid three" style="margin-bottom:16px" id="rooms"></div>
     <div class="card" style="margin-bottom:16px" id="stats"></div>
     <div class="card" id="helpBox" hidden style="margin-bottom:16px;border-color:var(--bad)"></div>
@@ -159,6 +160,12 @@ export async function render(el, ctx, examId) {
   el.querySelector("#logCsv").onclick = () => downloadCSV(`nhat-ky-${exam.name}.csv`, [["Thời gian", "Người", "Tên đăng nhập", "Lớp/vai trò", "Sự kiện", "Kết quả", "Chi tiết", "IP", "Trình duyệt"],
     ...logs.map(l => [new Date(l.at).toLocaleString("vi-VN"), l.name, l.username, l.className || l.role, LOG_LABEL[l.type] || l.type, l.ok === false ? "bị từ chối" : "", logDetail(l), l.ip, l.ua])]);
 
+  if (el.querySelector("#arc")) el.querySelector("#arc").onclick = async () => {
+    const b = el.querySelector("#arc"); b.disabled = true; b.textContent = "Đang xuất…";
+    try { await exportArchive(exam); toast("Đã tải hồ sơ lưu trữ (.zip)."); }
+    catch (e) { toast("Không xuất được: " + e.message, 6000); }
+    b.disabled = false; b.textContent = "Xuất hồ sơ lưu trữ";
+  };
   el.querySelector("#csv").onclick = () => downloadCSV(`ket-qua-${exam.name}.csv`, [["Họ tên", "Tên đăng nhập", "Lớp", "Phòng", "Mã đề", "Trạng thái", "Lý do kết thúc", "Vi phạm", "Trừ (%)", "Đổi máy", "Điểm"],
     ...expected.map(u => {
       const s = sessions.find(x => x.uid === u.uid);
@@ -185,4 +192,33 @@ function logDetail(l) {
   if (d.device && d.device.cores) parts.push(`${d.device.cores} nhân, ${d.device.screen || ""}`);
   if (d.refused) parts.push(d.refused);
   return parts.join(" · ");
+}
+
+// Hồ sơ lưu trữ một kì thi (.zip): hoso.json (đầy đủ, máy đọc được), các bảng CSV để xem, MA-BAM.txt để hậu kiểm.
+async function exportArchive(exam) {
+  const r = await call("exportExamArchive", { examId: exam.id });
+  const a = JSON.parse(r.json);
+  const JSZip = (await import("https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm")).default;
+  const zip = new JSZip();
+  const csv = rows => "\ufeff" + rows.map(x => x.map(v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(",")).join("\n");
+  const t = ms => ms ? new Date(ms).toLocaleString("vi-VN") : "";
+  zip.file("hoso.json", r.json);
+  const qs = a.papers.flatMap((p, v) => p.flatMap(part => part.items.map(q => [v + 1, part.label || part.dang, q.id, q.dang, q.chu_de || "", q.muc_do || "", q.de || "",
+    (q.lua_chon || (q.y || []).map(y => y.nd)).join(" | "), q.dang === "true_false" ? (q.y || []).map(y => y.dung ? "Đ" : "S").join("") : q.dang === "mcq" ? "ABCD"[q.dap_an] : [].concat(q.dap_an).join("; ")])));
+  zip.file("de-goc-va-dap-an.csv", csv([["Đề gốc", "Phần", "Mã câu", "Dạng", "Chủ đề", "Mức độ", "Đề bài", "Phương án / ý", "Đáp án"], ...qs]));
+  zip.file("ket-qua.csv", csv([["Họ tên", "Tên đăng nhập", "Lớp", "Phòng", "Mã đề", "Đề gốc", "Trạng thái", "Lý do kết thúc", "Vi phạm", "Trừ (%)", "Đổi máy", "Cộng giờ (phút)", "Điểm chưa trừ", "Điểm", "Bắt đầu", "Nộp"],
+    ...a.students.map(s => [s.name, s.username, s.className, s.roomId, s.maDe, s.variant, s.status, s.endReason || s.suspendReason, s.violations, s.penaltyPct, s.transfers, s.extraMin, s.rawScore10, s.score10, t(s.startedAt), t(s.submittedAt)])]));
+  zip.file("bai-lam-tung-cau.csv", csv([["Họ tên", "Tên đăng nhập", "Mã đề", "Thứ tự trong đề", "Mã câu", "Trả lời (theo đề của học sinh)", "Trả lời (theo phương án gốc)", "Điểm câu", "Thời gian (giây)"],
+    ...a.students.flatMap(s => { let k = 0; return s.order.flat().map(o => { k++; const d = (s.detail || []).find(x => x.id === o.id) || {};
+      return [s.name, s.username, s.maDe, k, o.id, JSON.stringify(s.responses[o.id] ?? ""), JSON.stringify(s.responsesOriginal[o.id] ?? ""), d.earned ?? "", s.timing[o.id] || ""]; }); })]));
+  zip.file("nhat-ky.csv", csv([["Thời gian", "Người", "Tên đăng nhập", "Sự kiện", "Kết quả", "Dữ liệu", "IP", "Trình duyệt"],
+    ...a.logs.map(l => [t(l.at), l.name, l.username, l.type, l.ok === false ? "bị từ chối" : "", JSON.stringify(l.data || {}), l.ip, l.ua])]));
+  zip.file("MA-BAM.txt", `Hồ sơ lưu trữ kì thi: ${a.exam.name}\nXuất lúc: ${a.createdAt} bởi ${a.createdBy.name}\n\nMã băm SHA-256 của tệp hoso.json:\n${r.hash}\n\n`
+    + `Mã băm này được lưu trên hệ thống dayhocso.vn (bộ sưu tập archives). Để hậu kiểm, tính lại SHA-256 của hoso.json\n(ví dụ: certutil -hashfile hoso.json SHA256 trên Windows, sha256sum hoso.json trên Linux/macOS) và so với mã trên.\n`);
+  const blob = await zip.generateAsync({ type: "blob" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `ho-so-${a.exam.name}-${a.createdAt.slice(0, 10)}.zip`.replace(/[\\/:*?"<>|]/g, "-");
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
 }

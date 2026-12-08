@@ -1,5 +1,5 @@
 import { db, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, writeBatch } from "./firebase.js";
-import { toBankItem, newCode } from "./question-rules.js";
+import { toBankItem, newCode, bankPerm } from "./question-rules.js";
 export * from "./question-rules.js";
 
 // Câu hỏi bổ sung trên web, lưu ở Firestore:
@@ -31,10 +31,22 @@ export async function approvedQuestions(mon) {
   return rows(snap).map(toBankItem);
 }
 
-// Danh sách câu bổ sung: Quản trị thấy mọi câu, người khác thấy câu mình gửi.
+// Danh sách câu bổ sung: Quản trị thấy mọi câu; người duyệt thấy câu các môn được giao; người soạn thấy câu mình gửi.
 export async function listQuestions(profile, uid) {
   const ref = collection(db, "questions");
-  const list = rows(await getDocs(isAdmin(profile) ? ref : query(ref, where("createdBy", "==", uid))));
+  const perm = bankPerm(profile);
+  let list;
+  if (isAdmin(profile)) list = rows(await getDocs(ref));
+  else {
+    const mine = rows(await getDocs(query(ref, where("createdBy", "==", uid))));
+    let others = [];
+    if (perm.role === "reviewer" && perm.subjects.length) {
+      const subs = perm.subjects.includes("*") ? null : perm.subjects.slice(0, 30);
+      others = rows(await getDocs(subs ? query(ref, where("mon", "in", subs)) : ref));
+    }
+    const seen = new Set(mine.map(x => x.id));
+    list = mine.concat(others.filter(x => !seen.has(x.id)));
+  }
   const t = x => (x && x.toMillis ? x.toMillis() : 0);
   return list.sort((a, b) => t(b.updatedAt || b.createdAt) - t(a.updatedAt || a.createdAt));
 }

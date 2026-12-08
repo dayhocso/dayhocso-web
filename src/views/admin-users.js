@@ -4,6 +4,9 @@ import { esc, toast, downloadCSV } from "../util.js";
 import { ACCOUNT_COLS, parseAccountRows, quotaProblems } from "../account-import.js";
 import { getCourseGroups, getAllCourses, accessOf, courseLabel } from "../courses.js";
 import { modal, coursePicker, accessText } from "./course-ui.js";
+import { BANK_ROLE } from "../question-rules.js";
+
+const BANK_SUBJECTS = { toan: "Toán", van: "Ngữ văn", anh: "Tiếng Anh", li: "Vật lí", hoa: "Hóa học", sinh: "Sinh học", su: "Lịch sử", dia: "Địa lí", ktpl: "GD Kinh tế và Pháp luật", tin: "Tin học", cn: "Công nghệ" };
 
 // Cấp trên đổi được quyền xem khóa học của cấp dưới trong phạm vi (máy chủ kiểm tra lại: functions/course-access.js).
 function canGrant(c, t) {
@@ -173,7 +176,7 @@ export async function render(el, ctx) {
       const acc = u.role === "admin" ? "all" : u.courseAccess;
       return `<tr class="${selected.has(u.uid) ? "sel" : ""}"><td>${g ? `<input type="checkbox" class="acc-sel" data-sel="${u.uid}" ${selected.has(u.uid) ? "checked" : ""}>` : ""}</td>
       <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.username)}</div></td>
-      <td>${ROLE_LABEL[u.role] || u.role}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}</td>
+      <td>${ROLE_LABEL[u.role] || u.role}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}${u.bankRole ? ` <span class="pill grey" title="${esc((u.bankSubjects || []).map(x => x === "*" ? "mọi môn" : BANK_SUBJECTS[x] || x).join(", "))}">${u.bankRole === "reviewer" ? "Duyệt câu hỏi" : "Soạn câu hỏi"}</span>` : ""}</td>
       <td>${esc(u.className)}</td>
       <td>${g ? `<button class="btn small ghost" data-act="courses" data-u="${u.uid}" title="${esc(accessSummary(acc === undefined || acc === "all" ? "all" : acc))}">${esc(accessText(acc, cAll))}</button>` : `<span class="small muted">${esc(accessText(acc, cAll))}</span>`}</td>
       <td>${u.disabled ? '<span class="pill bad">Đã khóa</span>' : u.mustChangePassword ? '<span class="pill grey">Chưa đổi mật khẩu</span>' : '<span class="pill good">Đang dùng</span>'}</td>
@@ -181,6 +184,7 @@ export async function render(el, ctx) {
         <button class="btn small ghost" data-act="reset" data-u="${u.uid}">Đặt lại mật khẩu</button>
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="${u.disabled ? "unlock" : "lock"}" data-u="${u.uid}">${u.disabled ? "Mở khóa" : "Khóa"}</button>`}
         ${canToggleExam && u.role === "teacher" ? `<button class="btn small ghost" data-act="exam" data-u="${u.uid}">${u.canCreateExam ? "Bỏ quyền tạo kì thi" : "Cho tạo kì thi"}</button>` : ""}
+        ${(isAdmin && ["province", "principal", "teacher"].includes(u.role)) || (isProv && ["principal", "teacher"].includes(u.role)) || (p.role === "principal" && u.role === "teacher") ? `<button class="btn small ghost" data-act="bank" data-u="${u.uid}">Ngân hàng câu hỏi</button>` : ""}
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="delete" data-u="${u.uid}" style="color:var(--bad)">Xóa</button>`}`}</div></td></tr>`;
     }).join("") || `<tr><td colspan="7" class="muted">${curSchool() || (isAdmin && provOf()) ? "Chưa có tài khoản cấp dưới." : isProv ? "Chọn trường để xem tài khoản cấp dưới." : "Chọn tỉnh/thành và trường để xem."}</td></tr>`;
     el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, users.find(u => u.uid === b.dataset.u)));
@@ -250,6 +254,20 @@ export async function render(el, ctx) {
         if (!r) return;
         await applyAccess([u.uid], "set", r.value, false);
         draw(); return;
+      } else if (a === "bank") {
+        const cur = new Set(u.bankSubjects || []);
+        const m = modal(`Biên soạn, duyệt câu hỏi – ${u.name}`, `
+          <p class="small muted">Theo Công văn 8709/BGDĐT-QLCL: phân quyền biên soạn, duyệt câu hỏi theo môn. Người duyệt không tự duyệt câu mình soạn.</p>
+          <div class="field"><label>Quyền</label><select id="bRole">${Object.entries(BANK_ROLE).map(([k, v]) => `<option value="${k}" ${(u.bankRole || "") === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+          <div class="field"><label>Môn được giao</label><label class="opt" style="margin:0 0 4px"><input type="checkbox" value="*" ${cur.has("*") ? "checked" : ""}> <span>Mọi môn</span></label>
+            ${Object.entries(BANK_SUBJECTS).map(([k, v]) => `<label class="opt" style="margin:0 0 4px"><input type="checkbox" value="${k}" ${cur.has(k) ? "checked" : ""}> <span>${esc(v)}</span></label>`).join("")}</div>`);
+        m.box.ok.onclick = async () => {
+          const role = m.box.querySelector("#bRole").value;
+          const subjects = [...m.box.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
+          try { await call("setBankRole", { uid: u.uid, role, subjects }); m.close(true); toast("Đã lưu quyền ngân hàng câu hỏi."); load(); }
+          catch (e) { m.box.error(e.message); }
+        };
+        await m.done; return;
       } else if (a === "exam") {
         await updateDoc(doc(db, "users", u.uid), { canCreateExam: !u.canCreateExam });
       }

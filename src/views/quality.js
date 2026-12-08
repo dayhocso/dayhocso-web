@@ -1,8 +1,8 @@
-import { db, collection, query, where, getDocs } from "../firebase.js";
+import { db, collection, query, where, getDocs, call } from "../firebase.js";
 import { getQuestionSubjects, getBlueprints, getQuestions } from "../data.js";
 import { hashParams } from "../app.js";
 import { bankTabs } from "./bank-tabs.js";
-import { GROUPS, nhomOf } from "../question-rules.js";
+import { GROUPS, nhomOf, bankPerm } from "../question-rules.js";
 import { esc, rich, renderMath, downloadCSV } from "../util.js";
 import { analyzeBank, bankStructure, scoreStats, cronbachAlpha, alphaLabel, difficultyLabel, RATING, MUC_DO, DANG, NGUONG } from "../item-analysis.js";
 
@@ -14,7 +14,12 @@ const pct = x => x === null || x === undefined ? "–" : Math.round(x * 100) + "
 
 export async function render(el, ctx) {
   const p = ctx.profile;
-  const [subs, bps] = await Promise.all([getQuestionSubjects(), getBlueprints()]);
+  const perm = bankPerm(p);
+  if (!perm.admin && p.bankRole !== "reviewer") { location.hash = "#/ngan-hang/bo-sung"; return; }
+  const [allSubs, bps] = await Promise.all([getQuestionSubjects(), getBlueprints()]);
+  // Người duyệt chỉ xem ngân hàng các môn được giao.
+  const subs = allSubs.filter(s => perm.canSeeBank(s.id));
+  if (!subs.length) { el.innerHTML = `<div class="card">Tài khoản chưa được giao môn nào.</div>`; return; }
   const hp = hashParams();
   let tab = ["items", "bank", "scores", "guide"].includes(hp.get("tab")) ? hp.get("tab") : "items";
   const mon0 = subs.some(s => s.id === hp.get("mon")) ? hp.get("mon") : subs[0].id;
@@ -30,6 +35,7 @@ export async function render(el, ctx) {
         <select id="sub" style="width:auto">${subs.map(s => `<option value="${s.id}" ${s.id === mon0 ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
         ${sq ? `<select id="sch" style="width:auto"><option value="">${p.role === "admin" ? "Toàn hệ thống" : "Toàn tỉnh"}</option>${schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>` : ""}
         <select id="kind" style="width:auto">${Object.entries(KIND).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+        <select id="exp" style="width:auto" title="Xuất ngân hàng môn đang chọn"><option value="">Xuất ngân hàng…</option><option value="xlsx">Excel (theo tệp mẫu, nhập lại được)</option><option value="json">JSON (dayhocso)</option><option value="moodle">Moodle XML</option></select>
       </div></div>
     <div class="tabs" id="tabs" style="margin-bottom:16px">${bankTabs(tab, { inPage: true, mon: mon0 })}
     </div>
@@ -37,6 +43,25 @@ export async function render(el, ctx) {
 
   const $ = s => el.querySelector(s);
   let cache = {}, state = null;
+  $("#exp").onchange = async () => {
+    const kind = $("#exp").value; $("#exp").value = "";
+    if (!kind) return;
+    const sub = $("#sub").value, s = subs.find(x => x.id === sub);
+    const E = await import("../bank-export.js");
+    const items = await getQuestions(sub);
+    const topic = id => { for (const l of [s.topics, ...Object.values(s.groups || {})]) { const t = (l || []).find(x => x.id === id); if (t) return t.name; } return id; };
+    const grp = q => (GROUPS.find(g => g.id === nhomOf(q)) || { name: "Ôn tập" }).name;
+    const day = new Date().toISOString().slice(0, 10);
+    if (kind === "json") E.download(`ngan-hang-${sub}-${day}.json`, JSON.stringify(items, null, 1));
+    if (kind === "moodle") E.download(`ngan-hang-${sub}-${day}.xml`, E.toMoodleXML(items, "dayhocso/" + s.name), "application/xml");
+    if (kind === "xlsx") {
+      const XLSX = await import("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs");
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(E.toRows(items, s.name, topic, grp)), "Câu hỏi");
+      XLSX.writeFile(wb, `ngan-hang-${sub}-${day}.xlsx`);
+    }
+    call("logEvent", { type: "bank.export", data: { subject: sub, format: kind, count: items.length } }).catch(() => null);
+  };
   const filters = { rating: "", topic: "", q: "" };
 
   async function loadAttempts(sub, school) {

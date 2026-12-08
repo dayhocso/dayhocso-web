@@ -102,10 +102,23 @@ service cloud.firestore {
                && d.de is string && d.de.size() > 0 && d.de.size() < 20000
                && d.loi_giai is string && d.loi_giai.size() > 0));
       }
-      // Ngân hàng không mở cho mọi tài khoản: đề được rút trên máy chủ. Người soạn xem câu mình gửi.
-      allow read: if isAdmin() || (hasProfile() && resource.data.createdBy == request.auth.uid);
-      allow create, update: if isAdmin() && validQ(request.resource.data);
-      allow delete: if isAdmin();
+      // Phân quyền biên soạn, duyệt (Công văn 8709): users.bankRole = editor | reviewer, users.bankSubjects = [môn] hoặc ["*"].
+      function bankSubj(mon) { return me().get('bankSubjects', []).hasAny([mon, '*']); }
+      function isEditor(mon) { return hasProfile() && me().get('bankRole', '') in ['editor', 'reviewer'] && bankSubj(mon); }
+      function isReviewer(mon) { return hasProfile() && me().get('bankRole', '') == 'reviewer' && bankSubj(mon); }
+      // Ngân hàng không mở cho mọi tài khoản: đề được rút trên máy chủ. Người soạn xem câu mình gửi; người duyệt xem câu môn được giao.
+      allow read: if isAdmin() || (hasProfile() && resource.data.createdBy == request.auth.uid) || isReviewer(resource.data.mon);
+      allow create: if validQ(request.resource.data) && (isAdmin()
+        || (isEditor(request.resource.data.mon) && request.resource.data.createdBy == request.auth.uid && request.resource.data.trang_thai == 'cho_duyet'));
+      allow update: if validQ(request.resource.data) && request.resource.data.mon == resource.data.mon && (isAdmin()
+        // Người soạn sửa câu chưa duyệt của mình, gửi duyệt lại.
+        || (resource.data.createdBy == request.auth.uid && resource.data.trang_thai != 'da_duyet' && isEditor(resource.data.mon)
+            && request.resource.data.trang_thai == 'cho_duyet' && request.resource.data.createdBy == request.auth.uid)
+        // Người duyệt duyệt hoặc trả lại câu của người khác (không tự duyệt câu mình soạn).
+        || (isReviewer(resource.data.mon) && resource.data.createdBy != request.auth.uid
+            && request.resource.data.createdBy == resource.data.createdBy
+            && request.resource.data.trang_thai in ['da_duyet', 'tu_choi', 'cho_duyet']));
+      allow delete: if isAdmin() || (resource.data.createdBy == request.auth.uid && resource.data.trang_thai != 'da_duyet');
     }
 
     match /attempts/{id} {
@@ -188,6 +201,11 @@ service cloud.firestore {
                'gradedBy', 'gradedByUid', 'gradedAt']));
       allow delete: if isAdmin() || (isPrincipal() && resource.data.schoolId == me().schoolId);
     }
+    // Bài tự luận không tên (làm phách): cán bộ trường đọc để chấm; chỉ máy chủ ghi.
+    match /essayBlind/{id} {
+      allow read: if isAdmin() || (isSchoolStaff() && resource.data.schoolId == me().schoolId);
+      allow write: if false;
+    }
 
     match /exams/{examId} {
       function canCreateExam() {
@@ -233,6 +251,8 @@ service cloud.firestore {
     }
     // Đề thi thử, tự đánh giá đang làm (còn đáp án) và ngân hàng gốc: chỉ máy chủ đọc, ghi.
     match /papers/{id} { allow read, write: if false; }
+    // Mã băm các hồ sơ lưu trữ kì thi đã xuất (để hậu kiểm tính toàn vẹn).
+    match /archives/{id} { allow read: if inScope(resource.data); allow write: if false; }
     match /bankFiles/{id} { allow read: if isAdmin(); allow write: if false; }
 
     match /{document=**} {

@@ -1,5 +1,6 @@
 import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../firebase.js";
-import { getBankSubjects, getBlueprints } from "../data.js";
+import { getBankSubjects, getBlueprints, getQuestionSubjects } from "../data.js";
+import { MUC_DO, DANG } from "../question-rules.js";
 import { SPEC_LABEL } from "../device-check.js";
 import { esc, toast, fmtDate } from "../util.js";
 
@@ -65,6 +66,10 @@ export async function render(el, ctx) {
       </div>
       <div class="field"><label class="opt" style="margin:0 0 6px"><input type="checkbox" name="shuffleOptions" checked> <span>Trộn thứ tự phương án A, B, C, D (câu có “Cả A và B”, “Tất cả…” giữ nguyên)</span></label>
         <label class="opt" style="margin:0"><input type="checkbox" name="requireFullscreen" checked> <span>Bắt buộc làm bài ở chế độ toàn màn hình (thoát ra tính là vi phạm)</span></label></div>
+      <div class="field" id="mxField"><label>Cấu trúc đề</label><select name="structure">
+          <option value="bp">Theo cấu trúc định dạng đề thi tốt nghiệp THPT của môn</option>
+          <option value="matrix">Theo ma trận tự lập (dạng câu × chủ đề × mức độ)</option></select>
+        <div id="mx" style="display:none;margin-top:8px"></div></div>
       <div class="field" id="upField" style="display:none"><label>Tệp đề (.json, cùng định dạng ngân hàng câu hỏi)</label><input type="file" name="file" accept=".json"></div>
       <div class="field"><label>Lớp dự thi</label><div class="row">${classes.map(c => `<label class="opt" style="margin:0"><input type="checkbox" name="cls" value="${esc(c)}"> <span>${esc(c)}</span></label>`).join("") || '<span class="muted small">Trường chưa có học sinh.</span>'}</div></div>
       <div class="field"><label>Phòng thi và người coi thi</label><div id="rooms"></div>
@@ -96,7 +101,54 @@ export async function render(el, ctx) {
   f.source.onchange = () => {
     el.querySelector("#upField").style.display = f.source.value === "upload" ? "" : "none";
     el.querySelector("#varField").style.display = f.source.value === "upload" ? "none" : "";
+    el.querySelector("#mxField").style.display = f.source.value === "upload" ? "none" : "";
   };
+
+  // ---- Ma trận đề: mỗi dòng một ô (dạng câu, chủ đề, mức độ, số câu); hiện số câu đang có trong ngân hàng ----
+  const qsubs = await getQuestionSubjects().catch(() => []);
+  const mxBox = el.querySelector("#mx");
+  let stats = {}, rows = [];
+  const topicsAll = sub => {
+    const s = qsubs.find(x => x.id === sub);
+    if (!s) return [];
+    const seen = new Map();
+    for (const list of [s.topics, ...Object.values(s.groups || {})]) for (const t of list || []) if (!seen.has(t.id)) seen.set(t.id, t.name);
+    for (const k of Object.keys(stats)) { const c = k.split("|")[1]; if (c && !seen.has(c)) seen.set(c, c); }
+    return [...seen].map(([id, name]) => ({ id, name }));
+  };
+  const avail = r => Object.entries(stats).filter(([k]) => { const [d, c, m] = k.split("|"); return d === r.dang && (!r.chu_de || c === r.chu_de) && (!r.muc_do || m === r.muc_do); }).reduce((a, [, v]) => a + v, 0);
+  const dangs = sub => (qsubs.find(x => x.id === sub) || { dang: ["mcq"] }).dang.filter(d => d !== "essay_set");
+  function drawMx() {
+    const sub = f.subject.value, tps = topicsAll(sub);
+    const sel = (name, i, cur, opts) => `<select data-${name}="${i}" style="width:auto">${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+    const total = d => rows.filter(r => r.dang === d).reduce((a, r) => a + (Number(r.count) || 0), 0);
+    mxBox.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Dạng câu</th><th>Chủ đề</th><th>Mức độ</th><th>Số câu</th><th>Ngân hàng có</th><th></th></tr></thead><tbody>
+      ${rows.map((r, i) => { const a = avail(r); return `<tr>
+        <td>${sel("d", i, r.dang, dangs(sub).map(d => [d, DANG[d]]))}</td>
+        <td>${sel("c", i, r.chu_de, [["", "Mọi chủ đề"], ...tps.map(t => [t.id, t.name])])}</td>
+        <td>${sel("m", i, r.muc_do, [["", "Mọi mức độ"], ...Object.entries(MUC_DO)])}</td>
+        <td><input data-n="${i}" type="number" min="1" max="100" value="${r.count}" style="width:80px"></td>
+        <td>${a >= r.count ? `<span class="pill good">${a}</span>` : `<span class="pill bad" title="Không đủ câu">${a}</span>`}</td>
+        <td><button type="button" class="btn small ghost" data-x="${i}">✕</button></td></tr>`; }).join("")}</tbody></table></div>
+      <div class="row" style="margin-top:6px"><button type="button" class="btn small ghost" id="mxAdd">+ Thêm dòng</button>
+      <span class="small muted">Tổng: ${dangs(sub).map(d => `${DANG[d]} ${total(d)} câu`).join(" · ")}. Điểm mỗi câu theo cấu trúc đề của môn.</span></div>`;
+    mxBox.querySelectorAll("[data-d]").forEach(x => x.onchange = () => { rows[+x.dataset.d].dang = x.value; drawMx(); });
+    mxBox.querySelectorAll("[data-c]").forEach(x => x.onchange = () => { rows[+x.dataset.c].chu_de = x.value; drawMx(); });
+    mxBox.querySelectorAll("[data-m]").forEach(x => x.onchange = () => { rows[+x.dataset.m].muc_do = x.value; drawMx(); });
+    mxBox.querySelectorAll("[data-n]").forEach(x => x.onchange = () => { rows[+x.dataset.n].count = Math.max(1, Number(x.value) || 1); drawMx(); });
+    mxBox.querySelectorAll("[data-x]").forEach(x => x.onclick = () => { rows.splice(+x.dataset.x, 1); drawMx(); });
+    mxBox.querySelector("#mxAdd").onclick = () => { rows.push({ dang: dangs(sub)[0], chu_de: "", muc_do: "", count: 1 }); drawMx(); };
+  }
+  async function loadStats() {
+    stats = {};
+    try { stats = (await call("bankStats", { subject: f.subject.value })).stats || {}; } catch (e) { /* chưa triển khai */ }
+    const bp = bps[f.subject.value];
+    // Ma trận khởi đầu: theo cấu trúc đề của môn, chia đều 3 mức độ.
+    rows = bp ? bp.parts.filter(p => !p.phan).map(p => ({ dang: p.dang, chu_de: "", muc_do: "", count: p.count })) : [];
+    if (f.structure.value === "matrix") drawMx();
+  }
+  f.structure.onchange = () => { mxBox.style.display = f.structure.value === "matrix" ? "" : "none"; if (f.structure.value === "matrix") loadStats(); };
+  f.subject.addEventListener("change", () => { if (f.structure.value === "matrix") loadStats(); });
 
   let mode = "open";
   f.querySelector("[name=open]").onclick = () => { mode = "open"; };
@@ -122,10 +174,11 @@ export async function render(el, ctx) {
       const r = await call("createExam", {
         name: f.name.value.trim(), subject, subjectName: subs.find(x => x.id === subject).name, classes: cls,
         start: start.getTime(), end: end.getTime(), durationMin: Number(f.duration.value), source: f.source.value, questions,
+        matrix: f.source.value === "bank" && f.structure.value === "matrix" ? rows.filter(r => r.count > 0) : null,
         variants: Number(f.variants.value), releaseMode: f.releaseMode.value, minSpec: f.minSpec.value, graceMin: Number(f.graceMin.value),
         shuffleOptions: f.shuffleOptions.checked, requireFullscreen: f.requireFullscreen.checked, rooms, status: mode
       });
-      toast(r.short ? "Đã tạo kì thi. Lưu ý: ngân hàng chưa đủ câu cho đề đầy đủ." : "Đã tạo kì thi. Mã phòng xem trong trang Coi thi.", 5000);
+      toast(r.short ? `Đã tạo kì thi. Lưu ý: ngân hàng chưa đủ câu${r.missing && r.missing.length ? ` ở dòng ${r.missing.map(m => m.row).join(", ")} của ma trận` : " cho đề đầy đủ"}.` : "Đã tạo kì thi. Mã phòng xem trong trang Coi thi.", 6000);
       location.hash = `#/coi-thi/${r.id}`;
     } catch (ex) { err.textContent = "Không tạo được kì thi: " + ex.message; btns.forEach(b => b.disabled = false); }
   };

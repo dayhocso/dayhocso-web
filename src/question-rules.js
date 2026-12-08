@@ -146,8 +146,11 @@ export function toBankItem(q) {
     if (q.dang === "true_false") out.y = q.y.map(y => ({ nd: String(y.nd).trim(), dung: y.dung }));
     if (q.dang === "short_answer") { out.dap_an = [].concat(q.dap_an); if (q.sai_so !== undefined && q.sai_so !== "" && Number(q.sai_so) > 0) out.sai_so = Number(q.sai_so); }
     if (q.phan) out.phan = q.phan;
+    if (q.dang === "mcq" && q.khong_tron) out.khong_tron = true;
     out.loi_giai = String(q.loi_giai || "").trim();
   }
+  // Yêu cầu cần đạt (theo chương trình GDPT 2018) – dùng khi lập ma trận đề.
+  if (String(q.yccd || "").trim()) out.yccd = String(q.yccd).trim().slice(0, 500);
   out.bo_sung = true;
   return out;
 }
@@ -161,7 +164,7 @@ export function newCode(mon, lop, rand = Math.random) {
 
 // ---------- Tệp Excel mẫu ----------
 // Cột của trang "Câu hỏi" (mọi môn trừ Ngữ văn) và trang "Ngữ văn".
-export const COLS = ["STT", "Môn", "Lớp", "Chủ đề", "Mức độ", "Dạng", "Đề bài", "A / ý a", "B / ý b", "C / ý c", "D / ý d", "Đáp án", "Sai số", "Lời giải", "Phần đề (Tiếng Anh)", "Ghi chú"];
+export const COLS = ["STT", "Môn", "Lớp", "Chủ đề", "Mức độ", "Dạng", "Đề bài", "A / ý a", "B / ý b", "C / ý c", "D / ý d", "Đáp án", "Sai số", "Lời giải", "Phần đề (Tiếng Anh)", "Ghi chú", "Yêu cầu cần đạt", "Không trộn phương án"];
 export const COLS_VAN = ["Đề số", "Tên đề", "Thể loại", "Lớp", "Chủ đề", "Văn bản đọc hiểu", "Nguồn văn bản", "Câu", "Phần", "Điểm", "Yêu cầu", "Hướng dẫn chấm", "Ghi chú"];
 
 const cell = (r, k) => { const v = r[k]; return v === undefined || v === null ? "" : typeof v === "number" ? v : String(v).trim(); };
@@ -192,7 +195,8 @@ export function parseQuestionRows(rows, subjects) {
     const ans = String(get(r, "Đáp án"));
     const q = {
       mon: s ? s.id : String(get(r, "Môn")), nhom: nhom || "on-tap", lop: groupOf(nhom).lop, chu_de: topic ? topic.id : "",
-      muc_do: muc, dang, de: String(de), loi_giai: String(get(r, "Lời giải")), ghi_chu: String(get(r, "Ghi chú"))
+      muc_do: muc, dang, de: String(de), loi_giai: String(get(r, "Lời giải")), ghi_chu: String(get(r, "Ghi chú")),
+      yccd: String(get(r, "Yêu cầu cần đạt")), khong_tron: ["x", "co", "có", "1", "true"].includes(fold(String(get(r, "Không trộn phương án"))))
     };
     if (dang === "mcq") {
       q.lua_chon = opts;
@@ -265,4 +269,24 @@ export function parseVanRows(rows, subjects) {
     if (!k) errors.push("Thiếu cột Đề số.");
     return { row: g.rows[0], rows: g.rows, de_so: k, q, errors };
   });
+}
+
+// ---------- Phân quyền biên soạn, duyệt câu hỏi (Công văn 8709, Phụ lục IV mục 2) ----------
+// users/{uid}.bankRole: "editor" (soạn, gửi duyệt) | "reviewer" (soạn và duyệt câu của người khác) | ""
+// users/{uid}.bankSubjects: mã môn được giao ("*" = mọi môn). Quản trị hệ thống có mọi quyền.
+export const BANK_ROLE = { "": "Không", editor: "Soạn câu hỏi", reviewer: "Soạn và duyệt câu hỏi" };
+export function bankPerm(p = {}) {
+  const admin = p.role === "admin";
+  const role = admin ? "admin" : (p.bankRole || "");
+  const subs = Array.isArray(p.bankSubjects) ? p.bankSubjects : [];
+  const has = mon => admin || subs.includes("*") || subs.includes(mon);
+  return {
+    admin, role,
+    any: admin || ((role === "editor" || role === "reviewer") && subs.length > 0),
+    subjects: admin ? "*" : subs,
+    canEdit: mon => admin || ((role === "editor" || role === "reviewer") && has(mon)),
+    // Người duyệt không tự duyệt câu mình soạn (bốn mắt).
+    canReview: (mon, createdBy, uid) => admin || (role === "reviewer" && has(mon) && createdBy !== uid),
+    canSeeBank: mon => admin || (role === "reviewer" && has(mon))
+  };
 }

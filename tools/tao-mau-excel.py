@@ -42,8 +42,8 @@ for s in on_tap:
             by[gid] = list(by["on-tap"])
     subjects.append({"id": s["id"], "name": s["name"], "dang": sp["dang"], "groups": by})
 
-COLS = ["STT", "Môn", "Lớp", "Chủ đề", "Mức độ", "Dạng", "Đề bài", "A / ý a", "B / ý b", "C / ý c", "D / ý d", "Đáp án", "Sai số", "Lời giải", "Phần đề (Tiếng Anh)", "Ghi chú"]
-WIDTH = [5, 14, 6, 30, 12, 16, 50, 26, 26, 26, 26, 11, 8, 45, 20, 24]
+COLS = ["STT", "Môn", "Lớp", "Chủ đề", "Mức độ", "Dạng", "Đề bài", "A / ý a", "B / ý b", "C / ý c", "D / ý d", "Đáp án", "Sai số", "Lời giải", "Phần đề (Tiếng Anh)", "Ghi chú", "Yêu cầu cần đạt", "Không trộn phương án"]
+WIDTH = [5, 14, 6, 30, 12, 16, 50, 26, 26, 26, 26, 11, 8, 45, 20, 24, 40, 12]
 COLS_VAN = ["Đề số", "Tên đề", "Thể loại", "Lớp", "Chủ đề", "Văn bản đọc hiểu", "Nguồn văn bản", "Câu", "Phần", "Điểm", "Yêu cầu", "Hướng dẫn chấm", "Ghi chú"]
 WIDTH_VAN = [7, 22, 14, 6, 14, 55, 26, 6, 10, 7, 45, 50, 20]
 
@@ -111,6 +111,7 @@ lines = [
     ("Trả lời ngắn: Đáp án là đáp số, tối đa 4 kí tự kể cả dấu “-” và dấu phẩy (theo phiếu trả lời từ năm 2025). Nhiều đáp số được chấp nhận ngăn bằng dấu ;  Cột Sai số ghi nếu chấp nhận sai số.", ""),
     ("Tiếng Anh: chỉ nhận câu nhiều lựa chọn đơn lẻ. Cột “Phần đề (Tiếng Anh)” ghi “Sắp xếp câu” nếu câu dùng cho câu 13–17 của đề thi thử; để trống thì câu dùng cho Tự đánh giá.", ""),
     ("Lời giải: bắt buộc, học sinh xem sau khi làm bài. Cột Ghi chú (không bắt buộc): nguồn, ghi chú cho người duyệt.", ""),
+    ("Yêu cầu cần đạt (không bắt buộc): yêu cầu cần đạt của chương trình môn học mà câu hỏi đánh giá, dùng khi lập ma trận đề. Không trộn phương án: ghi x nếu phương án nhắc tới phương án khác (ví dụ “Cả A và B”).", ""),
     ("", ""),
     ("TRANG “NGỮ VĂN” – mỗi dòng một câu của đề, các dòng cùng “Đề số” là một đề", "h"),
     ("Mỗi đề 7 dòng: câu 1–5 phần Đọc hiểu, câu 6–7 phần Viết; tổng điểm đúng 10 (mẫu thường dùng: 0,5 – 0,5 – 1 – 1 – 1 – 2 – 4).", ""),
@@ -134,7 +135,7 @@ for i, (t, kind) in enumerate(lines, 1):
 ws = wb.create_sheet("Câu hỏi")
 header(ws, COLS, WIDTH)
 top_align(ws, len(COLS))
-text_cols(ws, ["D", "G", "H", "I", "J", "K", "L", "M", "N", "P"])
+text_cols(ws, ["D", "G", "H", "I", "J", "K", "L", "M", "N", "P", "Q"])
 # Danh sách chọn
 names_tn = [s["name"] for s in subjects if s["id"] != "van"]
 dv(ws, '"' + ",".join(names_tn) + '"', f"B2:B{N}", "Môn", "Chọn môn (Ngữ văn soạn ở trang Ngữ văn)")
@@ -148,6 +149,7 @@ v.promptTitle, v.prompt = "Đáp án", "Nhiều lựa chọn: A–D. Đúng/Sai:
 ws.add_data_validation(v)
 v.add(f"L2:L{N}")
 dv(ws, '"Sắp xếp câu"', f"O2:O{N}", "Phần đề (Tiếng Anh)", "Chỉ với Tiếng Anh; để trống nếu chỉ dùng cho Tự đánh giá")
+dv(ws, '"x"', f"R2:R{N}", "Không trộn phương án", "Ghi x nếu không được trộn thứ tự phương án A–D khi thi")
 
 # ---------- Ngữ văn ----------
 wv = wb.create_sheet("Ngữ văn")

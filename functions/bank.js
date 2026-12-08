@@ -61,6 +61,45 @@ function buildPractice(bank, topicIds, n, rand = Math.random) {
   return ["mcq", "true_false", "short_answer"].filter(d => groups[d]).map(d => ({ dang: d, label: label[d], points: 1, pointsPerQuestion: 1, items: groups[d] }));
 }
 
+// ---------- ma trận đề (Công văn 8709, Phụ lục IV mục 2) ----------
+// matrix: [{ dang, chu_de?, muc_do?, phan?, count }], parts: cấu hình điểm theo dạng (lấy từ cấu trúc đề của môn).
+// Câu được rút đúng từng ô của ma trận; ô thiếu câu thì báo thiếu (short) và lấy đủ số đang có.
+const MATRIX_LABEL = { mcq: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", true_false: "PHẦN II. Câu trắc nghiệm Đúng/Sai", short_answer: "PHẦN III. Câu trắc nghiệm trả lời ngắn" };
+function buildFromMatrix(matrix, bank, partCfg = {}, rand = Math.random, exclude = new Set()) {
+  const ready = bank.filter(q => q.trang_thai !== "nhap" && ["mcq", "true_false", "short_answer"].includes(q.dang));
+  const taken = new Set();
+  const missing = [];
+  const byDang = {};
+  for (const [i, row] of (matrix || []).entries()) {
+    const n = Math.max(0, Math.min(100, Math.floor(Number(row.count) || 0)));
+    if (!n) continue;
+    const pool = ready.filter(q => q.dang === row.dang && (!row.chu_de || q.chu_de === row.chu_de) && (!row.muc_do || q.muc_do === row.muc_do)
+      && (!row.phan || q.phan === row.phan) && !taken.has(q.id));
+    const fresh = pool.filter(q => !exclude.has(q.id));
+    const items = pickForPart(fresh.length >= n ? fresh : pool, n, rand);
+    items.forEach(q => taken.add(q.id));
+    if (items.length < n) missing.push({ row: i + 1, need: n, have: items.length });
+    (byDang[row.dang] = byDang[row.dang] || []).push(...items);
+  }
+  const parts = ["mcq", "true_false", "short_answer"].filter(d => byDang[d] && byDang[d].length).map(d => ({
+    dang: d, label: (partCfg[d] && partCfg[d].label) || MATRIX_LABEL[d], count: byDang[d].length,
+    points: (partCfg[d] && partCfg[d].points) || (d === "mcq" ? 0.25 : d === "short_answer" ? 0.5 : 0),
+    pointsPerQuestion: (partCfg[d] && partCfg[d].pointsPerQuestion) || 1,
+    items: groupByPassage(byDang[d])
+  }));
+  return { parts, short: missing.length > 0, missing };
+}
+
+function bankStats(bank) {
+  const out = {};
+  for (const q of bank) {
+    if (!["mcq", "true_false", "short_answer"].includes(q.dang) || q.trang_thai === "nhap") continue;
+    const k = [q.dang, q.chu_de || "", q.muc_do || ""].join("|");
+    out[k] = (out[k] || 0) + 1;
+  }
+  return out;
+}
+
 // Đề tự luận Ngữ văn gửi cho học sinh: bỏ hướng dẫn chấm.
 function stripEssaySet(de) {
   return { id: de.id, tieu_de: de.tieu_de || "", doan_trich: de.doan_trich, nguon: de.nguon || "",
@@ -110,4 +149,4 @@ async function loadBank(db, mon) {
 }
 function forgetBank(mon) { if (mon) delete cache["bank:" + mon]; else for (const k in cache) delete cache[k]; }
 
-module.exports = { prepareBank, groupByPassage, pickForPart, buildMock, buildPractice, stripEssaySet, cleanItem, getBlueprints, loadBank, forgetBank, shuffle };
+module.exports = { prepareBank, groupByPassage, pickForPart, buildMock, buildPractice, buildFromMatrix, bankStats, stripEssaySet, cleanItem, getBlueprints, loadBank, forgetBank, shuffle };

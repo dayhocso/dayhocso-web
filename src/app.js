@@ -1,6 +1,7 @@
 import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword, call } from "./firebase.js";
 import { esc, toast, randomPassword } from "./util.js";
 import { ROLE_LABEL } from "./provinces.js";
+import { bankPerm } from "./question-rules.js";
 import { extraQuestions } from "./data.js";
 import { getCourseGroups, visibleCourses, LEGACY_GROUP, getCourse, resetCourses } from "./courses.js";
 
@@ -11,7 +12,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261209-1";
+export const VERSION = "20261209-2";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -40,6 +41,7 @@ const routes = [
   { re: /^\/ho-so$/, mod: "./views/profile.js", nav: "ho-so" },
   { re: /^\/doi-mat-khau$/, mod: "./views/password.js", nav: "" },
   { re: /^\/kiem-tra-may$/, mod: "./views/device-test.js", nav: "kiem-tra-may" },
+  { re: /^\/bao-cao-8709$/, mod: "./views/report-8709.js", nav: "bao-cao-8709", roles: ["admin", "province", "principal"] },
   { re: /^\/nhat-ky$/, mod: "./views/audit-log.js", nav: "nhat-ky", roles: ["admin", "province", "principal"] },
   { re: /^\/tham-gia-ki-thi$/, mod: "./views/exam-join.js", nav: "tham-gia", roles: ["student"] },
   { re: /^\/ki-thi$/, mod: "./views/exams-manage.js", nav: "ki-thi", roles: ["principal", "teacher"] },
@@ -48,8 +50,8 @@ const routes = [
   { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province", "principal"] },
   { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
   // Ngân hàng câu hỏi (phân tích, cơ cấu, bổ sung câu hỏi): chỉ Quản trị hệ thống xem và sửa.
-  { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./views/quality.js", nav: "ngan-hang", roles: ["admin"] },
-  { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./views/question-add.js", nav: "ngan-hang", roles: ["admin"] },
+  { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./views/quality.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./views/question-add.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/tu-luan$/, mod: "./views/essay-hub.js", nav: "tu-luan" },
   { re: /^\/tu-luan\/de\/([\w-]+)$/, mod: "./views/essay-edit.js", nav: "tu-luan", roles: ["admin", "principal", "teacher"] },
   { re: /^\/tu-luan\/lam\/([\w-]+)$/, mod: "./views/essay-take.js", nav: "tu-luan", roles: ["student"] },
@@ -93,8 +95,9 @@ function shell(nav) {
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
           ${r === "admin" ? link("/quan-tri/khoa-hoc", "khoa-hoc", "Khóa học", "adm") : ""}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
+          ${["admin", "province", "principal"].includes(r) ? link("/bao-cao-8709", "bao-cao-8709", "Báo cáo thi trên máy tính", "adm") : ""}
           ${["admin", "province", "principal"].includes(r) ? link("/nhat-ky", "nhat-ky", "Nhật ký hệ thống", "adm") : ""}
-          ${r === "admin" ? link("/ngan-hang", "ngan-hang", "Ngân hàng câu hỏi", "adm") : ""}
+          ${bankPerm(p).any ? link(bankPerm(p).admin || p.bankRole === "reviewer" ? "/ngan-hang" : "/ngan-hang/bo-sung", "ngan-hang", "Ngân hàng câu hỏi", "adm") : ""}
           ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn", "adm") : ""}</div>` : ""}
       </nav>
       <div class="who">

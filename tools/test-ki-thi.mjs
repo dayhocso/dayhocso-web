@@ -124,4 +124,21 @@ t("đề tự luận gửi học sinh không có hướng dẫn chấm; câu b�
   assert.deepEqual(Object.keys(q), ["id", "de"]);
 });
 
+t("ma trận đề: rút đúng từng ô (dạng × chủ đề × mức độ), báo ô thiếu câu", () => {
+  const bank = [];
+  for (let i = 0; i < 6; i++) bank.push(mcq("H" + i, { chu_de: "ham-so", muc_do: "nhan_biet" }));
+  for (let i = 0; i < 3; i++) bank.push(mcq("V" + i, { chu_de: "vecto", muc_do: "thong_hieu" }));
+  bank.push({ id: "S1", dang: "short_answer", chu_de: "ham-so", muc_do: "van_dung", dap_an: ["1"] });
+  const m = [{ dang: "mcq", chu_de: "ham-so", muc_do: "nhan_biet", count: 4 }, { dang: "mcq", chu_de: "vecto", muc_do: "thong_hieu", count: 5 }, { dang: "short_answer", count: 1 }];
+  const r = BANK.buildFromMatrix(m, bank, { mcq: { points: 0.25, label: "PHẦN I" } });
+  const mc = r.parts.find(p => p.dang === "mcq");
+  assert.equal(mc.items.filter(q => q.chu_de === "ham-so").length, 4);
+  assert.equal(mc.items.filter(q => q.chu_de === "vecto").length, 3);
+  assert.equal(mc.label, "PHẦN I"); assert.equal(mc.points, 0.25);
+  assert.equal(r.short, true); assert.deepEqual(r.missing, [{ row: 2, need: 5, have: 3 }]);
+  assert.equal(r.parts.find(p => p.dang === "short_answer").points, 0.5);
+  const st = BANK.bankStats(bank);
+  assert.equal(st["mcq|ham-so|nhan_biet"], 6); assert.equal(st["short_answer|ham-so|van_dung"], 1);
+});
+
 console.log(`\n${n} nhóm kiểm thử đạt.`);

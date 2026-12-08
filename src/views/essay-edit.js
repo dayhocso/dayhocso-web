@@ -37,6 +37,8 @@ export async function render(el, ctx, id) {
         <div class="field"><label>Hạn nộp bài (để trống nếu không đặt)</label><input name="closeAt" type="datetime-local" value="${local(e.closeAt)}"></div>
         <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="allowLink" style="width:auto" ${e.allowLink !== false ? "checked" : ""}>
           Cho học sinh nộp kèm đường dẫn bài viết tay (ảnh chụp, bản scan trên Google Drive)</label></div>
+        <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="blind" style="width:auto" ${e.blind ? "checked" : ""}>
+          Chấm theo số phách: giáo viên chấm không thấy tên học sinh (hiệu trưởng hoặc người ra đề làm phách, ghép phách)</label></div>
       </div>
       <div class="field"><label>Lớp được giao</label><div class="row" id="cls"><span class="small muted">Đang tải…</span></div>
         <p class="small muted" style="margin:4px 0 0">Không chọn lớp nào thì mọi lớp trong phạm vi đều thấy đề.</p></div>
@@ -115,7 +117,7 @@ export async function render(el, ctx, id) {
     const data = {
       title: f.title.value.trim(), subject: f.subject.value.trim(), intro: f.intro.value.trim(),
       cau, maxScore: sum(), timeLimit: Math.max(0, Math.round(Number(f.timeLimit.value) || 0)), closeAt,
-      allowLink: f.allowLink.checked, status: exam?.status === "open" && status === "draft" ? "draft" : status,
+      allowLink: f.allowLink.checked, blind: f.blind.checked, status: exam?.status === "open" && status === "draft" ? "draft" : status,
       schoolId, provinceId: schoolId === "*" ? "" : (school ? school.provinceId || "" : p.provinceId || ""), classNames
     };
     if (isNew) Object.assign(data, { createdBy: p.uid, createdByName: p.name || "" });
