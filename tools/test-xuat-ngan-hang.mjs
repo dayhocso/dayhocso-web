@@ -19,4 +19,18 @@ await t("Moodle XML: trắc nghiệm, 4 câu đúng/sai, câu số; công thức
   assert.match(x, /type="numerical"[\s\S]*<tolerance>0.01<\/tolerance>/); assert.match(x, /\\\(x\^2\\\)/);
   assert.match(x, /<answer fraction="100" format="html"><text><!\[CDATA\[<p>4<\/p>\]\]><\/text><\/answer>/);
 });
+await t("Moodle XML: hình đề, phương án, lời giải thành tệp đính kèm", () => {
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  const x = E.toMoodleXML([{ ...items[0], hinh: png, hinh_lg: png, hinh_pa: ["", png, "", ""] }]);
+  assert.match(x, /@@PLUGINFILE@@\/T1-de\.png/); assert.match(x, /<file name="T1-de\.png" path="\/" encoding="base64">iVBORw0KGgo=<\/file>/);
+  assert.match(x, /T1-loigiai\.png/); assert.match(x, /T1-pab\.png/);
+});
+const R = await import("../src/question-rules.js");
+await t("kiểm tra hình: đúng định dạng, không quá lớn", () => {
+  const q = { ...items[0], mon: "toan", nhom: "on-tap" };
+  assert.ok(R.validate({ ...q, hinh: "javascript:alert(1)" }, null).some(e => e.startsWith("Hình không hợp lệ")));
+  assert.ok(R.validate({ ...q, hinh: "data:image/png;base64," + "A".repeat(310000) }, null).some(e => e.startsWith("Có hình quá lớn")));
+  assert.ok(!R.validate({ ...q, hinh: "data:image/svg+xml;base64,PHN2Zz4=" }, null).some(e => e.includes("Hình")));
+  assert.equal(R.toBankItem({ ...q, hinh: "data:image/png;base64,AA==", hinh_pa: ["", "", "", ""] }).hinh_pa, undefined);
+});
 console.log(`\n${n} kiểm thử đạt.`);

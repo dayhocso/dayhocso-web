@@ -1,6 +1,6 @@
 import { getQuestionSubjects, getQuestions, resetBank, DATA_BASE } from "../data.js";
 import { hashParams } from "../app.js";
-import { esc, rich, renderMath, toast, fmtDate } from "../util.js";
+import { esc, rich, renderMath, toast, fmtDate, fig, isImage } from "../util.js";
 import { renderParts } from "./quiz-ui.js";
 import { bankTabs } from "./bank-tabs.js";
 import { listDbTopics } from "../lessons.js";
@@ -39,7 +39,7 @@ export async function render(el, ctx) {
     return {
       id: "", mon: s.id, nhom, lop: groupOf(nhom).lop, chu_de: "", muc_do: "nhan_biet", dang: s.dang[0], de: "",
       lua_chon: ["", "", "", ""], dap_an: null, y: [0, 1, 2, 3].map(() => ({ nd: "", dung: null })),
-      short: "", sai_so: "", diem: "", phan: "", loi_giai: "", ghi_chu: "", yccd: "", khong_tron: false,
+      short: "", sai_so: "", diem: "", phan: "", hinh: "", hinh_lg: "", hinh_pa: ["", "", "", ""], loi_giai: "", ghi_chu: "", yccd: "", khong_tron: false,
       tieu_de: "", the_loai: "", doan_trich: "", nguon: "",
       cau: spec.van_cau.map(c => ({ phan: c.phan, diem: c.diem, hoi: "", huong_dan: "" }))
     };
@@ -94,8 +94,8 @@ export async function render(el, ctx) {
   function showQuestion(container, x) {
     if (x.dang === "essay_set") { container.innerHTML = essayHtml(x); renderMath(container); }
     else if (x.dang === "essay") {
-      container.innerHTML = `<div class="q"><div class="stem">${rich(x.de || "")}${Number(x.diem) > 0 ? ` <span class="small muted">(${String(x.diem).replace(".", ",")} điểm)</span>` : ""}</div>
-        ${x.loi_giai ? `<div class="explain"><b>Hướng dẫn chấm.</b> ${rich(x.loi_giai)}</div>` : ""}</div>`;
+      container.innerHTML = `<div class="q"><div class="stem">${rich(x.de || "")}${Number(x.diem) > 0 ? ` <span class="small muted">(${String(x.diem).replace(".", ",")} điểm)</span>` : ""}</div>${fig(x.hinh)}
+        ${x.loi_giai ? `<div class="explain"><b>Hướng dẫn chấm.</b> ${rich(x.loi_giai)}${fig(x.hinh_lg)}</div>` : ""}</div>`;
       renderMath(container);
     }
     else renderParts(container, [{ items: [x] }], {}, { review: true });
@@ -122,9 +122,11 @@ export async function render(el, ctx) {
             ${q.mon === "anh" ? `<label>Dùng trong đề thi thử<select id="fPhan">${Object.entries(ANH_PHAN).map(([k, v]) => opt(k, q.phan, v)).join("")}</select></label>
               <p class="small muted" style="margin-top:-6px">Câu theo đoạn văn (quảng cáo, tờ rơi, đọc hiểu) vẫn bổ sung qua tệp ngân hàng.</p>` : ""}
             <label>Đề bài<textarea id="fDe" rows="4" placeholder="${q.dang === "true_false" ? "Phần dẫn chung cho 4 ý" : "Nội dung câu hỏi"}">${esc(q.de)}</textarea></label>
+            ${imgPicker("hinh", "Hình vẽ của đề", q.hinh)}
             <div>${bodyFields()}</div>
             ${q.dang === "essay" ? `<label>Hướng dẫn chấm, biểu điểm<textarea id="fLoiGiai" rows="5" placeholder="Các ý cần đạt và điểm từng ý; học sinh xem sau khi bài được chấm">${esc(q.loi_giai)}</textarea></label>`
               : `<label>Lời giải<textarea id="fLoiGiai" rows="4" placeholder="Lời giải ngắn gọn, học sinh xem sau khi làm bài">${esc(q.loi_giai)}</textarea></label>`}
+            ${imgPicker("hinh_lg", q.dang === "essay" ? "Hình của hướng dẫn chấm" : "Hình của lời giải", q.hinh_lg)}
             <label>Yêu cầu cần đạt <span class="muted small">(theo chương trình môn học; dùng khi lập ma trận đề)</span><input id="fYccd" value="${esc(q.yccd || "")}" placeholder="Ví dụ: Nhận biết được tính đơn điệu của hàm số qua bảng biến thiên"></label>
             ${q.dang === "mcq" ? `<label class="opt" style="margin:0 0 8px"><input type="checkbox" id="fKhongTron" ${q.khong_tron ? "checked" : ""}> <span>Không trộn thứ tự phương án khi thi (phương án nhắc tới phương án khác)</span></label>` : ""}`}
           <label>Nguồn, ghi chú cho người duyệt <span class="muted small">(không bắt buộc)</span><input id="fGhiChu" value="${esc(q.ghi_chu)}" placeholder="Ví dụ: tự biên soạn; phỏng theo đề tham khảo 2025"></label>
@@ -158,11 +160,22 @@ export async function render(el, ctx) {
       <p class="small muted" id="fTotal"></p>`;
   }
 
+  // Ô chọn hình: ảnh PNG, JPEG (thu nhỏ trên máy trước khi lưu) hoặc SVG.
+  function imgPicker(key, label, src) {
+    return `<div class="qb-img"><span class="small muted" style="min-width:150px">${esc(label)}</span>
+      ${isImage(src) ? `<img src="${src.replace(/"/g, "%22")}" alt="">` : ""}
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg" data-imgfile="${key}">
+      ${src ? `<button type="button" class="btn small ghost" data-imgdel="${key}">Xóa hình</button>` : ""}</div>`;
+  }
+  const setImg = (key, v) => { if (key.startsWith("pa")) q.hinh_pa[+key.slice(2)] = v; else q[key] = v; };
+
   function bodyFields() {
     if (q.dang === "essay") return `<label style="max-width:200px">Điểm của câu <span class="small muted">(tùy chọn)</span><input id="fDiem" value="${esc(String(q.diem ?? "").replace(".", ","))}" inputmode="decimal" placeholder="Ví dụ: 1"></label>`;
     if (q.dang === "mcq") return `<div class="small muted" style="margin:4px 0 6px">Phương án – chọn ô tròn ở phương án đúng</div>
       ${q.lua_chon.map((o, i) => `<div class="qb-opt"><label class="qb-key" title="Đáp án đúng"><input type="radio" name="fKey" value="${i}" ${q.dap_an === i ? "checked" : ""}><b>${L[i]}</b></label>
-        <input data-o="${i}" value="${esc(o)}" placeholder="Phương án ${L[i]}"></div>`).join("")}`;
+        <input data-o="${i}" value="${esc(o)}" placeholder="Phương án ${L[i]}"></div>`).join("")}
+      <details ${q.hinh_pa.some(x => x) ? "open" : ""} style="margin:4px 0 10px"><summary class="small">Hình cho phương án (khi phương án là hình vẽ, đồ thị)</summary>
+        ${q.hinh_pa.map((h, i) => imgPicker("pa" + i, "Phương án " + L[i], h)).join("")}</details>`;
     if (q.dang === "true_false") return `<div class="small muted" style="margin:4px 0 6px">4 ý, mỗi ý chọn Đúng hoặc Sai</div>
       ${q.y.map((y, i) => `<div class="qb-opt"><b class="qb-key">${"abcd"[i]})</b><input data-y="${i}" value="${esc(y.nd)}" placeholder="Ý ${"abcd"[i]}">
         <select data-yd="${i}" style="width:auto">${opt("", y.dung === null ? "" : y.dung, "Đ/S?")}${opt("true", y.dung, "Đúng")}${opt("false", y.dung, "Sai")}</select></div>`).join("")}`;
@@ -251,10 +264,18 @@ export async function render(el, ctx) {
       drawForm();
     };
     if ($("#fDang")) $("#fDang").onchange = () => { read(); drawForm(); };
+    body.querySelectorAll("[data-imgfile]").forEach(inp => inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      read();
+      try { setImg(inp.dataset.imgfile, await readImage(f)); drawForm(); }
+      catch (e) { toast(e.message, 6000); inp.value = ""; }
+    });
+    body.querySelectorAll("[data-imgdel]").forEach(b => b.onclick = () => { read(); setImg(b.dataset.imgdel, ""); drawForm(); });
     const live = () => { clearTimeout(pvTimer); pvTimer = setTimeout(() => { read(); preview(); }, 250); };
     // Gán thẳng (không addEventListener) để vẽ lại biểu mẫu không cộng dồn trình xử lí.
     body.oninput = live;
-    body.onchange = e => { if (!["fMon", "fDang", "fNhom"].includes(e.target.id)) live(); };
+    body.onchange = e => { if (!["fMon", "fDang", "fNhom"].includes(e.target.id) && !e.target.dataset.imgfile) live(); };
     if ($("#fClear")) $("#fClear").onclick = () => { q = blank(subject(), q.nhom); drawForm(); };
     if ($("#fCancel")) $("#fCancel").onclick = () => { editing = null; q = blank(subject(), q.nhom); draw(); };
     $("#fSave").onclick = save;
@@ -296,6 +317,7 @@ export async function render(el, ctx) {
       lua_chon: x.lua_chon ? x.lua_chon.slice() : b.lua_chon,
       dap_an: x.dang === "mcq" ? x.dap_an : null,
       y: x.y ? x.y.map(y => ({ ...y })) : b.y,
+      hinh: x.hinh || "", hinh_lg: x.hinh_lg || "", hinh_pa: Array.isArray(x.hinh_pa) ? x.hinh_pa.slice() : b.hinh_pa,
       short: x.dang === "short_answer" ? [].concat(x.dap_an).join("; ").replace(/\./g, ",") : "",
       sai_so: x.sai_so ? String(x.sai_so) : "", ghi_chu: x.ghi_chu || "",
       cau: x.cau ? x.cau.map(c => ({ ...c })) : b.cau
@@ -501,4 +523,38 @@ export async function render(el, ctx) {
   await reload();
   if (reviewer && list.some(x => x.trang_thai === "cho_duyet" && canRev(x))) filter = "cho_duyet";
   draw();
+}
+
+// Đọc tệp hình thành ảnh nhúng: SVG giữ nguyên (tối đa 200 KB); ảnh khác thu nhỏ còn tối đa 1000×800 điểm ảnh,
+// lưu PNG (nét vẽ rõ), nếu vẫn lớn thì chuyển JPEG và thu nhỏ dần cho vừa giới hạn của ngân hàng.
+async function readImage(file) {
+  const LIMIT = 280000;
+  if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name)) {
+    const text = await file.text();
+    if (text.length > 200000) throw new Error("Tệp SVG quá lớn (tối đa 200 KB).");
+    if (!/<svg[\s>]/i.test(text)) throw new Error("Tệp không phải hình SVG.");
+    const bytes = new TextEncoder().encode(text);
+    let bin = ""; bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return "data:image/svg+xml;base64," + btoa(bin);
+  }
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error("Chỉ nhận ảnh PNG, JPEG, WebP, GIF hoặc SVG.");
+  if (file.size > 15e6) throw new Error("Ảnh quá lớn (tối đa 15 MB trước khi thu nhỏ).");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("Không đọc được ảnh.")); i.src = url; });
+    let scale = Math.min(1, 1000 / img.naturalWidth, 800 / img.naturalHeight);
+    for (let k = 0; k < 6; k++) {
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale)); c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const png = c.toDataURL("image/png");
+      if (png.length <= LIMIT) return png;
+      const jpg = c.toDataURL("image/jpeg", 0.85);
+      if (jpg.length <= LIMIT) return jpg;
+      scale *= 0.75;
+    }
+    throw new Error("Ảnh quá lớn, không thu nhỏ được cho vừa ngân hàng.");
+  } finally { URL.revokeObjectURL(url); }
 }

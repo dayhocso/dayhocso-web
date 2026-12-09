@@ -9,6 +9,13 @@ export function rich(s) {
     .replace(/\n/g, "<br>");
 }
 
+// Hình của câu hỏi: chỉ nhận ảnh nhúng sẵn (data:image/png|jpeg|webp|gif;base64 hoặc SVG). SVG hiển thị bằng <img> nên không chạy mã.
+const IMG_OK = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$|^data:image\/svg\+xml(;base64)?,/;
+export const isImage = s => typeof s === "string" && IMG_OK.test(s);
+export function fig(src, cls = "") {
+  return isImage(src) ? `<figure class="qfig ${cls}"><img src="${src.replace(/"/g, "%22")}" alt="Hình vẽ" loading="lazy"></figure>` : "";
+}
+
 export function renderMath(el) {
   if (window.renderMathInElement && el) {
     window.renderMathInElement(el, {

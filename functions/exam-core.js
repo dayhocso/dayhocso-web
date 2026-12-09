@@ -62,7 +62,9 @@ function paperFor(priv, uid, opts = {}) {
     const items = shuffled(blocks(p.items || []), uid + ":" + k).flat().map(q => {
       if (!shuffleOptions || !optionShufflable(q)) return q;
       const perm = shuffled(q.lua_chon.map((_, i) => i), uid + ":" + q.id);
-      return { ...q, lua_chon: perm.map(i => q.lua_chon[i]), dap_an: perm.indexOf(Number(q.dap_an)), perm };
+      const out = { ...q, lua_chon: perm.map(i => q.lua_chon[i]), dap_an: perm.indexOf(Number(q.dap_an)), perm };
+      if (Array.isArray(q.hinh_pa)) out.hinh_pa = perm.map(i => q.hinh_pa[i] || "");
+      return out;
     });
     return { ...p, items };
   });
@@ -82,7 +84,7 @@ function toOriginal(parts, responses) {
 
 // Bỏ đáp án, lời giải, hoán vị trước khi gửi đề cho học sinh.
 function strip(q) {
-  const { dap_an, loi_giai, sai_so, perm, ...rest } = q;
+  const { dap_an, loi_giai, hinh_lg, sai_so, perm, ...rest } = q;
   if (rest.y) rest.y = rest.y.map(({ nd }) => ({ nd }));
   return rest;
 }

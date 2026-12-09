@@ -141,4 +141,14 @@ t("ma trận đề: rút đúng từng ô (dạng × chủ đề × mức độ)
   assert.equal(st["mcq|ham-so|nhan_biet"], 6); assert.equal(st["short_answer|ham-so|van_dung"], 1);
 });
 
+t("hình phương án trộn cùng phương án; hình lời giải không gửi cho học sinh", () => {
+  const P = { parts: [{ dang: "mcq", items: [mcq("H1", { hinh_pa: ["h0", "h1", "h2", "h3"], hinh_lg: "lg", hinh: "de" })] }] };
+  for (const u of ["hs1", "hs2", "hs3", "hs4"]) {
+    const q = EX.paperFor(P, u)[0].items[0];
+    q.lua_chon.forEach((o, i) => assert.equal(q.hinh_pa[i], "h" + "abcd".indexOf(o[0])));
+    const s = EX.strip(q);
+    assert.equal(s.hinh_lg, undefined); assert.equal(s.hinh, "de"); assert.equal(s.dap_an, undefined);
+  }
+});
+
 console.log(`\n${n} nhóm kiểm thử đạt.`);

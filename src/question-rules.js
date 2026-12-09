@@ -110,9 +110,24 @@ export function parseTF(v) {
 }
 const num = v => typeof v === "number" ? v : Number(String(v ?? "").trim().replace(",", "."));
 
+// Hình của câu hỏi: hinh (đề), hinh_lg (lời giải, không gửi cho học sinh khi thi), hinh_pa (4 phương án trắc nghiệm).
+// Lưu ngay trong câu dưới dạng ảnh nhúng (data:image/...), mỗi hình tối đa IMG_MAX kí tự, cả câu tối đa IMG_TOTAL.
+export const IMG_MAX = 300000, IMG_TOTAL = 700000;
+const IMG_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$|^data:image\/svg\+xml(;base64)?,/;
+const imgsOf = q => [q.hinh, q.hinh_lg, ...(Array.isArray(q.hinh_pa) ? q.hinh_pa : [])].filter(x => x);
+function imageErrors(q) {
+  const e = [];
+  const list = imgsOf(q);
+  if (list.some(x => typeof x !== "string" || !IMG_RE.test(x))) e.push("Hình không hợp lệ (chỉ nhận PNG, JPEG, WebP, GIF hoặc SVG).");
+  if (list.some(x => String(x).length > IMG_MAX)) e.push("Có hình quá lớn; hãy dùng ảnh nhỏ hơn (tối đa khoảng 220 KB mỗi hình).");
+  if (list.reduce((t, x) => t + String(x).length, 0) > IMG_TOTAL) e.push("Tổng dung lượng hình của câu quá lớn (tối đa khoảng 500 KB).");
+  if (q.hinh_pa && (!Array.isArray(q.hinh_pa) || q.hinh_pa.length !== 4)) e.push("Hình phương án cần đúng 4 ô (để trống ô không có hình).");
+  return e;
+}
+
 // Kiểm tra một câu (dạng ngân hàng). Trả về danh sách lỗi; rỗng là hợp lệ.
 export function validate(q, subject) {
-  const e = [];
+  const e = imageErrors(q);
   if (!subject) e.push("Môn không có trong danh mục.");
   if (subject && !subject.dang.includes(q.dang)) e.push(`Môn ${subject.name} không dùng dạng "${DANG[q.dang] || q.dang || "?"}".`);
   if (!groupsOf(subject).some(g => g.id === nhomOf(q))) e.push(`Lớp không hợp lệ (${groupsOf(subject).map(g => g.short).join(", ")}).`);
@@ -171,6 +186,9 @@ export function toBankItem(q) {
     if (q.dang === "true_false") out.y = q.y.map(y => ({ nd: String(y.nd).trim(), dung: y.dung }));
     if (q.dang === "short_answer") { out.dap_an = [].concat(q.dap_an); if (q.sai_so !== undefined && q.sai_so !== "" && Number(q.sai_so) > 0) out.sai_so = Number(q.sai_so); }
     if (q.dang === "essay" && Number(q.diem) > 0) out.diem = Number(q.diem);
+    if (q.hinh) out.hinh = q.hinh;
+    if (q.hinh_lg) out.hinh_lg = q.hinh_lg;
+    if (q.dang === "mcq" && Array.isArray(q.hinh_pa) && q.hinh_pa.some(x => x)) out.hinh_pa = q.hinh_pa.map(x => x || "");
     if (q.phan) out.phan = q.phan;
     if (q.dang === "mcq" && q.khong_tron) out.khong_tron = true;
     out.loi_giai = String(q.loi_giai || "").trim();

@@ -88,8 +88,14 @@ service cloud.firestore {
     // Câu hỏi bổ sung trên web (mọi môn; Ngữ văn là đề tự luận). Chỉ Quản trị hệ thống xem, soạn, sửa, duyệt, xóa
     // trong Ngân hàng câu hỏi. Câu đã duyệt mọi tài khoản đọc được vì trình duyệt dựng đề thi thử, tự đánh giá từ đó.
     match /questions/{qid} {
+      // Hình nhúng trong câu: mỗi hình tối đa 300 000 kí tự; hình phương án đúng 4 ô.
+      function imgOk(d) {
+        return (!('hinh' in d) || (d.hinh is string && d.hinh.size() <= 300000))
+          && (!('hinh_lg' in d) || (d.hinh_lg is string && d.hinh_lg.size() <= 300000))
+          && (!('hinh_pa' in d) || (d.hinh_pa is list && d.hinh_pa.size() == 4));
+      }
       function validQ(d) {
-        return d.id == qid
+        return d.id == qid && imgOk(d)
           && d.mon in ['toan', 'van', 'anh', 'li', 'hoa', 'sinh', 'su', 'dia', 'ktpl', 'tin', 'cn',
                        'toan-cs', 'van-cs', 'anh-cs', 'khtn', 'lsdl', 'gdcd', 'tin-cs', 'cn-cs']
           && d.chu_de is string && d.chu_de.size() > 0

@@ -1,4 +1,4 @@
-import { esc, rich, renderMath } from "../util.js";
+import { esc, rich, renderMath, fig } from "../util.js";
 import { gradeQuestion } from "../grading.js";
 
 const LETTERS = "ABCD";
@@ -61,7 +61,7 @@ function renderQuestion(q, num, resp, review) {
         else if (resp === i) cls = "wrong";
       }
       return `<label class="opt ${cls}"><input type="radio" name="${q.id}" value="${i}" data-q="${q.id}" data-kind="mcq" ${resp === i ? "checked" : ""} ${review ? "disabled" : ""}>
-        <span><b>${LETTERS[i]}.</b> ${rich(o)}</span></label>`;
+        <span><b>${LETTERS[i]}.</b> ${rich(o)}${fig((q.hinh_pa || [])[i], "opt-fig")}</span></label>`;
     }).join("")}</div>`;
   } else if (q.dang === "true_false") {
     const r = Array.isArray(resp) ? resp : [];
@@ -85,8 +85,9 @@ function renderQuestion(q, num, resp, review) {
   }
   return `<div class="q" id="q-${esc(q.id)}">
     <div class="stem"><span class="num">Câu ${num}.</span>${q.de ? rich(q.de) : q.nhom ? `<span class="muted">Chọn phương án điền vào chỗ trống (${num}).</span>` : ""} ${verdict}</div>
+    ${fig(q.hinh)}
     ${body}
-    ${review && q.loi_giai ? `<div class="explain"><b>Lời giải.</b> ${rich(q.loi_giai)}</div>` : ""}
+    ${review && q.loi_giai ? `<div class="explain"><b>Lời giải.</b> ${rich(q.loi_giai)}${fig(q.hinh_lg)}</div>` : ""}
   </div>`;
 }
 
