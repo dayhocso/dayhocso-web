@@ -139,7 +139,7 @@ export async function buildScormZip(title, lessons, subjectName) {
   for (const f of ["index.html", "video.js", "video.css"]) {
     const r = await fetch(DATA_BASE + "scorm/video/" + f, { cache: "no-cache" });
     if (!r.ok) throw new Error("Không tải được tệp mẫu " + f);
-    runtime[f] = await r.text();
+    runtime[f] = (await r.text()).replace(/\.(js|css)\?v=[\w-]+/g, ".$1");
   }
   const zip = new window.JSZip();
   const items = [], resources = [];

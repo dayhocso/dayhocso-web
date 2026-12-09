@@ -18,8 +18,8 @@ export function render(root) {
     <section class="login-hero">
       <div class="login-logo"><img src="assets/img/logo-full.png" alt="dhs – Dạy mọi nơi, Học mọi lúc"></div>
       <div>
-        <h1>Ôn tập và thi thử tốt nghiệp THPT</h1>
-        <p style="opacity:.85;max-width:440px">Học theo lộ trình từng chuyên đề, rồi tự kiểm tra bằng đề đúng cấu trúc của Bộ Giáo dục và Đào tạo.</p>
+        <h1>Ôn luyện và Kiểm tra – Đánh giá ở trường phổ thông</h1>
+        <p style="opacity:.85;max-width:440px">Học theo từng chuyên đề, từng bài theo chương trình GDPT. Kiểm tra – đánh giá định kỳ, thi thử tốt nghiệp THPT.</p>
         <div class="parts" style="margin-top:22px">
           <div class="part learn"><b>ÔN LUYỆN</b><span class="small">Khóa học THPT, THCS, bồi dưỡng năng lực bằng bài giảng SCORM có câu hỏi chặn, lưu tiến độ học.</span></div>
           <div class="part test"><b>KIỂM TRA – ĐÁNH GIÁ</b><span class="small">Tự đánh giá, thi thử và kì thi của nhà trường; chấm ngay, ra hồ sơ năng lực.</span></div>

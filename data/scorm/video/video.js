@@ -82,7 +82,7 @@
   root.innerHTML =
     "<header class='lh'><span class='tag'>" + esc(L.subject || "Bài giảng video") + "</span><h1>" + esc(L.title) + "</h1></header>" +
     "<div class='screen'><div id='yt'></div><div class='overlay hidden' id='ov'></div></div>" +
-    "<div class='bar' id='bar'><i></i>" + Q.map(function (q) { return "<span class='mk' data-q='" + esc(q.id) + "' title='Câu hỏi lúc " + clock(q.at) + "'></span>"; }).join("") + "</div>" +
+    "<div class='bar' id='bar'><i></i></div>" + // không đánh dấu vị trí câu hỏi trên thanh tiến độ
     "<div class='meta'><span id='mWatch'></span><span id='mQ'></span><span id='mNote'></span></div>" +
     "<div id='doneBox'></div>";
   var ov = document.getElementById("ov");

@@ -208,6 +208,55 @@ exports.deleteUser = logged("user.delete", async req => {
   return { ok: true };
 }, d => ({ target: d.uid }));
 
+// Đổi vai trò tài khoản (chỉ Quản trị hệ thống). Gắn lại đơn vị theo vai trò mới, cập nhật số tài khoản đã dùng của trường,
+// kiểm tra hạn mức trường và lớp; bỏ quyền ngân hàng câu hỏi, quyền tạo kì thi nếu vai trò mới không còn dùng được.
+//   data = { uid, role, provinceId, schoolId, className }
+exports.setUserRole = logged("user.role", async req => {
+  const c = await caller(req);
+  if (c.role !== "admin") fail("permission-denied", "Chỉ Quản trị hệ thống được đổi vai trò tài khoản.");
+  const t = await target(req.data?.uid);
+  if (t.uid === c.uid) fail("permission-denied", "Không tự đổi vai trò của chính mình.");
+  const role = req.data?.role;
+  const n = { role, name: t.name || "x", provinceId: "", schoolId: "", className: "" };
+  if (role !== "admin") n.provinceId = String(req.data?.provinceId || "");
+  if (["principal", "teacher", "student"].includes(role)) n.schoolId = String(req.data?.schoolId || "");
+  if (Q.CLASS_ROLES.includes(role)) n.className = String(req.data?.className || "").trim().replace(/\s+/g, " ");
+  const err = validateNew({ ...n, username: "a@b.c" });
+  if (err) fail("invalid-argument", err);
+
+  const sameSchool = n.schoolId === (t.schoolId || "");
+  const sameSlot = sameSchool && n.className === (t.className || "") && Q.CLASS_ROLES.includes(role) === Q.CLASS_ROLES.includes(t.role);
+  if (n.schoolId) {
+    const classUsed = sameSlot ? {} : await classUsage(n.schoolId);
+    if (!sameSlot && sameSchool && Q.CLASS_ROLES.includes(t.role) && t.className) classUsed[t.className] = Math.max(0, (classUsed[t.className] || 0) - 1);
+    await db.runTransaction(async tx => {
+      const ref = db.doc(`schools/${n.schoolId}`);
+      const s = await tx.get(ref);
+      if (!s.exists) throw new HttpsError("not-found", "Không tìm thấy trường.");
+      const d = s.data();
+      if (d.provinceId !== n.provinceId) throw new HttpsError("invalid-argument", "Trường không thuộc Tỉnh/thành phố đã chọn.");
+      if (!sameSlot) {
+        const e = Q.classAdmit({ quotas: d.classQuota || {}, classUsed, rows: [n] })[0];
+        if (e) throw new HttpsError("failed-precondition", e);
+      }
+      if (!sameSchool) {
+        const quota = d.quota ?? DEFAULT_SCHOOL_QUOTA, used = d.used || 0;
+        if (used + 1 > quota) throw new HttpsError("failed-precondition", `Vượt hạn mức của trường: đã dùng ${used}/${quota}.`);
+        tx.update(ref, { used: used + 1 });
+      }
+    });
+  }
+  if (!sameSchool && t.schoolId) await db.doc(`schools/${t.schoolId}`).update({ used: FieldValue.increment(-1) }).catch(() => null);
+
+  const upd = { role, provinceId: n.provinceId, schoolId: n.schoolId, className: n.className,
+    roleChangedBy: c.uid, roleChangedAt: FieldValue.serverTimestamp() };
+  if (role !== "teacher") upd.canCreateExam = false;
+  if (!["admin", "province", "principal", "teacher"].includes(role) && t.bankRole) { upd.bankRole = ""; upd.bankSubjects = []; }
+  if (role === "admin") upd.courseAccess = "all";
+  await db.doc(`users/${t.uid}`).update(upd);
+  return { ok: true, from: t.role, to: role };
+}, (d, r) => ({ target: d.uid, from: r ? r.from : null, role: d.role, schoolId: d.schoolId || "", className: d.className || "" }));
+
 // ---------- quyền xem khóa học ----------
 // Cấp, thu hồi hoặc đặt lại quyền xem khóa học cho nhiều tài khoản cấp dưới.
 //   data = { uids: [...], mode: "add" | "remove" | "set", courses: "all" | [mã khóa],

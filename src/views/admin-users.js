@@ -185,6 +185,7 @@ export async function render(el, ctx) {
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="${u.disabled ? "unlock" : "lock"}" data-u="${u.uid}">${u.disabled ? "Mở khóa" : "Khóa"}</button>`}
         ${canToggleExam && u.role === "teacher" ? `<button class="btn small ghost" data-act="exam" data-u="${u.uid}">${u.canCreateExam ? "Bỏ quyền tạo kì thi" : "Cho tạo kì thi"}</button>` : ""}
         ${(isAdmin && ["province", "principal", "teacher"].includes(u.role)) || (isProv && ["principal", "teacher"].includes(u.role)) || (p.role === "principal" && u.role === "teacher") ? `<button class="btn small ghost" data-act="bank" data-u="${u.uid}">Ngân hàng câu hỏi</button>` : ""}
+        ${isAdmin ? `<button class="btn small ghost" data-act="role" data-u="${u.uid}">Đổi vai trò</button>` : ""}
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="delete" data-u="${u.uid}" style="color:var(--bad)">Xóa</button>`}`}</div></td></tr>`;
     }).join("") || `<tr><td colspan="7" class="muted">${curSchool() || (isAdmin && provOf()) ? "Chưa có tài khoản cấp dưới." : isProv ? "Chọn trường để xem tài khoản cấp dưới." : "Chọn tỉnh/thành và trường để xem."}</td></tr>`;
     el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, users.find(u => u.uid === b.dataset.u)));
@@ -266,6 +267,31 @@ export async function render(el, ctx) {
           const subjects = [...m.box.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
           try { await call("setBankRole", { uid: u.uid, role, subjects }); m.close(true); toast("Đã lưu quyền ngân hàng câu hỏi."); load(); }
           catch (e) { m.box.error(e.message); }
+        };
+        await m.done; return;
+      } else if (a === "role") {
+        // Quản trị đổi vai trò: chọn lại đơn vị phù hợp với vai trò mới (máy chủ kiểm tra hạn mức trường, lớp).
+        const m = modal(`Đổi vai trò – ${u.name}`, `
+          <p class="small muted">${esc(u.username)} · hiện là <b>${esc(ROLE_LABEL[u.role] || u.role)}</b>. Vai trò mới quyết định phạm vi quản lý: Sở cần Tỉnh/thành phố; Hiệu trưởng cần Trường; Giáo viên, Học sinh cần Trường và Lớp.</p>
+          <div class="field"><label>Vai trò mới</label><select id="rRole">${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${k === u.role ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+          <div class="field" data-need="prov"><label>Tỉnh/thành phố</label><select id="rProv"><option value="">— Chọn —</option>${PROVINCES.map(x => `<option value="${x.id}" ${x.id === u.provinceId ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
+          <div class="field" data-need="school"><label>Trường</label><select id="rSchool"></select></div>
+          <div class="field" data-need="class"><label>Lớp</label><input id="rClass" value="${esc(u.className || "")}" placeholder="Ví dụ 12A1"></div>
+          <p class="small muted">Khi đổi sang Học sinh, quyền biên soạn/duyệt câu hỏi bị bỏ; chỉ Giáo viên giữ quyền tạo kì thi.</p>`, { okText: "Đổi vai trò" });
+        const B = m.box, rRole = B.querySelector("#rRole"), rProv = B.querySelector("#rProv"), rSchool = B.querySelector("#rSchool");
+        const fillS = () => { const keep = rSchool.value || u.schoolId; rSchool.innerHTML = `<option value="">— Chọn trường —</option>` + schools.filter(s => s.provinceId === rProv.value).map(s => `<option value="${s.id}" ${s.id === keep ? "selected" : ""}>${esc(s.name)}</option>`).join(""); };
+        const sync = () => { const r = rRole.value;
+          B.querySelector("[data-need=prov]").style.display = r === "admin" ? "none" : "";
+          B.querySelector("[data-need=school]").style.display = ["principal", "teacher", "student"].includes(r) ? "" : "none";
+          B.querySelector("[data-need=class]").style.display = ["teacher", "student"].includes(r) ? "" : "none"; };
+        rRole.onchange = sync; rProv.onchange = fillS; fillS(); sync();
+        B.ok.onclick = async () => {
+          const role = rRole.value;
+          if (role === u.role && rSchool.value === (u.schoolId || "") && B.querySelector("#rClass").value.trim() === (u.className || "") && rProv.value === (u.provinceId || "")) { m.close(false); return; }
+          if (!confirm(`Đổi ${u.name} từ "${ROLE_LABEL[u.role] || u.role}" sang "${ROLE_LABEL[role]}"?`)) return;
+          try { await call("setUserRole", { uid: u.uid, role, provinceId: rProv.value, schoolId: rSchool.value, className: B.querySelector("#rClass").value.trim() });
+            m.close(true); toast(`Đã đổi vai trò của ${u.name} thành ${ROLE_LABEL[role]}.`); await reloadSchools(); load(); }
+          catch (e) { B.error(e.message); }
         };
         await m.done; return;
       } else if (a === "exam") {
