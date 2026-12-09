@@ -5,7 +5,7 @@ import { renderParts } from "./quiz-ui.js";
 import { bankTabs } from "./bank-tabs.js";
 import { listDbTopics } from "../lessons.js";
 import {
-  STATUS, ANH_PHAN, MUC_DO, DANG, PHAN_VAN, GROUPS, groupOf, nhomOf, topicsOf, makeCode, validate, normStem, toBankItem,
+  STATUS, ANH_PHAN, MUC_DO, DANG, PHAN_VAN, GROUPS, groupsOf, groupOf, nhomOf, topicsOf, makeCode, validate, normStem, toBankItem,
   parseQuestionRows, parseVanRows, fold,
   listQuestions, getQuestion, saveQuestion, saveMany, review, removeQuestion, bankPerm
 } from "../question-bank.js";
@@ -34,10 +34,12 @@ export async function render(el, ctx) {
   let upload = null; // { name, items: [{ row, q, errors, dup }], filter }
 
   function blank(s, nhom = "on-tap") {
+    // Môn THCS chỉ có lớp 6–9, môn THPT chỉ có Ôn tập, lớp 10–12.
+    if (!groupsOf(s).some(g => g.id === nhom)) nhom = (groupsOf(s).find(g => (s.groups[g.id] || []).length) || groupsOf(s)[0]).id;
     return {
       id: "", mon: s.id, nhom, lop: groupOf(nhom).lop, chu_de: "", muc_do: "nhan_biet", dang: s.dang[0], de: "",
       lua_chon: ["", "", "", ""], dap_an: null, y: [0, 1, 2, 3].map(() => ({ nd: "", dung: null })),
-      short: "", sai_so: "", phan: "", loi_giai: "", ghi_chu: "", yccd: "", khong_tron: false,
+      short: "", sai_so: "", diem: "", phan: "", loi_giai: "", ghi_chu: "", yccd: "", khong_tron: false,
       tieu_de: "", the_loai: "", doan_trich: "", nguon: "",
       cau: spec.van_cau.map(c => ({ phan: c.phan, diem: c.diem, hoi: "", huong_dan: "" }))
     };
@@ -91,6 +93,11 @@ export async function render(el, ctx) {
   }
   function showQuestion(container, x) {
     if (x.dang === "essay_set") { container.innerHTML = essayHtml(x); renderMath(container); }
+    else if (x.dang === "essay") {
+      container.innerHTML = `<div class="q"><div class="stem">${rich(x.de || "")}${Number(x.diem) > 0 ? ` <span class="small muted">(${String(x.diem).replace(".", ",")} điểm)</span>` : ""}</div>
+        ${x.loi_giai ? `<div class="explain"><b>Hướng dẫn chấm.</b> ${rich(x.loi_giai)}</div>` : ""}</div>`;
+      renderMath(container);
+    }
     else renderParts(container, [{ items: [x] }], {}, { review: true });
   }
 
@@ -103,7 +110,7 @@ export async function render(el, ctx) {
           ${editing && editing.trang_thai === "tu_choi" && editing.ly_do ? `<p class="small qb-note bad"><b>Quản trị yêu cầu sửa:</b> ${esc(editing.ly_do)}</p>` : ""}
           <div class="qb-row">
             <label>Môn<select id="fMon" ${editing ? "disabled" : ""}>${subs.map(x => opt(x.id, q.mon, x.name)).join("")}</select></label>
-            <label>Lớp<select id="fNhom">${GROUPS.map(g => opt(g.id, q.nhom, g.name)).join("")}</select></label>
+            <label>Lớp<select id="fNhom">${groupsOf(s).map(g => opt(g.id, q.nhom, g.name)).join("")}</select></label>
             ${van ? "" : `<label>Dạng<select id="fDang">${s.dang.map(d => opt(d, q.dang, DANG[d])).join("")}</select></label>`}
           </div>
           <div class="qb-row">
@@ -116,7 +123,8 @@ export async function render(el, ctx) {
               <p class="small muted" style="margin-top:-6px">Câu theo đoạn văn (quảng cáo, tờ rơi, đọc hiểu) vẫn bổ sung qua tệp ngân hàng.</p>` : ""}
             <label>Đề bài<textarea id="fDe" rows="4" placeholder="${q.dang === "true_false" ? "Phần dẫn chung cho 4 ý" : "Nội dung câu hỏi"}">${esc(q.de)}</textarea></label>
             <div>${bodyFields()}</div>
-            <label>Lời giải<textarea id="fLoiGiai" rows="4" placeholder="Lời giải ngắn gọn, học sinh xem sau khi làm bài">${esc(q.loi_giai)}</textarea></label>
+            ${q.dang === "essay" ? `<label>Hướng dẫn chấm, biểu điểm<textarea id="fLoiGiai" rows="5" placeholder="Các ý cần đạt và điểm từng ý; học sinh xem sau khi bài được chấm">${esc(q.loi_giai)}</textarea></label>`
+              : `<label>Lời giải<textarea id="fLoiGiai" rows="4" placeholder="Lời giải ngắn gọn, học sinh xem sau khi làm bài">${esc(q.loi_giai)}</textarea></label>`}
             <label>Yêu cầu cần đạt <span class="muted small">(theo chương trình môn học; dùng khi lập ma trận đề)</span><input id="fYccd" value="${esc(q.yccd || "")}" placeholder="Ví dụ: Nhận biết được tính đơn điệu của hàm số qua bảng biến thiên"></label>
             ${q.dang === "mcq" ? `<label class="opt" style="margin:0 0 8px"><input type="checkbox" id="fKhongTron" ${q.khong_tron ? "checked" : ""}> <span>Không trộn thứ tự phương án khi thi (phương án nhắc tới phương án khác)</span></label>` : ""}`}
           <label>Nguồn, ghi chú cho người duyệt <span class="muted small">(không bắt buộc)</span><input id="fGhiChu" value="${esc(q.ghi_chu)}" placeholder="Ví dụ: tự biên soạn; phỏng theo đề tham khảo 2025"></label>
@@ -151,6 +159,7 @@ export async function render(el, ctx) {
   }
 
   function bodyFields() {
+    if (q.dang === "essay") return `<label style="max-width:200px">Điểm của câu <span class="small muted">(tùy chọn)</span><input id="fDiem" value="${esc(String(q.diem ?? "").replace(".", ","))}" inputmode="decimal" placeholder="Ví dụ: 1"></label>`;
     if (q.dang === "mcq") return `<div class="small muted" style="margin:4px 0 6px">Phương án – chọn ô tròn ở phương án đúng</div>
       ${q.lua_chon.map((o, i) => `<div class="qb-opt"><label class="qb-key" title="Đáp án đúng"><input type="radio" name="fKey" value="${i}" ${q.dap_an === i ? "checked" : ""}><b>${L[i]}</b></label>
         <input data-o="${i}" value="${esc(o)}" placeholder="Phương án ${L[i]}"></div>`).join("")}`;
@@ -188,6 +197,7 @@ export async function render(el, ctx) {
     el.querySelectorAll("[data-y]").forEach(x => { q.y[+x.dataset.y].nd = x.value; });
     el.querySelectorAll("[data-yd]").forEach(x => { q.y[+x.dataset.yd].dung = x.value === "" ? null : x.value === "true"; });
     if ($("#fShort")) { q.short = v("fShort"); q.sai_so = v("fSaiSo"); }
+    if ($("#fDiem")) q.diem = String(v("fDiem")).trim().replace(",", ".");
   }
 
   // Câu theo định dạng ngân hàng từ dữ liệu trên biểu mẫu.

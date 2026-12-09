@@ -90,14 +90,15 @@ service cloud.firestore {
     match /questions/{qid} {
       function validQ(d) {
         return d.id == qid
-          && d.mon in ['toan', 'van', 'anh', 'li', 'hoa', 'sinh', 'su', 'dia', 'ktpl', 'tin', 'cn']
+          && d.mon in ['toan', 'van', 'anh', 'li', 'hoa', 'sinh', 'su', 'dia', 'ktpl', 'tin', 'cn',
+                       'toan-cs', 'van-cs', 'anh-cs', 'khtn', 'lsdl', 'gdcd', 'tin-cs', 'cn-cs']
           && d.chu_de is string && d.chu_de.size() > 0
-          && d.lop in [10, 11, 12]
+          && d.lop in [6, 7, 8, 9, 10, 11, 12]
           && (d.dang == 'essay_set'
             ? (d.mon == 'van' && d.tieu_de is string && d.tieu_de.size() > 0
                && d.doan_trich is string && d.doan_trich.size() < 50000
                && d.cau is list && d.cau.size() == 7)
-            : (d.dang in ['mcq', 'true_false', 'short_answer']
+            : (d.dang in ['mcq', 'true_false', 'short_answer', 'essay']
                && d.muc_do in ['nhan_biet', 'thong_hieu', 'van_dung']
                && d.de is string && d.de.size() > 0 && d.de.size() < 20000
                && d.loi_giai is string && d.loi_giai.size() > 0));

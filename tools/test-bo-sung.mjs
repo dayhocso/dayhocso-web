@@ -12,8 +12,9 @@ const t = (name, fn) => { fn(); n++; console.log("✓", name); };
 const row = a => Object.fromEntries(COLS.map((c, i) => [c, a[i] ?? ""]));
 
 t("đủ 11 môn, môn nào cũng có chủ đề", () => {
-  assert.equal(subs.length, 11);
-  for (const s of subs) assert.ok(s.topics.length > 0, s.id);
+  assert.equal(subs.filter(s => s.cap === "thpt").length, 11);
+  assert.equal(subs.filter(s => s.cap === "thcs").length, 8);
+  for (const s of subs.filter(s => s.cap === "thpt")) assert.ok(s.topics.length > 0, s.id);
 });
 t("nhiều lựa chọn, tên môn/chủ đề/mức độ gõ không dấu", () => {
   const [r] = parseQuestionRows([row([1, "Toan", 12, "nguyen ham va tich phan", "NB", "Nhieu lua chon", "Đề", "1", "2", "3", "4", "c", "", "Giải"])], subs);
@@ -65,7 +66,7 @@ t("Lớp theo nhóm ÔN LUYỆN: chủ đề riêng từng lớp", () => {
   [r] = parseQuestionRows([row([1, "Toán", "", "Ứng dụng đạo hàm", "Nhận biết", "Nhiều lựa chọn", "Đề", "1", "2", "3", "4", "A", "", "G"])], subs);
   assert.deepEqual(r.errors, []); assert.equal(r.q.nhom, "on-tap");
   [r] = parseQuestionRows([row([1, "Toán", "Lớp 9", "", "Nhận biết", "Nhiều lựa chọn", "Đề", "1", "2", "3", "4", "A", "", "G"])], subs);
-  assert.ok(r.errors.some(e => e.includes("Lớp \"Lớp 9\"")));
+  assert.ok(r.errors.some(e => e.startsWith("Lớp không hợp lệ")));
   assert.equal(toBankItem({ ...r.q, nhom: "lop-11", id: "X" }).lop, 11);
 });
 t("câu bổ sung hợp lệ theo kiểm tra ngân hàng", () => {
@@ -73,3 +74,15 @@ t("câu bổ sung hợp lệ theo kiểm tra ngân hàng", () => {
   assert.deepEqual(validate({ mon: "sinh", lop: 12, chu_de: "tien-hoa", muc_do: "van_dung", dang: "short_answer", de: "x", dap_an: ["-0.5"], loi_giai: "y" }, s), []);
 });
 console.log(`\n${n} kiểm thử đạt.`);
+
+// Ngân hàng THCS: mã môn riêng, lớp 6–9, dạng Tự luận.
+t("môn THCS: lớp 9, tự luận, không nhận lớp THPT", () => {
+  const s = subs.find(x => x.id === "toan-cs");
+  assert.ok(s && s.cap === "thcs" && s.groups["lop-9"].length === 10);
+  const q = { mon: "toan-cs", nhom: "lop-9", lop: 9, chu_de: "t9-c1", muc_do: "van_dung", dang: "essay", de: "Giải hệ", loi_giai: "x = 1 (0,5 đ)", diem: 1 };
+  assert.deepEqual(validate(q, s), []);
+  assert.equal(toBankItem({ ...q, id: "X" }).lop, 9);
+  assert.ok(validate({ ...q, nhom: "lop-12" }, s).some(e => e.startsWith("Lớp không hợp lệ")));
+  assert.ok(!subs.find(x => x.id === "toan").groups["lop-9"]);
+});
+console.log(n, "kiểm thử đạt.");

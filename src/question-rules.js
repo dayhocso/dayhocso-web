@@ -2,7 +2,7 @@
 // Hàm thuần (không gọi Firebase) để kiểm thử được bằng Node: node tools/test-bo-sung.mjs
 
 export const MUC_DO = { nhan_biet: "Nhận biết", thong_hieu: "Thông hiểu", van_dung: "Vận dụng" };
-export const DANG = { mcq: "Nhiều lựa chọn", true_false: "Đúng/Sai", short_answer: "Trả lời ngắn", essay_set: "Đề tự luận (đọc hiểu + viết)" };
+export const DANG = { mcq: "Nhiều lựa chọn", true_false: "Đúng/Sai", short_answer: "Trả lời ngắn", essay: "Tự luận", essay_set: "Đề tự luận (đọc hiểu + viết)" };
 export const PHAN_VAN = { "doc-hieu": "Đọc hiểu", viet: "Viết" };
 // Phần đề thi thử Tiếng Anh nhận câu đơn lẻ (không có đoạn văn).
 export const ANH_PHAN = { "": "Không – chỉ dùng cho Tự đánh giá", "sap-xep": "Câu 13–17. Sắp xếp câu" };
@@ -13,12 +13,20 @@ export const fold = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, ""
 export const normStem = s => String(s || "").toLowerCase().replace(/\s+/g, " ").replace(/[$\\{}]/g, "").trim();
 
 // Lớp: các nhóm của mục ÔN LUYỆN. Ôn tập là ôn thi tốt nghiệp nên tính là lớp 12.
+// Môn THCS (question-spec.json, cap "thcs") dùng các lớp 6–9, có mã môn riêng nên không lẫn vào ngân hàng THPT.
 export const GROUPS = [
-  { id: "on-tap", name: "Ôn tập (ôn thi tốt nghiệp)", short: "Ôn tập", lop: 12 },
-  { id: "lop-10", name: "Lớp 10", short: "Lớp 10", lop: 10 },
-  { id: "lop-11", name: "Lớp 11", short: "Lớp 11", lop: 11 },
-  { id: "lop-12", name: "Lớp 12", short: "Lớp 12", lop: 12 }
+  { id: "on-tap", name: "Ôn tập (ôn thi tốt nghiệp)", short: "Ôn tập", lop: 12, cap: "thpt" },
+  { id: "lop-10", name: "Lớp 10", short: "Lớp 10", lop: 10, cap: "thpt" },
+  { id: "lop-11", name: "Lớp 11", short: "Lớp 11", lop: 11, cap: "thpt" },
+  { id: "lop-12", name: "Lớp 12", short: "Lớp 12", lop: 12, cap: "thpt" },
+  { id: "lop-6", name: "Lớp 6", short: "Lớp 6", lop: 6, cap: "thcs" },
+  { id: "lop-7", name: "Lớp 7", short: "Lớp 7", lop: 7, cap: "thcs" },
+  { id: "lop-8", name: "Lớp 8", short: "Lớp 8", lop: 8, cap: "thcs" },
+  { id: "lop-9", name: "Lớp 9", short: "Lớp 9", lop: 9, cap: "thcs" }
 ];
+const THPT_GROUPS = GROUPS.filter(g => g.cap === "thpt");
+// Các lớp của một môn (môn THCS: lớp 6–9; môn THPT: Ôn tập, lớp 10–12).
+export const groupsOf = s => s && s.cap === "thcs" ? GROUPS.filter(g => g.cap === "thcs") : THPT_GROUPS;
 export const groupOf = id => GROUPS.find(g => g.id === id) || GROUPS[0];
 // Câu trong tệp ngân hàng có sẵn không ghi nhóm: thuộc Ôn tập.
 export const nhomOf = q => q.nhom || "on-tap";
@@ -30,10 +38,24 @@ export const nhomOf = q => q.nhom || "on-tap";
 export function buildSubjects(catalogGroups, spec, dbTopics = []) {
   const groups = Array.isArray(catalogGroups) && catalogGroups[0] && catalogGroups[0].subjects ? catalogGroups : [{ id: "on-tap", subjects: catalogGroups }];
   const onTap = (groups.find(g => g.id === "on-tap") || groups[0]).subjects;
+  // Môn THCS: khai báo trong question-spec.json (cap "thcs", groups: { "lop-9": [chủ đề] }), không cần có trong catalog.
+  const thcs = Object.entries(spec.subjects).filter(([, sp]) => sp.cap === "thcs").map(([id, sp]) => {
+    const byGroup = {};
+    for (const g of groupsOf({ cap: "thcs" })) {
+      const list = [];
+      const add = t => { if (t && t.id && !list.some(x => x.id === t.id)) list.push({ id: t.id, name: t.name }); };
+      ((sp.groups || {})[g.id] || []).forEach(add);
+      dbTopics.filter(t => t.subjectId === id && (t.nhom || "lop-9") === g.id).forEach(add);
+      byGroup[g.id] = list;
+    }
+    const topics = [];
+    for (const g of groupsOf({ cap: "thcs" })) for (const t of byGroup[g.id]) if (!topics.some(x => x.id === t.id)) topics.push(t);
+    return { id, name: sp.name || id, cap: "thcs", dang: sp.dang, groups: byGroup, topics, hasFile: false };
+  });
   return onTap.filter(s => spec.subjects[s.id]).map(s => {
     const sp = spec.subjects[s.id];
     const byGroup = {};
-    for (const g of GROUPS) {
+    for (const g of THPT_GROUPS) {
       const cg = groups.find(x => x.id === g.id);
       const num = g.id === "on-tap" ? "" : g.id.slice(4);
       const gs = cg && cg.subjects.find(x => x.id === (num ? `${s.id}-${num}` : s.id));
@@ -44,19 +66,20 @@ export function buildSubjects(catalogGroups, spec, dbTopics = []) {
       dbTopics.filter(t => t.subjectId === (gs ? gs.id : s.id)).forEach(add);
       byGroup[g.id] = list;
     }
-    for (const g of GROUPS) if (!byGroup[g.id].length) byGroup[g.id] = byGroup["on-tap"].slice();
+    for (const g of THPT_GROUPS) if (!byGroup[g.id].length) byGroup[g.id] = byGroup["on-tap"].slice();
     const topics = [];
-    for (const g of GROUPS) for (const t of byGroup[g.id]) if (!topics.some(x => x.id === t.id)) topics.push(t);
-    return { id: s.id, name: s.name, dang: sp.dang, groups: byGroup, topics, hasFile: !!s.bank };
-  });
+    for (const g of THPT_GROUPS) for (const t of byGroup[g.id]) if (!topics.some(x => x.id === t.id)) topics.push(t);
+    return { id: s.id, name: s.name, cap: "thpt", dang: sp.dang, groups: byGroup, topics, hasFile: !!s.bank };
+  }).concat(thcs);
 }
-export const topicsOf = (subject, nhom) => subject ? (subject.groups[nhom || "on-tap"] || subject.topics) : [];
+export const topicsOf = (subject, nhom) => subject ? (subject.groups[nhom || "on-tap"] || (subject.cap === "thcs" ? [] : subject.topics)) : [];
 
 const MUC_ALIAS = { "nhan biet": "nhan_biet", nb: "nhan_biet", biet: "nhan_biet", "thong hieu": "thong_hieu", th: "thong_hieu", hieu: "thong_hieu", "van dung": "van_dung", vd: "van_dung", "van dung cao": "van_dung", vdc: "van_dung" };
 const DANG_ALIAS = {
   mcq: "mcq", "nhieu lua chon": "mcq", "trac nghiem nhieu lua chon": "mcq", "nhieu phuong an": "mcq", "trac nghiem": "mcq", tn: "mcq", "4 lua chon": "mcq",
   "true false": "true_false", "dung sai": "true_false", "d s": "true_false", ds: "true_false", "trac nghiem dung sai": "true_false",
-  "short answer": "short_answer", "tra loi ngan": "short_answer", tln: "short_answer", "trac nghiem tra loi ngan": "short_answer"
+  "short answer": "short_answer", "tra loi ngan": "short_answer", tln: "short_answer", "trac nghiem tra loi ngan": "short_answer",
+  essay: "essay", "tu luan": "essay", tl: "essay"
 };
 export const parseMucDo = v => MUC_ALIAS[fold(v)] || (MUC_DO[v] ? v : "");
 export const parseDang = v => DANG_ALIAS[fold(v)] || (DANG[v] ? v : "");
@@ -75,7 +98,7 @@ export function parseNhom(v) {
   const f = fold(v).replace(/^lop ?/, "");
   if (!f) return "on-tap";
   if (/^(on tap|on thi|ot|on tap on thi.*|on tap .*)$/.test(f)) return "on-tap";
-  const m = f.match(/^(10|11|12)$/);
+  const m = f.match(/^(6|7|8|9|10|11|12)$/);
   return m ? "lop-" + m[1] : "";
 }
 // "Đ", "S", "Đúng", "Sai", "T", "F", "1", "0" → true/false; không đọc được → null.
@@ -92,7 +115,7 @@ export function validate(q, subject) {
   const e = [];
   if (!subject) e.push("Môn không có trong danh mục.");
   if (subject && !subject.dang.includes(q.dang)) e.push(`Môn ${subject.name} không dùng dạng "${DANG[q.dang] || q.dang || "?"}".`);
-  if (!GROUPS.some(g => g.id === nhomOf(q))) e.push("Lớp không hợp lệ (Ôn tập, Lớp 10, Lớp 11, Lớp 12).");
+  if (!groupsOf(subject).some(g => g.id === nhomOf(q))) e.push(`Lớp không hợp lệ (${groupsOf(subject).map(g => g.short).join(", ")}).`);
   if (subject && !topicsOf(subject, nhomOf(q)).some(t => t.id === q.chu_de)) e.push(`Chưa chọn chủ đề (hoặc chủ đề không có trong danh mục ${subject.name} – ${groupOf(nhomOf(q)).short}).`);
   if (q.dang === "essay_set") {
     if (!String(q.tieu_de || "").trim()) e.push("Chưa nhập tên đề.");
@@ -124,8 +147,10 @@ export function validate(q, subject) {
     // Phiếu trả lời từ năm 2025: 4 ô, tính cả dấu "-" và dấu phẩy.
     for (const x of a) if (String(x).replace(".", ",").length > 4) e.push(`Đáp số "${String(x).replace(".", ",")}" dài hơn 4 kí tự của phiếu trả lời.`);
     if (q.sai_so !== undefined && q.sai_so !== "" && !(Number(q.sai_so) >= 0)) e.push("Sai số phải là số không âm.");
+  } else if (q.dang === "essay") {
+    if (q.diem !== undefined && q.diem !== "" && !(Number(q.diem) > 0)) e.push("Điểm của câu tự luận phải lớn hơn 0.");
   } else if (!e.length) e.push("Chưa chọn dạng câu hỏi.");
-  if (!String(q.loi_giai || "").trim()) e.push("Chưa nhập lời giải.");
+  if (!String(q.loi_giai || "").trim()) e.push(q.dang === "essay" ? "Chưa nhập hướng dẫn chấm." : "Chưa nhập lời giải.");
   return e;
 }
 
@@ -145,6 +170,7 @@ export function toBankItem(q) {
     if (q.dang === "mcq") { out.lua_chon = q.lua_chon.map(x => String(x).trim()); out.dap_an = Number(q.dap_an); }
     if (q.dang === "true_false") out.y = q.y.map(y => ({ nd: String(y.nd).trim(), dung: y.dung }));
     if (q.dang === "short_answer") { out.dap_an = [].concat(q.dap_an); if (q.sai_so !== undefined && q.sai_so !== "" && Number(q.sai_so) > 0) out.sai_so = Number(q.sai_so); }
+    if (q.dang === "essay" && Number(q.diem) > 0) out.diem = Number(q.diem);
     if (q.phan) out.phan = q.phan;
     if (q.dang === "mcq" && q.khong_tron) out.khong_tron = true;
     out.loi_giai = String(q.loi_giai || "").trim();
@@ -183,10 +209,10 @@ export function parseQuestionRows(rows, subjects) {
     const s = findSubject(subjects, get(r, "Môn"));
     const dang = parseDang(get(r, "Dạng"));
     if (!get(r, "Dạng")) errors.push("Thiếu cột Dạng.");
-    else if (!dang) errors.push(`Dạng "${get(r, "Dạng")}" không hợp lệ (Nhiều lựa chọn, Đúng/Sai, Trả lời ngắn).`);
+    else if (!dang) errors.push(`Dạng "${get(r, "Dạng")}" không hợp lệ (Nhiều lựa chọn, Đúng/Sai, Trả lời ngắn, Tự luận).`);
     if (s && s.id === "van") errors.push("Ngữ văn soạn ở trang “Ngữ văn” của tệp mẫu.");
     const nhom = parseNhom(get(r, "Lớp"));
-    if (!nhom) errors.push(`Lớp "${get(r, "Lớp")}" không hợp lệ (Ôn tập, Lớp 10, Lớp 11, Lớp 12).`);
+    if (!nhom) errors.push(`Lớp "${get(r, "Lớp")}" không hợp lệ (Ôn tập, Lớp 6–12).`);
     const topic = s && nhom ? findTopic(s, get(r, "Chủ đề"), nhom) : null;
     if (s && nhom && get(r, "Chủ đề") && !topic) errors.push(`Chủ đề "${get(r, "Chủ đề")}" không có trong danh mục ${s.name} – ${groupOf(nhom).short} (xem trang Danh mục).`);
     const muc = parseMucDo(get(r, "Mức độ"));

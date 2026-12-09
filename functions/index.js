@@ -876,7 +876,8 @@ exports.importBankFile = logged("bank.import", async req => {
 // ---------- phân quyền biên soạn, duyệt câu hỏi (Công văn 8709, Phụ lục IV mục 2) ----------
 // data: { uid, role: "" | "editor" | "reviewer", subjects: ["toan", ...] | ["*"] }
 // Quản trị giao cho mọi tài khoản cán bộ; Sở giao cho hiệu trưởng, giáo viên trong tỉnh; Hiệu trưởng giao cho giáo viên của trường.
-const BANK_SUBJECTS = ["toan", "van", "anh", "li", "hoa", "sinh", "su", "dia", "ktpl", "tin", "cn"];
+const BANK_SUBJECTS = ["toan", "van", "anh", "li", "hoa", "sinh", "su", "dia", "ktpl", "tin", "cn",
+  "toan-cs", "van-cs", "anh-cs", "khtn", "lsdl", "gdcd", "tin-cs", "cn-cs"];
 exports.setBankRole = logged("user.bankRole", async req => {
   const c = await caller(req);
   const t = await target(req.data?.uid);

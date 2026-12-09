@@ -6,7 +6,8 @@ import { getCourseGroups, getAllCourses, accessOf, courseLabel } from "../course
 import { modal, coursePicker, accessText } from "./course-ui.js";
 import { BANK_ROLE } from "../question-rules.js";
 
-const BANK_SUBJECTS = { toan: "Toán", van: "Ngữ văn", anh: "Tiếng Anh", li: "Vật lí", hoa: "Hóa học", sinh: "Sinh học", su: "Lịch sử", dia: "Địa lí", ktpl: "GD Kinh tế và Pháp luật", tin: "Tin học", cn: "Công nghệ" };
+const BANK_SUBJECTS = { toan: "Toán", van: "Ngữ văn", anh: "Tiếng Anh", li: "Vật lí", hoa: "Hóa học", sinh: "Sinh học", su: "Lịch sử", dia: "Địa lí", ktpl: "GD Kinh tế và Pháp luật", tin: "Tin học", cn: "Công nghệ",
+  "toan-cs": "Toán (THCS)", "van-cs": "Ngữ văn (THCS)", "anh-cs": "Tiếng Anh (THCS)", khtn: "Khoa học tự nhiên", lsdl: "Lịch sử và Địa lí", gdcd: "Giáo dục công dân", "tin-cs": "Tin học (THCS)", "cn-cs": "Công nghệ (THCS)" };
 
 // Cấp trên đổi được quyền xem khóa học của cấp dưới trong phạm vi (máy chủ kiểm tra lại: functions/course-access.js).
 function canGrant(c, t) {
