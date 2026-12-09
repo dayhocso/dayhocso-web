@@ -1108,7 +1108,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
-    "lop-9": []
+    "lop-9": [
+     {
+      "id": "v9-b1",
+      "name": "Bài 1. Thế giới kì ảo (truyện truyền kì)"
+     },
+     {
+      "id": "v9-b2",
+      "name": "Bài 2. Những cung bậc tâm trạng (thơ song thất lục bát)"
+     },
+     {
+      "id": "v9-b3",
+      "name": "Bài 3. Hồn nước nằm trong tiếng mẹ cha (truyện thơ Nôm)"
+     },
+     {
+      "id": "v9-b4",
+      "name": "Bài 4. Khám phá vẻ đẹp văn chương (nghị luận văn học)"
+     },
+     {
+      "id": "v9-b5",
+      "name": "Bài 5. Đối diện với nỗi đau (bi kịch)"
+     },
+     {
+      "id": "v9-b6",
+      "name": "Bài 6. Giải mã những bí mật (truyện trinh thám)"
+     },
+     {
+      "id": "v9-b7",
+      "name": "Bài 7. Hồn thơ muôn điệu (thơ tám chữ)"
+     },
+     {
+      "id": "v9-b8",
+      "name": "Bài 8. Tiếng nói của lương tri (nghị luận xã hội)"
+     },
+     {
+      "id": "v9-b9",
+      "name": "Bài 9. Đi và suy ngẫm (văn bản thông tin, kí)"
+     },
+     {
+      "id": "v9-b10",
+      "name": "Bài 10. Văn học – lịch sử tâm hồn (dự án đọc sách)"
+     }
+    ]
    }
   },
   "anh-cs": {
@@ -1120,9 +1161,58 @@
     "short_answer",
     "essay"
    ],
-   "sgk": "Kết nối tri thức với cuộc sống",
+   "sgk": "Global Success (Kết nối tri thức với cuộc sống)",
    "groups": {
-    "lop-9": []
+    "lop-9": [
+     {
+      "id": "a9-u1",
+      "name": "Unit 1. Local community"
+     },
+     {
+      "id": "a9-u2",
+      "name": "Unit 2. City life"
+     },
+     {
+      "id": "a9-u3",
+      "name": "Unit 3. Healthy living for teens"
+     },
+     {
+      "id": "a9-u4",
+      "name": "Unit 4. Remembering the past"
+     },
+     {
+      "id": "a9-u5",
+      "name": "Unit 5. Our experiences"
+     },
+     {
+      "id": "a9-u6",
+      "name": "Unit 6. Vietnamese lifestyle: then and now"
+     },
+     {
+      "id": "a9-u7",
+      "name": "Unit 7. Natural wonders of the world"
+     },
+     {
+      "id": "a9-u8",
+      "name": "Unit 8. Tourism"
+     },
+     {
+      "id": "a9-u9",
+      "name": "Unit 9. World Englishes"
+     },
+     {
+      "id": "a9-u10",
+      "name": "Unit 10. Planet Earth"
+     },
+     {
+      "id": "a9-u11",
+      "name": "Unit 11. Electronic devices"
+     },
+     {
+      "id": "a9-u12",
+      "name": "Unit 12. Career choices"
+     }
+    ]
    }
   },
   "khtn": {
@@ -1164,7 +1254,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
-    "lop-9": []
+    "lop-9": [
+     {
+      "id": "cd9-b1",
+      "name": "Bài 1. Sống có lí tưởng"
+     },
+     {
+      "id": "cd9-b2",
+      "name": "Bài 2. Khoan dung"
+     },
+     {
+      "id": "cd9-b3",
+      "name": "Bài 3. Tích cực tham gia các hoạt động cộng đồng"
+     },
+     {
+      "id": "cd9-b4",
+      "name": "Bài 4. Khách quan và công bằng"
+     },
+     {
+      "id": "cd9-b5",
+      "name": "Bài 5. Bảo vệ hòa bình"
+     },
+     {
+      "id": "cd9-b6",
+      "name": "Bài 6. Quản lí thời gian hiệu quả"
+     },
+     {
+      "id": "cd9-b7",
+      "name": "Bài 7. Thích ứng với thay đổi"
+     },
+     {
+      "id": "cd9-b8",
+      "name": "Bài 8. Tiêu dùng thông minh"
+     },
+     {
+      "id": "cd9-b9",
+      "name": "Bài 9. Vi phạm pháp luật và trách nhiệm pháp lí"
+     },
+     {
+      "id": "cd9-b10",
+      "name": "Bài 10. Quyền tự do kinh doanh và nghĩa vụ nộp thuế"
+     }
+    ]
    }
   },
   "tin-cs": {
@@ -1178,7 +1309,40 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
-    "lop-9": []
+    "lop-9": [
+     {
+      "id": "tin9-c1",
+      "name": "Chủ đề 1. Máy tính và cộng đồng"
+     },
+     {
+      "id": "tin9-c2",
+      "name": "Chủ đề 2. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin"
+     },
+     {
+      "id": "tin9-c3",
+      "name": "Chủ đề 3. Đạo đức, pháp luật và văn hoá trong môi trường số"
+     },
+     {
+      "id": "tin9-c4",
+      "name": "Chủ đề 4. Ứng dụng tin học (Bài 5–8)"
+     },
+     {
+      "id": "tin9-c4a",
+      "name": "Chủ đề 4a. Sử dụng bảng tính điện tử nâng cao"
+     },
+     {
+      "id": "tin9-c4b",
+      "name": "Chủ đề 4b. Làm quen với phần mềm làm video"
+     },
+     {
+      "id": "tin9-c5",
+      "name": "Chủ đề 5. Giải quyết vấn đề với sự trợ giúp của máy tính"
+     },
+     {
+      "id": "tin9-c6",
+      "name": "Chủ đề 6. Hướng nghiệp với tin học"
+     }
+    ]
    }
   },
   "cn-cs": {
@@ -1192,7 +1356,28 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
-    "lop-9": []
+    "lop-9": [
+     {
+      "id": "cn9-dhnn",
+      "name": "Công nghệ định hướng nghề nghiệp"
+     },
+     {
+      "id": "cn9-tp1",
+      "name": "Chế biến thực phẩm – Chương 1. Dinh dưỡng và thực phẩm"
+     },
+     {
+      "id": "cn9-tp2",
+      "name": "Chế biến thực phẩm – Chương 2. Tổ chức và chế biến món ăn"
+     },
+     {
+      "id": "cn9-md",
+      "name": "Mô đun Lắp đặt mạng điện trong nhà"
+     },
+     {
+      "id": "cn9-caq",
+      "name": "Mô đun Trồng cây ăn quả"
+     }
+    ]
    }
   }
  },
