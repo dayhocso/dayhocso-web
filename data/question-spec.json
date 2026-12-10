@@ -1313,6 +1313,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-8": [
+     {
+      "id": "t8-c1",
+      "name": "Chương I. Đa thức"
+     },
+     {
+      "id": "t8-c2",
+      "name": "Chương II. Hằng đẳng thức đáng nhớ và ứng dụng"
+     },
+     {
+      "id": "t8-c3",
+      "name": "Chương III. Tứ giác"
+     },
+     {
+      "id": "t8-c4",
+      "name": "Chương IV. Định lí Thalès"
+     },
+     {
+      "id": "t8-c5",
+      "name": "Chương V. Dữ liệu và biểu đồ"
+     },
+     {
+      "id": "t8-c6",
+      "name": "Chương VI. Phân thức đại số"
+     },
+     {
+      "id": "t8-c7",
+      "name": "Chương VII. Phương trình bậc nhất và hàm số bậc nhất"
+     },
+     {
+      "id": "t8-c8",
+      "name": "Chương VIII. Mở đầu về tính xác suất của biến cố"
+     },
+     {
+      "id": "t8-c9",
+      "name": "Chương IX. Tam giác đồng dạng"
+     },
+     {
+      "id": "t8-c10",
+      "name": "Chương X. Một số hình khối trong thực tiễn"
+     }
+    ],
     "lop-9": [
      {
       "id": "t9-c1",
@@ -1368,6 +1410,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-8": [
+     {
+      "id": "v8-b1",
+      "name": "Bài 1. Câu chuyện của lịch sử (truyện lịch sử)"
+     },
+     {
+      "id": "v8-b2",
+      "name": "Bài 2. Vẻ đẹp cổ điển (thơ Đường luật)"
+     },
+     {
+      "id": "v8-b3",
+      "name": "Bài 3. Lời sông núi (nghị luận)"
+     },
+     {
+      "id": "v8-b4",
+      "name": "Bài 4. Tiếng cười trào phúng trong thơ"
+     },
+     {
+      "id": "v8-b5",
+      "name": "Bài 5. Những câu chuyện hài (hài kịch, truyện cười)"
+     },
+     {
+      "id": "v8-b6",
+      "name": "Bài 6. Chân dung cuộc sống (truyện ngắn)"
+     },
+     {
+      "id": "v8-b7",
+      "name": "Bài 7. Tin yêu và ước vọng (thơ tự do)"
+     },
+     {
+      "id": "v8-b8",
+      "name": "Bài 8. Nhà văn và trang viết (nghị luận văn học)"
+     },
+     {
+      "id": "v8-b9",
+      "name": "Bài 9. Hôm nay và ngày mai (văn bản thông tin)"
+     },
+     {
+      "id": "v8-b10",
+      "name": "Bài 10. Sách – người bạn đồng hành"
+     }
+    ],
     "lop-9": [
      {
       "id": "v9-b1",
@@ -1423,6 +1507,56 @@
    ],
    "sgk": "Global Success (Kết nối tri thức với cuộc sống)",
    "groups": {
+    "lop-8": [
+     {
+      "id": "a8-u1",
+      "name": "Unit 1. Leisure time"
+     },
+     {
+      "id": "a8-u2",
+      "name": "Unit 2. Life in the countryside"
+     },
+     {
+      "id": "a8-u3",
+      "name": "Unit 3. Teenagers"
+     },
+     {
+      "id": "a8-u4",
+      "name": "Unit 4. Ethnic groups of Viet Nam"
+     },
+     {
+      "id": "a8-u5",
+      "name": "Unit 5. Our customs and traditions"
+     },
+     {
+      "id": "a8-u6",
+      "name": "Unit 6. Lifestyles"
+     },
+     {
+      "id": "a8-u7",
+      "name": "Unit 7. Environmental protection"
+     },
+     {
+      "id": "a8-u8",
+      "name": "Unit 8. Shopping"
+     },
+     {
+      "id": "a8-u9",
+      "name": "Unit 9. Natural disasters"
+     },
+     {
+      "id": "a8-u10",
+      "name": "Unit 10. Communication in the future"
+     },
+     {
+      "id": "a8-u11",
+      "name": "Unit 11. Science and technology"
+     },
+     {
+      "id": "a8-u12",
+      "name": "Unit 12. Life on other planets"
+     }
+    ],
     "lop-9": [
      {
       "id": "a9-u1",
@@ -1486,6 +1620,44 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-8": [
+     {
+      "id": "khtn8-mo",
+      "name": "Mở đầu (Bài 1)"
+     },
+     {
+      "id": "khtn8-c1",
+      "name": "Chương I. Phản ứng hoá học"
+     },
+     {
+      "id": "khtn8-c2",
+      "name": "Chương II. Một số hợp chất thông dụng"
+     },
+     {
+      "id": "khtn8-c3",
+      "name": "Chương III. Khối lượng riêng và áp suất"
+     },
+     {
+      "id": "khtn8-c4",
+      "name": "Chương IV. Tác dụng làm quay của lực"
+     },
+     {
+      "id": "khtn8-c5",
+      "name": "Chương V. Điện"
+     },
+     {
+      "id": "khtn8-c6",
+      "name": "Chương VI. Nhiệt"
+     },
+     {
+      "id": "khtn8-c7",
+      "name": "Chương VII. Sinh học cơ thể người"
+     },
+     {
+      "id": "khtn8-c8",
+      "name": "Chương VIII. Sinh vật và môi trường"
+     }
+    ],
     "lop-9": [
      {
       "id": "khtn9-mo",
@@ -1561,6 +1733,56 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-8": [
+     {
+      "id": "ls8-c1",
+      "name": "Lịch sử – Chương 1. Châu Âu và Bắc Mỹ từ nửa sau thế kỉ XVI đến thế kỉ XVIII"
+     },
+     {
+      "id": "ls8-c2",
+      "name": "Lịch sử – Chương 2. Đông Nam Á từ nửa sau thế kỉ XVI đến giữa thế kỉ XIX"
+     },
+     {
+      "id": "ls8-c3",
+      "name": "Lịch sử – Chương 3. Việt Nam từ đầu thế kỉ XVI đến thế kỉ XVIII"
+     },
+     {
+      "id": "ls8-c4",
+      "name": "Lịch sử – Chương 4. Châu Âu và nước Mỹ từ cuối thế kỉ XVIII đến đầu thế kỉ XX"
+     },
+     {
+      "id": "ls8-c5",
+      "name": "Lịch sử – Chương 5. Sự phát triển của khoa học, kĩ thuật, văn học, nghệ thuật trong các thế kỉ XVIII – XIX"
+     },
+     {
+      "id": "ls8-c6",
+      "name": "Lịch sử – Chương 6. Châu Á từ nửa sau thế kỉ XIX đến đầu thế kỉ XX"
+     },
+     {
+      "id": "ls8-c7",
+      "name": "Lịch sử – Chương 7. Việt Nam từ thế kỉ XIX đến đầu thế kỉ XX"
+     },
+     {
+      "id": "dl8-c1",
+      "name": "Địa lí – Chương 1. Vị trí địa lí, phạm vi lãnh thổ, địa hình và khoáng sản Việt Nam"
+     },
+     {
+      "id": "dl8-c2",
+      "name": "Địa lí – Chương 2. Khí hậu và thuỷ văn Việt Nam"
+     },
+     {
+      "id": "dl8-c3",
+      "name": "Địa lí – Chương 3. Thổ nhưỡng và sinh vật Việt Nam"
+     },
+     {
+      "id": "dl8-c4",
+      "name": "Địa lí – Chương 4. Biển đảo Việt Nam"
+     },
+     {
+      "id": "lsdl8-cd",
+      "name": "Chủ đề chung"
+     }
+    ],
     "lop-9": [
      {
       "id": "ls9-c1",
@@ -1620,6 +1842,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-8": [
+     {
+      "id": "cd8-b1",
+      "name": "Bài 1. Tự hào về truyền thống dân tộc Việt Nam"
+     },
+     {
+      "id": "cd8-b2",
+      "name": "Bài 2. Tôn trọng sự đa dạng của các dân tộc"
+     },
+     {
+      "id": "cd8-b3",
+      "name": "Bài 3. Lao động cần cù, sáng tạo"
+     },
+     {
+      "id": "cd8-b4",
+      "name": "Bài 4. Bảo vệ lẽ phải"
+     },
+     {
+      "id": "cd8-b5",
+      "name": "Bài 5. Bảo vệ môi trường và tài nguyên thiên nhiên"
+     },
+     {
+      "id": "cd8-b6",
+      "name": "Bài 6. Xác định mục tiêu cá nhân"
+     },
+     {
+      "id": "cd8-b7",
+      "name": "Bài 7. Phòng, chống bạo lực gia đình"
+     },
+     {
+      "id": "cd8-b8",
+      "name": "Bài 8. Lập kế hoạch chi tiêu"
+     },
+     {
+      "id": "cd8-b9",
+      "name": "Bài 9. Phòng ngừa tai nạn vũ khí, cháy, nổ và các chất độc hại"
+     },
+     {
+      "id": "cd8-b10",
+      "name": "Bài 10. Quyền và nghĩa vụ lao động của công dân"
+     }
+    ],
     "lop-9": [
      {
       "id": "cd9-b1",
@@ -1675,6 +1939,40 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-8": [
+     {
+      "id": "tin8-c1",
+      "name": "Chủ đề 1. Máy tính và cộng đồng"
+     },
+     {
+      "id": "tin8-c2",
+      "name": "Chủ đề 2. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin"
+     },
+     {
+      "id": "tin8-c3",
+      "name": "Chủ đề 3. Đạo đức, pháp luật và văn hoá trong môi trường số"
+     },
+     {
+      "id": "tin8-c4",
+      "name": "Chủ đề 4. Ứng dụng tin học (Bài 5–7)"
+     },
+     {
+      "id": "tin8-c4a",
+      "name": "Chủ đề 4a. Soạn thảo văn bản và trình chiếu nâng cao"
+     },
+     {
+      "id": "tin8-c4b",
+      "name": "Chủ đề 4b. Làm quen với phần mềm chỉnh sửa ảnh"
+     },
+     {
+      "id": "tin8-c5",
+      "name": "Chủ đề 5. Giải quyết vấn đề với sự trợ giúp của máy tính"
+     },
+     {
+      "id": "tin8-c6",
+      "name": "Chủ đề 6. Hướng nghiệp với tin học"
+     }
+    ],
     "lop-9": [
      {
       "id": "tin9-c1",
@@ -1722,6 +2020,28 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-8": [
+     {
+      "id": "cn8-c1",
+      "name": "Chương 1. Vẽ kĩ thuật"
+     },
+     {
+      "id": "cn8-c2",
+      "name": "Chương 2. Cơ khí"
+     },
+     {
+      "id": "cn8-c3",
+      "name": "Chương 3. An toàn điện"
+     },
+     {
+      "id": "cn8-c4",
+      "name": "Chương 4. Kĩ thuật điện"
+     },
+     {
+      "id": "cn8-c5",
+      "name": "Chương 5. Thiết kế kĩ thuật"
+     }
+    ],
     "lop-9": [
      {
       "id": "cn9-dhnn",
