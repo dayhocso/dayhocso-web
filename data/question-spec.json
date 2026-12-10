@@ -1226,7 +1226,68 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
-    "lop-9": []
+    "lop-9": [
+     {
+      "id": "khtn9-mo",
+      "name": "Mở đầu (Bài 1)"
+     },
+     {
+      "id": "khtn9-c1",
+      "name": "Chương I. Năng lượng cơ học"
+     },
+     {
+      "id": "khtn9-c2",
+      "name": "Chương II. Ánh sáng"
+     },
+     {
+      "id": "khtn9-c3",
+      "name": "Chương III. Điện"
+     },
+     {
+      "id": "khtn9-c4",
+      "name": "Chương IV. Điện từ"
+     },
+     {
+      "id": "khtn9-c5",
+      "name": "Chương V. Năng lượng với cuộc sống"
+     },
+     {
+      "id": "khtn9-c6",
+      "name": "Chương VI. Kim loại. Sự khác nhau cơ bản giữa phi kim và kim loại"
+     },
+     {
+      "id": "khtn9-c7",
+      "name": "Chương VII. Giới thiệu về chất hữu cơ. Hydrocarbon và nguồn nhiên liệu"
+     },
+     {
+      "id": "khtn9-c8",
+      "name": "Chương VIII. Ethylic alcohol và acetic acid"
+     },
+     {
+      "id": "khtn9-c9",
+      "name": "Chương IX. Lipid. Carbohydrate. Protein. Polymer"
+     },
+     {
+      "id": "khtn9-c10",
+      "name": "Chương X. Khai thác tài nguyên từ vỏ Trái Đất"
+     },
+     {
+      "id": "khtn9-c11",
+      "name": "Chương XI. Di truyền học Mendel. Cơ sở phân tử của hiện tượng di truyền"
+     },
+     {
+      "id": "khtn9-c12",
+      "name": "Chương XII. Di truyền nhiễm sắc thể"
+     },
+     {
+      "id": "khtn9-c13",
+      "name": "Chương XIII. Di truyền học với con người và đời sống"
+     },
+     {
+      "id": "khtn9-c14",
+      "name": "Chương XIV. Tiến hoá"
+     }
+    ]
    }
   },
   "lsdl": {
@@ -1240,7 +1301,52 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
-    "lop-9": []
+    "lop-9": [
+     {
+      "id": "ls9-c1",
+      "name": "Lịch sử – Chương 1. Thế giới từ năm 1918 đến năm 1945"
+     },
+     {
+      "id": "ls9-c2",
+      "name": "Lịch sử – Chương 2. Việt Nam từ năm 1918 đến năm 1945"
+     },
+     {
+      "id": "ls9-c3",
+      "name": "Lịch sử – Chương 3. Thế giới từ năm 1945 đến năm 1991"
+     },
+     {
+      "id": "ls9-c4",
+      "name": "Lịch sử – Chương 4. Việt Nam từ năm 1945 đến năm 1975"
+     },
+     {
+      "id": "ls9-c5",
+      "name": "Lịch sử – Chương 5. Thế giới từ năm 1991 đến nay"
+     },
+     {
+      "id": "ls9-c6",
+      "name": "Lịch sử – Chương 6. Việt Nam từ năm 1976 đến nay"
+     },
+     {
+      "id": "ls9-c7",
+      "name": "Lịch sử – Chương 7. Cách mạng khoa học – kĩ thuật và xu thế toàn cầu hoá"
+     },
+     {
+      "id": "dl9-c1",
+      "name": "Địa lí – Chương 1. Địa lí dân cư Việt Nam"
+     },
+     {
+      "id": "dl9-c2",
+      "name": "Địa lí – Chương 2. Địa lí các ngành kinh tế"
+     },
+     {
+      "id": "dl9-c3",
+      "name": "Địa lí – Chương 3. Sự phân hoá lãnh thổ"
+     },
+     {
+      "id": "lsdl9-cd",
+      "name": "Chủ đề chung"
+     }
+    ]
    }
   },
   "gdcd": {
