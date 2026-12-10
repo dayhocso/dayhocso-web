@@ -113,6 +113,44 @@
     "essay"
    ],
    "groups": {
+    "lop-10": [
+     {
+      "id": "v10-b1",
+      "name": "Sức hấp dẫn của truyện kể"
+     },
+     {
+      "id": "v10-b2",
+      "name": "Vẻ đẹp của thơ ca"
+     },
+     {
+      "id": "v10-b3",
+      "name": "Nghệ thuật thuyết phục trong văn nghị luận"
+     },
+     {
+      "id": "v10-b4",
+      "name": "Sức sống của sử thi"
+     },
+     {
+      "id": "v10-b5",
+      "name": "Tích trò sân khấu dân gian"
+     },
+     {
+      "id": "v10-b6",
+      "name": "Nguyễn Trãi – “Dành còn để trợ dân này”"
+     },
+     {
+      "id": "v10-b7",
+      "name": "Quyền năng của người kể chuyện"
+     },
+     {
+      "id": "v10-b8",
+      "name": "Thế giới đa dạng của thông tin"
+     },
+     {
+      "id": "v10-b9",
+      "name": "Hành trang cuộc sống"
+     }
+    ],
     "lop-11": [
      {
       "id": "v11-b1",
@@ -208,6 +246,48 @@
     "essay"
    ],
    "groups": {
+    "lop-10": [
+     {
+      "id": "a10-u1",
+      "name": "Unit 1. Family life"
+     },
+     {
+      "id": "a10-u2",
+      "name": "Unit 2. Humans and the environment"
+     },
+     {
+      "id": "a10-u3",
+      "name": "Unit 3. Music"
+     },
+     {
+      "id": "a10-u4",
+      "name": "Unit 4. For a better community"
+     },
+     {
+      "id": "a10-u5",
+      "name": "Unit 5. Inventions"
+     },
+     {
+      "id": "a10-u6",
+      "name": "Unit 6. Gender equality"
+     },
+     {
+      "id": "a10-u7",
+      "name": "Unit 7. Viet Nam and international organisations"
+     },
+     {
+      "id": "a10-u8",
+      "name": "Unit 8. New ways to learn"
+     },
+     {
+      "id": "a10-u9",
+      "name": "Unit 9. Protecting the environment"
+     },
+     {
+      "id": "a10-u10",
+      "name": "Unit 10. Ecotourism"
+     }
+    ],
     "lop-11": [
      {
       "id": "a11-u1",
