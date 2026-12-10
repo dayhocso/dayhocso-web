@@ -184,4 +184,16 @@ t("chấm bài có tự luận: trắc nghiệm chấm máy, tự luận chờ g
   assert.equal(r.detail.find(d => d.id === "E1").earned, null);
 });
 
+t("kiểm tra định kì lớp 10–12 (THPT) theo CV 7991: cấu trúc chung, chỉ rút câu đúng lớp", () => {
+  const fs = req("node:fs");
+  const bps = JSON.parse(fs.readFileSync(new URL("../data/exams.json", import.meta.url)));
+  const li = BANK.thptCv7991(bps, "li"), su = BANK.thptCv7991(bps, "su");
+  assert.equal(li.cv, "7991"); assert.equal(li.useShort, true); assert.equal(su.useShort, false);
+  assert.equal(BANK.thptCv7991(bps, "khong-co"), null);
+  const sum = rows => rows.reduce((a, r) => a + ({ mcq: 0.25, true_false: 1, short_answer: 0.5, essay: 1 }[r.dang]) * r.count, 0);
+  assert.equal(sum(BANK.cv7991(li, true).rows), 10); assert.equal(sum(BANK.cv7991(su, false).rows), 10);
+  assert.equal(BANK.inScope({ chu_de: "x" }, { nhom: "lop-12" }), false, "câu ôn thi không ghi lớp không vào đề định kì");
+  assert.equal(BANK.inScope({ chu_de: "x", nhom: "lop-12" }, { nhom: "lop-12", topics: [] }), true);
+});
+
 console.log(`\n${n} nhóm kiểm thử đạt.`);

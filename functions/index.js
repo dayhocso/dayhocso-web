@@ -484,7 +484,8 @@ exports.createExam = logged("exam.create", async req => {
   if (c.role === "teacher" && rooms.some(r => r.proctors.some(u => u !== c.uid))) fail("permission-denied", "Giáo viên chỉ tự phân mình coi thi.");
 
   const bps = await BANK.getBlueprints();
-  const bp = bps[subject];
+  // Kiểm tra định kì lớp 10–12 theo Công văn 7991 (d.cv = "7991"): cấu trúc chung trong exams.json (_cv7991_thpt).
+  const bp = d.cv === "7991" && !(bps[subject] && bps[subject].cv) ? BANK.thptCv7991(bps, subject) : bps[subject];
   if (!bp || bp.kind === "essay_set") fail("invalid-argument", "Môn này chưa có cấu trúc đề trắc nghiệm.");
   const nVar = Math.max(1, Math.min(4, Math.floor(Number(d.variants) || 1)));
   let papers = [], short = false;
@@ -970,7 +971,8 @@ exports.bankStats = onCall(async req => {
   const c = await caller(req);
   if (!(c.role === "admin" || c.role === "principal" || (c.role === "teacher" && c.canCreateExam) || c.bankRole === "reviewer")) fail("permission-denied", "Không có quyền.");
   const bank = await BANK.loadBank(db, String(req.data?.subject || ""));
-  return { stats: BANK.bankStats(bank) };
+  const nhom = String(req.data?.nhom || "");
+  return { stats: BANK.bankStats(nhom ? bank.filter(q => q.nhom === nhom) : bank) };
 });
 
 // ---------- làm phách, chấm tự luận theo số phách (Công văn 8709, Phụ lục IV mục 4) ----------

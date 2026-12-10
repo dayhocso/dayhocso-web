@@ -70,7 +70,7 @@ const MATRIX_LABEL = { mcq: "PHẦN I. Câu trắc nghiệm nhiều phương án
 function inScope(q, scope) {
   if (!scope) return true;
   if (Array.isArray(scope.topics) && scope.topics.length && !scope.topics.includes(q.chu_de)) return false;
-  if (scope.nhom && q.nhom && /^lop-/.test(q.nhom) && q.nhom !== scope.nhom) return false;
+  if (scope.nhom && q.nhom !== scope.nhom) return false;
   return true;
 }
 function buildFromMatrix(matrix, bank, partCfg = {}, rand = Math.random, exclude = new Set(), scope = null) {
@@ -106,6 +106,14 @@ function cv7991(bp, useShort) {
   if (!useShort && partCfg.true_false) partCfg.true_false = { ...partCfg.true_false, label: "PHẦN II. Câu trắc nghiệm Đúng/Sai" };
   if (partCfg.essay) partCfg.essay = { ...partCfg.essay, label: useShort ? "PHẦN IV. Tự luận" : "PHẦN III. Tự luận" };
   return { rows: rows.map(r => ({ chu_de: "", ...r })), partCfg };
+}
+
+// Môn THPT: cấu trúc đề kiểm tra định kì theo Công văn 7991 dựng từ phần dùng chung _cv7991_thpt của exams.json.
+function thptCv7991(bps, subject) {
+  const t = bps && bps._cv7991_thpt, m = t && t.subjects && t.subjects[subject];
+  if (!m) return null;
+  return { cv: "7991", title: `Kiểm tra định kì – ${m.name}`, minutes: m.minutes || 45, useShort: !!m.useShort,
+    parts: t.parts, rows: t.rows, rowsNoShort: t.rowsNoShort };
 }
 
 // Điểm tối đa của đề và tỉ lệ điểm theo mức độ, theo trắc nghiệm/tự luận (để kiểm tra ma trận).
@@ -180,4 +188,4 @@ async function loadBank(db, mon) {
 }
 function forgetBank(mon) { if (mon) delete cache["bank:" + mon]; else for (const k in cache) delete cache[k]; }
 
-module.exports = { prepareBank, groupByPassage, pickForPart, buildMock, buildPractice, buildFromMatrix, cv7991, paperSummary, inScope, bankStats, stripEssaySet, cleanItem, getBlueprints, loadBank, forgetBank, shuffle };
+module.exports = { prepareBank, groupByPassage, pickForPart, buildMock, buildPractice, buildFromMatrix, cv7991, thptCv7991, paperSummary, inScope, bankStats, stripEssaySet, cleanItem, getBlueprints, loadBank, forgetBank, shuffle };

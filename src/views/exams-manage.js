@@ -24,7 +24,13 @@ export async function render(el, ctx) {
     getQuestionSubjects().catch(() => [])
   ]);
   // Môn THPT (ôn thi tốt nghiệp) và môn THCS có cấu trúc đề kiểm tra định kì theo Công văn 7991.
-  const subs = [...subs0, ...qsubs.filter(q => q.cap === "thcs" && bps[q.id]).map(q => ({ id: q.id, name: q.name + " – kiểm tra định kì (CV 7991)" }))];
+  // Môn THPT: thêm lựa chọn "kiểm tra định kì lớp 10–12 theo CV 7991" (mã môn kèm hậu tố @7991, cấu trúc chung _cv7991_thpt).
+  const T7 = bps._cv7991_thpt || { subjects: {} };
+  for (const [id, m] of Object.entries(T7.subjects || {})) bps[id + "@7991"] = { cv: "7991", title: `Kiểm tra định kì – ${m.name}`, minutes: m.minutes, useShort: !!m.useShort,
+    note: "Kiểm tra định kì lớp 10–12 theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm, tự luận 3 điểm" + (m.useShort ? "." : "; môn không dùng trả lời ngắn, 2 điểm chuyển sang Đúng/Sai."),
+    parts: T7.parts, rows: T7.rows, rowsNoShort: T7.rowsNoShort };
+  const subs = [...subs0, ...qsubs.filter(q => q.cap === "thcs" && bps[q.id]).map(q => ({ id: q.id, name: q.name + " – kiểm tra định kì (CV 7991)" })),
+    ...Object.entries(T7.subjects || {}).filter(([id]) => qsubs.some(q => q.id === id)).map(([id, m]) => ({ id: id + "@7991", name: m.name + " (THPT) – kiểm tra định kì lớp 10–12 (CV 7991)" }))];
   const people = [{ uid: ctx.user.uid, ...p }, ...staffSnap.docs.map(d => ({ uid: d.id, ...d.data() }))];
   const teachers = people.filter(u => ["teacher", "principal"].includes(u.role));
   const classes = [...new Set(people.filter(u => u.role === "student").map(u => u.className))].sort();
@@ -113,6 +119,7 @@ export async function render(el, ctx) {
   // ---- Ma trận đề: mỗi dòng một ô (dạng câu, chủ đề, mức độ, số câu); hiện số câu đang có trong ngân hàng ----
   const mxBox = el.querySelector("#mx");
   const cvBox = el.querySelector("#cvBox");
+  const sid = () => f.subject.value.split("@")[0];
   const isCv = () => !!(bps[f.subject.value] && bps[f.subject.value].cv === "7991");
   // Phạm vi kiến thức của đề THCS: lớp, các chủ đề được kiểm tra (để trống là cả năm), có dùng phần trả lời ngắn.
   let scopeTopics = new Set(), useShort = true, nhom = "";
@@ -139,10 +146,10 @@ export async function render(el, ctx) {
       Điểm mỗi câu: nhiều lựa chọn 0,25; Đúng/Sai 1 (4 ý); trả lời ngắn 0,5; tự luận theo điểm của câu (ngân hàng THCS: 1 điểm/câu).</div>`;
   }
   function drawCv() {
-    const q = qsubs.find(x => x.id === f.subject.value);
+    const q = qsubs.find(x => x.id === sid());
     if (!isCv() || !q) { cvBox.style.display = "none"; return; }
-    const groups = Object.keys(q.groups || {}).filter(g => (q.groups[g] || []).length);
-    if (!nhom || !groups.includes(nhom)) nhom = groups[0] || "";
+    const groups = Object.keys(q.groups || {}).filter(g => /^lop-/.test(g) && (q.groups[g] || []).length);
+    if (!nhom || !groups.includes(nhom)) nhom = groups[groups.length - 1] || "";
     const tps = (q.groups || {})[nhom] || [];
     cvBox.style.display = "";
     cvBox.innerHTML = `<div class="card" style="background:var(--soft,#faf6ef)">
@@ -151,7 +158,7 @@ export async function render(el, ctx) {
         <label class="opt" style="margin:0"><input type="checkbox" id="cvShort" ${useShort ? "checked" : ""}> <span>Có phần trả lời ngắn (bỏ chọn: 2 điểm chuyển sang Đúng/Sai)</span></label></div>
       <div class="field" style="margin-top:8px"><label>Phạm vi kiểm tra (chọn các chủ đề đã học; không chọn là cả năm)</label>
         <div class="row" style="gap:4px 14px">${tps.map(t => `<label class="opt" style="margin:0"><input type="checkbox" data-tp="${esc(t.id)}" ${scopeTopics.has(t.id) ? "checked" : ""}> <span>${esc(t.name)}</span></label>`).join("")}</div></div></div>`;
-    cvBox.querySelector("#cvNhom").onchange = e => { nhom = e.target.value; scopeTopics = new Set(); drawCv(); drawMx(); };
+    cvBox.querySelector("#cvNhom").onchange = async e => { nhom = e.target.value; scopeTopics = new Set(); await fetchStats(); drawCv(); drawMx(); };
     cvBox.querySelector("#cvShort").onchange = e => { useShort = e.target.checked; resetCvRows(); drawMx(); };
     cvBox.querySelectorAll("[data-tp]").forEach(x => x.onchange = () => { x.checked ? scopeTopics.add(x.dataset.tp) : scopeTopics.delete(x.dataset.tp); drawMx(); });
   }
@@ -161,7 +168,7 @@ export async function render(el, ctx) {
   }
   const dangs = sub => (qsubs.find(x => x.id === sub) || { dang: ["mcq"] }).dang.filter(d => d !== "essay_set");
   function drawMx() {
-    const sub = f.subject.value, tps = topicsAll(sub).filter(t => !isCv() || !scopeTopics.size || scopeTopics.has(t.id));
+    const sub = sid(), tps = topicsAll(sub).filter(t => !isCv() || ((qsubs.find(x => x.id === sub) || {}).groups?.[nhom] || []).some(x => x.id === t.id)).filter(t => !isCv() || !scopeTopics.size || scopeTopics.has(t.id));
     const sel = (name, i, cur, opts) => `<select data-${name}="${i}" style="width:auto">${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
     const total = d => rows.filter(r => r.dang === d).reduce((a, r) => a + (Number(r.count) || 0), 0);
     mxBox.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Dạng câu</th><th>Chủ đề</th><th>Mức độ</th><th>Số câu</th><th>Ngân hàng có</th><th></th></tr></thead><tbody>
@@ -181,11 +188,14 @@ export async function render(el, ctx) {
     mxBox.querySelectorAll("[data-x]").forEach(x => x.onclick = () => { rows.splice(+x.dataset.x, 1); drawMx(); });
     mxBox.querySelector("#mxAdd").onclick = () => { rows.push({ dang: dangs(sub)[0], chu_de: "", muc_do: "", count: 1 }); drawMx(); };
   }
-  async function loadStats() {
+  async function fetchStats() {
     stats = {};
-    try { stats = (await call("bankStats", { subject: f.subject.value })).stats || {}; } catch (e) { /* chưa triển khai */ }
+    try { stats = (await call("bankStats", { subject: sid(), ...(isCv() && nhom ? { nhom } : {}) })).stats || {}; } catch (e) { /* chưa triển khai */ }
+  }
+  async function loadStats() {
     const bp = bps[f.subject.value];
-    if (isCv()) { useShort = bp.useShort !== false; resetCvRows(); drawCv(); drawMx(); return; }
+    if (isCv()) { useShort = bp.useShort !== false; resetCvRows(); drawCv(); await fetchStats(); drawMx(); return; }
+    await fetchStats();
     // Ma trận khởi đầu: theo cấu trúc đề của môn, chia đều 3 mức độ.
     rows = bp ? bp.parts.filter(p => !p.phan).map(p => ({ dang: p.dang, chu_de: "", muc_do: "", count: p.count })) : [];
     if (f.structure.value === "matrix") drawMx();
@@ -226,10 +236,10 @@ export async function render(el, ctx) {
     const btns = f.querySelectorAll("button"); btns.forEach(b => b.disabled = true);
     try {
       const r = await call("createExam", {
-        name: f.name.value.trim(), subject, subjectName: subs.find(x => x.id === subject).name, classes: cls,
+        name: f.name.value.trim(), subject: subject.split("@")[0], subjectName: subs.find(x => x.id === subject).name.replace(/ – kiểm tra định kì.*$/, "") + (isCv() && nhom ? ` – lớp ${nhom.replace("lop-", "")}` : ""), classes: cls,
         start: start.getTime(), end: end.getTime(), durationMin: Number(f.duration.value), source: f.source.value, questions,
         matrix: f.source.value === "bank" && f.structure.value === "matrix" ? rows.filter(r => r.count > 0) : null,
-        ...(isCv() ? { useShort, topics: [...scopeTopics], nhom } : {}),
+        ...(isCv() ? { cv: "7991", useShort, topics: [...scopeTopics], nhom } : {}),
         variants: Number(f.variants.value), releaseMode: f.releaseMode.value, minSpec: f.minSpec.value, graceMin: Number(f.graceMin.value),
         shuffleOptions: f.shuffleOptions.checked, requireFullscreen: f.requireFullscreen.checked, requireSEB: f.requireSEB.checked, identityPhoto: f.identityPhoto.checked, rooms, status: mode
       });

@@ -5,7 +5,8 @@
    "dang": [
     "mcq",
     "true_false",
-    "short_answer"
+    "short_answer",
+    "essay"
    ],
    "groups": {
     "lop-10": [
@@ -82,6 +83,10 @@
       "name": "Ứng dụng đạo hàm để khảo sát hàm số"
      },
      {
+      "id": "vecto-khong-gian",
+      "name": "Vectơ và hệ trục tọa độ trong không gian"
+     },
+     {
       "id": "nguyen-ham-tich-phan",
       "name": "Nguyên hàm và tích phân"
      },
@@ -126,7 +131,8 @@
    "dang": [
     "mcq",
     "true_false",
-    "short_answer"
+    "short_answer",
+    "essay"
    ],
    "topics": [
     {
@@ -231,7 +237,8 @@
    "dang": [
     "mcq",
     "true_false",
-    "short_answer"
+    "short_answer",
+    "essay"
    ],
    "topics": [
     {
@@ -368,7 +375,8 @@
    "dang": [
     "mcq",
     "true_false",
-    "short_answer"
+    "short_answer",
+    "essay"
    ],
    "topics": [
     {
@@ -484,7 +492,8 @@
   "su": {
    "dang": [
     "mcq",
-    "true_false"
+    "true_false",
+    "essay"
    ],
    "topics": [
     {
@@ -601,7 +610,8 @@
    "dang": [
     "mcq",
     "true_false",
-    "short_answer"
+    "short_answer",
+    "essay"
    ],
    "topics": [
     {
@@ -725,7 +735,8 @@
   "ktpl": {
    "dang": [
     "mcq",
-    "true_false"
+    "true_false",
+    "essay"
    ],
    "topics": [
     {
@@ -845,7 +856,8 @@
   "tin": {
    "dang": [
     "mcq",
-    "true_false"
+    "true_false",
+    "essay"
    ],
    "topics": [
     {
@@ -961,7 +973,8 @@
   "cn": {
    "dang": [
     "mcq",
-    "true_false"
+    "true_false",
+    "essay"
    ],
    "topics": [
     {

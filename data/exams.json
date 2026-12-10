@@ -815,5 +815,140 @@
     "count": 3
    }
   ]
+ },
+ "_cv7991_thpt": {
+  "_ghi_chu": "Kiểm tra định kì lớp 10–12 (THPT) theo Công văn 7991/BGDĐT-GDTrH: TNKQ 7 điểm, tự luận 3 điểm. Dùng chung cấu trúc phần và ma trận; mỗi môn khai báo thời gian và có dùng trả lời ngắn hay không (theo định dạng đề thi tốt nghiệp THPT của môn).",
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "subjects": {
+   "toan": {
+    "name": "Toán",
+    "minutes": 90,
+    "useShort": true
+   },
+   "li": {
+    "name": "Vật lí",
+    "minutes": 45,
+    "useShort": true
+   },
+   "hoa": {
+    "name": "Hóa học",
+    "minutes": 45,
+    "useShort": true
+   },
+   "sinh": {
+    "name": "Sinh học",
+    "minutes": 45,
+    "useShort": true
+   },
+   "dia": {
+    "name": "Địa lí",
+    "minutes": 45,
+    "useShort": true
+   },
+   "su": {
+    "name": "Lịch sử",
+    "minutes": 45,
+    "useShort": false
+   },
+   "ktpl": {
+    "name": "Giáo dục kinh tế và pháp luật",
+    "minutes": 45,
+    "useShort": false
+   },
+   "tin": {
+    "name": "Tin học",
+    "minutes": 45,
+    "useShort": false
+   },
+   "cn": {
+    "name": "Công nghệ",
+    "minutes": 45,
+    "useShort": false
+   }
+  }
  }
 }
