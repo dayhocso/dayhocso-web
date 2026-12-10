@@ -51,6 +51,7 @@ export async function render(el, ctx) {
         <td class="small">${fmtDate(e.start)} → ${fmtDate(e.end)}</td><td class="small">${esc((e.classes || []).join(", "))}</td>
         <td><span class="pill ${STATUS[e.status][0]}">${STATUS[e.status][1]}</span></td>
         <td><div class="row" style="gap:6px"><a class="btn small accent" href="#/coi-thi/${e.id}">Coi thi</a>
+          ${p.role === "principal" || p.role === "admin" || e.createdBy === ctx.user.uid ? `<button class="btn small ghost" data-word="${e.id}" title="Tải đề thi, đáp án và hướng dẫn chấm dạng Word">Xuất Word</button>` : ""}
           ${p.role === "principal" || e.createdBy === ctx.user.uid ? `<button class="btn small ghost" data-st="${e.id}" data-to="${e.status === "open" ? "closed" : "open"}">${e.status === "open" ? "Đóng" : "Mở"}</button>` : ""}</div></td></tr>`).join("")
         || `<tr><td colspan="5" class="muted">Chưa có kì thi.</td></tr>`}</tbody></table></div></div>
     ${canCreate ? `<form class="card" id="f"><h3>Tạo kì thi mới</h3>
@@ -90,6 +91,13 @@ export async function render(el, ctx) {
       <div class="row"><button class="btn accent" name="open" value="1">Tạo và mở ngay</button><button class="btn ghost" name="draft" value="1">Lưu nháp</button></div>
     </form>` : `<div class="card muted">Bạn được phân công coi thi. Hiệu trưởng có thể cấp quyền tạo kì thi trong mục Tài khoản.</div>`}`;
 
+  el.querySelectorAll("[data-word]").forEach(b => b.onclick = async () => {
+    const e = exams.find(x => x.id === b.dataset.word);
+    b.disabled = true;
+    try { const { openWordExport } = await import("./exam-word-dialog.js"); await openWordExport(e); }
+    catch (ex) { toast("Không mở được chức năng xuất Word: " + ex.message, 5000); }
+    b.disabled = false;
+  });
   el.querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
     await updateDoc(doc(db, "exams", b.dataset.st), { status: b.dataset.to });
     call("logEvent", { type: b.dataset.to === "open" ? "exam.open" : "exam.close", data: { examId: b.dataset.st } }).catch(() => null);

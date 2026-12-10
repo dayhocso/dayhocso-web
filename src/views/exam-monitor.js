@@ -32,6 +32,7 @@ export async function render(el, ctx, examId) {
       ${exam.variants ? ` · ${exam.variants} đề gốc` : ""}${exam.shuffleOptions !== false ? " · trộn phương án" : ""}${exam.releaseMode === "manual" ? " · giám thị phát đề" : ""}</p></div>
       <div class="row">${exam.hasEssay ? `<a class="btn accent small" href="#/cham-thi/${examId}">Chấm tự luận</a>` : ""}<button class="btn ghost small" id="csv">Xuất kết quả CSV</button><button class="btn ghost small" id="logBtn">Nhật ký kì thi</button>
         ${all ? `<button class="btn ghost small" id="sebBtn" title="Tệp cấu hình Safe Exam Browser cho kì thi">Tệp cấu hình SEB</button>` : ""}
+        ${all ? `<button class="btn ghost small" id="wordBtn" title="Đề thi, đáp án và hướng dẫn chấm dạng Word để in hoặc chỉnh sửa">Xuất đề Word</button>` : ""}
         ${all ? `<button class="btn ghost small" id="arc" title="Đề gốc, đáp án, bài làm từng học sinh, thời gian từng câu, nhật ký, mã băm SHA-256">Xuất hồ sơ lưu trữ</button>` : ""}</div></div>
     <div class="grid three" style="margin-bottom:16px" id="rooms"></div>
     <div class="card" style="margin-bottom:16px" id="stats"></div>
@@ -184,6 +185,12 @@ export async function render(el, ctx, examId) {
     link.download = `dayhocso-${exam.name}.seb`.replace(/[\\/:*?"<>|]/g, "-");
     link.click();
     toast("Đã tải tệp .seb. Cài Safe Exam Browser trên máy thi (safeexambrowser.org), mở tệp này để vào trang thi.", 7000);
+  };
+  if (el.querySelector("#wordBtn")) el.querySelector("#wordBtn").onclick = async () => {
+    const b = el.querySelector("#wordBtn"); b.disabled = true;
+    try { const { openWordExport } = await import("./exam-word-dialog.js"); await openWordExport(exam); }
+    catch (e) { toast("Không mở được chức năng xuất Word: " + e.message, 5000); }
+    b.disabled = false;
   };
   if (el.querySelector("#arc")) el.querySelector("#arc").onclick = async () => {
     const b = el.querySelector("#arc"); b.disabled = true; b.textContent = "Đang xuất…";
