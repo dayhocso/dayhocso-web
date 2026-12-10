@@ -1313,6 +1313,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-7": [
+     {
+      "id": "t7-c1",
+      "name": "Chương I. Số hữu tỉ"
+     },
+     {
+      "id": "t7-c2",
+      "name": "Chương II. Số thực"
+     },
+     {
+      "id": "t7-c3",
+      "name": "Chương III. Góc và đường thẳng song song"
+     },
+     {
+      "id": "t7-c4",
+      "name": "Chương IV. Tam giác bằng nhau"
+     },
+     {
+      "id": "t7-c5",
+      "name": "Chương V. Thu thập và biểu diễn dữ liệu"
+     },
+     {
+      "id": "t7-c6",
+      "name": "Chương VI. Tỉ lệ thức và đại lượng tỉ lệ"
+     },
+     {
+      "id": "t7-c7",
+      "name": "Chương VII. Biểu thức đại số và đa thức một biến"
+     },
+     {
+      "id": "t7-c8",
+      "name": "Chương VIII. Làm quen với biến cố và xác suất của biến cố"
+     },
+     {
+      "id": "t7-c9",
+      "name": "Chương IX. Quan hệ giữa các yếu tố trong một tam giác"
+     },
+     {
+      "id": "t7-c10",
+      "name": "Chương X. Một số hình khối trong thực tiễn"
+     }
+    ],
     "lop-8": [
      {
       "id": "t8-c1",
@@ -1410,6 +1452,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-7": [
+     {
+      "id": "v7-b1",
+      "name": "Bài 1. Bầu trời tuổi thơ (truyện)"
+     },
+     {
+      "id": "v7-b2",
+      "name": "Bài 2. Khúc nhạc tâm hồn (thơ bốn chữ, năm chữ)"
+     },
+     {
+      "id": "v7-b3",
+      "name": "Bài 3. Cội nguồn yêu thương (truyện)"
+     },
+     {
+      "id": "v7-b4",
+      "name": "Bài 4. Giai điệu đất nước (thơ)"
+     },
+     {
+      "id": "v7-b5",
+      "name": "Bài 5. Màu sắc trăm miền (tuỳ bút, tản văn)"
+     },
+     {
+      "id": "v7-b6",
+      "name": "Bài 6. Bài học cuộc sống (truyện ngụ ngôn, tục ngữ)"
+     },
+     {
+      "id": "v7-b7",
+      "name": "Bài 7. Thế giới viễn tưởng (truyện khoa học viễn tưởng)"
+     },
+     {
+      "id": "v7-b8",
+      "name": "Bài 8. Trải nghiệm để trưởng thành (nghị luận)"
+     },
+     {
+      "id": "v7-b9",
+      "name": "Bài 9. Hoà điệu với tự nhiên (văn bản thông tin)"
+     },
+     {
+      "id": "v7-b10",
+      "name": "Bài 10. Trang sách và cuộc sống"
+     }
+    ],
     "lop-8": [
      {
       "id": "v8-b1",
@@ -1507,6 +1591,56 @@
    ],
    "sgk": "Global Success (Kết nối tri thức với cuộc sống)",
    "groups": {
+    "lop-7": [
+     {
+      "id": "a7-u1",
+      "name": "Unit 1. Hobbies"
+     },
+     {
+      "id": "a7-u2",
+      "name": "Unit 2. Healthy living"
+     },
+     {
+      "id": "a7-u3",
+      "name": "Unit 3. Community service"
+     },
+     {
+      "id": "a7-u4",
+      "name": "Unit 4. Music and arts"
+     },
+     {
+      "id": "a7-u5",
+      "name": "Unit 5. Food and drink"
+     },
+     {
+      "id": "a7-u6",
+      "name": "Unit 6. A visit to a school"
+     },
+     {
+      "id": "a7-u7",
+      "name": "Unit 7. Traffic"
+     },
+     {
+      "id": "a7-u8",
+      "name": "Unit 8. Films"
+     },
+     {
+      "id": "a7-u9",
+      "name": "Unit 9. Festivals around the world"
+     },
+     {
+      "id": "a7-u10",
+      "name": "Unit 10. Energy sources"
+     },
+     {
+      "id": "a7-u11",
+      "name": "Unit 11. Travelling in the future"
+     },
+     {
+      "id": "a7-u12",
+      "name": "Unit 12. English-speaking countries"
+     }
+    ],
     "lop-8": [
      {
       "id": "a8-u1",
@@ -1620,6 +1754,52 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-7": [
+     {
+      "id": "khtn7-mo",
+      "name": "Mở đầu (Bài 1)"
+     },
+     {
+      "id": "khtn7-c1",
+      "name": "Chương I. Nguyên tử. Sơ lược về bảng tuần hoàn các nguyên tố hoá học"
+     },
+     {
+      "id": "khtn7-c2",
+      "name": "Chương II. Phân tử"
+     },
+     {
+      "id": "khtn7-c3",
+      "name": "Chương III. Tốc độ"
+     },
+     {
+      "id": "khtn7-c4",
+      "name": "Chương IV. Âm thanh"
+     },
+     {
+      "id": "khtn7-c5",
+      "name": "Chương V. Ánh sáng"
+     },
+     {
+      "id": "khtn7-c6",
+      "name": "Chương VI. Từ"
+     },
+     {
+      "id": "khtn7-c7",
+      "name": "Chương VII. Trao đổi chất và chuyển hoá năng lượng ở sinh vật"
+     },
+     {
+      "id": "khtn7-c8",
+      "name": "Chương VIII. Cảm ứng ở sinh vật"
+     },
+     {
+      "id": "khtn7-c9",
+      "name": "Chương IX. Sinh trưởng và phát triển ở sinh vật"
+     },
+     {
+      "id": "khtn7-c10",
+      "name": "Chương X. Sinh sản ở sinh vật"
+     }
+    ],
     "lop-8": [
      {
       "id": "khtn8-mo",
@@ -1733,6 +1913,60 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-7": [
+     {
+      "id": "ls7-c1",
+      "name": "Lịch sử – Chương 1. Tây Âu từ thế kỉ V đến nửa đầu thế kỉ XVI"
+     },
+     {
+      "id": "ls7-c2",
+      "name": "Lịch sử – Chương 2. Trung Quốc và Ấn Độ thời trung đại"
+     },
+     {
+      "id": "ls7-c3",
+      "name": "Lịch sử – Chương 3. Đông Nam Á từ nửa sau thế kỉ X đến nửa đầu thế kỉ XVI"
+     },
+     {
+      "id": "ls7-c4",
+      "name": "Lịch sử – Chương 4. Đất nước dưới thời các vương triều Ngô – Đinh – Tiền Lê (939 – 1009)"
+     },
+     {
+      "id": "ls7-c5",
+      "name": "Lịch sử – Chương 5. Đại Việt thời Lý – Trần – Hồ (1009 – 1407)"
+     },
+     {
+      "id": "ls7-c6",
+      "name": "Lịch sử – Chương 6. Khởi nghĩa Lam Sơn và Đại Việt thời Lê sơ (1418 – 1527)"
+     },
+     {
+      "id": "ls7-c7",
+      "name": "Lịch sử – Chương 7. Vùng đất phía Nam từ đầu thế kỉ X đến đầu thế kỉ XVI"
+     },
+     {
+      "id": "dl7-c1",
+      "name": "Địa lí – Chương 1. Châu Âu"
+     },
+     {
+      "id": "dl7-c2",
+      "name": "Địa lí – Chương 2. Châu Á"
+     },
+     {
+      "id": "dl7-c3",
+      "name": "Địa lí – Chương 3. Châu Phi"
+     },
+     {
+      "id": "dl7-c4",
+      "name": "Địa lí – Chương 4. Châu Mỹ"
+     },
+     {
+      "id": "dl7-c5",
+      "name": "Địa lí – Chương 5. Châu Đại Dương và châu Nam Cực"
+     },
+     {
+      "id": "lsdl7-cd",
+      "name": "Chủ đề chung"
+     }
+    ],
     "lop-8": [
      {
       "id": "ls8-c1",
@@ -1842,6 +2076,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-7": [
+     {
+      "id": "cd7-b1",
+      "name": "Bài 1. Tự hào về truyền thống quê hương"
+     },
+     {
+      "id": "cd7-b2",
+      "name": "Bài 2. Quan tâm, cảm thông và chia sẻ"
+     },
+     {
+      "id": "cd7-b3",
+      "name": "Bài 3. Học tập tự giác, tích cực"
+     },
+     {
+      "id": "cd7-b4",
+      "name": "Bài 4. Giữ chữ tín"
+     },
+     {
+      "id": "cd7-b5",
+      "name": "Bài 5. Bảo tồn di sản văn hoá"
+     },
+     {
+      "id": "cd7-b6",
+      "name": "Bài 6. Ứng phó với tâm lí căng thẳng"
+     },
+     {
+      "id": "cd7-b7",
+      "name": "Bài 7. Phòng, chống bạo lực học đường"
+     },
+     {
+      "id": "cd7-b8",
+      "name": "Bài 8. Quản lí tiền"
+     },
+     {
+      "id": "cd7-b9",
+      "name": "Bài 9. Phòng, chống tệ nạn xã hội"
+     },
+     {
+      "id": "cd7-b10",
+      "name": "Bài 10. Quyền và nghĩa vụ của công dân trong gia đình"
+     }
+    ],
     "lop-8": [
      {
       "id": "cd8-b1",
@@ -1939,6 +2215,28 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-7": [
+     {
+      "id": "tin7-c1",
+      "name": "Chủ đề 1. Máy tính và cộng đồng"
+     },
+     {
+      "id": "tin7-c2",
+      "name": "Chủ đề 2. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin"
+     },
+     {
+      "id": "tin7-c3",
+      "name": "Chủ đề 3. Đạo đức, pháp luật và văn hoá trong môi trường số"
+     },
+     {
+      "id": "tin7-c4",
+      "name": "Chủ đề 4. Ứng dụng tin học"
+     },
+     {
+      "id": "tin7-c5",
+      "name": "Chủ đề 5. Giải quyết vấn đề với sự trợ giúp của máy tính"
+     }
+    ],
     "lop-8": [
      {
       "id": "tin8-c1",
@@ -2020,6 +2318,24 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-7": [
+     {
+      "id": "cn7-c1",
+      "name": "Chương 1. Trồng trọt"
+     },
+     {
+      "id": "cn7-c2",
+      "name": "Chương 2. Lâm nghiệp"
+     },
+     {
+      "id": "cn7-c3",
+      "name": "Chương 3. Chăn nuôi"
+     },
+     {
+      "id": "cn7-c4",
+      "name": "Chương 4. Thuỷ sản"
+     }
+    ],
     "lop-8": [
      {
       "id": "cn8-c1",
