@@ -1313,6 +1313,44 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-6": [
+     {
+      "id": "t6-c1",
+      "name": "Chương I. Tập hợp các số tự nhiên"
+     },
+     {
+      "id": "t6-c2",
+      "name": "Chương II. Tính chia hết trong tập hợp các số tự nhiên"
+     },
+     {
+      "id": "t6-c3",
+      "name": "Chương III. Số nguyên"
+     },
+     {
+      "id": "t6-c4",
+      "name": "Chương IV. Một số hình phẳng trong thực tiễn"
+     },
+     {
+      "id": "t6-c5",
+      "name": "Chương V. Tính đối xứng của hình phẳng trong tự nhiên"
+     },
+     {
+      "id": "t6-c6",
+      "name": "Chương VI. Phân số"
+     },
+     {
+      "id": "t6-c7",
+      "name": "Chương VII. Số thập phân"
+     },
+     {
+      "id": "t6-c8",
+      "name": "Chương VIII. Những hình hình học cơ bản"
+     },
+     {
+      "id": "t6-c9",
+      "name": "Chương IX. Dữ liệu và xác suất thực nghiệm"
+     }
+    ],
     "lop-7": [
      {
       "id": "t7-c1",
@@ -1452,6 +1490,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-6": [
+     {
+      "id": "v6-b1",
+      "name": "Bài 1. Tôi và các bạn (truyện)"
+     },
+     {
+      "id": "v6-b2",
+      "name": "Bài 2. Gõ cửa trái tim (thơ)"
+     },
+     {
+      "id": "v6-b3",
+      "name": "Bài 3. Yêu thương và chia sẻ (truyện)"
+     },
+     {
+      "id": "v6-b4",
+      "name": "Bài 4. Quê hương yêu dấu (thơ lục bát)"
+     },
+     {
+      "id": "v6-b5",
+      "name": "Bài 5. Những nẻo đường xứ sở (du kí)"
+     },
+     {
+      "id": "v6-b6",
+      "name": "Bài 6. Chuyện kể về những người anh hùng (truyền thuyết)"
+     },
+     {
+      "id": "v6-b7",
+      "name": "Bài 7. Thế giới cổ tích (truyện cổ tích)"
+     },
+     {
+      "id": "v6-b8",
+      "name": "Bài 8. Khác biệt và gần gũi (nghị luận)"
+     },
+     {
+      "id": "v6-b9",
+      "name": "Bài 9. Trái Đất – ngôi nhà chung (văn bản thông tin)"
+     },
+     {
+      "id": "v6-b10",
+      "name": "Bài 10. Cuốn sách tôi yêu"
+     }
+    ],
     "lop-7": [
      {
       "id": "v7-b1",
@@ -1591,6 +1671,56 @@
    ],
    "sgk": "Global Success (Kết nối tri thức với cuộc sống)",
    "groups": {
+    "lop-6": [
+     {
+      "id": "a6-u1",
+      "name": "Unit 1. My new school"
+     },
+     {
+      "id": "a6-u2",
+      "name": "Unit 2. My house"
+     },
+     {
+      "id": "a6-u3",
+      "name": "Unit 3. My friends"
+     },
+     {
+      "id": "a6-u4",
+      "name": "Unit 4. My neighbourhood"
+     },
+     {
+      "id": "a6-u5",
+      "name": "Unit 5. Natural wonders of Viet Nam"
+     },
+     {
+      "id": "a6-u6",
+      "name": "Unit 6. Our Tet holiday"
+     },
+     {
+      "id": "a6-u7",
+      "name": "Unit 7. Television"
+     },
+     {
+      "id": "a6-u8",
+      "name": "Unit 8. Sports and games"
+     },
+     {
+      "id": "a6-u9",
+      "name": "Unit 9. Cities of the world"
+     },
+     {
+      "id": "a6-u10",
+      "name": "Unit 10. Our houses in the future"
+     },
+     {
+      "id": "a6-u11",
+      "name": "Unit 11. Our greener world"
+     },
+     {
+      "id": "a6-u12",
+      "name": "Unit 12. Robots"
+     }
+    ],
     "lop-7": [
      {
       "id": "a7-u1",
@@ -1754,6 +1884,48 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-6": [
+     {
+      "id": "khtn6-c1",
+      "name": "Chương I. Mở đầu về Khoa học tự nhiên"
+     },
+     {
+      "id": "khtn6-c2",
+      "name": "Chương II. Chất quanh ta"
+     },
+     {
+      "id": "khtn6-c3",
+      "name": "Chương III. Một số vật liệu, nguyên liệu, nhiên liệu, lương thực – thực phẩm thông dụng"
+     },
+     {
+      "id": "khtn6-c4",
+      "name": "Chương IV. Hỗn hợp. Tách chất ra khỏi hỗn hợp"
+     },
+     {
+      "id": "khtn6-c5",
+      "name": "Chương V. Tế bào"
+     },
+     {
+      "id": "khtn6-c6",
+      "name": "Chương VI. Từ tế bào đến cơ thể"
+     },
+     {
+      "id": "khtn6-c7",
+      "name": "Chương VII. Đa dạng thế giới sống"
+     },
+     {
+      "id": "khtn6-c8",
+      "name": "Chương VIII. Lực trong đời sống"
+     },
+     {
+      "id": "khtn6-c9",
+      "name": "Chương IX. Năng lượng"
+     },
+     {
+      "id": "khtn6-c10",
+      "name": "Chương X. Trái Đất và bầu trời"
+     }
+    ],
     "lop-7": [
      {
       "id": "khtn7-mo",
@@ -1913,6 +2085,56 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-6": [
+     {
+      "id": "ls6-c1",
+      "name": "Lịch sử – Chương 1. Vì sao phải học lịch sử?"
+     },
+     {
+      "id": "ls6-c2",
+      "name": "Lịch sử – Chương 2. Thời kì nguyên thuỷ"
+     },
+     {
+      "id": "ls6-c3",
+      "name": "Lịch sử – Chương 3. Xã hội cổ đại"
+     },
+     {
+      "id": "ls6-c4",
+      "name": "Lịch sử – Chương 4. Đông Nam Á từ những thế kỉ tiếp giáp đầu Công nguyên đến thế kỉ X"
+     },
+     {
+      "id": "ls6-c5",
+      "name": "Lịch sử – Chương 5. Việt Nam từ khoảng thế kỉ VII TCN đến đầu thế kỉ X"
+     },
+     {
+      "id": "dl6-c1",
+      "name": "Địa lí – Chương 1. Bản đồ – phương tiện thể hiện bề mặt Trái Đất"
+     },
+     {
+      "id": "dl6-c2",
+      "name": "Địa lí – Chương 2. Trái Đất – hành tinh của hệ Mặt Trời"
+     },
+     {
+      "id": "dl6-c3",
+      "name": "Địa lí – Chương 3. Cấu tạo của Trái Đất. Vỏ Trái Đất"
+     },
+     {
+      "id": "dl6-c4",
+      "name": "Địa lí – Chương 4. Khí hậu và biến đổi khí hậu"
+     },
+     {
+      "id": "dl6-c5",
+      "name": "Địa lí – Chương 5. Nước trên Trái Đất"
+     },
+     {
+      "id": "dl6-c6",
+      "name": "Địa lí – Chương 6. Đất và sinh vật trên Trái Đất"
+     },
+     {
+      "id": "dl6-c7",
+      "name": "Địa lí – Chương 7. Con người và thiên nhiên"
+     }
+    ],
     "lop-7": [
      {
       "id": "ls7-c1",
@@ -2076,6 +2298,56 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-6": [
+     {
+      "id": "cd6-b1",
+      "name": "Bài 1. Tự hào về truyền thống gia đình, dòng họ"
+     },
+     {
+      "id": "cd6-b2",
+      "name": "Bài 2. Yêu thương con người"
+     },
+     {
+      "id": "cd6-b3",
+      "name": "Bài 3. Siêng năng, kiên trì"
+     },
+     {
+      "id": "cd6-b4",
+      "name": "Bài 4. Tôn trọng sự thật"
+     },
+     {
+      "id": "cd6-b5",
+      "name": "Bài 5. Tự lập"
+     },
+     {
+      "id": "cd6-b6",
+      "name": "Bài 6. Tự nhận thức bản thân"
+     },
+     {
+      "id": "cd6-b7",
+      "name": "Bài 7. Ứng phó với các tình huống nguy hiểm"
+     },
+     {
+      "id": "cd6-b8",
+      "name": "Bài 8. Tiết kiệm"
+     },
+     {
+      "id": "cd6-b9",
+      "name": "Bài 9. Công dân nước Cộng hoà xã hội chủ nghĩa Việt Nam"
+     },
+     {
+      "id": "cd6-b10",
+      "name": "Bài 10. Quyền và nghĩa vụ cơ bản của công dân"
+     },
+     {
+      "id": "cd6-b11",
+      "name": "Bài 11. Quyền cơ bản của trẻ em"
+     },
+     {
+      "id": "cd6-b12",
+      "name": "Bài 12. Thực hiện quyền trẻ em"
+     }
+    ],
     "lop-7": [
      {
       "id": "cd7-b1",
@@ -2215,6 +2487,32 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-6": [
+     {
+      "id": "tin6-c1",
+      "name": "Chủ đề 1. Máy tính và cộng đồng"
+     },
+     {
+      "id": "tin6-c2",
+      "name": "Chủ đề 2. Mạng máy tính và Internet"
+     },
+     {
+      "id": "tin6-c3",
+      "name": "Chủ đề 3. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin"
+     },
+     {
+      "id": "tin6-c4",
+      "name": "Chủ đề 4. Đạo đức, pháp luật và văn hoá trong môi trường số"
+     },
+     {
+      "id": "tin6-c5",
+      "name": "Chủ đề 5. Ứng dụng tin học"
+     },
+     {
+      "id": "tin6-c6",
+      "name": "Chủ đề 6. Giải quyết vấn đề với sự trợ giúp của máy tính"
+     }
+    ],
     "lop-7": [
      {
       "id": "tin7-c1",
@@ -2318,6 +2616,24 @@
    ],
    "sgk": "Kết nối tri thức với cuộc sống",
    "groups": {
+    "lop-6": [
+     {
+      "id": "cn6-c1",
+      "name": "Chương 1. Nhà ở"
+     },
+     {
+      "id": "cn6-c2",
+      "name": "Chương 2. Bảo quản và chế biến thực phẩm"
+     },
+     {
+      "id": "cn6-c3",
+      "name": "Chương 3. Trang phục và thời trang"
+     },
+     {
+      "id": "cn6-c4",
+      "name": "Chương 4. Đồ dùng điện trong gia đình"
+     }
+    ],
     "lop-7": [
      {
       "id": "cn7-c1",
