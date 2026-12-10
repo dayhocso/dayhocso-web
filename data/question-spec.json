@@ -107,9 +107,51 @@
   },
   "van": {
    "dang": [
-    "essay_set"
+    "essay_set",
+    "mcq",
+    "true_false",
+    "essay"
    ],
-   "groups": {},
+   "groups": {
+    "lop-12": [
+     {
+      "id": "v12-b1",
+      "name": "Khả năng lớn lao của tiểu thuyết"
+     },
+     {
+      "id": "v12-b2",
+      "name": "Những thế giới thơ"
+     },
+     {
+      "id": "v12-b3",
+      "name": "Lập luận trong văn bản nghị luận"
+     },
+     {
+      "id": "v12-b4",
+      "name": "Yếu tố kì ảo trong truyện kể"
+     },
+     {
+      "id": "v12-b5",
+      "name": "Tiếng cười của hài kịch"
+     },
+     {
+      "id": "v12-b6",
+      "name": "Hồ Chí Minh – “Văn hóa phải soi đường cho quốc dân đi”"
+     },
+     {
+      "id": "v12-b7",
+      "name": "Sự thật trong tác phẩm kí"
+     },
+     {
+      "id": "v12-b8",
+      "name": "Dữ liệu trong văn bản thông tin"
+     },
+     {
+      "id": "v12-b9",
+      "name": "Văn học và cuộc đời"
+     }
+    ]
+   },
    "topics": [
     {
      "id": "doc-hieu",
@@ -123,9 +165,54 @@
   },
   "anh": {
    "dang": [
-    "mcq"
+    "mcq",
+    "true_false",
+    "essay"
    ],
-   "groups": {}
+   "groups": {
+    "lop-12": [
+     {
+      "id": "a12-u1",
+      "name": "Unit 1. Life stories we admire"
+     },
+     {
+      "id": "a12-u2",
+      "name": "Unit 2. A multicultural world"
+     },
+     {
+      "id": "a12-u3",
+      "name": "Unit 3. Green living"
+     },
+     {
+      "id": "a12-u4",
+      "name": "Unit 4. Urbanisation"
+     },
+     {
+      "id": "a12-u5",
+      "name": "Unit 5. The world of work"
+     },
+     {
+      "id": "a12-u6",
+      "name": "Unit 6. Artificial intelligence"
+     },
+     {
+      "id": "a12-u7",
+      "name": "Unit 7. The world of mass media"
+     },
+     {
+      "id": "a12-u8",
+      "name": "Unit 8. Wildlife conservation"
+     },
+     {
+      "id": "a12-u9",
+      "name": "Unit 9. Career paths"
+     },
+     {
+      "id": "a12-u10",
+      "name": "Unit 10. Lifelong learning"
+     }
+    ]
+   }
   },
   "li": {
    "dang": [

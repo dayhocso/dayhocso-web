@@ -11,10 +11,13 @@ function prepareBank(raw) {
   });
 }
 
+// Khóa nhóm đoạn văn: nhom là mã đoạn văn (đề tiếng Anh, đọc hiểu); nhom dạng "lop-12" chỉ là lớp, mỗi câu đứng riêng.
+function passageKey(q) { return q.nhom && !/^lop-\d+$/.test(q.nhom) ? q.nhom : q.id; }
+
 function groupByPassage(items) {
   const order = new Map();
-  items.forEach((q, i) => { const k = q.nhom || q.id; if (!order.has(k)) order.set(k, i); });
-  return items.slice().sort((a, b) => (order.get(a.nhom || a.id) - order.get(b.nhom || b.id)) || ((a.so || 0) - (b.so || 0)));
+  items.forEach((q, i) => { const k = passageKey(q); if (!order.has(k)) order.set(k, i); });
+  return items.slice().sort((a, b) => (order.get(passageKey(a)) - order.get(passageKey(b))) || ((a.so || 0) - (b.so || 0)));
 }
 
 function shuffle(arr, rand = Math.random) {
@@ -24,9 +27,9 @@ function shuffle(arr, rand = Math.random) {
 }
 
 function pickForPart(pool, n, rand = Math.random) {
-  if (!pool.some(q => q.nhom)) return shuffle(pool, rand).slice(0, n);
+  if (!pool.some(q => passageKey(q) !== q.id)) return shuffle(pool, rand).slice(0, n);
   const groups = {};
-  for (const q of pool) (groups[q.nhom || q.id] = groups[q.nhom || q.id] || []).push(q);
+  for (const q of pool) (groups[passageKey(q)] = groups[passageKey(q)] || []).push(q);
   const keys = shuffle(Object.keys(groups), rand);
   const out = [];
   for (const k of keys.sort((a, b) => (groups[b].length === n) - (groups[a].length === n))) {

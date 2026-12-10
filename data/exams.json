@@ -948,6 +948,16 @@
     "name": "Công nghệ",
     "minutes": 45,
     "useShort": false
+   },
+   "van": {
+    "name": "Ngữ văn",
+    "minutes": 90,
+    "useShort": false
+   },
+   "anh": {
+    "name": "Tiếng Anh",
+    "minutes": 60,
+    "useShort": false
    }
   }
  }

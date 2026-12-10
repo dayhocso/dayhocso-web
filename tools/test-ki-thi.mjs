@@ -192,8 +192,18 @@ t("kiểm tra định kì lớp 10–12 (THPT) theo CV 7991: cấu trúc chung, 
   assert.equal(BANK.thptCv7991(bps, "khong-co"), null);
   const sum = rows => rows.reduce((a, r) => a + ({ mcq: 0.25, true_false: 1, short_answer: 0.5, essay: 1 }[r.dang]) * r.count, 0);
   assert.equal(sum(BANK.cv7991(li, true).rows), 10); assert.equal(sum(BANK.cv7991(su, false).rows), 10);
+  for (const m of ["van", "anh"]) { const b = BANK.thptCv7991(bps, m); assert.equal(b.useShort, false); assert.equal(sum(BANK.cv7991(b, false).rows), 10); }
   assert.equal(BANK.inScope({ chu_de: "x" }, { nhom: "lop-12" }), false, "câu ôn thi không ghi lớp không vào đề định kì");
   assert.equal(BANK.inScope({ chu_de: "x", nhom: "lop-12" }, { nhom: "lop-12", topics: [] }), true);
+});
+
+t("câu cùng lớp (nhom lop-N) được rút ngẫu nhiên, không bị coi là một đoạn văn", () => {
+  const pool = Array.from({ length: 40 }, (_, i) => ({ id: "q" + i, nhom: "lop-12", dang: "mcq" }));
+  const seen = new Set(); for (let k = 0; k < 20; k++) seen.add(BANK.pickForPart(pool, 5).map(q => q.id).join());
+  assert.ok(seen.size > 1, "mỗi lần rút phải khác nhau");
+  const p = [{ id: "a", nhom: "P1", so: 2 }, { id: "b", nhom: "P1", so: 1 }, { id: "c" }];
+  assert.deepEqual(BANK.groupByPassage(p).map(q => q.id), ["b", "a", "c"]);
+  assert.deepEqual(BANK.pickForPart(p.slice(0, 2), 2).map(q => q.id), ["b", "a"]);
 });
 
 console.log(`\n${n} nhóm kiểm thử đạt.`);
