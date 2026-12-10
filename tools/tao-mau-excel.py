@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent / "data"
 catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 spec = json.loads((ROOT / "question-spec.json").read_text(encoding="utf-8"))
 on_tap = next(g for g in catalog["groups"] if g["id"] == "on-tap")["subjects"]
-DANG = {"mcq": "Nhiều lựa chọn", "true_false": "Đúng/Sai", "short_answer": "Trả lời ngắn", "essay_set": "Đề tự luận (trang Ngữ văn)"}
+DANG = {"mcq": "Nhiều lựa chọn", "true_false": "Đúng/Sai", "short_answer": "Trả lời ngắn", "essay": "Tự luận", "essay_set": "Đề tự luận (trang Ngữ văn)"}
 
 # Lớp = các nhóm của ÔN LUYỆN; chủ đề từng nhóm như buildSubjects() trong src/question-rules.js
 # (không gồm chuyên đề thêm trên web: các chuyên đề đó vẫn được nhận khi tải lên).
