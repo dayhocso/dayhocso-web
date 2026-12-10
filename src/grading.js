@@ -46,9 +46,11 @@ export function gradeExam(parts, responses) {
       const pts = part.dang === "true_false" ? 1 * (part.pointsPerQuestion || 1) : (part.points || 0);
       const r = gradeQuestion(q, responses[q.id]);
       if (r.fraction === null) {
+        // Tự luận: điểm tối đa của câu (q.diem) tính vào thang điểm, điểm đạt chờ giáo viên chấm.
+        const qmax = q.dang === "essay" ? Number(q.diem) || part.points || part.maxPoints || 1 : part.maxPoints || 0;
         pending = true;
-        max += part.maxPoints || 0;
-        detail.push({ id: q.id, chu_de: q.chu_de, dang: q.dang, earned: null, max: part.maxPoints || 0 });
+        max += qmax;
+        detail.push({ id: q.id, chu_de: q.chu_de, dang: q.dang, earned: null, max: qmax });
         continue;
       }
       const got = r.fraction * pts;

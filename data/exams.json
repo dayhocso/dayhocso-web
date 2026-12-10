@@ -1,32 +1,819 @@
 {
-  "toan": {
-    "title": "Thi thử tốt nghiệp THPT môn Toán",
-    "minutes": 90,
-    "note": "Theo cấu trúc định dạng đề thi tốt nghiệp THPT từ năm 2025 (QĐ 764/QĐ-BGDĐT).",
-    "parts": [
-      { "dang": "mcq", "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", "count": 12, "points": 0.25 },
-      { "dang": "true_false", "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai", "count": 4, "pointsPerQuestion": 1 },
-      { "dang": "short_answer", "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn", "count": 6, "points": 0.5 }
-    ]
-  },
-  "anh": {
-    "title": "Thi thử tốt nghiệp THPT môn Tiếng Anh",
-    "minutes": 50,
-    "note": "40 câu trắc nghiệm, 0,25 điểm/câu, theo cấu trúc đề tham khảo từ năm 2025: đọc quảng cáo, tờ rơi, sắp xếp câu, hoàn thành đoạn văn, hai bài đọc hiểu.",
-    "parts": [
-      { "dang": "mcq", "phan": "quang-cao", "label": "Câu 1–6. Đọc quảng cáo, chọn phương án điền vào chỗ trống", "count": 6, "points": 0.25 },
-      { "dang": "mcq", "phan": "to-roi", "label": "Câu 7–12. Đọc tờ rơi, chọn phương án điền vào chỗ trống", "count": 6, "points": 0.25 },
-      { "dang": "mcq", "phan": "sap-xep", "label": "Câu 13–17. Sắp xếp câu thành đoạn hội thoại, lá thư, đoạn văn", "count": 5, "points": 0.25 },
-      { "dang": "mcq", "phan": "dien-cau", "label": "Câu 18–22. Chọn cụm từ, mệnh đề hoàn thành đoạn văn", "count": 5, "points": 0.25 },
-      { "dang": "mcq", "phan": "doc-hieu-1", "label": "Câu 23–30. Đọc hiểu", "count": 8, "points": 0.25 },
-      { "dang": "mcq", "phan": "doc-hieu-2", "label": "Câu 31–40. Đọc hiểu", "count": 10, "points": 0.25 }
-    ]
-  },
-  "van": {
-    "title": "Thi thử tốt nghiệp THPT môn Ngữ văn",
-    "minutes": 120,
-    "note": "Tự luận: Đọc hiểu 4,0 điểm, Viết 6,0 điểm. Giáo viên chấm theo hướng dẫn.",
-    "kind": "essay_set",
-    "parts": []
-  }
+ "toan": {
+  "title": "Thi thử tốt nghiệp THPT môn Toán",
+  "minutes": 90,
+  "note": "Theo cấu trúc định dạng đề thi tốt nghiệp THPT từ năm 2025 (QĐ 764/QĐ-BGDĐT).",
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 4,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 6,
+    "points": 0.5
+   }
+  ]
+ },
+ "anh": {
+  "title": "Thi thử tốt nghiệp THPT môn Tiếng Anh",
+  "minutes": 50,
+  "note": "40 câu trắc nghiệm, 0,25 điểm/câu, theo cấu trúc đề tham khảo từ năm 2025: đọc quảng cáo, tờ rơi, sắp xếp câu, hoàn thành đoạn văn, hai bài đọc hiểu.",
+  "parts": [
+   {
+    "dang": "mcq",
+    "phan": "quang-cao",
+    "label": "Câu 1–6. Đọc quảng cáo, chọn phương án điền vào chỗ trống",
+    "count": 6,
+    "points": 0.25
+   },
+   {
+    "dang": "mcq",
+    "phan": "to-roi",
+    "label": "Câu 7–12. Đọc tờ rơi, chọn phương án điền vào chỗ trống",
+    "count": 6,
+    "points": 0.25
+   },
+   {
+    "dang": "mcq",
+    "phan": "sap-xep",
+    "label": "Câu 13–17. Sắp xếp câu thành đoạn hội thoại, lá thư, đoạn văn",
+    "count": 5,
+    "points": 0.25
+   },
+   {
+    "dang": "mcq",
+    "phan": "dien-cau",
+    "label": "Câu 18–22. Chọn cụm từ, mệnh đề hoàn thành đoạn văn",
+    "count": 5,
+    "points": 0.25
+   },
+   {
+    "dang": "mcq",
+    "phan": "doc-hieu-1",
+    "label": "Câu 23–30. Đọc hiểu",
+    "count": 8,
+    "points": 0.25
+   },
+   {
+    "dang": "mcq",
+    "phan": "doc-hieu-2",
+    "label": "Câu 31–40. Đọc hiểu",
+    "count": 10,
+    "points": 0.25
+   }
+  ]
+ },
+ "van": {
+  "title": "Thi thử tốt nghiệp THPT môn Ngữ văn",
+  "minutes": 120,
+  "note": "Tự luận: Đọc hiểu 4,0 điểm, Viết 6,0 điểm. Giáo viên chấm theo hướng dẫn.",
+  "kind": "essay_set",
+  "parts": []
+ },
+ "toan-cs": {
+  "title": "Kiểm tra định kì THCS – Toán",
+  "minutes": 90,
+  "cv": "7991",
+  "note": "Theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm (nhiều lựa chọn 3, Đúng/Sai 2, trả lời ngắn 2), tự luận 3 điểm. Môn không dùng trả lời ngắn thì chuyển 2 điểm sang Đúng/Sai.",
+  "useShort": true,
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ]
+ },
+ "van-cs": {
+  "title": "Kiểm tra định kì THCS – Ngữ văn",
+  "minutes": 90,
+  "cv": "7991",
+  "note": "Theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm (nhiều lựa chọn 3, Đúng/Sai 2, trả lời ngắn 2), tự luận 3 điểm. Môn không dùng trả lời ngắn thì chuyển 2 điểm sang Đúng/Sai.",
+  "useShort": false,
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ]
+ },
+ "anh-cs": {
+  "title": "Kiểm tra định kì THCS – Tiếng Anh",
+  "minutes": 60,
+  "cv": "7991",
+  "note": "Theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm (nhiều lựa chọn 3, Đúng/Sai 2, trả lời ngắn 2), tự luận 3 điểm. Môn không dùng trả lời ngắn thì chuyển 2 điểm sang Đúng/Sai.",
+  "useShort": false,
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ]
+ },
+ "khtn": {
+  "title": "Kiểm tra định kì THCS – Khoa học tự nhiên",
+  "minutes": 60,
+  "cv": "7991",
+  "note": "Theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm (nhiều lựa chọn 3, Đúng/Sai 2, trả lời ngắn 2), tự luận 3 điểm. Môn không dùng trả lời ngắn thì chuyển 2 điểm sang Đúng/Sai.",
+  "useShort": true,
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ]
+ },
+ "lsdl": {
+  "title": "Kiểm tra định kì THCS – Lịch sử và Địa lí",
+  "minutes": 60,
+  "cv": "7991",
+  "note": "Theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm (nhiều lựa chọn 3, Đúng/Sai 2, trả lời ngắn 2), tự luận 3 điểm. Môn không dùng trả lời ngắn thì chuyển 2 điểm sang Đúng/Sai.",
+  "useShort": false,
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ]
+ },
+ "gdcd": {
+  "title": "Kiểm tra định kì THCS – Giáo dục công dân",
+  "minutes": 60,
+  "cv": "7991",
+  "note": "Theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm (nhiều lựa chọn 3, Đúng/Sai 2, trả lời ngắn 2), tự luận 3 điểm. Môn không dùng trả lời ngắn thì chuyển 2 điểm sang Đúng/Sai.",
+  "useShort": false,
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ]
+ },
+ "tin-cs": {
+  "title": "Kiểm tra định kì THCS – Tin học",
+  "minutes": 60,
+  "cv": "7991",
+  "note": "Theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm (nhiều lựa chọn 3, Đúng/Sai 2, trả lời ngắn 2), tự luận 3 điểm. Môn không dùng trả lời ngắn thì chuyển 2 điểm sang Đúng/Sai.",
+  "useShort": true,
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ]
+ },
+ "cn-cs": {
+  "title": "Kiểm tra định kì THCS – Công nghệ",
+  "minutes": 60,
+  "cv": "7991",
+  "note": "Theo Công văn 7991/BGDĐT-GDTrH: trắc nghiệm khách quan 7 điểm (nhiều lựa chọn 3, Đúng/Sai 2, trả lời ngắn 2), tự luận 3 điểm. Môn không dùng trả lời ngắn thì chuyển 2 điểm sang Đúng/Sai.",
+  "useShort": true,
+  "parts": [
+   {
+    "dang": "mcq",
+    "label": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+    "count": 12,
+    "points": 0.25
+   },
+   {
+    "dang": "true_false",
+    "label": "PHẦN II. Câu trắc nghiệm Đúng/Sai",
+    "count": 2,
+    "pointsPerQuestion": 1
+   },
+   {
+    "dang": "short_answer",
+    "label": "PHẦN III. Câu trắc nghiệm trả lời ngắn",
+    "count": 4,
+    "points": 0.5
+   },
+   {
+    "dang": "essay",
+    "label": "PHẦN IV. Tự luận",
+    "count": 3,
+    "points": 1
+   }
+  ],
+  "rows": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 1
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 1
+   },
+   {
+    "dang": "short_answer",
+    "muc_do": "van_dung",
+    "count": 4
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ],
+  "rowsNoShort": [
+   {
+    "dang": "mcq",
+    "muc_do": "nhan_biet",
+    "count": 8
+   },
+   {
+    "dang": "mcq",
+    "muc_do": "thong_hieu",
+    "count": 4
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "nhan_biet",
+    "count": 2
+   },
+   {
+    "dang": "true_false",
+    "muc_do": "thong_hieu",
+    "count": 2
+   },
+   {
+    "dang": "essay",
+    "muc_do": "van_dung",
+    "count": 3
+   }
+  ]
+ }
 }

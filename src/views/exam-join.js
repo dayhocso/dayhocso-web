@@ -44,7 +44,7 @@ export async function render(el, ctx) {
     ${exams.length ? `<div class="grid two">${exams.map(e => {
       const s = mine[e.id];
       const live = now >= e.start.toMillis() && now <= e.end.toMillis();
-      const state = s && !active(s) ? `<span class="pill good">Đã kết thúc${s.score10 != null ? ` · ${s.score10} điểm` : ""}</span>`
+      const state = s && !active(s) ? `<span class="pill good">Đã kết thúc${s.score10 != null ? ` · ${s.score10} điểm` : s.pending ? " · chờ chấm tự luận" : ""}</span>`
         : s ? `<span class="pill accent">${s.status === "waiting" ? "Đang chờ phát đề" : s.status === "paused" ? "Đang tạm dừng" : "Đang làm dở"}</span>`
         : live ? `<span class="pill good">Đang diễn ra</span>` : now < e.start.toMillis() ? `<span class="pill grey">Sắp diễn ra</span>` : `<span class="pill bad">Đã hết giờ</span>`;
       return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(e.name)}</h3>${state}</div>
@@ -345,6 +345,7 @@ function sit(el, ctx, exam, data, join) {
       ${kind === "suspended" ? `<p>Lý do: ${esc((r && r.suspendReason) || "")}</p>` : ""}
       ${r && r.score10 != null && kind !== "moved" ? `<div class="row" style="margin:10px 0"><span class="score-big">${r.score10}</span><span class="muted">/ 10 điểm</span></div>
         ${r.penaltyPct ? `<p class="small muted">Đã trừ ${r.penaltyPct}% do vi phạm.</p>` : ""}` : ""}
+      ${r && r.pending && kind !== "moved" ? `<p>Phần trắc nghiệm đã được chấm (${String(r.autoEarned ?? "").replace(".", ",")} điểm). Phần tự luận do thầy cô chấm; điểm bài thi sẽ có sau khi chấm xong.</p>` : ""}
       <p class="small muted">Đáp án và lời giải của kì thi do nhà trường công bố sau.</p>
       <a class="btn ghost" href="#/tham-gia-ki-thi">Về danh sách kì thi</a></div>`;
   }

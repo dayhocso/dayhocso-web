@@ -151,4 +151,37 @@ t("hình phương án trộn cùng phương án; hình lời giải không gửi
   }
 });
 
+t("đề THCS theo Công văn 7991: ma trận mặc định 7–3, phạm vi chủ đề và lớp, phần tự luận", () => {
+  const fs = req("node:fs");
+  const bps = JSON.parse(fs.readFileSync(new URL("../data/exams.json", import.meta.url)));
+  const bp = bps["toan-cs"];
+  assert.equal(bp.cv, "7991");
+  const bank = [];
+  const add = (dang, chu_de, muc_do, k, extra = {}) => { for (let i = 0; i < k; i++) bank.push({ id: `${dang}-${chu_de}-${muc_do}-${i}`, dang, chu_de, muc_do, nhom: "lop-9", ...extra,
+    ...(dang === "mcq" ? { lua_chon: ["a", "b", "c", "d"], dap_an: 0 } : dang === "true_false" ? { y: [{ nd: "a", dung: true }, { nd: "b", dung: false }, { nd: "c", dung: true }, { nd: "d", dung: false }] }
+      : dang === "short_answer" ? { dap_an: ["1"] } : { diem: 1, loi_giai: "HDC" }) }); };
+  for (const c of ["c1", "c2"]) { add("mcq", c, "nhan_biet", 10); add("mcq", c, "thong_hieu", 6); add("true_false", c, "nhan_biet", 3); add("true_false", c, "thong_hieu", 3);
+    add("short_answer", c, "van_dung", 5); add("essay", c, "van_dung", 4); }
+  add("mcq", "c1", "nhan_biet", 5, { nhom: "lop-8" });
+  for (const useShort of [true, false]) {
+    const cv = BANK.cv7991(bp, useShort);
+    const r = BANK.buildFromMatrix(cv.rows, bank, cv.partCfg, Math.random, new Set(), { topics: ["c1"], nhom: "lop-9" });
+    assert.equal(r.short, false, JSON.stringify(r.missing));
+    assert.ok(r.parts.every(p => p.items.every(q => q.chu_de === "c1" && q.nhom === "lop-9")));
+    const s = BANK.paperSummary(r.parts);
+    assert.equal(s.total, 10); assert.equal(s.tn, 7); assert.equal(s.tl, 3);
+    if (!useShort) { assert.deepEqual([s.nhan_biet, s.thong_hieu, s.van_dung], [4, 3, 3]); assert.ok(!r.parts.some(p => p.dang === "short_answer")); }
+    const es = r.parts.find(p => p.dang === "essay");
+    assert.equal(es.items.length, 3); assert.match(es.label, useShort ? /PHẦN IV/ : /PHẦN III/);
+    assert.equal(EX.strip(es.items[0]).loi_giai, undefined);
+  }
+});
+
+t("chấm bài có tự luận: trắc nghiệm chấm máy, tự luận chờ giáo viên chấm", () => {
+  const parts = [{ dang: "mcq", points: 0.25, items: [mcq("M1"), mcq("M2")] }, { dang: "essay", points: 1, items: [{ id: "E1", dang: "essay", diem: 1.5 }] }];
+  const r = gradeExam(parts, { M1: 2, M2: 0, E1: "Bài làm" });
+  assert.equal(r.pending, true); assert.equal(r.earned, 0.25); assert.equal(r.max, 2);
+  assert.equal(r.detail.find(d => d.id === "E1").earned, null);
+});
+
 console.log(`\n${n} nhóm kiểm thử đạt.`);

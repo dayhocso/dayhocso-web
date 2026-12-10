@@ -441,18 +441,20 @@ async function finish(sessionRef, exam, priv, s, reason) {
   }
   const r = gradeExam(parts, responses);
   const pen = EX.penaltyPct(s.violations || 0);
-  const score10 = Math.round(r.score10 * (100 - pen)) / 100;
-  await sessionRef.update({ status: reason === "locked" ? "locked" : "submitted", earned: r.earned, max: r.max, rawScore10: r.score10, penaltyPct: pen, score10, detail: r.detail, submittedAt: FieldValue.serverTimestamp(), endReason: reason });
+  // Đề có tự luận: điểm phần trắc nghiệm có ngay, điểm bài chờ giáo viên chấm phần tự luận (pending).
+  const score10 = r.pending ? null : Math.round(r.score10 * (100 - pen)) / 100;
+  await sessionRef.update({ status: reason === "locked" ? "locked" : "submitted", earned: r.earned, max: r.max, rawScore10: r.pending ? null : r.score10, penaltyPct: pen, score10,
+    pending: r.pending, autoEarned: r.earned, detail: r.detail, submittedAt: FieldValue.serverTimestamp(), endReason: reason });
   // Lưu bài làm theo phương án gốc để phân tích câu hỏi, đáp án nhiễu.
   await db.collection("attempts").doc(`exam__${exam.id}__${s.uid}`).set({
     uid: s.uid, name: s.name, className: s.className, schoolId: exam.schoolId, provinceId: exam.provinceId || "", kind: "exam", examId: exam.id,
-    subject: exam.subject, title: exam.name, earned: r.earned, max: r.max, score10, pending: false, detail: r.detail,
+    subject: exam.subject, title: exam.name, earned: r.earned, max: r.max, score10, pending: r.pending, autoEarned: r.earned, detail: r.detail,
     parts: parts.map(p => ({ dang: p.dang, label: p.label || "", points: p.points || 0, pointsPerQuestion: p.pointsPerQuestion || 1, ids: p.items.map(q => q.id) })),
     responses: JSON.stringify(EX.toOriginal(parts, responses)), timing, maDe: s.maDe || "", violations: s.violations || 0, penaltyPct: pen,
     durationSec: s.startedAt ? Math.round((Date.now() - ms(s.startedAt)) / 1000) : 0,
     submittedAt: FieldValue.serverTimestamp(), hideAnswers: true
   });
-  return { score10, penaltyPct: pen };
+  return { score10, penaltyPct: pen, pending: r.pending, autoEarned: r.earned };
 }
 
 function canProctor(c, exam, roomId) {
@@ -499,9 +501,18 @@ exports.createExam = logged("exam.create", async req => {
     const used = new Set();
     const matrix = Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200).map(r => ({
       dang: String(r.dang || ""), chu_de: String(r.chu_de || ""), muc_do: String(r.muc_do || ""), phan: String(r.phan || ""), count: Number(r.count) || 0 })) : null;
-    const partCfg = Object.fromEntries(bp.parts.map(p => [p.dang, p]));
+    let partCfg = Object.fromEntries(bp.parts.map(p => [p.dang, p]));
+    // Kiểm tra định kì THCS (Công văn 7991): phạm vi chủ đề, lớp; có/không phần trả lời ngắn; ma trận mặc định 4–3–3.
+    let scope = null, rows = matrix;
+    if (bp.cv === "7991") {
+      const useShort = d.useShort === undefined ? !!bp.useShort : !!d.useShort;
+      const cv = BANK.cv7991(bp, useShort);
+      partCfg = cv.partCfg;
+      rows = (matrix || cv.rows).filter(r => useShort || r.dang !== "short_answer");
+      scope = { topics: Array.isArray(d.topics) ? d.topics.map(String).slice(0, 100) : [], nhom: String(d.nhom || "") };
+    }
     for (let v = 0; v < nVar; v++) {
-      const r = matrix ? BANK.buildFromMatrix(matrix, bank, partCfg, Math.random, used) : BANK.buildMock(bp, bank, Math.random, used);
+      const r = rows ? BANK.buildFromMatrix(rows, bank, partCfg, Math.random, used, scope) : BANK.buildMock(bp, bank, Math.random, used);
       if (r.missing && r.missing.length) req.__missing = r.missing;
       if (r.short) short = true;
       r.parts.forEach(p => p.items.forEach(q => used.add(q.id)));
@@ -520,12 +531,72 @@ exports.createExam = logged("exam.create", async req => {
     shuffleOptions: d.shuffleOptions !== false, releaseMode: d.releaseMode === "manual" ? "manual" : "auto", releasedRooms: [],
     requireFullscreen: d.requireFullscreen !== false, minSpec: spec, requireSEB: !!d.requireSEB, identityPhoto: !!d.identityPhoto, graceMin: Math.max(1, Math.min(30, Number(d.graceMin) || 5)),
     matrix: Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200) : null,
+    cv: bp.cv || "", topics: Array.isArray(d.topics) ? d.topics.map(String).slice(0, 100) : [], nhom: String(d.nhom || ""),
+    hasEssay: papers[0].some(p => p.dang === "essay"), summary: BANK.paperSummary(papers[0]),
     rooms, proctorUids: [...new Set(rooms.flatMap(r => r.proctors))], status: d.status === "draft" ? "draft" : "open",
     createdBy: c.uid, createdByName: c.name || "", createdAt: FieldValue.serverTimestamp()
   });
   await db.doc(`exams/${ref.id}/private/data`).set({ codes, papers, parts: papers[0] });
   req.__log = { examId: ref.id, schoolId: c.schoolId, name, subject, variants: papers.length, short, matrix: !!d.matrix };
   return { id: ref.id, short, missing: req.__missing || [] };
+});
+
+// ---------- chấm phần tự luận của kì thi trên máy tính (đề THCS theo Công văn 7991) ----------
+// Người chấm: Quản trị, người tạo kì thi, hiệu trưởng của trường, giám thị được phân công.
+// Danh sách bài để chấm: câu tự luận (đề, hướng dẫn chấm, điểm tối đa) và bài làm của học sinh.
+function canGrade(c, exam) {
+  return canProctor(c, exam) || (c.role === "teacher" && c.schoolId === exam.schoolId && (exam.graders || []).includes(c.uid));
+}
+
+exports.examEssays = onCall(async req => {
+  const c = await caller(req);
+  const { exam, priv } = await examWithPrivate(req.data?.examId);
+  if (!canGrade(c, exam)) fail("permission-denied", "Không có quyền chấm bài của kì thi này.");
+  const snap = await db.collection("attempts").where("examId", "==", exam.id).get();
+  const out = [];
+  for (const d of snap.docs) {
+    const a = d.data();
+    const responses = JSON.parse(a.responses || "{}");
+    const essays = papersOf(exam, priv, a.uid).flatMap(p => p.items.filter(q => q.dang === "essay"));
+    if (!essays.length) continue;
+    out.push({
+      uid: a.uid, name: a.name, className: a.className, maDe: a.maDe || "", pending: !!a.pending, score10: a.score10 ?? null,
+      autoEarned: a.autoEarned ?? a.earned ?? 0, penaltyPct: a.penaltyPct || 0, essayScores: a.essayScores || {}, gradedByName: a.gradedByName || "",
+      essays: essays.map(q => ({ id: q.id, de: q.de, hinh: q.hinh || "", diem: Number(q.diem) || 1, huong_dan: q.loi_giai || "", answer: String(responses[q.id] ?? "") }))
+    });
+  }
+  out.sort((x, y) => String(x.className).localeCompare(String(y.className)) || String(x.name).localeCompare(String(y.name), "vi"));
+  return { exam: { id: exam.id, name: exam.name, subjectName: exam.subjectName || exam.subject }, items: out };
+});
+
+exports.gradeExamEssay = logged("exam.gradeEssay", async req => {
+  const c = await caller(req);
+  const { exam, priv } = await examWithPrivate(req.data?.examId);
+  if (!canGrade(c, exam)) fail("permission-denied", "Không có quyền chấm bài của kì thi này.");
+  const uid = String(req.data?.uid || "");
+  const ref = db.doc(`attempts/exam__${exam.id}__${uid}`);
+  const snap = await ref.get();
+  if (!snap.exists) fail("not-found", "Không tìm thấy bài làm.");
+  const a = snap.data();
+  const essays = papersOf(exam, priv, uid).flatMap(p => p.items.filter(q => q.dang === "essay"));
+  const raw = req.data?.scores || {};
+  const scores = {};
+  for (const q of essays) {
+    const mx = Number(q.diem) || 1;
+    const v = Number(raw[q.id]);
+    if (!Number.isFinite(v) || v < 0 || v > mx) fail("invalid-argument", `Điểm câu tự luận phải từ 0 đến ${mx}.`);
+    scores[q.id] = Math.round(v * 4) / 4; // bước chấm 0,25 điểm
+  }
+  const essayEarned = Object.values(scores).reduce((x, y) => x + y, 0);
+  const earned = Math.round(((a.autoEarned ?? 0) + essayEarned) * 100) / 100;
+  const raw10 = a.max ? Math.round(earned / a.max * 1000) / 100 : 0;
+  const score10 = Math.round(raw10 * (100 - (a.penaltyPct || 0))) / 100;
+  const detail = (a.detail || []).map(x => x.dang === "essay" && scores[x.id] !== undefined ? { ...x, earned: scores[x.id] } : x);
+  const note = String(req.data?.note || "").slice(0, 1000);
+  await ref.update({ essayScores: scores, essayNote: note, earned, score10, pending: false, detail, gradedBy: c.uid, gradedByName: c.name || "", gradedAt: FieldValue.serverTimestamp() });
+  await db.doc(`examSessions/${exam.id}__${uid}`).update({ earned, rawScore10: raw10, score10, pending: false, detail }).catch(() => null);
+  req.__log = { examId: exam.id, schoolId: exam.schoolId, uid, score10 };
+  return { score10, earned };
 });
 
 function roomCode() {

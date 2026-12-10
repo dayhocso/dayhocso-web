@@ -12,7 +12,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261209-6";
+export const VERSION = "20261210-1";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -46,6 +46,7 @@ const routes = [
   { re: /^\/tham-gia-ki-thi$/, mod: "./views/exam-join.js", nav: "tham-gia", roles: ["student"] },
   { re: /^\/ki-thi$/, mod: "./views/exams-manage.js", nav: "ki-thi", roles: ["principal", "teacher"] },
   { re: /^\/coi-thi\/([\w-]+)$/, mod: "./views/exam-monitor.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/cham-thi\/([\w-]+)$/, mod: "./views/exam-essay-grade.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
   { re: /^\/quan-tri\/tai-khoan$/, mod: "./views/admin-users.js", nav: "tai-khoan", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province", "principal"] },
   { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },

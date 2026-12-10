@@ -61,12 +61,20 @@ function buildPractice(bank, topicIds, n, rand = Math.random) {
   return ["mcq", "true_false", "short_answer"].filter(d => groups[d]).map(d => ({ dang: d, label: label[d], points: 1, pointsPerQuestion: 1, items: groups[d] }));
 }
 
-// ---------- ma trận đề (Công văn 8709, Phụ lục IV mục 2) ----------
+// ---------- ma trận đề (Công văn 8709, Phụ lục IV mục 2; Công văn 7991 cho THCS) ----------
 // matrix: [{ dang, chu_de?, muc_do?, phan?, count }], parts: cấu hình điểm theo dạng (lấy từ cấu trúc đề của môn).
 // Câu được rút đúng từng ô của ma trận; ô thiếu câu thì báo thiếu (short) và lấy đủ số đang có.
-const MATRIX_LABEL = { mcq: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", true_false: "PHẦN II. Câu trắc nghiệm Đúng/Sai", short_answer: "PHẦN III. Câu trắc nghiệm trả lời ngắn" };
-function buildFromMatrix(matrix, bank, partCfg = {}, rand = Math.random, exclude = new Set()) {
-  const ready = bank.filter(q => q.trang_thai !== "nhap" && ["mcq", "true_false", "short_answer"].includes(q.dang));
+// scope: { topics: [chu_de…], nhom: "lop-9" } giới hạn phạm vi kiến thức (kiểm tra giữa kì, cuối kì).
+const MATRIX_DANG = ["mcq", "true_false", "short_answer", "essay"];
+const MATRIX_LABEL = { mcq: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", true_false: "PHẦN II. Câu trắc nghiệm Đúng/Sai", short_answer: "PHẦN III. Câu trắc nghiệm trả lời ngắn", essay: "PHẦN IV. Tự luận" };
+function inScope(q, scope) {
+  if (!scope) return true;
+  if (Array.isArray(scope.topics) && scope.topics.length && !scope.topics.includes(q.chu_de)) return false;
+  if (scope.nhom && q.nhom && /^lop-/.test(q.nhom) && q.nhom !== scope.nhom) return false;
+  return true;
+}
+function buildFromMatrix(matrix, bank, partCfg = {}, rand = Math.random, exclude = new Set(), scope = null) {
+  const ready = bank.filter(q => q.trang_thai !== "nhap" && MATRIX_DANG.includes(q.dang) && inScope(q, scope));
   const taken = new Set();
   const missing = [];
   const byDang = {};
@@ -81,19 +89,42 @@ function buildFromMatrix(matrix, bank, partCfg = {}, rand = Math.random, exclude
     if (items.length < n) missing.push({ row: i + 1, need: n, have: items.length });
     (byDang[row.dang] = byDang[row.dang] || []).push(...items);
   }
-  const parts = ["mcq", "true_false", "short_answer"].filter(d => byDang[d] && byDang[d].length).map(d => ({
+  const parts = MATRIX_DANG.filter(d => byDang[d] && byDang[d].length).map(d => ({
     dang: d, label: (partCfg[d] && partCfg[d].label) || MATRIX_LABEL[d], count: byDang[d].length,
-    points: (partCfg[d] && partCfg[d].points) || (d === "mcq" ? 0.25 : d === "short_answer" ? 0.5 : 0),
+    points: (partCfg[d] && partCfg[d].points) || (d === "mcq" ? 0.25 : d === "short_answer" ? 0.5 : d === "essay" ? 1 : 0),
     pointsPerQuestion: (partCfg[d] && partCfg[d].pointsPerQuestion) || 1,
     items: groupByPassage(byDang[d])
   }));
   return { parts, short: missing.length > 0, missing };
 }
 
+// Ma trận mặc định theo Công văn 7991 (data/exams.json: rows, rowsNoShort) và cấu hình điểm từng phần.
+// Không dùng trả lời ngắn: phần Đúng/Sai nhận cả 2 điểm của phần trả lời ngắn (4 câu Đúng/Sai).
+function cv7991(bp, useShort) {
+  const rows = (useShort ? bp.rows : bp.rowsNoShort) || [];
+  const partCfg = Object.fromEntries((bp.parts || []).filter(p => useShort || p.dang !== "short_answer").map(p => [p.dang, p]));
+  if (!useShort && partCfg.true_false) partCfg.true_false = { ...partCfg.true_false, label: "PHẦN II. Câu trắc nghiệm Đúng/Sai" };
+  if (partCfg.essay) partCfg.essay = { ...partCfg.essay, label: useShort ? "PHẦN IV. Tự luận" : "PHẦN III. Tự luận" };
+  return { rows: rows.map(r => ({ chu_de: "", ...r })), partCfg };
+}
+
+// Điểm tối đa của đề và tỉ lệ điểm theo mức độ, theo trắc nghiệm/tự luận (để kiểm tra ma trận).
+function paperSummary(parts) {
+  const lv = { nhan_biet: 0, thong_hieu: 0, van_dung: 0 };
+  let tn = 0, tl = 0;
+  for (const p of parts) for (const q of p.items) {
+    const pts = p.dang === "true_false" ? (p.pointsPerQuestion || 1) : p.dang === "essay" ? Number(q.diem) || p.points || 1 : p.points || 0;
+    if (lv[q.muc_do] !== undefined) lv[q.muc_do] += pts;
+    if (p.dang === "essay") tl += pts; else tn += pts;
+  }
+  const r = x => Math.round(x * 100) / 100;
+  return { total: r(tn + tl), tn: r(tn), tl: r(tl), nhan_biet: r(lv.nhan_biet), thong_hieu: r(lv.thong_hieu), van_dung: r(lv.van_dung) };
+}
+
 function bankStats(bank) {
   const out = {};
   for (const q of bank) {
-    if (!["mcq", "true_false", "short_answer"].includes(q.dang) || q.trang_thai === "nhap") continue;
+    if (!MATRIX_DANG.includes(q.dang) || q.trang_thai === "nhap") continue;
     const k = [q.dang, q.chu_de || "", q.muc_do || ""].join("|");
     out[k] = (out[k] || 0) + 1;
   }
@@ -149,4 +180,4 @@ async function loadBank(db, mon) {
 }
 function forgetBank(mon) { if (mon) delete cache["bank:" + mon]; else for (const k in cache) delete cache[k]; }
 
-module.exports = { prepareBank, groupByPassage, pickForPart, buildMock, buildPractice, buildFromMatrix, bankStats, stripEssaySet, cleanItem, getBlueprints, loadBank, forgetBank, shuffle };
+module.exports = { prepareBank, groupByPassage, pickForPart, buildMock, buildPractice, buildFromMatrix, cv7991, paperSummary, inScope, bankStats, stripEssaySet, cleanItem, getBlueprints, loadBank, forgetBank, shuffle };

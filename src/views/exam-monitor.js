@@ -30,7 +30,7 @@ export async function render(el, ctx, examId) {
     <div class="page-head"><div><div class="crumbs"><a href="#/ki-thi">Quản lý kì thi</a> / Coi thi</div>
       <h1>${esc(exam.name)}</h1><p class="muted">${esc(exam.subjectName || exam.subject)} · ${exam.durationMin} phút · ${fmtDate(exam.start)} → ${fmtDate(exam.end)} · Lớp ${esc(exam.classes.join(", "))}
       ${exam.variants ? ` · ${exam.variants} đề gốc` : ""}${exam.shuffleOptions !== false ? " · trộn phương án" : ""}${exam.releaseMode === "manual" ? " · giám thị phát đề" : ""}</p></div>
-      <div class="row"><button class="btn ghost small" id="csv">Xuất kết quả CSV</button><button class="btn ghost small" id="logBtn">Nhật ký kì thi</button>
+      <div class="row">${exam.hasEssay ? `<a class="btn accent small" href="#/cham-thi/${examId}">Chấm tự luận</a>` : ""}<button class="btn ghost small" id="csv">Xuất kết quả CSV</button><button class="btn ghost small" id="logBtn">Nhật ký kì thi</button>
         ${all ? `<button class="btn ghost small" id="sebBtn" title="Tệp cấu hình Safe Exam Browser cho kì thi">Tệp cấu hình SEB</button>` : ""}
         ${all ? `<button class="btn ghost small" id="arc" title="Đề gốc, đáp án, bài làm từng học sinh, thời gian từng câu, nhật ký, mã băm SHA-256">Xuất hồ sơ lưu trữ</button>` : ""}</div></div>
     <div class="grid three" style="margin-bottom:16px" id="rooms"></div>
@@ -91,7 +91,7 @@ export async function render(el, ctx, examId) {
       <td class="small">${left}${s.extraMin ? ` (+${s.extraMin}')` : ""}</td>
       <td>${sync}</td>
       <td>${s.violations ? `<span class="pill ${s.violations >= 2 ? "bad" : "accent"}" title="${esc(vk)}">${s.violations}</span>` : "0"}</td>
-      <td>${s.score10 != null ? `<b>${s.score10}</b>${s.penaltyPct ? ` <span class="small muted">(−${s.penaltyPct}%)</span>` : ""}` : ""}</td>
+      <td>${s.score10 == null && s.pending ? `<span class="pill grey" title="Trắc nghiệm: ${s.autoEarned ?? ""} điểm">Chờ chấm TL</span>` : ""}${s.score10 != null ? `<b>${s.score10}</b>${s.penaltyPct ? ` <span class="small muted">(−${s.penaltyPct}%)</span>` : ""}` : ""}</td>
       <td><div class="row" style="gap:4px">
         ${s.helpAt ? `<button class="btn small accent" data-a="helpDone" data-u="${s.uid}">Đã hỗ trợ</button>` : ""}
         ${s.status === "doing" ? `<button class="btn small ghost" data-a="extend" data-u="${s.uid}">+ giờ</button><button class="btn small ghost" data-a="pause" data-u="${s.uid}">Tạm dừng</button>` : ""}
