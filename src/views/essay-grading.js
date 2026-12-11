@@ -4,7 +4,7 @@ import { esc, rich, fmtDate, toast, round2 } from "../util.js";
 
 // Giáo viên chấm bài Ngữ văn theo hướng dẫn chấm của từng câu.
 export async function render(el, ctx) {
-  el.innerHTML = `<div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Chấm bài Ngữ văn</h1>
+  el.innerHTML = `<div class="page-head"><div><div class="crumbs">Kiểm tra – Đánh giá › <a href="#/thi">Thi thử / Tự đánh giá</a></div><h1>Chấm bài Ngữ văn</h1>
     <p class="muted">Bài thi thử tự luận đang chờ chấm.</p></div></div><div id="body"><div class="card muted">Đang tải…</div></div>`;
   const [snap, bank] = await Promise.all([
     getDocs(query(collection(db, "attempts"), where("schoolId", "==", ctx.profile.schoolId || "-"), where("subject", "==", "van"), where("pending", "==", true))),

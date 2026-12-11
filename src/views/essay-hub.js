@@ -11,7 +11,7 @@ export const canEdit = (p, e) => p.role === "admin"
 export async function render(el, ctx) {
   const p = { ...ctx.profile, uid: ctx.user.uid };
   if (!STAFF.includes(p.role)) return student(el, p);
-  el.innerHTML = `<div class="page-head"><div><div class="crumbs">Kiểm tra – Đánh giá</div><h1>Thi tự luận</h1>
+  el.innerHTML = `<div class="page-head"><div><div class="crumbs">Kiểm tra – Đánh giá › <a href="#/thi">Thi thử / Tự đánh giá</a></div><h1>Thi tự luận</h1>
       <p class="muted">Soạn đề tự luận kèm hướng dẫn chấm (học sinh không xem được hướng dẫn chấm). Học sinh nộp bài, bài nộp hiện ở mục Chấm bài của đề.</p></div>
       <a class="btn accent" href="#/tu-luan/de/moi">+ Tạo đề tự luận</a></div>
     <div id="body" class="card"><p class="muted">Đang tải…</p></div>`;
@@ -50,7 +50,7 @@ export async function render(el, ctx) {
 }
 
 async function student(el, p) {
-  el.innerHTML = `<div class="page-head"><div><div class="crumbs">Kiểm tra – Đánh giá</div><h1>Thi tự luận</h1>
+  el.innerHTML = `<div class="page-head"><div><div class="crumbs">Kiểm tra – Đánh giá › <a href="#/thi">Thi thử / Tự đánh giá</a></div><h1>Thi tự luận</h1>
     <p class="muted">Đề tự luận thầy cô giao. Bài nộp xong được giáo viên chấm theo hướng dẫn chấm; điểm và nhận xét hiện ở đây.</p></div></div>
     <div id="body" class="card"><p class="muted">Đang tải…</p></div>`;
   const [exams, subs] = await Promise.all([listExams(p), mySubs(p.uid)]);

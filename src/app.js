@@ -12,7 +12,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261210-9";
+export const VERSION = "20261211-1";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -53,12 +53,14 @@ const routes = [
   // Ngân hàng câu hỏi (phân tích, cơ cấu, bổ sung câu hỏi): chỉ Quản trị hệ thống xem và sửa.
   { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./views/quality.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./views/question-add.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
-  { re: /^\/tu-luan$/, mod: "./views/essay-hub.js", nav: "tu-luan" },
-  { re: /^\/tu-luan\/de\/([\w-]+)$/, mod: "./views/essay-edit.js", nav: "tu-luan", roles: ["admin", "principal", "teacher"] },
-  { re: /^\/tu-luan\/lam\/([\w-]+)$/, mod: "./views/essay-take.js", nav: "tu-luan", roles: ["student"] },
-  { re: /^\/tu-luan\/cham\/([\w-]+)$/, mod: "./views/essay-mark.js", nav: "tu-luan", roles: ["admin", "principal", "teacher"] },
-  { re: /^\/tu-luan\/bai\/([\w-]+)$/, mod: "./views/essay-view.js", nav: "tu-luan" },
-  { re: /^\/cham-van$/, mod: "./views/essay-grading.js", nav: "cham-van", roles: ["admin", "principal", "teacher"] }
+  // Thi tự luận và chấm bài Ngữ văn nằm trong trang Thi thử / Tự đánh giá (thanh bên sáng mục "thi").
+  { re: /^\/tu-luan$/, mod: "./views/essay-hub.js", nav: "thi" },
+  { re: /^\/tu-luan\/de\/([\w-]+)$/, mod: "./views/essay-edit.js", nav: "thi", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/tu-luan\/lam\/([\w-]+)$/, mod: "./views/essay-take.js", nav: "thi", roles: ["student"] },
+  { re: /^\/tu-luan\/cham\/([\w-]+)$/, mod: "./views/essay-mark.js", nav: "thi", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/tu-luan\/bai\/([\w-]+)$/, mod: "./views/essay-view.js", nav: "thi" },
+  { re: /^\/cham-van$/, mod: "./views/essay-grading.js", nav: "thi", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/danh-gia-dinh-ki$/, mod: "./views/periodic.js", nav: "dinh-ki", roles: ["admin", "principal", "teacher"] }
 ];
 
 function path() { return (location.hash.replace(/^#/, "").split("?")[0] || "/").replace(/\/+$/, "") || "/"; }
@@ -89,7 +91,7 @@ function shell(nav) {
         ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Tham gia kì thi", "test") : ""}
         ${r === "student" ? link("/kiem-tra-may", "kiem-tra-may", "Kiểm tra máy trước khi thi", "test") : ""}
         ${school ? link("/ki-thi", "ki-thi", "Quản lý kì thi", "test") : ""}
-        ${r !== "province" ? link("/tu-luan", "tu-luan", r === "student" ? "Thi tự luận" : "Thi tự luận & chấm bài", "test") : ""}
+        ${["admin", "principal", "teacher"].includes(r) ? link("/danh-gia-dinh-ki", "dinh-ki", "Đánh giá định kì", "test") : ""}
         ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}</div>
         ${r !== "student" ? `<div class="nav-sec admin"><div class="nav-group">QUẢN LÝ</div>
           ${["admin", "province", "principal"].includes(r) ? link("/don-vi", "don-vi", r === "principal" ? "Hạn mức các lớp" : "Đơn vị & hạn mức", "adm") : ""}
@@ -98,8 +100,7 @@ function shell(nav) {
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
           ${["admin", "province", "principal"].includes(r) ? link("/bao-cao-8709", "bao-cao-8709", "Báo cáo thi trên máy tính", "adm") : ""}
           ${["admin", "province", "principal"].includes(r) ? link("/nhat-ky", "nhat-ky", "Nhật ký hệ thống", "adm") : ""}
-          ${bankPerm(p).any ? link(bankPerm(p).admin || p.bankRole === "reviewer" ? "/ngan-hang" : "/ngan-hang/bo-sung", "ngan-hang", "Ngân hàng câu hỏi", "adm") : ""}
-          ${r !== "province" ? link("/cham-van", "cham-van", "Chấm bài Ngữ văn", "adm") : ""}</div>` : ""}
+          ${bankPerm(p).any ? link(bankPerm(p).admin || p.bankRole === "reviewer" ? "/ngan-hang" : "/ngan-hang/bo-sung", "ngan-hang", "Ngân hàng câu hỏi", "adm") : ""}</div>` : ""}
       </nav>
       <div class="who">
         <b>${esc(p.name)}</b>

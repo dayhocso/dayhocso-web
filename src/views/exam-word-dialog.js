@@ -13,8 +13,14 @@ export async function openWordExport(exam) {
   if (!privSnap.exists()) { toast("Không đọc được đề của kì thi.", 5000); return; }
   const priv = privSnap.data();
   const papers = Array.isArray(priv.papers) && priv.papers.length ? priv.papers : [priv.parts || []];
+  return openWordDialog(exam, papers);
+}
+
+// Hộp thoại xuất Word cho một bộ đề đã có sẵn (đề kì thi, hoặc đề kiểm tra định kì vừa rút từ ngân hàng).
+// exam: { name, subjectName, durationMin, provinceId, schoolId }; papers: các đề gốc, mỗi đề là danh sách phần.
+export async function openWordDialog(exam, papers) {
   let school = null;
-  try { const s = await getDoc(doc(db, "schools", exam.schoolId)); school = s.exists() ? s.data() : null; } catch (e) { /* bỏ qua */ }
+  if (exam.schoolId) try { const s = await getDoc(doc(db, "schools", exam.schoolId)); school = s.exists() ? s.data() : null; } catch (e) { /* bỏ qua */ }
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { /* bỏ qua */ }
   const line1 = saved.line1 ?? (exam.provinceId ? "SỞ GIÁO DỤC VÀ ĐÀO TẠO " + provinceName(exam.provinceId).toUpperCase().replace(/^(TỈNH|THÀNH PHỐ)\s+/, "") : "");

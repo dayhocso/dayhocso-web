@@ -464,6 +464,34 @@ function canProctor(c, exam, roomId) {
 }
 
 // Tạo kì thi trên máy chủ: dựng một hoặc nhiều đề gốc từ ngân hàng (giáo viên không tải ngân hàng về máy).
+// Rút đề từ ngân hàng theo cấu trúc đề của môn hoặc theo ma trận; đề kiểm tra định kì (Công văn 7991) theo lớp, phạm vi chủ đề.
+// Dùng chung cho tạo kì thi và tạo đề kiểm tra định kì (xuất Word).
+async function bankPapers(d, bp, subject, nVar) {
+  const papers = []; let short = false, missing = [];
+  const bank = await BANK.loadBank(db, subject);
+  const used = new Set();
+  const matrix = Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200).map(r => ({
+    dang: String(r.dang || ""), chu_de: String(r.chu_de || ""), muc_do: String(r.muc_do || ""), phan: String(r.phan || ""), count: Number(r.count) || 0 })) : null;
+  let partCfg = Object.fromEntries(bp.parts.map(p => [p.dang, p]));
+  // Kiểm tra định kì THCS (Công văn 7991): phạm vi chủ đề, lớp; có/không phần trả lời ngắn; ma trận mặc định 4–3–3.
+  let scope = null, rows = matrix;
+  if (bp.cv === "7991") {
+    const useShort = d.useShort === undefined ? !!bp.useShort : !!d.useShort;
+    const cv = BANK.cv7991(bp, useShort);
+    partCfg = cv.partCfg;
+    rows = (matrix || cv.rows).filter(r => useShort || r.dang !== "short_answer");
+    scope = { topics: Array.isArray(d.topics) ? d.topics.map(String).slice(0, 100) : [], nhom: String(d.nhom || "") };
+  }
+  for (let v = 0; v < nVar; v++) {
+    const r = rows ? BANK.buildFromMatrix(rows, bank, partCfg, Math.random, used, scope) : BANK.buildMock(bp, bank, Math.random, used);
+    if (r.missing && r.missing.length) missing = r.missing;
+    if (r.short) short = true;
+    r.parts.forEach(p => p.items.forEach(q => used.add(q.id)));
+    papers.push(r.parts);
+  }
+  return { papers, short, missing };
+}
+
 exports.createExam = logged("exam.create", async req => {
   const c = await caller(req);
   if (!(c.role === "principal" || (c.role === "teacher" && c.canCreateExam))) fail("permission-denied", "Không có quyền tạo kì thi.");
@@ -498,27 +526,8 @@ exports.createExam = logged("exam.create", async req => {
     if (!parts.length) fail("invalid-argument", "Tệp đề không có câu hỏi đúng định dạng.");
     papers = [parts];
   } else {
-    const bank = await BANK.loadBank(db, subject);
-    const used = new Set();
-    const matrix = Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200).map(r => ({
-      dang: String(r.dang || ""), chu_de: String(r.chu_de || ""), muc_do: String(r.muc_do || ""), phan: String(r.phan || ""), count: Number(r.count) || 0 })) : null;
-    let partCfg = Object.fromEntries(bp.parts.map(p => [p.dang, p]));
-    // Kiểm tra định kì THCS (Công văn 7991): phạm vi chủ đề, lớp; có/không phần trả lời ngắn; ma trận mặc định 4–3–3.
-    let scope = null, rows = matrix;
-    if (bp.cv === "7991") {
-      const useShort = d.useShort === undefined ? !!bp.useShort : !!d.useShort;
-      const cv = BANK.cv7991(bp, useShort);
-      partCfg = cv.partCfg;
-      rows = (matrix || cv.rows).filter(r => useShort || r.dang !== "short_answer");
-      scope = { topics: Array.isArray(d.topics) ? d.topics.map(String).slice(0, 100) : [], nhom: String(d.nhom || "") };
-    }
-    for (let v = 0; v < nVar; v++) {
-      const r = rows ? BANK.buildFromMatrix(rows, bank, partCfg, Math.random, used, scope) : BANK.buildMock(bp, bank, Math.random, used);
-      if (r.missing && r.missing.length) req.__missing = r.missing;
-      if (r.short) short = true;
-      r.parts.forEach(p => p.items.forEach(q => used.add(q.id)));
-      papers.push(r.parts);
-    }
+    const r = await bankPapers(d, bp, subject, nVar);
+    papers = r.papers; short = r.short; if (r.missing.length) req.__missing = r.missing;
   }
   if (!papers[0].length) fail("failed-precondition", "Ngân hàng chưa có câu nào phù hợp với cấu trúc, ma trận đã chọn.");
   const codes = Object.fromEntries(rooms.map(r => [r.id, roomCode()]));
@@ -540,6 +549,23 @@ exports.createExam = logged("exam.create", async req => {
   await db.doc(`exams/${ref.id}/private/data`).set({ codes, papers, parts: papers[0] });
   req.__log = { examId: ref.id, schoolId: c.schoolId, name, subject, variants: papers.length, short, matrix: !!d.matrix };
   return { id: ref.id, short, missing: req.__missing || [] };
+});
+
+// Đề kiểm tra định kì theo Công văn 7991 (trang Đánh giá định kì): rút đề từ ngân hàng theo ma trận, trả về đề kèm đáp án
+// để giáo viên xuất Word, không tạo kì thi. Quyền như lập ma trận đề (Quản trị, hiệu trưởng, giáo viên được cấp quyền tạo kì thi).
+exports.buildPeriodicPaper = logged("exam.periodicPaper", async req => {
+  const c = await caller(req);
+  if (!(c.role === "admin" || c.role === "principal" || (c.role === "teacher" && c.canCreateExam))) fail("permission-denied", "Không có quyền ra đề kiểm tra.");
+  const d = req.data || {};
+  const subject = String(d.subject || "");
+  const bps = await BANK.getBlueprints();
+  const bp = bps[subject] && bps[subject].cv ? bps[subject] : BANK.thptCv7991(bps, subject);
+  if (!bp || bp.cv !== "7991") fail("invalid-argument", "Môn này chưa có cấu trúc đề kiểm tra định kì theo Công văn 7991.");
+  const nVar = Math.max(1, Math.min(4, Math.floor(Number(d.variants) || 1)));
+  const r = await bankPapers({ ...d, cv: "7991" }, bp, subject, nVar);
+  if (!r.papers[0] || !r.papers[0].length) fail("failed-precondition", "Ngân hàng chưa có câu nào phù hợp với lớp, phạm vi và ma trận đã chọn.");
+  req.__log = { subject, nhom: String(d.nhom || ""), variants: r.papers.length, short: r.short, schoolId: c.schoolId || "" };
+  return { papers: r.papers, short: r.short, missing: r.missing, summary: BANK.paperSummary(r.papers[0]) };
 });
 
 // ---------- chấm phần tự luận của kì thi trên máy tính (đề THCS theo Công văn 7991) ----------
