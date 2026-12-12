@@ -13,9 +13,33 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261212-7";
+export const VERSION = "20261212-8";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
+
+// Làm mới bộ nhớ đệm mã: dò mọi tệp .js từ app.js theo các lệnh import, tải lại từng tệp (cache: "reload")
+// để trình duyệt thay bản cũ, rồi tải lại trang. Mỗi phiên bản chỉ tự làm một lần (tránh lặp).
+async function refreshCode(target) {
+  const seen = new Set(), queue = [new URL("app.js", import.meta.url).href];
+  while (queue.length && seen.size < 400) {
+    const url = queue.shift();
+    if (seen.has(url)) continue;
+    seen.add(url);
+    try {
+      const text = await (await fetch(url, { cache: "reload" })).text();
+      for (const m of text.matchAll(/["'`](\.{1,2}\/[\w./-]+\.js)["'`?]/g)) queue.push(new URL(m[1], url).href);
+    } catch (e) { /* bỏ qua tệp lỗi */ }
+  }
+  try { sessionStorage.setItem("dhs-refreshed", target); } catch (e) { /* bỏ qua */ }
+  location.reload();
+}
+// Khi mở trang: so phiên bản đang chạy với bản trên máy chủ; khác thì tự làm mới (người dùng không phải bấm Ctrl + F5).
+(async () => {
+  try {
+    const live = ((await (await fetch(new URL("app.js", import.meta.url).href, { cache: "no-store" })).text()).match(/VERSION = "([^"]+)"/) || [])[1];
+    if (live && live !== VERSION && sessionStorage.getItem("dhs-refreshed") !== live) await refreshCode(live);
+  } catch (e) { /* ngoại tuyến: dùng bản đang có */ }
+})();
 
 // Nhóm khóa học hiện trên thanh điều hướng: Quản trị thấy mọi nhóm, người khác chỉ nhóm có khóa được cấp.
 async function loadNavGroups() {
@@ -173,11 +197,9 @@ async function render() {
       <p class="muted">${stale ? "Hệ thống vừa được cập nhật, trình duyệt còn giữ bản cũ. Bấm “Tải lại” để dùng bản mới." : esc(e.message)}</p>
       ${stale ? `<button class="btn" id="hardReload">Tải lại</button>` : ""}</div>`;
     const hr = document.getElementById("hardReload");
-    if (hr) hr.onclick = async () => {
-      // Bỏ các tệp mã đã lưu đệm rồi tải lại trang.
-      try { await Promise.all(performance.getEntriesByType("resource").map(x => x.name).filter(u => u.includes("/src/")).map(u => fetch(u, { cache: "reload" }))); } catch (er) { /* bỏ qua */ }
-      location.reload();
-    };
+    if (hr) hr.onclick = () => { hr.disabled = true; refreshCode(VERSION + "-" + Date.now()); };
+    // Lần đầu gặp lỗi bản cũ trong phiên: tự làm mới, không chờ bấm.
+    if (stale && sessionStorage.getItem("dhs-auto-" + VERSION) !== "1") { try { sessionStorage.setItem("dhs-auto-" + VERSION, "1"); } catch (er) { /* bỏ qua */ } refreshCode(VERSION); }
   }
   window.scrollTo(0, 0);
 }
