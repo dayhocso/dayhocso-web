@@ -186,7 +186,7 @@ th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: 
 .shell.collapsed { grid-template-columns: 1fr; }
 .shell.collapsed .sidebar { display: none; }
 .shell.collapsed .side-toggle { display: block; }
-.shell.collapsed .main { padding-left: 72px; max-width: 1260px; }
+.shell.collapsed .main { padding-left: 72px; max-width: none; }
 @media (max-width: 860px) {
   .side-hide, .shell.collapsed .side-toggle { display: none; }
   .shell.collapsed .sidebar { display: flex; }
