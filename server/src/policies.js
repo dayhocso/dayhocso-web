@@ -94,11 +94,13 @@ async function canRead(ctx, path, d /* dữ liệu hiện có hoặc null */) {
     case "essayBlind": return (await ctx.isAdmin()) || ((await ctx.isSchoolStaff()) && eq(R.schoolId, me.schoolId));
     case "exams":
       return (ctx.signedIn() && await ctx.inScope(R))
-        || ((await ctx.hasProfile()) && (await ctx.role()) === "student" && eq(R.schoolId, me.schoolId));
+        || ((await ctx.hasProfile()) && (await ctx.role()) === "student" && eq(R.schoolId, me.schoolId)
+            && inList(get(R, "status", "draft"), ["open", "closed", "published"]));
     case "exams/private": {
       const ex = (await ctx.getDoc("exams/" + parentId)) || {};
       return (await ctx.isAdmin()) || ((await ctx.isSchoolStaff()) && eq(ex.schoolId, me.schoolId));
     }
+    case "examResults": return ctx.signedIn() && (await ctx.role()) !== "student" && await ctx.inScope(R);
     case "examSessions": return ctx.signedIn() && (eq(R.uid, ctx.uid) || await ctx.inScope(R));
     case "examSessions/photos": return false;
     case "auditLogs":
@@ -154,7 +156,7 @@ async function canWrite(ctx, op, path, before, after) {
       if (upd) return (await ctx.isAdmin())
         || (ctx.uid === id && hasOnly(changedKeys(R, N), ["mustChangePassword", "lastLogin"]))
         || ((await ctx.isPrincipal()) && eq(R.schoolId, me.schoolId) && inList(R.role, ["teacher", "student"])
-            && hasOnly(changedKeys(R, N), ["canCreateExam", "className", "name"]));
+            && hasOnly(changedKeys(R, N), ["canCreateExam", "canReviewExam", "className", "name"]));
       return false;
     case "provinces": case "schools": return false;
     case "progress":
@@ -233,16 +235,22 @@ async function canWrite(ctx, op, path, before, after) {
     case "exams": {
       if (cre) {
         const canCreateExam = (await ctx.isPrincipal()) || ((await ctx.isTeacher()) && get(me, "canCreateExam", false) === true);
-        return canCreateExam && eq(N.schoolId, me.schoolId) && eq(N.createdBy, ctx.uid);
+        return canCreateExam && eq(N.schoolId, me.schoolId) && eq(N.createdBy, ctx.uid) && get(N, "status", "draft") === "draft";
       }
-      return (await ctx.isAdmin()) || ((await ctx.isPrincipal()) && eq(R.schoolId, me.schoolId))
-        || ((await ctx.isTeacher()) && eq(R.createdBy, ctx.uid));
+      if (await ctx.isAdmin()) return true;
+      const canEdit = ((await ctx.isPrincipal()) && eq(R.schoolId, me.schoolId)) || ((await ctx.isTeacher()) && eq(R.createdBy, ctx.uid));
+      if (upd) return canEdit && !changedKeys(R, N).some(k => EXAM_FLOW_KEYS.includes(k));
+      return ((await ctx.isPrincipal()) && eq(R.schoolId, me.schoolId))
+        || ((await ctx.isTeacher()) && eq(R.createdBy, ctx.uid) && inList(get(R, "status", "draft"), ["draft", "tra_lai", "cho_duyet"]));
     }
     case "exams/private": {
       const ex = (await ctx.getDoc("exams/" + parentId)) || {};
-      return (await ctx.isAdmin()) || ((await ctx.isPrincipal()) && eq(ex.schoolId, me.schoolId))
+      if (await ctx.isAdmin()) return true;
+      const may = ((await ctx.isPrincipal()) && eq(ex.schoolId, me.schoolId))
         || ((await ctx.isTeacher()) && (eq(ex.createdBy, ctx.uid) || get(ex, "proctorUids", []).includes(ctx.uid)));
+      return may && (inList(get(ex, "status", "draft"), ["draft", "tra_lai"]) || (upd && hasOnly(changedKeys(R, N), ["codes"])));
     }
+    case "examResults": return false;
     case "examSessions":
       if (upd) return ctx.signedIn() && eq(R.uid, ctx.uid) && R.status === "doing"
         && hasOnly(changedKeys(R, N), ["responses", "savedAt", "timing"])
@@ -252,5 +260,8 @@ async function canWrite(ctx, op, path, before, after) {
     default: return false;
   }
 }
+
+// Trường của quy trình 5 bước chỉ máy chủ đổi (hàm examFlow) – như firestore.rules flowKeys().
+const EXAM_FLOW_KEYS = ["status", "flow", "loai", "congBo", "createdBy", "reviewedBy", "reviewedByName", "reviewedAt", "reviewNote", "publishedAt", "publishedBy"];
 
 module.exports = { makeCtx, canRead, canWrite, changedKeys, match };

@@ -27,13 +27,15 @@ function stopCam() { if (camStream) { camStream.getTracks().forEach(t => t.stop(
 export async function render(el, ctx) {
   const p = ctx.profile;
   const [examSnap, mySnap] = await Promise.all([
-    getDocs(query(collection(db, "exams"), where("schoolId", "==", p.schoolId || "-"), where("status", "==", "open"))),
+    // Kì thi đã duyệt (đang tổ chức), đã kết thúc hoặc đã công bố kết quả; nháp, chờ duyệt học sinh không thấy.
+    getDocs(query(collection(db, "exams"), where("schoolId", "==", p.schoolId || "-"), where("status", "in", ["open", "closed", "published"]))),
     getDocs(query(collection(db, "examSessions"), where("uid", "==", ctx.user.uid)))
   ]);
   const mine = Object.fromEntries(mySnap.docs.map(d => [d.data().examId, d.data()]));
   const now = Date.now();
   const exams = examSnap.docs.map(d => ({ id: d.id, ...d.data() }))
-    .filter(e => (e.classes || []).includes(p.className) && e.end.toMillis() > now - 86400000)
+    .filter(e => (e.classes || []).includes(p.className)
+      && (e.status === "open" ? e.end.toMillis() > now - 86400000 : !!mine[e.id] && e.end.toMillis() > now - 45 * 86400000))
     .sort((a, b) => a.start.toMillis() - b.start.toMillis());
   const active = s => s && ["doing", "paused", "waiting"].includes(s.status);
 
@@ -43,8 +45,8 @@ export async function render(el, ctx) {
       <a class="btn ghost" href="#/kiem-tra-may">Kiểm tra máy, chuột, bàn phím</a></div>
     ${exams.length ? `<div class="grid two">${exams.map(e => {
       const s = mine[e.id];
-      const live = now >= e.start.toMillis() && now <= e.end.toMillis();
-      const state = s && !active(s) ? `<span class="pill good">Đã kết thúc${s.score10 != null ? ` · ${s.score10} điểm` : s.pending ? " · chờ chấm tự luận" : ""}</span>`
+      const live = e.status === "open" && now >= e.start.toMillis() && now <= e.end.toMillis();
+      const state = s && !active(s) ? `<span class="pill good">${e.status === "published" ? "Đã công bố kết quả" : "Đã kết thúc"}${s.held ? " · chờ công bố điểm" : s.score10 != null ? ` · ${s.score10} điểm` : s.pending ? " · chờ chấm tự luận" : ""}</span>`
         : s ? `<span class="pill accent">${s.status === "waiting" ? "Đang chờ phát đề" : s.status === "paused" ? "Đang tạm dừng" : "Đang làm dở"}</span>`
         : live ? `<span class="pill good">Đang diễn ra</span>` : now < e.start.toMillis() ? `<span class="pill grey">Sắp diễn ra</span>` : `<span class="pill bad">Đã hết giờ</span>`;
       return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(e.name)}</h3>${state}</div>
@@ -345,7 +347,8 @@ function sit(el, ctx, exam, data, join) {
       ${kind === "suspended" ? `<p>Lý do: ${esc((r && r.suspendReason) || "")}</p>` : ""}
       ${r && r.score10 != null && kind !== "moved" ? `<div class="row" style="margin:10px 0"><span class="score-big">${r.score10}</span><span class="muted">/ 10 điểm</span></div>
         ${r.penaltyPct ? `<p class="small muted">Đã trừ ${r.penaltyPct}% do vi phạm.</p>` : ""}` : ""}
-      ${r && r.pending && kind !== "moved" ? `<p>Phần trắc nghiệm đã được chấm (${String(r.autoEarned ?? "").replace(".", ",")} điểm). Phần tự luận do thầy cô chấm; điểm bài thi sẽ có sau khi chấm xong.</p>` : ""}
+      ${r && r.held && kind !== "moved" ? `<p>Bài thi đã được ghi nhận. Điểm sẽ có khi nhà trường công bố kết quả kì thi.</p>` : ""}
+      ${r && r.pending && !r.held && kind !== "moved" ? `<p>Phần trắc nghiệm đã được chấm (${String(r.autoEarned ?? "").replace(".", ",")} điểm). Phần tự luận do thầy cô chấm; điểm bài thi sẽ có sau khi chấm xong.</p>` : ""}
       <p class="small muted">Đáp án và lời giải của kì thi do nhà trường công bố sau.</p>
       <a class="btn ghost" href="#/tham-gia-ki-thi">Về danh sách kì thi</a></div>`;
   }

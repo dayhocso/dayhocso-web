@@ -1,5 +1,5 @@
-// Hàm máy chủ khối kiem-tra-ki-thi: createExam, buildPeriodicPaper, examEssays, gradeExamEssay, joinExam, submitExam, reportViolation, examHelp, proctorAction, getExamLog, exportExamArchive, examPhoto, getExamPhotos
-const { onCall, FieldValue, EX, BANK, db, fail, caller, examWithPrivate, papersOf, ms, ts, sessionView, toWrite, finish, canProctor, bankPapers, canGrade, roomCode, paperForClient, deviceSummary, VIOLATION_KINDS, logged } = require("../shared.js");
+// Hàm máy chủ khối kiem-tra-ki-thi: createExam, examFlow, examResults, buildPeriodicPaper, examEssays, gradeExamEssay, joinExam, submitExam, reportViolation, examHelp, proctorAction, getExamLog, exportExamArchive, examPhoto, getExamPhotos
+const { FLOW, resultRef, SCORE_KEYS, onCall, FieldValue, EX, BANK, db, fail, caller, examWithPrivate, papersOf, ms, ts, sessionView, toWrite, finish, canProctor, bankPapers, canGrade, roomCode, paperForClient, deviceSummary, VIOLATION_KINDS, logged } = require("../shared.js");
 
 exports.createExam = logged("exam.create", async req => {
   const c = await caller(req);
@@ -40,6 +40,9 @@ exports.createExam = logged("exam.create", async req => {
   }
   if (!papers[0].length) fail("failed-precondition", "Ngân hàng chưa có câu nào phù hợp với cấu trúc, ma trận đã chọn.");
   const codes = Object.fromEntries(rooms.map(r => [r.id, roomCode()]));
+  const loai = d.loai === "dinh-ki" || bp.cv === "7991" ? "dinh-ki" : "thi-thu";
+  const hasEssay = papers[0].some(p => p.dang === "essay");
+  const congBo = d.congBo === "ngay" || d.congBo === "sau" ? d.congBo : FLOW.defaultCongBo({ loai, hasEssay });
   const ref = db.collection("exams").doc();
   const spec = ["basic", "pl3"].includes(d.minSpec) ? d.minSpec : "basic";
   await ref.set({
@@ -51,8 +54,11 @@ exports.createExam = logged("exam.create", async req => {
     requireFullscreen: d.requireFullscreen !== false, minSpec: spec, requireSEB: !!d.requireSEB, identityPhoto: !!d.identityPhoto, graceMin: Math.max(1, Math.min(30, Number(d.graceMin) || 5)),
     matrix: Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200) : null,
     cv: bp.cv || "", topics: Array.isArray(d.topics) ? d.topics.map(String).slice(0, 100) : [], nhom: String(d.nhom || ""),
-    hasEssay: papers[0].some(p => p.dang === "essay"), summary: BANK.paperSummary(papers[0]),
-    rooms, proctorUids: [...new Set(rooms.flatMap(r => r.proctors))], status: d.status === "draft" ? "draft" : "open",
+    hasEssay, summary: BANK.paperSummary(papers[0]),
+    rooms, proctorUids: [...new Set(rooms.flatMap(r => r.proctors))],
+    // Quy trình 5 bước: đề mới ở bước Tạo đề (nháp) hoặc gửi luôn sang bước Duyệt đề.
+    loai, congBo, status: d.status === "draft" ? "draft" : "cho_duyet",
+    flow: [{ at: Date.now(), by: c.uid, byName: c.name || "", action: "create", to: d.status === "draft" ? "draft" : "cho_duyet" }],
     createdBy: c.uid, createdByName: c.name || "", createdAt: FieldValue.serverTimestamp()
   });
   await db.doc(`exams/${ref.id}/private/data`).set({ codes, papers, parts: papers[0] });
@@ -81,7 +87,7 @@ exports.examEssays = onCall(async req => {
   const c = await caller(req);
   const { exam, priv } = await examWithPrivate(req.data?.examId);
   if (!canGrade(c, exam)) fail("permission-denied", "Không có quyền chấm bài của kì thi này.");
-  const snap = await db.collection("attempts").where("examId", "==", exam.id).get();
+  const snap = await db.collection(FLOW.scoresHidden(exam) ? "examResults" : "attempts").where("examId", "==", exam.id).get();
   const out = [];
   for (const d of snap.docs) {
     const a = d.data();
@@ -103,7 +109,8 @@ exports.gradeExamEssay = logged("exam.gradeEssay", async req => {
   const { exam, priv } = await examWithPrivate(req.data?.examId);
   if (!canGrade(c, exam)) fail("permission-denied", "Không có quyền chấm bài của kì thi này.");
   const uid = String(req.data?.uid || "");
-  const ref = db.doc(`attempts/exam__${exam.id}__${uid}`);
+  if (exam.status === "published") fail("failed-precondition", "Kì thi đã công bố kết quả, không chấm lại được.");
+  const ref = resultRef(exam, uid);
   const snap = await ref.get();
   if (!snap.exists) fail("not-found", "Không tìm thấy bài làm.");
   const a = snap.data();
@@ -123,7 +130,9 @@ exports.gradeExamEssay = logged("exam.gradeEssay", async req => {
   const detail = (a.detail || []).map(x => x.dang === "essay" && scores[x.id] !== undefined ? { ...x, earned: scores[x.id] } : x);
   const note = String(req.data?.note || "").slice(0, 1000);
   await ref.update({ essayScores: scores, essayNote: note, earned, score10, pending: false, detail, gradedBy: c.uid, gradedByName: c.name || "", gradedAt: FieldValue.serverTimestamp() });
-  await db.doc(`examSessions/${exam.id}__${uid}`).update({ earned, rawScore10: raw10, score10, pending: false, detail }).catch(() => null);
+  await ref.update({ rawScore10: raw10 });
+  if (!FLOW.scoresHidden(exam)) await db.doc(`examSessions/${exam.id}__${uid}`).update({ earned, rawScore10: raw10, score10, pending: false, detail }).catch(() => null);
+  else await db.doc(`examSessions/${exam.id}__${uid}`).update({ pending: false }).catch(() => null);
   req.__log = { examId: exam.id, schoolId: exam.schoolId, uid, score10 };
   return { score10, earned };
 });
@@ -194,7 +203,7 @@ exports.submitExam = logged("exam.submit", async req => {
   if (!snap.exists) fail("not-found", "Chưa vào phòng thi.");
   const s = sessionView(snap.data());
   if (s.status !== "doing") {
-    if (["submitted", "locked"].includes(s.status)) return { score10: s.score10, penaltyPct: s.penaltyPct || 0, already: true };
+    if (["submitted", "locked"].includes(s.status)) return s.held ? { held: true, pending: !!s.pending, already: true } : { score10: s.score10, penaltyPct: s.penaltyPct || 0, already: true };
     fail("failed-precondition", s.status === "paused" ? "Bài thi đang tạm dừng." : "Bài thi đã kết thúc.");
   }
   const late = Date.now() > s.deadlineMs + EX.graceMs(exam);
@@ -278,6 +287,7 @@ exports.proctorAction = logged("exam.proctor", async req => {
   if (action === "reset") {
     await ref.delete();
     await db.doc(`attempts/exam__${exam.id}__${s.uid}`).delete().catch(() => null);
+    await db.doc(`examResults/exam__${exam.id}__${s.uid}`).delete().catch(() => null);
     return { ok: true };
   }
   if (action === "collect") {
@@ -318,8 +328,9 @@ exports.exportExamArchive = logged("exam.archive", async req => {
     db.collection("auditLogs").where("examId", "==", exam.id).orderBy("at", "desc").get()
   ]);
   const papers = EX.basePapers(priv);
+  const held = await heldResults(exam);
   const students = sessions.docs.map(d => {
-    const s = d.data();
+    const s = { ...d.data(), ...(held[d.data().uid] || {}) };
     const parts = papersOf(exam, priv, s.uid);
     const resp = (() => { try { return JSON.parse(s.responses || "{}"); } catch (e) { return {}; } })();
     return {
@@ -373,4 +384,67 @@ exports.getExamPhotos = onCall(async req => {
   if (!canProctor(c, exam, s.data().roomId)) fail("permission-denied", "Không có quyền.");
   const ph = await ref.collection("photos").orderBy("at", "desc").limit(30).get();
   return { photos: ph.docs.map(d => ({ at: ms(d.data().at), kind: d.data().kind, data: d.data().data })) };
+});
+
+// ---------- quy trình 5 bước: tạo đề – duyệt đề – tổ chức thi – chấm thi – tổng hợp kết quả ----------
+// Điểm đang giữ (chưa công bố) theo học sinh, cho cán bộ.
+async function heldResults(exam) {
+  if (!FLOW.scoresHidden(exam)) return {};
+  const snap = await db.collection("examResults").where("examId", "==", exam.id).get();
+  return Object.fromEntries(snap.docs.map(d => { const a = d.data(); return [a.uid, Object.fromEntries(SCORE_KEYS.map(k => [k, a[k] ?? null]).concat([["pending", !!a.pending]]))]; }));
+}
+
+// Chuyển bước: submit (gửi duyệt), approve / reject (duyệt đề, trả lại kèm lí do), close (kết thúc thi, sang chấm thi),
+// reopen (mở lại khi chưa công bố), publish (công bố kết quả: chuyển điểm đang giữ cho học sinh).
+exports.examFlow = logged("exam.flow", async req => {
+  const c = await caller(req);
+  const action = String(req.data?.action || "");
+  const note = String(req.data?.note || "").trim().slice(0, 1000);
+  const ref = db.doc(`exams/${req.data?.examId}`);
+  const snap = await ref.get();
+  if (!snap.exists) fail("not-found", "Không tìm thấy kì thi.");
+  const exam = { id: snap.id, ...snap.data(), status: snap.data().status || "draft" };
+  req.__log = { examId: exam.id, schoolId: exam.schoolId, action, from: exam.status };
+  let pending = 0;
+  if (action === "publish") {
+    const coll = FLOW.scoresHidden(exam) ? "examResults" : "attempts";
+    const res = await db.collection(coll).where("examId", "==", exam.id).get();
+    pending = res.docs.filter(d => d.data().pending).length;
+  }
+  const t = FLOW.transition(c, exam, action, { note, pending });
+  if (t.error) fail(t.error.startsWith("Không có quyền") || t.error.startsWith("Không tự duyệt") ? "permission-denied" : "failed-precondition", t.error);
+  const entry = { at: Date.now(), by: c.uid, byName: c.name || "", action, from: exam.status, to: t.status, ...(note ? { note } : {}) };
+  const w = { status: t.status, flow: FieldValue.arrayUnion(entry) };
+  if (action === "approve" || action === "reject") Object.assign(w, { reviewedBy: c.uid, reviewedByName: c.name || "", reviewedAt: FieldValue.serverTimestamp(), reviewNote: note });
+  if (action === "publish") {
+    Object.assign(w, { publishedAt: FieldValue.serverTimestamp(), publishedBy: c.uid });
+    if (FLOW.scoresHidden(exam)) {
+      // Chuyển điểm đang giữ sang bài làm (attempts) và phiên thi của học sinh.
+      const res = await db.collection("examResults").where("examId", "==", exam.id).get();
+      let b = db.batch(), n = 0;
+      for (const d of res.docs) {
+        const a = d.data();
+        b.set(db.doc(`attempts/${d.id}`), a);
+        const sc = Object.fromEntries(SCORE_KEYS.map(k => [k, a[k] ?? null]));
+        b.update(db.doc(`examSessions/${exam.id}__${a.uid}`), { ...sc, pending: !!a.pending, held: false });
+        b.delete(d.ref);
+        if (++n % 150 === 0) { await b.commit(); b = db.batch(); }
+      }
+      await b.commit();
+      req.__log.published = res.size;
+    }
+  }
+  await ref.update(w);
+  req.__log.to = t.status;
+  return { ok: true, status: t.status };
+});
+
+// Điểm đang giữ của kì thi (bước chấm thi) cho người coi, chấm thi; trang Coi thi gộp với phiên thi.
+exports.examResults = onCall(async req => {
+  const c = await caller(req);
+  const snap = await db.doc(`exams/${req.data?.examId}`).get();
+  if (!snap.exists) fail("not-found", "Không tìm thấy kì thi.");
+  const exam = { id: snap.id, ...snap.data() };
+  if (!canGrade(c, exam) && !(c.role === "province" && c.provinceId === exam.provinceId)) fail("permission-denied", "Không có quyền xem kết quả kì thi.");
+  return { held: FLOW.scoresHidden(exam), results: await heldResults(exam) };
 });

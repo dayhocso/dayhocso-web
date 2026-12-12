@@ -177,7 +177,7 @@ export async function render(el, ctx) {
       const acc = u.role === "admin" ? "all" : u.courseAccess;
       return `<tr class="${selected.has(u.uid) ? "sel" : ""}"><td>${g ? `<input type="checkbox" class="acc-sel" data-sel="${u.uid}" ${selected.has(u.uid) ? "checked" : ""}>` : ""}</td>
       <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.username)}</div></td>
-      <td>${ROLE_LABEL[u.role] || u.role}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}${u.bankRole ? ` <span class="pill grey" title="${esc((u.bankSubjects || []).map(x => x === "*" ? "mọi môn" : BANK_SUBJECTS[x] || x).join(", "))}">${u.bankRole === "reviewer" ? "Duyệt câu hỏi" : "Soạn câu hỏi"}</span>` : ""}</td>
+      <td>${ROLE_LABEL[u.role] || u.role}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}${u.role === "teacher" && u.canReviewExam ? ' <span class="pill accent">Duyệt đề thi</span>' : ""}${u.bankRole ? ` <span class="pill grey" title="${esc((u.bankSubjects || []).map(x => x === "*" ? "mọi môn" : BANK_SUBJECTS[x] || x).join(", "))}">${u.bankRole === "reviewer" ? "Duyệt câu hỏi" : "Soạn câu hỏi"}</span>` : ""}</td>
       <td>${esc(u.className)}</td>
       <td>${g ? `<button class="btn small ghost" data-act="courses" data-u="${u.uid}" title="${esc(accessSummary(acc === undefined || acc === "all" ? "all" : acc))}">${esc(accessText(acc, cAll))}</button>` : `<span class="small muted">${esc(accessText(acc, cAll))}</span>`}</td>
       <td>${u.disabled ? '<span class="pill bad">Đã khóa</span>' : u.mustChangePassword ? '<span class="pill grey">Chưa đổi mật khẩu</span>' : '<span class="pill good">Đang dùng</span>'}</td>
@@ -185,6 +185,7 @@ export async function render(el, ctx) {
         <button class="btn small ghost" data-act="reset" data-u="${u.uid}">Đặt lại mật khẩu</button>
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="${u.disabled ? "unlock" : "lock"}" data-u="${u.uid}">${u.disabled ? "Mở khóa" : "Khóa"}</button>`}
         ${canToggleExam && u.role === "teacher" ? `<button class="btn small ghost" data-act="exam" data-u="${u.uid}">${u.canCreateExam ? "Bỏ quyền tạo kì thi" : "Cho tạo kì thi"}</button>` : ""}
+        ${canToggleExam && u.role === "teacher" ? `<button class="btn small ghost" data-act="review" data-u="${u.uid}">${u.canReviewExam ? "Bỏ quyền duyệt đề" : "Cho duyệt đề thi"}</button>` : ""}
         ${(isAdmin && ["province", "principal", "teacher"].includes(u.role)) || (isProv && ["principal", "teacher"].includes(u.role)) || (p.role === "principal" && u.role === "teacher") ? `<button class="btn small ghost" data-act="bank" data-u="${u.uid}">Ngân hàng câu hỏi</button>` : ""}
         ${isAdmin ? `<button class="btn small ghost" data-act="role" data-u="${u.uid}">Đổi vai trò</button>` : ""}
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="delete" data-u="${u.uid}" style="color:var(--bad)">Xóa</button>`}`}</div></td></tr>`;
@@ -297,6 +298,8 @@ export async function render(el, ctx) {
         await m.done; return;
       } else if (a === "exam") {
         await updateDoc(doc(db, "users", u.uid), { canCreateExam: !u.canCreateExam });
+      } else if (a === "review") {
+        await updateDoc(doc(db, "users", u.uid), { canReviewExam: !u.canReviewExam });
       }
       await reloadSchools(); load();
     } catch (e) { toast(e.message, 5000); }

@@ -30,6 +30,8 @@ async function createServer(cfg) {
   await store.init();
   const accounts = new Accounts(store, { firebaseHashConfig: cfg.firebaseHashConfig });
   runtime.store = store; runtime.accounts = accounts; runtime.config = cfg;
+  // Hàm máy chủ đọc cấu trúc đề, ngân hàng tệp tại chỗ (functions/bank.js) thay vì tải từ dayhocso.vn.
+  if (!process.env.DHS_DATA_DIR) process.env.DHS_DATA_DIR = cfg.dataDir || path.resolve(__dirname, "../../data");
   const functions = loadFunctions(cfg.functionsDir);
   const secret = cfg.jwtSecret || crypto.randomBytes(32).toString("hex");
   const db = fsShim.getFirestore();

@@ -464,3 +464,24 @@ tr.sel td { background: var(--aqua-soft); }
 .nav-sec.lib .nav-group { color: #F6D77A; }
 .nav-sec.lib a.active { background: #FFF6D6; color: #7A5A00; box-shadow: none; }
 .brand-row { position: relative; }
+
+/* Quy trình 5 bước của kì thi (Kiểm tra – Đánh giá) */
+.flow-steps { display: flex; align-items: center; gap: 0; margin: 4px 0 6px; flex-wrap: wrap; }
+.flow-steps i { flex: 0 0 18px; height: 2px; background: var(--line); }
+.flow-steps.compact { flex-wrap: nowrap; }
+.flow-steps.compact i { flex-basis: 6px; }
+.flow-steps .fs { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .85rem; }
+.flow-steps .fs b { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--line); background: var(--surface); font-size: .8rem; }
+.flow-steps.compact .fs b { width: 20px; height: 20px; font-size: .72rem; }
+.flow-steps .fs em { font-style: normal; }
+.flow-steps .fs.done b { background: var(--good); border-color: var(--good); color: #fff; }
+.flow-steps .fs.cur b { background: var(--accent); border-color: var(--accent); color: #fff; }
+.flow-steps .fs.cur { color: var(--ink); font-weight: 600; }
+.flow-steps .fs.back b { background: var(--bad); border-color: var(--bad); color: #fff; }
+.flow-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.flow-tabs button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: .88rem; color: var(--ink); }
+.flow-tabs button span { color: var(--muted); margin-left: 2px; }
+.flow-tabs button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.flow-tabs button.on span { color: #fff; opacity: .85; }
+.rv-list li { margin-bottom: 8px; }

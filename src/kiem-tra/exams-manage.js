@@ -1,10 +1,9 @@
-import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../core/backend.js";
+import { db, collection, getDocs, query, where, call } from "../core/backend.js";
 import { getBankSubjects, getBlueprints, getQuestionSubjects } from "../core/data.js";
 import { MUC_DO, DANG } from "../hoc-lieu/question-rules.js";
 import { SPEC_LABEL } from "./device-check.js";
-import { esc, toast, fmtDate } from "../core/util.js";
-
-const STATUS = { draft: ["grey", "Nháp"], open: ["good", "Đang mở"], closed: ["bad", "Đã đóng"] };
+import { esc, toast } from "../core/util.js";
+import { STEPS, flowTable, bindFlow, visibleTo } from "./exam-flow.js";
 
 export function roomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -34,8 +33,10 @@ export async function render(el, ctx) {
   const people = [{ uid: ctx.user.uid, ...p }, ...staffSnap.docs.map(d => ({ uid: d.id, ...d.data() }))];
   const teachers = people.filter(u => ["teacher", "principal"].includes(u.role));
   const classes = [...new Set(people.filter(u => u.role === "student").map(u => u.className))].sort();
+  // Trang Kì thi thử: kì thi thử (đề kiểm tra định kì ở trang Đánh giá định kì).
+  const me = { uid: ctx.user.uid, ...p };
   const exams = examSnap.docs.map(d => ({ id: d.id, ...d.data() }))
-    .filter(e => p.role === "principal" || e.createdBy === ctx.user.uid || (e.rooms || []).some(r => (r.proctors || []).includes(ctx.user.uid)))
+    .filter(e => (e.loai || (e.cv === "7991" ? "dinh-ki" : "thi-thu")) === "thi-thu" && visibleTo(me, e))
     .sort((a, b) => (b.start?.seconds || 0) - (a.start?.seconds || 0));
   const testable = subs.filter(s => bps[s.id] && bps[s.id].kind !== "essay_set");
 
@@ -43,17 +44,12 @@ export async function render(el, ctx) {
   const now = new Date();
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Kiểm tra – Đánh giá</div><h1>Quản lý kì thi</h1>
-      <p class="muted">Kì thi của nhà trường. Học sinh chỉ thấy kì thi khi kì thi đang mở, đúng lớp, và phải nhập mã phòng thi.</p></div></div>
-    <div class="card" style="margin-bottom:18px"><h3>Danh sách kì thi</h3><div class="table-wrap"><table>
-      <thead><tr><th>Kì thi</th><th>Thời gian</th><th>Lớp</th><th>Trạng thái</th><th></th></tr></thead>
-      <tbody>${exams.map(e => `<tr><td><b>${esc(e.name)}</b><div class="small muted">${esc(e.subjectName || e.subject)} · ${e.durationMin} phút · ${(e.rooms || []).length} phòng${e.variants ? ` · ${e.variants} đề gốc` : ""}${e.releaseMode === "manual" ? " · giám thị phát đề" : ""}</div></td>
-        <td class="small">${fmtDate(e.start)} → ${fmtDate(e.end)}</td><td class="small">${esc((e.classes || []).join(", "))}</td>
-        <td><span class="pill ${STATUS[e.status][0]}">${STATUS[e.status][1]}</span></td>
-        <td><div class="row" style="gap:6px"><a class="btn small accent" href="#/coi-thi/${e.id}">Coi thi</a>
-          ${p.role === "principal" || p.role === "admin" || e.createdBy === ctx.user.uid ? `<button class="btn small ghost" data-word="${e.id}" title="Tải đề thi, đáp án và hướng dẫn chấm dạng Word">Xuất Word</button>` : ""}
-          ${p.role === "principal" || e.createdBy === ctx.user.uid ? `<button class="btn small ghost" data-st="${e.id}" data-to="${e.status === "open" ? "closed" : "open"}">${e.status === "open" ? "Đóng" : "Mở"}</button>` : ""}</div></td></tr>`).join("")
-        || `<tr><td colspan="5" class="muted">Chưa có kì thi.</td></tr>`}</tbody></table></div></div>
+    <div class="page-head"><div><div class="crumbs">Kiểm tra – Đánh giá</div><h1>Kì thi thử</h1>
+      <p class="muted">Kì thi thử của nhà trường. Học sinh chỉ thấy kì thi đã duyệt, đúng lớp, và phải nhập mã phòng thi.</p></div></div>
+    <div class="card" style="margin-bottom:14px">${STEPS.map(s => `<span class="small"><b>${s.n}. ${s.name}</b></span>`).join(" → ")}
+      <p class="small muted" style="margin:6px 0 0">Người ra đề tạo đề rồi gửi duyệt; hiệu trưởng hoặc giáo viên được giao duyệt đề xem đề kèm đáp án và duyệt (không tự duyệt đề mình ra).
+        Đề đã duyệt mới tổ chức thi được. Kết thúc thi để chấm phần tự luận, rồi công bố kết quả cho học sinh.</p></div>
+    <div id="list" style="margin-bottom:18px">${flowTable(exams, me, { title: "Kì thi thử", empty: "Chưa có kì thi thử.", extra: e => `${(e.rooms || []).length ? ` · ${(e.rooms || []).length} phòng` : ""}${e.releaseMode === "manual" ? " · giám thị phát đề" : ""}` })}</div>
     ${canCreate ? `<form class="card" id="f"><h3>Tạo kì thi mới</h3>
       <div class="grid two">
         <div class="field"><label>Tên kì thi</label><input name="name" required placeholder="Thi thử tốt nghiệp lần 1 – Toán"></div>
@@ -72,6 +68,10 @@ export async function render(el, ctx) {
           <option value="manual">Giám thị bấm “Phát đề” cho cả phòng cùng lúc</option></select></div>
         <div class="field"><label>Kiểm tra máy trước khi vào phòng</label><select name="minSpec">
           ${Object.entries(SPEC_LABEL).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
+        <div class="field"><label>Công bố điểm</label><select name="congBo">
+          <option value="">Mặc định (đề có tự luận: sau khi chấm; trắc nghiệm: ngay khi nộp)</option>
+          <option value="ngay">Học sinh thấy điểm ngay khi nộp bài</option>
+          <option value="sau">Sau khi chấm xong và công bố kết quả (bước 5)</option></select></div>
         <div class="field"><label>Ân hạn nộp bài khi mất mạng (phút)</label><input name="graceMin" type="number" min="1" max="30" value="5"></div>
       </div>
       <div class="field"><label class="opt" style="margin:0 0 6px"><input type="checkbox" name="shuffleOptions" checked> <span>Trộn thứ tự phương án A, B, C, D (câu có “Cả A và B”, “Tất cả…” giữ nguyên)</span></label>
@@ -88,22 +88,10 @@ export async function render(el, ctx) {
       <div class="field"><label>Phòng thi và người coi thi</label><div id="rooms"></div>
         <button type="button" class="btn small ghost" id="addRoom">+ Thêm phòng</button></div>
       <p class="error" id="err"></p>
-      <div class="row"><button class="btn accent" name="open" value="1">Tạo và mở ngay</button><button class="btn ghost" name="draft" value="1">Lưu nháp</button></div>
+      <div class="row"><button class="btn accent" name="open" value="1">Tạo đề và gửi duyệt</button><button class="btn ghost" name="draft" value="1">Lưu nháp</button></div>
     </form>` : `<div class="card muted">Bạn được phân công coi thi. Hiệu trưởng có thể cấp quyền tạo kì thi trong mục Tài khoản.</div>`}`;
 
-  el.querySelectorAll("[data-word]").forEach(b => b.onclick = async () => {
-    const e = exams.find(x => x.id === b.dataset.word);
-    b.disabled = true;
-    try { const { openWordExport } = await import("./exam-word-dialog.js"); await openWordExport(e); }
-    catch (ex) { toast("Không mở được chức năng xuất Word: " + ex.message, 5000); }
-    b.disabled = false;
-  });
-  el.querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
-    await updateDoc(doc(db, "exams", b.dataset.st), { status: b.dataset.to });
-    call("logEvent", { type: b.dataset.to === "open" ? "exam.open" : "exam.close", data: { examId: b.dataset.st } }).catch(() => null);
-    toast(b.dataset.to === "open" ? "Đã mở kì thi." : "Đã đóng kì thi.");
-    render(el, ctx);
-  });
+  bindFlow(el.querySelector("#list"), exams, me, () => render(el, ctx));
   const f = el.querySelector("#f");
   if (!f) return;
 
@@ -249,10 +237,12 @@ export async function render(el, ctx) {
         matrix: f.source.value === "bank" && f.structure.value === "matrix" ? rows.filter(r => r.count > 0) : null,
         ...(isCv() ? { cv: "7991", useShort, topics: [...scopeTopics], nhom } : {}),
         variants: Number(f.variants.value), releaseMode: f.releaseMode.value, minSpec: f.minSpec.value, graceMin: Number(f.graceMin.value),
-        shuffleOptions: f.shuffleOptions.checked, requireFullscreen: f.requireFullscreen.checked, requireSEB: f.requireSEB.checked, identityPhoto: f.identityPhoto.checked, rooms, status: mode
+        shuffleOptions: f.shuffleOptions.checked, requireFullscreen: f.requireFullscreen.checked, requireSEB: f.requireSEB.checked, identityPhoto: f.identityPhoto.checked, rooms, status: mode, congBo: f.congBo.value
       });
-      toast(r.short ? `Đã tạo kì thi. Lưu ý: ngân hàng chưa đủ câu${r.missing && r.missing.length ? ` ở dòng ${r.missing.map(m => m.row).join(", ")} của ma trận` : " cho đề đầy đủ"}.` : "Đã tạo kì thi. Mã phòng xem trong trang Coi thi.", 6000);
-      location.hash = `#/coi-thi/${r.id}`;
+      const done = mode === "draft" ? "Đã lưu nháp (bước 1 – Tạo đề)." : "Đã tạo đề và gửi duyệt (bước 2 – Duyệt đề).";
+      toast(done + (r.short ? ` Lưu ý: ngân hàng chưa đủ câu${r.missing && r.missing.length ? ` ở dòng ${r.missing.map(m => m.row).join(", ")} của ma trận` : " cho đề đầy đủ"}.` : "")
+        + (isCv() ? " Đề kiểm tra định kì xem ở trang Đánh giá định kì." : ""), 7000);
+      render(el, ctx);
     } catch (ex) { err.textContent = "Không tạo được kì thi: " + ex.message; btns.forEach(b => b.disabled = false); }
   };
 }

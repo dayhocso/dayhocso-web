@@ -1,4 +1,5 @@
 import { db, doc, getDoc, updateDoc, collection, query, where, getDocs, onSnapshot, call } from "../core/backend.js";
+import { stepper } from "./exam-flow.js";
 import { esc, toast, fmtDate, fmtClock, downloadCSV } from "../core/util.js";
 import { roomCode } from "./exams-manage.js";
 
@@ -27,8 +28,8 @@ export async function render(el, ctx, examId) {
   const roomName = id => (exam.rooms.find(r => r.id === id) || {}).name || id;
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs"><a href="#/ki-thi">Quản lý kì thi</a> / Coi thi</div>
-      <h1>${esc(exam.name)}</h1><p class="muted">${esc(exam.subjectName || exam.subject)} · ${exam.durationMin} phút · ${fmtDate(exam.start)} → ${fmtDate(exam.end)} · Lớp ${esc(exam.classes.join(", "))}
+    <div class="page-head"><div><div class="crumbs">${(exam.loai || (exam.cv === "7991" ? "dinh-ki" : "thi-thu")) === "dinh-ki" ? `<a href="#/danh-gia-dinh-ki">Đánh giá định kì</a>` : `<a href="#/ki-thi">Kì thi thử</a>`} / ${["closed", "published"].includes(exam.status) ? "Bài làm, điểm" : "Coi thi"}</div>
+      <h1>${esc(exam.name)}</h1>${stepper(exam)}<p class="muted">${esc(exam.subjectName || exam.subject)} · ${exam.durationMin} phút · ${fmtDate(exam.start)} → ${fmtDate(exam.end)} · Lớp ${esc(exam.classes.join(", "))}
       ${exam.variants ? ` · ${exam.variants} đề gốc` : ""}${exam.shuffleOptions !== false ? " · trộn phương án" : ""}${exam.releaseMode === "manual" ? " · giám thị phát đề" : ""}</p></div>
       <div class="row">${exam.hasEssay ? `<a class="btn accent small" href="#/cham-thi/${examId}">Chấm tự luận</a>` : ""}<button class="btn ghost small" id="csv">Xuất kết quả CSV</button><button class="btn ghost small" id="logBtn">Nhật ký kì thi</button>
         ${all ? `<button class="btn ghost small" id="sebBtn" title="Tệp cấu hình Safe Exam Browser cho kì thi">Tệp cấu hình SEB</button>` : ""}
@@ -154,10 +155,18 @@ export async function render(el, ctx, examId) {
   };
 
   // Theo dõi trực tiếp phiên thi và kì thi (phát đề, đổi trạng thái).
+  // Kì thi công bố điểm sau: điểm đang giữ ở máy chủ (examResults), gộp vào bảng cho người coi, chấm thi.
+  let raw = [], heldMap = {}, heldAt = 0;
+  const merge = () => { sessions = raw.map(s => ({ ...s, ...(heldMap[s.uid] || {}) })); draw(); };
+  const refreshHeld = async () => {
+    if (exam.congBo !== "sau" || exam.status === "published" || Date.now() - heldAt < 20000) return;
+    heldAt = Date.now();
+    try { heldMap = (await call("examResults", { examId })).results || {}; merge(); } catch (e) { /* không có quyền xem điểm: bỏ qua */ }
+  };
   const unsub1 = onSnapshot(query(collection(db, "examSessions"), where("examId", "==", examId), where("schoolId", "==", exam.schoolId)),
-    snap => { sessions = snap.docs.map(d => d.data()); draw(); }, e => toast("Mất kết nối theo dõi: " + e.message, 5000));
+    snap => { raw = snap.docs.map(d => d.data()); merge(); if (raw.some(s => s.held && !heldMap[s.uid])) { heldAt = 0; refreshHeld(); } }, e => toast("Mất kết nối theo dõi: " + e.message, 5000));
   const unsub2 = onSnapshot(examRef, snap => { if (snap.exists()) { exam = { id: examId, ...snap.data() }; drawRooms(); } });
-  const clock = setInterval(() => { if (location.hash.startsWith(`#/coi-thi/${examId}`)) draw(); else { clearInterval(clock); unsub1(); unsub2(); } }, 5000);
+  const clock = setInterval(() => { if (location.hash.startsWith(`#/coi-thi/${examId}`)) { draw(); refreshHeld(); } else { clearInterval(clock); unsub1(); unsub2(); } }, 5000);
 
   let logs = [];
   async function loadLog() {
