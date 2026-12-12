@@ -124,12 +124,13 @@ await ok("điểm do máy chủ ghi; kì thi, đề kín", async () => {
   await denied(setDoc(doc(db, "attempts", "gia"), { uid: "hs1", score10: 10 }));
   assert.ok((await getDoc(doc(db, "attempts", "a1"))).exists());
   assert.ok((await getDoc(doc(db, "exams", "e1"))).exists(), "học sinh cùng trường thấy kì thi");
-  await fs.doc("exams/e1/private/paper").set({ code: "AB12" });
+  await fs.doc("exams/e1/private/paper").set({ codes: { p1: "AB12" }, parts: [] });
   await denied(getDoc(doc(db, "exams", "e1", "private", "paper")));
   await denied(getDoc(doc(db, "papers", "p1")));
   await as("gv");
-  assert.equal((await getDoc(doc(db, "exams/e1/private/paper"))).data().code, "AB12");
-  await setDoc(doc(db, "exams/e1/private/paper"), { code: "CD34" }, { merge: true }); // giám thị được đổi mã phòng
+  assert.equal((await getDoc(doc(db, "exams/e1/private/paper"))).data().codes.p1, "AB12");
+  await setDoc(doc(db, "exams/e1/private/paper"), { codes: { p1: "CD34" } }, { merge: true }); // giám thị được đổi mã phòng
+  await denied(setDoc(doc(db, "exams/e1/private/paper"), { parts: [1] }, { merge: true })); // đề đã duyệt thì khóa
   await denied(setDoc(doc(db, "exams", "e2"), { schoolId: "thpt-thu", createdBy: "ht" }));
   await setDoc(doc(db, "exams", "e2"), { schoolId: "thpt-thu", createdBy: "gv", name: "Thi thử" });
   await as("hs1");
@@ -216,6 +217,92 @@ await ok("nạp tài khoản xuất từ Firebase (băm scrypt của Firebase), 
   assert.equal((await server.accounts.byUid("fb1")).password_algo, "scrypt");
   await D.logout();
   await D.loginEmail("cu@hs.dayhocso.vn", "matkhaucu");
+});
+// ---------- Kì thi: quy trình 5 bước (tạo đề – duyệt đề – tổ chức thi – chấm thi – tổng hợp kết quả) ----------
+const mcq = (id, dap) => ({ id, dang: "mcq", de: "Câu " + id, lua_chon: ["A1", "B1", "C1", "D1"], dap_an: dap, muc_do: "biet" });
+const room = async id => (await getDoc(doc(db, "exams", id, "private", "data"))).data().codes.p1;
+const newExam = async extra => (await call("createExam", { name: "Thi thử", subject: "toan", classes: ["12A1"], start: Date.now() - 60000, end: Date.now() + 3600000,
+  durationMin: 30, source: "upload", questions: [mcq("q1", 0), mcq("q2", 1)], rooms: [{ name: "P1", proctors: ["gv"] }], ...extra })).id;
+let e1;
+await ok("tạo đề → chờ duyệt; không tự duyệt; đề bị khóa; học sinh chưa vào được", async () => {
+  await as("gv");
+  e1 = await newExam({});
+  const e = (await getDoc(doc(db, "exams", e1))).data();
+  assert.equal(e.status, "cho_duyet"); assert.equal(e.loai, "thi-thu"); assert.equal(e.congBo, "ngay");
+  await assert.rejects(call("examFlow", { examId: e1, action: "approve" }), e => e.code === "functions/permission-denied");
+  await denied(updateDoc(doc(db, "exams", e1), { status: "open" }));
+  await denied(updateDoc(doc(db, "exams", e1, "private", "data"), { parts: [] }));
+  await updateDoc(doc(db, "exams", e1, "private", "data"), { "codes.p1": "ABCDEF" }); // đổi mã phòng vẫn được
+  await as("hs1");
+  await assert.rejects(call("joinExam", { examId: e1, code: "ABCDEF", deviceId: "m1" }), e => e.code === "functions/failed-precondition");
+});
+await ok("trả lại cần lí do; sửa, gửi lại; hiệu trưởng duyệt; học sinh thi, thấy điểm ngay", async () => {
+  await as("ht");
+  await assert.rejects(call("examFlow", { examId: e1, action: "reject" }), e => e.code === "functions/failed-precondition");
+  await call("examFlow", { examId: e1, action: "reject", note: "Câu 2 thiếu hình." });
+  assert.equal((await getDoc(doc(db, "exams", e1))).data().status, "tra_lai");
+  await as("gv");
+  await updateDoc(doc(db, "exams", e1, "private", "data"), { note: "đã sửa" }); // đề bị trả lại thì sửa được
+  await call("examFlow", { examId: e1, action: "submit" });
+  await as("ht");
+  await call("examFlow", { examId: e1, action: "approve", note: "Đạt." });
+  const e = (await getDoc(doc(db, "exams", e1))).data();
+  assert.equal(e.status, "open"); assert.equal(e.reviewedBy, "ht");
+  assert.deepEqual(e.flow.map(x => x.action), ["create", "reject", "submit", "approve"]);
+  await as("hs1");
+  const j = await call("joinExam", { examId: e1, code: "ABCDEF", deviceId: "m1" });
+  assert.equal(j.status, "doing");
+  const r = await call("submitExam", { examId: e1, responses: "{}" });
+  assert.equal(typeof r.score10, "number", "thi thử trắc nghiệm: điểm có ngay");
+  await as("gv");
+  await assert.rejects(call("examFlow", { examId: e1, action: "publish" }), e => e.code === "functions/failed-precondition"); // chưa kết thúc thi
+  await call("examFlow", { examId: e1, action: "close" });
+  await call("examFlow", { examId: e1, action: "publish" });
+  assert.equal((await getDoc(doc(db, "exams", e1))).data().status, "published");
+});
+await ok("đề định kì nhiều dạng thức: điểm giữ đến khi chấm tự luận và công bố", async () => {
+  await as("gv");
+  const id = (await call("createExam", { name: "Kiểm tra giữa kì I", subject: "toan-cs", cv: "7991", classes: ["12A1"], start: Date.now() - 60000, end: Date.now() + 3600000,
+    durationMin: 45, source: "upload", rooms: [{ name: "P1", proctors: ["gv"] }],
+    questions: [mcq("m1", 0), { id: "tl1", dang: "essay", de: "Giải phương trình.", diem: 3, loi_giai: "x = 2: 3 điểm." }] })).id;
+  let e = (await getDoc(doc(db, "exams", id))).data();
+  assert.equal(e.loai, "dinh-ki"); assert.equal(e.congBo, "sau"); assert.equal(e.hasEssay, true);
+  await as("ht");
+  await call("examFlow", { examId: id, action: "approve" });
+  await as("hs1");
+  await call("joinExam", { examId: id, code: await (async () => { await as("gv"); const c = await room(id); await as("hs1"); return c; })(), deviceId: "m1" });
+  const r = await call("submitExam", { examId: id, responses: JSON.stringify({ m1: 0, tl1: "x = 2" }) });
+  assert.equal(r.held, true); assert.equal(r.score10, undefined, "chưa công bố: học sinh chưa thấy điểm");
+  const s = (await getDoc(doc(db, "examSessions", `${id}__hs1`))).data();
+  assert.equal(s.score10, undefined); assert.equal(s.held, true);
+  await denied(getDoc(doc(db, "attempts", `exam__${id}__hs1`))); // chưa có bài làm công bố (như Firestore: tài liệu không có thì bị từ chối)
+  await denied(getDoc(doc(db, "examResults", `exam__${id}__hs1`)));
+  await as("gv");
+  const held = await call("examResults", { examId: id });
+  assert.equal(held.held, true); assert.equal(held.results.hs1.pending, true);
+  await call("examFlow", { examId: id, action: "close" });
+  await assert.rejects(call("examFlow", { examId: id, action: "publish" }), e => /chưa chấm/.test(e.message));
+  const g = await call("gradeExamEssay", { examId: id, uid: "hs1", scores: { tl1: 2.5 } });
+  assert.ok(g.score10 > 0);
+  await call("examFlow", { examId: id, action: "publish" });
+  await assert.rejects(call("gradeExamEssay", { examId: id, uid: "hs1", scores: { tl1: 3 } }), e => e.code === "functions/failed-precondition");
+  await as("hs1");
+  const a = (await getDoc(doc(db, "attempts", `exam__${id}__hs1`))).data();
+  assert.equal(a.score10, g.score10); assert.equal(a.pending, false);
+  const s2 = (await getDoc(doc(db, "examSessions", `${id}__hs1`))).data();
+  assert.equal(s2.score10, g.score10); assert.equal(s2.held, false);
+  await as("qt");
+  assert.equal((await getDocs(query(collection(db, "examResults"), where("examId", "==", id)))).size, 0);
+});
+await ok("giáo viên được giao duyệt đề duyệt được đề của người khác", async () => {
+  await as("ht");
+  await updateDoc(doc(db, "users", "gv"), { canReviewExam: true });
+  const id = await newExam({ status: "draft" });
+  assert.equal((await getDoc(doc(db, "exams", id))).data().status, "draft");
+  await call("examFlow", { examId: id, action: "submit" });
+  await as("gv");
+  await call("examFlow", { examId: id, action: "approve" });
+  assert.equal((await getDoc(doc(db, "exams", id))).data().status, "open");
 });
 await ok("tệp tĩnh: phục vụ giao diện, chặn thư mục máy chủ", async () => {
   assert.equal((await fetch(base + "/index.html")).status, 200);

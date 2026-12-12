@@ -166,7 +166,13 @@ async function cached(key, ms, fn) {
   return val;
 }
 
+// Máy chủ trong nước đặt DHS_DATA_DIR (thư mục data/ của kho) để đọc tệp tại chỗ thay vì tải qua mạng.
 async function fetchJSON(url) {
+  if (process.env.DHS_DATA_DIR && url.startsWith(SITE)) {
+    const file = require("path").join(process.env.DHS_DATA_DIR, url.slice(SITE.length));
+    try { return JSON.parse(await require("fs").promises.readFile(file, "utf8")); }
+    catch (e) { if (e.code === "ENOENT") return null; throw e; }
+  }
   const r = await fetch(url, { cache: "no-store" });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Không tải được ${url} (${r.status})`);

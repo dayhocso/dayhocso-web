@@ -19,6 +19,8 @@ const CA = require("./course-access.js");
 const EX = require("./exam-core.js");
 
 const BANK = require("./bank.js");
+// Quy trình 5 bước của kì thi (tạo đề – duyệt đề – tổ chức thi – chấm thi – tổng hợp kết quả).
+const FLOW = require("./exam-flow.js");
 
 initializeApp();
 
@@ -125,6 +127,11 @@ const ms = t => (t && t.toMillis ? t.toMillis() : Number(t) || 0);
 
 const ts = n => Timestamp.fromMillis(n);
 
+// Kết quả bài thi: khi kì thi công bố điểm sau (bước 5), điểm và bài chấm giữ ở examResults (chỉ cán bộ đọc),
+// học sinh chưa thấy; khi công bố, máy chủ chuyển sang attempts và examSessions.
+const resultRef = (exam, uid) => db.doc(`${FLOW.scoresHidden(exam) ? "examResults" : "attempts"}/exam__${exam.id}__${uid}`);
+const SCORE_KEYS = ["earned", "max", "rawScore10", "penaltyPct", "score10", "autoEarned", "detail"];
+
 const sessionView = s => ({ ...s, deadlineMs: ms(s.deadline) });
 
 // Ghi các trường của chuyển trạng thái (deadlineMs → deadline kiểu Timestamp).
@@ -148,10 +155,12 @@ async function finish(sessionRef, exam, priv, s, reason) {
   const pen = EX.penaltyPct(s.violations || 0);
   // Đề có tự luận: điểm phần trắc nghiệm có ngay, điểm bài chờ giáo viên chấm phần tự luận (pending).
   const score10 = r.pending ? null : Math.round(r.score10 * (100 - pen)) / 100;
-  await sessionRef.update({ status: reason === "locked" ? "locked" : "submitted", earned: r.earned, max: r.max, rawScore10: r.pending ? null : r.score10, penaltyPct: pen, score10,
-    pending: r.pending, autoEarned: r.earned, detail: r.detail, submittedAt: FieldValue.serverTimestamp(), endReason: reason });
-  // Lưu bài làm theo phương án gốc để phân tích câu hỏi, đáp án nhiễu.
-  await db.collection("attempts").doc(`exam__${exam.id}__${s.uid}`).set({
+  const held = FLOW.scoresHidden(exam);
+  const scores = { earned: r.earned, max: r.max, rawScore10: r.pending ? null : r.score10, penaltyPct: pen, score10, autoEarned: r.earned, detail: r.detail };
+  await sessionRef.update({ status: reason === "locked" ? "locked" : "submitted", ...(held ? { held: true } : scores),
+    pending: r.pending, submittedAt: FieldValue.serverTimestamp(), endReason: reason });
+  // Lưu bài làm theo phương án gốc để phân tích câu hỏi, đáp án nhiễu (giữ ở examResults khi chưa công bố điểm).
+  await resultRef(exam, s.uid).set({ rawScore10: scores.rawScore10,
     uid: s.uid, name: s.name, className: s.className, schoolId: exam.schoolId, provinceId: exam.provinceId || "", kind: "exam", examId: exam.id,
     subject: exam.subject, title: exam.name, earned: r.earned, max: r.max, score10, pending: r.pending, autoEarned: r.earned, detail: r.detail,
     parts: parts.map(p => ({ dang: p.dang, label: p.label || "", points: p.points || 0, pointsPerQuestion: p.pointsPerQuestion || 1, ids: p.items.map(q => q.id) })),
@@ -159,6 +168,7 @@ async function finish(sessionRef, exam, priv, s, reason) {
     durationSec: s.startedAt ? Math.round((Date.now() - ms(s.startedAt)) / 1000) : 0,
     submittedAt: FieldValue.serverTimestamp(), hideAnswers: true
   });
+  if (held) return { held: true, pending: r.pending };
   return { score10, penaltyPct: pen, pending: r.pending, autoEarned: r.earned };
 }
 
@@ -274,4 +284,4 @@ async function essayExamFor(c, examId, manage) {
   return e;
 }
 
-module.exports = { onCall, HttpsError, setGlobalOptions, initializeApp, getFirestore, FieldValue, Timestamp, getAuth, gradeExam, Q, CA, EX, BANK, db, authAdmin, USER_DOMAIN, DEFAULT_SCHOOL_QUOTA, DEFAULT_PASSWORD, ROLES, STAFF, fail, caller, toEmail, randomPassword, canManage, provinceAllocated, classUsage, validateNew, target, examWithPrivate, papersOf, ms, ts, sessionView, toWrite, finish, canProctor, bankPapers, canGrade, roomCode, paperForClient, deviceSummary, VIOLATION_KINDS, CLIENT_EVENTS, writeLog, logged, BANK_SUBJECTS, essayExamFor };
+module.exports = { FLOW, resultRef, SCORE_KEYS, onCall, HttpsError, setGlobalOptions, initializeApp, getFirestore, FieldValue, Timestamp, getAuth, gradeExam, Q, CA, EX, BANK, db, authAdmin, USER_DOMAIN, DEFAULT_SCHOOL_QUOTA, DEFAULT_PASSWORD, ROLES, STAFF, fail, caller, toEmail, randomPassword, canManage, provinceAllocated, classUsage, validateNew, target, examWithPrivate, papersOf, ms, ts, sessionView, toWrite, finish, canProctor, bankPapers, canGrade, roomCode, paperForClient, deviceSummary, VIOLATION_KINDS, CLIENT_EVENTS, writeLog, logged, BANK_SUBJECTS, essayExamFor };

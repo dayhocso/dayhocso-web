@@ -63,7 +63,7 @@ exports.createUsers = logged("user.create", async req => {
       await db.doc(`users/${rec.uid}`).set({
         username: r.username, name: r.name, role: r.role,
         provinceId: r.provinceId, schoolId: r.schoolId, className: r.className,
-        canCreateExam: false, disabled: false, mustChangePassword: true, courseAccess: r.courseAccess,
+        canCreateExam: false, canReviewExam: false, disabled: false, mustChangePassword: true, courseAccess: r.courseAccess,
         createdBy: c.uid, createdAt: FieldValue.serverTimestamp()
       });
       results.push({ username: r.username, name: r.name, role: r.role, className: r.className, password: r.password, ok: true });
@@ -151,7 +151,7 @@ exports.setUserRole = logged("user.role", async req => {
 
   const upd = { role, provinceId: n.provinceId, schoolId: n.schoolId, className: n.className,
     roleChangedBy: c.uid, roleChangedAt: FieldValue.serverTimestamp() };
-  if (role !== "teacher") upd.canCreateExam = false;
+  if (role !== "teacher") { upd.canCreateExam = false; upd.canReviewExam = false; }
   if (!["admin", "province", "principal", "teacher"].includes(role) && t.bankRole) { upd.bankRole = ""; upd.bankSubjects = []; }
   if (role === "admin") upd.courseAccess = "all";
   await db.doc(`users/${t.uid}`).update(upd);

@@ -35,7 +35,7 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword', 'lastLogin']))
         || (isPrincipal() && resource.data.schoolId == me().schoolId
             && resource.data.role in ['teacher', 'student']
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['canCreateExam', 'className', 'name']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['canCreateExam', 'canReviewExam', 'className', 'name']));
       allow delete: if false;
     }
 
@@ -219,23 +219,44 @@ service cloud.firestore {
         return isPrincipal() || (isTeacher() && me().get('canCreateExam', false) == true);
       }
       allow read: if signedIn() && inScope(resource.data)
-        || (hasProfile() && role() == 'student' && resource.data.schoolId == me().schoolId);
+        || (hasProfile() && role() == 'student' && resource.data.schoolId == me().schoolId
+          && resource.data.get('status', 'draft') in ['open', 'closed', 'published']);
+      function canEditExam() {
+        return (isPrincipal() && resource.data.schoolId == me().schoolId)
+          || (isTeacher() && resource.data.createdBy == request.auth.uid);
+      }
+      // Quy trình 5 bước: trạng thái, người duyệt, công bố điểm chỉ máy chủ đổi (hàm examFlow), không ai tự duyệt đề mình.
+      function flowKeys() {
+        return ['status', 'flow', 'loai', 'congBo', 'createdBy', 'reviewedBy', 'reviewedByName', 'reviewedAt', 'reviewNote', 'publishedAt', 'publishedBy'];
+      }
       allow create: if canCreateExam()
         && request.resource.data.schoolId == me().schoolId
-        && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if isAdmin()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.get('status', 'draft') == 'draft';
+      allow update: if isAdmin()
+        || (canEditExam() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(flowKeys()));
+      // Xóa: kì thi chưa có bài làm (nháp, bị trả lại, chờ duyệt) hoặc hiệu trưởng.
+      allow delete: if isAdmin()
         || (isPrincipal() && resource.data.schoolId == me().schoolId)
-        || (isTeacher() && resource.data.createdBy == request.auth.uid);
+        || (isTeacher() && resource.data.createdBy == request.auth.uid && resource.data.get('status', 'draft') in ['draft', 'tra_lai', 'cho_duyet']);
 
       // Đề, đáp án và mã phòng: chỉ cán bộ của trường đó.
       match /private/{doc} {
         function exam() { return get(/databases/$(database)/documents/exams/$(examId)).data; }
         allow read: if isAdmin() || (isSchoolStaff() && exam().schoolId == me().schoolId);
-        // Người coi thi được đổi mã phòng.
+        // Người coi thi được đổi mã phòng. Đề đã gửi duyệt, đã duyệt thì khóa: chỉ đổi được mã phòng.
+        function draftExam() { return exam().get('status', 'draft') in ['draft', 'tra_lai']; }
         allow write: if isAdmin()
-          || (isPrincipal() && exam().schoolId == me().schoolId)
-          || (isTeacher() && (exam().createdBy == request.auth.uid || request.auth.uid in exam().get('proctorUids', [])));
+          || (((isPrincipal() && exam().schoolId == me().schoolId)
+            || (isTeacher() && (exam().createdBy == request.auth.uid || request.auth.uid in exam().get('proctorUids', []))))
+            && (draftExam() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['codes'])));
       }
+    }
+
+    // Điểm, bài chấm của kì thi chưa công bố kết quả: chỉ cán bộ đọc; máy chủ ghi và chuyển sang attempts khi công bố.
+    match /examResults/{id} {
+      allow read: if signedIn() && role() != 'student' && inScope(resource.data);
+      allow write: if false;
     }
 
     match /examSessions/{id} {

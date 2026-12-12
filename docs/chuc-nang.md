@@ -2,6 +2,23 @@
 
 Nền tảng gồm 4 khối: ÔN LUYỆN, KIỂM TRA – ĐÁNH GIÁ, HỌC LIỆU, QUẢN TRỊ (xem [kien-truc.md](kien-truc.md)). Mô tả chi tiết từng chức năng (ghi từ trước khi chia khối, đường dẫn tệp đã cập nhật):
 
+## Kì thi: quy trình 5 bước (Kiểm tra – Đánh giá)
+
+Kì thi thử (`#/ki-thi`) và đề kiểm tra định kì giao làm trên máy (`#/danh-gia-dinh-ki`) đi qua cùng 5 bước; mỗi lần chuyển bước ghi vào `exams/{id}.flow` và nhật ký hệ thống (`exam.flow`).
+
+| Bước | Trạng thái (`status`) | Ai làm | Ghi chú |
+|---|---|---|---|
+| 1. Tạo đề | `draft` (nháp), `tra_lai` (bị trả lại) | Người ra đề (hiệu trưởng, giáo viên có quyền tạo kì thi) | Đề nhiều dạng thức trong một đề: nhiều lựa chọn, Đúng/Sai, trả lời ngắn, tự luận. Còn sửa được đề. |
+| 2. Duyệt đề | `cho_duyet` | Hiệu trưởng, giáo viên được giao duyệt đề (`canReviewExam`), Quản trị | Xem đề kèm đáp án, hướng dẫn chấm; duyệt hoặc trả lại (bắt buộc ghi lí do). **Không tự duyệt đề mình ra.** Từ bước này đề bị khóa, chỉ đổi được mã phòng. |
+| 3. Tổ chức thi | `open` | Người coi thi | Học sinh chỉ thấy và vào được kì thi đã duyệt. |
+| 4. Chấm thi | `closed` | Người tạo, người được phân chấm | Kết thúc thi; chấm phần tự luận (`#/cham-thi/{id}`); mở lại được khi chưa công bố. |
+| 5. Tổng hợp kết quả | `published` | Người tạo, hiệu trưởng | Công bố khi đã chấm hết tự luận; sau khi công bố không chấm lại. |
+
+**Công bố điểm** (`exams/{id}.congBo`): `ngay` – học sinh thấy điểm khi nộp; `sau` – điểm giữ ở `examResults/` (chỉ cán bộ đọc), học sinh thấy khi công bố ở bước 5. Mặc định: đánh giá định kì và đề có tự luận là `sau`, thi thử trắc nghiệm là `ngay`. Kì thi tạo trước quy trình 5 bước giữ cách cũ.
+
+Mã: quy tắc chuyển bước `functions/exam-flow.js` (hàm máy chủ `examFlow`, `examResults`), giao diện `src/kiem-tra/exam-flow.js`; quy tắc truy cập trong `firebase/firestore.rules` và `server/src/policies.js`; kiểm thử `tools/test-quy-trinh-thi.mjs`, `server/test/run.mjs`.
+
+
 Hệ thống ôn tập và thi thử tốt nghiệp THPT, gồm các phân hệ:
 
 1. **Ôn luyện** – nhóm khóa học (THPT, THCS, Bồi dưỡng năng lực…) → khóa học (xếp theo phân mục) → chuyên đề → bài học nhiều định dạng, mọi định dạng ghi tiến độ qua trình phát SCORM 1.2 vào Firestore:

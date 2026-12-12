@@ -1,7 +1,8 @@
-import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../core/backend.js";
+import { db, collection, getDocs, query, where, call } from "../core/backend.js";
 import { getBlueprints, getQuestionSubjects } from "../core/data.js";
 import { MUC_DO, DANG } from "../hoc-lieu/question-rules.js";
-import { esc, toast, fmtDate } from "../core/util.js";
+import { esc, toast } from "../core/util.js";
+import { flowTable, bindFlow, visibleTo } from "./exam-flow.js";
 
 // Đánh giá định kì: xây dựng đề kiểm tra định kì (giữa kì, cuối kì) theo Công văn 7991/BGDĐT-GDTrH
 // – chọn môn, lớp, phạm vi chủ đề, sửa ma trận mặc định 7–3 và 4–3–3 – rồi
@@ -9,7 +10,6 @@ import { esc, toast, fmtDate } from "../core/util.js";
 
 const KI = ["Kiểm tra giữa học kì I", "Kiểm tra cuối học kì I", "Kiểm tra giữa học kì II", "Kiểm tra cuối học kì II", "Kiểm tra định kì"];
 const PTS = { mcq: 0.25, true_false: 1, short_answer: 0.5, essay: 1 };
-const STATUS = { draft: ["grey", "Nháp"], open: ["good", "Đang mở"], closed: ["bad", "Đã đóng"] };
 
 function schoolYear(d = new Date()) {
   const y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
@@ -53,11 +53,12 @@ export async function render(el, ctx) {
   ];
   if (!subjects.length) { body.innerHTML = `<div class="card muted">Chưa có môn nào có cấu trúc đề kiểm tra định kì.</div>`; return; }
 
+  const me = { uid: ctx.user.uid, ...p };
   const people = [{ uid: ctx.user.uid, ...p }, ...(peopleSnap ? peopleSnap.docs.map(d => ({ uid: d.id, ...d.data() })) : [])];
   const teachers = people.filter(u => ["teacher", "principal"].includes(u.role));
   const classesAll = [...new Set(people.filter(u => u.role === "student" && u.className).map(u => u.className))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
   const exams = (examSnap ? examSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [])
-    .filter(e => e.cv === "7991" && (p.role === "principal" || e.createdBy === ctx.user.uid || (e.proctorUids || []).includes(ctx.user.uid)))
+    .filter(e => (e.loai || (e.cv === "7991" ? "dinh-ki" : "thi-thu")) === "dinh-ki" && visibleTo(me, e))
     .sort((a, b) => (b.start?.seconds || 0) - (a.start?.seconds || 0));
 
   // ---- trạng thái của đề đang dựng ----
@@ -105,19 +106,11 @@ export async function render(el, ctx) {
         <div class="field"><label>Phòng thi và người coi thi</label><div id="rooms"></div>
           <button type="button" class="btn small ghost" id="addRoom">+ Thêm phòng</button></div>
         <label class="opt" style="margin:0 0 6px"><input type="checkbox" name="fullscreen" checked> <span>Bắt buộc làm bài ở chế độ toàn màn hình</span></label>
-        <div class="row" style="margin-top:8px"><button type="button" class="btn accent" data-go="open">Giao và mở ngay</button><button type="button" class="btn ghost" data-go="draft">Lưu nháp</button></div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn accent" data-go="open">Giao và gửi duyệt</button><button type="button" class="btn ghost" data-go="draft">Lưu nháp</button></div>
       </div>` : ""}
     </form>
-    ${school ? `<div class="card"><h3>Đề kiểm tra định kì đã giao</h3><div class="table-wrap"><table>
-      <thead><tr><th>Đề</th><th>Thời gian</th><th>Lớp</th><th>Trạng thái</th><th></th></tr></thead>
-      <tbody>${exams.map(e => `<tr><td><b>${esc(e.name)}</b><div class="small muted">${esc(e.subjectName || e.subject)} · ${e.durationMin} phút · ${e.variants || 1} đề gốc${e.summary ? ` · TN ${f2(e.summary.tn)} – TL ${f2(e.summary.tl)}` : ""}</div></td>
-        <td class="small">${fmtDate(e.start)} → ${fmtDate(e.end)}</td><td class="small">${esc((e.classes || []).join(", "))}</td>
-        <td><span class="pill ${(STATUS[e.status] || STATUS.draft)[0]}">${(STATUS[e.status] || STATUS.draft)[1]}</span></td>
-        <td><div class="row" style="gap:6px"><a class="btn small accent" href="#/coi-thi/${e.id}">Coi thi</a>
-          ${e.hasEssay ? `<a class="btn small ghost" href="#/cham-thi/${e.id}">Chấm tự luận</a>` : ""}
-          ${p.role === "principal" || e.createdBy === ctx.user.uid ? `<button class="btn small ghost" data-wordx="${e.id}">Xuất Word</button>
-            <button class="btn small ghost" data-st="${e.id}" data-to="${e.status === "open" ? "closed" : "open"}">${e.status === "open" ? "Đóng" : "Mở"}</button>` : ""}</div></td></tr>`).join("")
-        || `<tr><td colspan="5" class="muted">Chưa giao đề kiểm tra định kì nào.</td></tr>`}</tbody></table></div></div>` : ""}`;
+    ${school ? `<div id="list">${flowTable(exams, me, { title: "Đề kiểm tra định kì giao làm trên máy", empty: "Chưa giao đề kiểm tra định kì nào.",
+      extra: e => e.summary ? ` · TN ${f2(e.summary.tn)} – TL ${f2(e.summary.tl)}` : "" })}</div>` : ""}`;
 
   const f = body.querySelector("#f");
   const mx = body.querySelector("#mx");
@@ -258,26 +251,14 @@ export async function render(el, ctx) {
         const r = await call("createExam", {
           ...payload(), name: f.name.value.trim(), subjectName: subjectName(), classes: cls,
           start: start.getTime(), end: end.getTime(), durationMin: Number(f.duration.value), source: "bank",
-          releaseMode: "auto", minSpec: "basic", graceMin: 5, shuffleOptions: true, requireFullscreen: f.fullscreen.checked,
+          loai: "dinh-ki", releaseMode: "auto", minSpec: "basic", graceMin: 5, shuffleOptions: true, requireFullscreen: f.fullscreen.checked,
           requireSEB: false, identityPhoto: false, rooms, status: b.dataset.go
         });
-        toast(`Đã giao đề cho ${cls.join(", ")}. Mã phòng xem trong trang Coi thi.${shortMsg(r)}`, 6000);
-        location.hash = `#/coi-thi/${r.id}`;
+        toast((b.dataset.go === "draft" ? `Đã lưu nháp đề cho ${cls.join(", ")}.` : `Đã tạo đề cho ${cls.join(", ")} và gửi duyệt. Đề được duyệt mới tổ chức thi được.`) + shortMsg(r), 7000);
+        render(el, ctx);
       } catch (ex) { err.textContent = "Không giao được đề: " + (ex.message || ex); btns.forEach(x => x.disabled = false); }
     });
   }
 
-  body.querySelectorAll("[data-wordx]").forEach(b => b.onclick = async () => {
-    const e = exams.find(x => x.id === b.dataset.wordx);
-    b.disabled = true;
-    try { const { openWordExport } = await import("./exam-word-dialog.js"); await openWordExport(e); }
-    catch (ex) { toast("Không mở được chức năng xuất Word: " + ex.message, 5000); }
-    b.disabled = false;
-  });
-  body.querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
-    await updateDoc(doc(db, "exams", b.dataset.st), { status: b.dataset.to });
-    call("logEvent", { type: b.dataset.to === "open" ? "exam.open" : "exam.close", data: { examId: b.dataset.st } }).catch(() => null);
-    toast(b.dataset.to === "open" ? "Đã mở kì thi." : "Đã đóng kì thi.");
-    render(el, ctx);
-  });
+  if (school) bindFlow(body.querySelector("#list"), exams, me, () => render(el, ctx));
 }
