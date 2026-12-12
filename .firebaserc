@@ -1,1 +1,1 @@
-{ "projects": { "default": "dayhocso-3acef" } }
+{ "projects": { "default": "dayhocso-3acef", "prod": "dayhocso-3acef", "dev": "dayhocso-dev" } }

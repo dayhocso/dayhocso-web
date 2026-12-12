@@ -463,3 +463,4 @@ tr.sel td { background: var(--aqua-soft); }
 .nav-sec.lib { background: rgba(242, 201, 76, .12); border-color: #F2C94C; }
 .nav-sec.lib .nav-group { color: #F6D77A; }
 .nav-sec.lib a.active { background: #FFF6D6; color: #7A5A00; box-shadow: none; }
+.brand-row { position: relative; }

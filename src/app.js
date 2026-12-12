@@ -1,3 +1,4 @@
+import { IS_DEV } from "./core/firebase-config.js";
 import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword, call } from "./core/firebase.js";
 import { esc, toast, randomPassword } from "./core/util.js";
 import { ROLE_LABEL } from "./core/provinces.js";
@@ -12,7 +13,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261212-1";
+export const VERSION = "20261212-2";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -83,7 +84,7 @@ function shell(nav) {
     <button class="side-toggle" id="sideShow" title="Hiện thanh điều hướng" aria-label="Hiện thanh điều hướng">☰</button>
     <aside class="sidebar">
       <div class="brand-row">
-        <a class="brand" href="#/" title="Trang chủ dayhocso.vn"><img src="assets/img/logo-mark.png" alt="dhs"><span>Dạy mọi nơi – Học mọi lúc</span></a>
+        <a class="brand" href="#/" title="Trang chủ dayhocso.vn"><img src="assets/img/logo-mark.png" alt="dhs"><span>Dạy mọi nơi – Học mọi lúc</span></a>${IS_DEV ? `<span class="pill bad" title="Dự án dayhocso-dev, dữ liệu thử" style="position:absolute;top:6px;left:8px;font-size:.7rem">BẢN THỬ</span>` : ""}
         <button class="side-hide" id="sideHide" title="Ẩn thanh điều hướng" aria-label="Ẩn thanh điều hướng">«</button>
       </div>
       <nav class="nav">
