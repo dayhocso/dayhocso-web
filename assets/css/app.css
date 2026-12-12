@@ -458,3 +458,8 @@ tr.sel td { background: var(--aqua-soft); }
 .qb-img { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 2px 0 10px; }
 .qb-img img { max-height: 70px; max-width: 140px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .qb-img input[type=file] { width: auto; font-size: .85rem; }
+
+/* Khối HỌC LIỆU trên thanh bên (12/2026) */
+.nav-sec.lib { background: rgba(242, 201, 76, .12); border-color: #F2C94C; }
+.nav-sec.lib .nav-group { color: #F6D77A; }
+.nav-sec.lib a.active { background: #FFF6D6; color: #7A5A00; box-shadow: none; }

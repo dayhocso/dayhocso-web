@@ -1,9 +1,9 @@
-import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword, call } from "./firebase.js";
-import { esc, toast, randomPassword } from "./util.js";
-import { ROLE_LABEL } from "./provinces.js";
-import { bankPerm } from "./question-rules.js";
-import { extraQuestions } from "./data.js";
-import { getCourseGroups, visibleCourses, LEGACY_GROUP, getCourse, resetCourses } from "./courses.js";
+import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword, call } from "./core/firebase.js";
+import { esc, toast, randomPassword } from "./core/util.js";
+import { ROLE_LABEL } from "./core/provinces.js";
+import { bankPerm } from "./hoc-lieu/question-rules.js";
+import { extraQuestions } from "./core/data.js";
+import { getCourseGroups, visibleCourses, LEGACY_GROUP, getCourse, resetCourses } from "./on-luyen/courses.js";
 
 // Ngân hàng câu hỏi gồm tệp data/questions/ và các câu bổ sung đã duyệt trên Firestore.
 // Ngân hàng câu hỏi chỉ đọc qua máy chủ (đã gộp câu bổ sung đã duyệt); người không có quyền bị từ chối.
@@ -12,7 +12,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261211-1";
+export const VERSION = "20261212-1";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -28,39 +28,41 @@ let lastGroup = "";
 
 // Bảng định tuyến: mẫu đường dẫn → mô-đun giao diện.
 const routes = [
-  { re: /^\/$/, mod: "./views/home.js" },
-  { re: /^\/hoc$/, mod: "./views/learn.js", nav: "hoc" },
-  { re: /^\/hoc\/([\w-]+)$/, mod: "./views/subject.js", nav: "hoc" },
-  { re: /^\/bai\/([\w-]+)$/, mod: "./views/player.js", nav: "hoc", bare: false },
-  { re: /^\/quan-tri\/bai-hoc\/([\w-]+)$/, mod: "./views/lesson-edit.js", nav: "hoc", roles: ["admin"] },
-  { re: /^\/quan-tri\/khoa-hoc$/, mod: "./views/courses-manage.js", nav: "khoa-hoc", roles: ["admin"] },
-  { re: /^\/thi$/, mod: "./views/test-hub.js", nav: "thi" },
-  { re: /^\/tu-danh-gia\/([\w-]+)$/, mod: "./views/practice.js", nav: "thi" },
-  { re: /^\/thi-thu\/([\w-]+)$/, mod: "./views/mock.js", nav: "thi" },
-  { re: /^\/ket-qua\/([\w-]+)$/, mod: "./views/result.js", nav: "thi" },
-  { re: /^\/ho-so$/, mod: "./views/profile.js", nav: "ho-so" },
-  { re: /^\/doi-mat-khau$/, mod: "./views/password.js", nav: "" },
-  { re: /^\/kiem-tra-may$/, mod: "./views/device-test.js", nav: "kiem-tra-may" },
-  { re: /^\/bao-cao-8709$/, mod: "./views/report-8709.js", nav: "bao-cao-8709", roles: ["admin", "province", "principal"] },
-  { re: /^\/nhat-ky$/, mod: "./views/audit-log.js", nav: "nhat-ky", roles: ["admin", "province", "principal"] },
-  { re: /^\/tham-gia-ki-thi$/, mod: "./views/exam-join.js", nav: "tham-gia", roles: ["student"] },
-  { re: /^\/ki-thi$/, mod: "./views/exams-manage.js", nav: "ki-thi", roles: ["principal", "teacher"] },
-  { re: /^\/coi-thi\/([\w-]+)$/, mod: "./views/exam-monitor.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
-  { re: /^\/cham-thi\/([\w-]+)$/, mod: "./views/exam-essay-grade.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
-  { re: /^\/quan-tri\/tai-khoan$/, mod: "./views/admin-users.js", nav: "tai-khoan", roles: ["admin", "province", "principal", "teacher"] },
-  { re: /^\/don-vi$/, mod: "./views/orgs.js", nav: "don-vi", roles: ["admin", "province", "principal"] },
-  { re: /^\/bao-cao$/, mod: "./views/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
-  // Ngân hàng câu hỏi (phân tích, cơ cấu, bổ sung câu hỏi): chỉ Quản trị hệ thống xem và sửa.
-  { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./views/quality.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
-  { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./views/question-add.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
-  // Thi tự luận và chấm bài Ngữ văn nằm trong trang Thi thử / Tự đánh giá (thanh bên sáng mục "thi").
-  { re: /^\/tu-luan$/, mod: "./views/essay-hub.js", nav: "thi" },
-  { re: /^\/tu-luan\/de\/([\w-]+)$/, mod: "./views/essay-edit.js", nav: "thi", roles: ["admin", "principal", "teacher"] },
-  { re: /^\/tu-luan\/lam\/([\w-]+)$/, mod: "./views/essay-take.js", nav: "thi", roles: ["student"] },
-  { re: /^\/tu-luan\/cham\/([\w-]+)$/, mod: "./views/essay-mark.js", nav: "thi", roles: ["admin", "principal", "teacher"] },
-  { re: /^\/tu-luan\/bai\/([\w-]+)$/, mod: "./views/essay-view.js", nav: "thi" },
-  { re: /^\/cham-van$/, mod: "./views/essay-grading.js", nav: "thi", roles: ["admin", "principal", "teacher"] },
-  { re: /^\/danh-gia-dinh-ki$/, mod: "./views/periodic.js", nav: "dinh-ki", roles: ["admin", "principal", "teacher"] }
+  { re: /^\/$/, mod: "./core/home.js" },
+  { re: /^\/hoc$/, mod: "./on-luyen/learn.js", nav: "hoc" },
+  { re: /^\/hoc\/([\w-]+)$/, mod: "./on-luyen/subject.js", nav: "hoc" },
+  { re: /^\/bai\/([\w-]+)$/, mod: "./on-luyen/player.js", nav: "hoc", bare: false },
+  { re: /^\/quan-tri\/bai-hoc\/([\w-]+)$/, mod: "./hoc-lieu/lesson-edit.js", nav: "hoc", roles: ["admin"] },
+  { re: /^\/quan-tri\/khoa-hoc$/, mod: "./hoc-lieu/courses-manage.js", nav: "khoa-hoc", roles: ["admin"] },
+  // Luyện đề (trước là Thi thử / Tự đánh giá) thuộc ÔN LUYỆN; đường dẫn cũ #/thi vẫn mở trang này.
+  { re: /^\/(?:luyen-de|thi)$/, mod: "./on-luyen/luyen-de.js", nav: "luyen-de" },
+  { re: /^\/tu-danh-gia\/([\w-]+)$/, mod: "./on-luyen/practice.js", nav: "luyen-de" },
+  { re: /^\/thi-thu\/([\w-]+)$/, mod: "./on-luyen/mock.js", nav: "luyen-de" },
+  { re: /^\/ket-qua\/([\w-]+)$/, mod: "./on-luyen/result.js", nav: "luyen-de" },
+  // KIỂM TRA – ĐÁNH GIÁ
+  { re: /^\/ho-so$/, mod: "./kiem-tra/profile.js", nav: "ho-so" },
+  { re: /^\/kiem-tra-may$/, mod: "./kiem-tra/device-test.js", nav: "kiem-tra-may" },
+  { re: /^\/tham-gia-ki-thi$/, mod: "./kiem-tra/exam-join.js", nav: "tham-gia", roles: ["student"] },
+  { re: /^\/ki-thi$/, mod: "./kiem-tra/exams-manage.js", nav: "ki-thi", roles: ["principal", "teacher"] },
+  { re: /^\/coi-thi\/([\w-]+)$/, mod: "./kiem-tra/exam-monitor.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/cham-thi\/([\w-]+)$/, mod: "./kiem-tra/exam-essay-grade.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/danh-gia-dinh-ki$/, mod: "./kiem-tra/periodic.js", nav: "dinh-ki", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/tu-luan$/, mod: "./kiem-tra/essay-hub.js", nav: "tu-luan" },
+  { re: /^\/tu-luan\/de\/([\w-]+)$/, mod: "./kiem-tra/essay-edit.js", nav: "tu-luan", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/tu-luan\/lam\/([\w-]+)$/, mod: "./kiem-tra/essay-take.js", nav: "tu-luan", roles: ["student"] },
+  { re: /^\/tu-luan\/cham\/([\w-]+)$/, mod: "./kiem-tra/essay-mark.js", nav: "tu-luan", roles: ["admin", "principal", "teacher"] },
+  { re: /^\/tu-luan\/bai\/([\w-]+)$/, mod: "./kiem-tra/essay-view.js", nav: "tu-luan" },
+  { re: /^\/(?:cham-bai|cham-van)$/, mod: "./kiem-tra/essay-grading.js", nav: "cham-bai", roles: ["admin", "principal", "teacher"] },
+  // HỌC LIỆU
+  { re: /^\/(?:ngan-hang|chat-luong)$/, mod: "./hoc-lieu/quality.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/(?:ngan-hang\/bo-sung|bo-sung-cau-hoi)$/, mod: "./hoc-lieu/question-add.js", nav: "ngan-hang", roles: ["admin", "province", "principal", "teacher"] },
+  // QUẢN TRỊ
+  { re: /^\/don-vi$/, mod: "./quan-tri/orgs.js", nav: "don-vi", roles: ["admin", "province", "principal"] },
+  { re: /^\/quan-tri\/tai-khoan$/, mod: "./quan-tri/admin-users.js", nav: "tai-khoan", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/bao-cao$/, mod: "./quan-tri/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/bao-cao-8709$/, mod: "./quan-tri/report-8709.js", nav: "bao-cao-8709", roles: ["admin", "province", "principal"] },
+  { re: /^\/nhat-ky$/, mod: "./quan-tri/audit-log.js", nav: "nhat-ky", roles: ["admin", "province", "principal"] },
+  { re: /^\/doi-mat-khau$/, mod: "./core/password.js", nav: "" }
 ];
 
 function path() { return (location.hash.replace(/^#/, "").split("?")[0] || "/").replace(/\/+$/, "") || "/"; }
@@ -71,6 +73,9 @@ function shell(nav) {
   const p = ctx.profile;
   const r = p.role;
   const school = r === "principal" || r === "teacher";
+  const grader = ["admin", "principal", "teacher"].includes(r);
+  const bank = bankPerm(p);
+  const lib = bank.any || r === "admin";
   const link = (href, key, text, cls = "") => `<a href="#${href}" class="${cls} ${nav === key ? "active" : ""}">${text}</a>`;
   return `
   <div class="shell" id="shell">
@@ -85,22 +90,26 @@ function shell(nav) {
         ${link("/", "home", "Trang chủ")}
         <div class="nav-sec learn"><div class="nav-group">ÔN LUYỆN</div>
         ${ctx.navGroups.map(g => link("/hoc?nhom=" + g.id, "hoc:" + g.id, esc(g.name), "learn")).join("")
-          || `<span class="small muted" style="padding:4px 12px;display:block">Chưa được cấp khóa học</span>`}</div>
+          || `<span class="small muted" style="padding:4px 12px;display:block">Chưa được cấp khóa học</span>`}
+        ${link("/luyen-de", "luyen-de", "Luyện đề", "learn")}</div>
         <div class="nav-sec test"><div class="nav-group">KIỂM TRA – ĐÁNH GIÁ</div>
-        ${link("/thi", "thi", "Thi thử / Tự đánh giá", "test")}
-        ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Tham gia kì thi", "test") : ""}
+        ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Kì thi của tôi", "test") : ""}
+        ${r === "student" ? link("/tu-luan", "tu-luan", "Bài tự luận được giao", "test") : ""}
         ${r === "student" ? link("/kiem-tra-may", "kiem-tra-may", "Kiểm tra máy trước khi thi", "test") : ""}
-        ${school ? link("/ki-thi", "ki-thi", "Quản lý kì thi", "test") : ""}
-        ${["admin", "principal", "teacher"].includes(r) ? link("/danh-gia-dinh-ki", "dinh-ki", "Đánh giá định kì", "test") : ""}
+        ${school ? link("/ki-thi", "ki-thi", "Kì thi thử", "test") : ""}
+        ${grader ? link("/danh-gia-dinh-ki", "dinh-ki", "Đánh giá định kì", "test") : ""}
+        ${grader ? link("/tu-luan", "tu-luan", "Đề tự luận", "test") : ""}
+        ${grader ? link("/cham-bai", "cham-bai", "Chấm bài", "test") : ""}
         ${link("/ho-so", "ho-so", "Hồ sơ năng lực", "test")}</div>
-        ${r !== "student" ? `<div class="nav-sec admin"><div class="nav-group">QUẢN LÝ</div>
+        ${lib ? `<div class="nav-sec lib"><div class="nav-group">HỌC LIỆU</div>
+          ${bank.any ? link(bank.admin || p.bankRole === "reviewer" ? "/ngan-hang" : "/ngan-hang/bo-sung", "ngan-hang", "Ngân hàng câu hỏi", "lib") : ""}
+          ${r === "admin" ? link("/quan-tri/khoa-hoc", "khoa-hoc", "Khóa học", "lib") : ""}</div>` : ""}
+        ${r !== "student" ? `<div class="nav-sec admin"><div class="nav-group">QUẢN TRỊ</div>
           ${["admin", "province", "principal"].includes(r) ? link("/don-vi", "don-vi", r === "principal" ? "Hạn mức các lớp" : "Đơn vị & hạn mức", "adm") : ""}
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
-          ${r === "admin" ? link("/quan-tri/khoa-hoc", "khoa-hoc", "Khóa học", "adm") : ""}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
           ${["admin", "province", "principal"].includes(r) ? link("/bao-cao-8709", "bao-cao-8709", "Báo cáo thi trên máy tính", "adm") : ""}
-          ${["admin", "province", "principal"].includes(r) ? link("/nhat-ky", "nhat-ky", "Nhật ký hệ thống", "adm") : ""}
-          ${bankPerm(p).any ? link(bankPerm(p).admin || p.bankRole === "reviewer" ? "/ngan-hang" : "/ngan-hang/bo-sung", "ngan-hang", "Ngân hàng câu hỏi", "adm") : ""}</div>` : ""}
+          ${["admin", "province", "principal"].includes(r) ? link("/nhat-ky", "nhat-ky", "Nhật ký hệ thống", "adm") : ""}</div>` : ""}
       </nav>
       <div class="who">
         <b>${esc(p.name)}</b>
@@ -117,7 +126,7 @@ function shell(nav) {
 
 async function render() {
   if (!ctx.user) {
-    const m = await import("./views/login.js" + V);
+    const m = await import("./core/login.js" + V);
     return m.render(root);
   }
   let p = path();

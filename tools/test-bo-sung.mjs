@@ -1,7 +1,7 @@
 // Kiểm thử đọc dòng tải lên và kiểm tra câu bổ sung: node tools/test-bo-sung.mjs
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { buildSubjects, parseQuestionRows, parseVanRows, validate, toBankItem, COLS, COLS_VAN } from "../src/question-rules.js";
+import { buildSubjects, parseQuestionRows, parseVanRows, validate, toBankItem, COLS, COLS_VAN } from "../src/hoc-lieu/question-rules.js";
 
 const data = new URL("../data/", import.meta.url);
 const cat = JSON.parse(readFileSync(new URL("catalog.json", data)));

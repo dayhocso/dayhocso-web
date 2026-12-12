@@ -1,7 +1,7 @@
-// Kiểm thử tệp cấu hình Safe Exam Browser (src/seb.js): node tools/test-seb.mjs
+// Kiểm thử tệp cấu hình Safe Exam Browser (src/kiem-tra/seb.js): node tools/test-seb.mjs
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-const S = await import("../src/seb.js");
+const S = await import("../src/kiem-tra/seb.js");
 const h = await S.sha256Hex("abc123");
 assert.equal(h, createHash("sha256").update("abc123").digest("hex"));
 const x = S.sebConfig({ examName: "Thi thử <Toán> & Lí", quitPasswordHash: h });

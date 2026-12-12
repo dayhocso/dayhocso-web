@@ -1,66 +1,29 @@
-# dayhocso.vn – giao diện web
+# dayhocso.vn – Nền tảng Dạy học số
 
-Hệ thống ôn tập và thi thử tốt nghiệp THPT, gồm các phân hệ:
+Ôn luyện, kiểm tra – đánh giá cho trường phổ thông. "Dạy mọi nơi – Học mọi lúc".
 
-1. **Ôn luyện** – nhóm khóa học (THPT, THCS, Bồi dưỡng năng lực…) → khóa học (xếp theo phân mục) → chuyên đề → bài học nhiều định dạng, mọi định dạng ghi tiến độ qua trình phát SCORM 1.2 vào Firestore:
-   - *Bài giảng SCORM*: gói trình chiếu đóng gói sẵn trong `data/scorm/` (khai báo ở `data/catalog.json`).
-   - *Video SCORM*: video YouTube có câu hỏi trắc nghiệm giữa video (gói dùng chung `data/scorm/video/`): dừng ở mốc câu hỏi, trả lời đúng mới xem tiếp, không tua vượt, hoàn thành khi xem đủ ngưỡng (mặc định 90%); tải được gói SCORM .zip để nhập vào Moodle.
-   - *Tài liệu*: Google Drive, Docs/Slides, PDF nhúng trong trang.
-   Quản trị hệ thống thêm chuyên đề và bài (Video SCORM, Tài liệu) ngay trên trang môn; dữ liệu ở `lessons/`, `topics/` trên Firestore.
-   **Khóa học** (`src/courses.js`, trang Quản lý → Khóa học `#/quan-tri/khoa-hoc`, chỉ Quản trị hệ thống): thêm, sửa, xóa nhóm khóa học và khóa học; cũng sửa, xóa ngay trên trang Ôn luyện. Nhóm mặc định THPT, THCS, Bồi dưỡng năng lực (`courseGroups/` trên Firestore ghi đè hoặc thêm nhóm). Các môn có sẵn trong `data/catalog.json` là khóa của nhóm THPT, phân mục Ôn thi tốt nghiệp THPT, Lớp 10, 11, 12 (mã khóa = mã môn); `courses/{mã}` trên Firestore ghi đè tên, nhóm, phân mục, trạng thái hoặc ẩn khóa có sẵn, và lưu khóa thêm trên web (mã `kh-…`, chuyên đề, bài học ở `topics/`, `lessons/` như các môn có sẵn). Đường dẫn cũ `#/hoc?nhom=on-tap|lop-10…` mở nhóm THPT.
-   **Quyền xem khóa học**: `users/{uid}.courseAccess` = `"all"` hoặc danh sách mã khóa; tài khoản tạo trước khi có tính năng (chưa có trường này) xem được tất cả. Khi tạo tài khoản (một tài khoản hoặc nhập Excel) chọn khóa được xem, mặc định giống quyền người tạo. Trang Tài khoản: cột Khóa học sửa quyền từng người; chọn nhiều tài khoản để cấp thêm, thu hồi (có tùy chọn thu hồi lan xuống trường, lớp của người quản lý được chọn) hoặc đặt lại quyền. Cấp trên chỉ cấp được khóa mình đang có, cho cấp dưới trong phạm vi (Quản trị → Sở → Hiệu trưởng → Giáo viên → Học sinh lớp mình); máy chủ kiểm tra ở `functions/course-access.js` (hàm `setCourseAccess`, `createUsers`), kiểm thử `node tools/test-khoa-hoc.mjs`. Giới hạn: gói SCORM tĩnh trong `data/scorm/` vẫn mở được nếu biết đường dẫn; quyền chặn ở giao diện Ôn luyện, trang khóa và trình học.
-2. **Thi thử / Tự đánh giá** – đề theo cấu trúc QĐ 764/QĐ-BGDĐT (nhiều lựa chọn, Đúng/Sai, trả lời ngắn, tự luận Ngữ văn), hồ sơ năng lực theo chủ đề. Đề Tiếng Anh rút trọn nhóm câu theo đoạn văn (quảng cáo, tờ rơi, sắp xếp, điền câu, hai bài đọc).
-3. **Ngân hàng câu hỏi** (`#/ngan-hang`, đường dẫn cũ `#/chat-luong` vẫn mở được; **chỉ Quản trị hệ thống** xem và sửa, quy tắc Firestore chỉ cho Quản trị ghi `questions/`; câu đã duyệt vẫn được mọi tài khoản đọc để dựng đề thi thử, tự đánh giá), mọi môn, gồm các thẻ:
-   - *Phân tích câu hỏi, Cơ cấu ngân hàng, Phổ điểm – độ tin cậy, Cách đọc chỉ số* (lọc theo môn, lớp): phân tích sau thi từ bài làm thật (độ khó, độ phân biệt nhóm 27%, tương quan câu – phần còn lại, phương án nhiễu, đáp số sai hay gặp, cảnh báo); cơ cấu theo chủ đề × mức độ; phổ điểm, Cronbach's alpha cho đề kì thi cố định.
-   - *Bổ sung câu hỏi* (`#/ngan-hang/bo-sung`): soạn từng câu cho mọi môn và mọi lớp của mục Ôn luyện (Ôn tập, Lớp 10, 11, 12; câu lưu `nhom`, chủ đề theo chuyên đề của lớp đó) (dạng câu theo cấu trúc đề 2025 từng môn, Ngữ văn là đề tự luận 5 câu đọc hiểu + 2 câu viết), xem trước, cảnh báo trùng; **tải lên hàng loạt** bằng tệp mẫu `data/mau/mau-bo-sung-cau-hoi.xlsx` (kiểm tra từng dòng, báo lỗi theo số dòng Excel); Quản trị hệ thống duyệt, duyệt hàng loạt, yêu cầu sửa hoặc lưu thẳng. Câu lưu ở `questions/` trên Firestore; câu đã duyệt được gộp vào ngân hàng khi dựng đề thi thử, tự đánh giá và phân tích (mã dạng `TOAN12-BS-XXXXX`).
-   - Môn, dạng câu, chủ đề từng lớp (bổ sung cho chuyên đề trong catalog và chuyên đề thêm trên web): `data/question-spec.json`. Đổi xong chạy `python3 tools/tao-mau-excel.py` để tạo lại tệp mẫu.
+Nền tảng chia 4 khối: **ÔN LUYỆN**, **KIỂM TRA – ĐÁNH GIÁ**, **HỌC LIỆU**, **QUẢN TRỊ**. Mỗi khối có thư mục mã riêng trong `src/` và `functions/src/`.
 
-4. **Thi tự luận** (`#/tu-luan`, vào từ trang Thi thử / Tự đánh giá; thẻ môn thi tự luận Ngữ văn có thêm nút Chấm bài → `#/cham-van`; `src/essay.js`, `src/views/essay-*.js`): giáo viên, hiệu trưởng, Quản trị soạn đề tự luận (ngữ liệu chung, từng câu kèm điểm), hướng dẫn chấm từng câu lưu riêng ở `essayExams/{id}/private/guide` nên học sinh không đọc được; giao cho lớp, đặt thời gian làm bài, hạn nộp. Học sinh làm bài (tự lưu nháp, có thể kèm đường dẫn bài viết tay trên Drive), nộp bài vào `essaySubs/{mã đề}__{uid}`. Bài nộp hiện ở mục Chấm bài của đề: giáo viên cùng trường chấm từng câu cạnh hướng dẫn chấm, nhận xét, trả bài cho làm lại, xuất bảng điểm CSV. Học sinh xem điểm, nhận xét ở trang Thi tự luận và Hồ sơ năng lực. Quy tắc Firestore khóa giờ làm bài theo giờ máy chủ (cho thêm 2 phút).
-5. **Biểu đồ mạng nhện** (`src/radar.js`, SVG không cần thư viện): Hồ sơ năng lực có mạng nhện các môn (từ 3 môn có dữ liệu) và mạng nhện chủ đề mỗi môn; Báo cáo có mạng nhện năng lực lớp theo chủ đề một môn, chồng được một học sinh để so sánh.
+## Tài liệu
 
-## Kiểm tra, đánh giá trên máy tính theo Công văn 8709/BGDĐT-QLCL (03/12/2026)
-Đợt 1 (Phụ lục IV):
-- **Đánh giá định kì** (`#/danh-gia-dinh-ki`, `src/views/periodic.js`): Quản trị, hiệu trưởng, giáo viên được cấp quyền tạo kì thi dựng đề kiểm tra giữa kì, cuối kì theo Công văn 7991 (môn THCS và THPT lớp 10–12): chọn kì, môn, lớp, phạm vi chủ đề, sửa ma trận mặc định. Đề dùng hai cách: giao cho lớp (tạo kì thi qua `createExam`) hoặc tải đề và đáp án ra Word (`buildPeriodicPaper` rút đề trên máy chủ, không tạo kì thi; hộp thoại `openWordDialog`).
-- **Kì thi** (`functions/exam-core.js`, kiểm thử `node tools/test-ki-thi.mjs`): đề tạo trên máy chủ (`createExam`), 1–4 đề gốc rút từ ngân hàng; mỗi học sinh một thứ tự câu (câu cùng đoạn văn không bị tách), thứ tự phương án và mã đề 4 chữ số riêng (chữ số đầu là đề gốc). Câu có phương án nhắc tới phương án khác (“Cả A và B”, “All of the above”) hoặc có `khong_tron: true` giữ nguyên thứ tự. Bài làm lưu vào `attempts` theo phương án gốc để phân tích câu hỏi.
-- **Coi thi** (`#/coi-thi/:id`, theo dõi trực tiếp): phát đề đồng loạt từng phòng (chế độ “giám thị phát đề”), cộng giờ, tạm dừng / tiếp tục (một em hoặc cả phòng), đổi máy (tạm dừng, giữ thời gian còn lại, học sinh vào lại trên máy mới), đình chỉ có lý do, thu bài, cho thi lại, yêu cầu hỗ trợ của học sinh, trạng thái đồng bộ, nhật ký kì thi, xuất CSV.
-- **Làm bài** (`src/views/exam-join.js`, `src/views/sitting.js`): kiểm tra máy trước khi vào phòng (`src/device-check.js`, mức cơ bản hoặc Phụ lục III: CPU ≥ 6 nhân, RAM ≥ 8 GB; máy không đạt không vào được), toàn màn hình, bảng số câu, đánh dấu, ghi chú, phóng to chữ, nút cần hỗ trợ, ghi thời gian từng câu. Bài làm lưu ngay trên máy (localStorage) và đồng bộ lên máy chủ; mất mạng vẫn làm tiếp, nộp bài tự thử lại khi có mạng (ân hạn nộp 1–30 phút do người tạo kì thi đặt). Một bài chỉ mở trên một máy (mã máy); máy khác chỉ vào được khi giám thị cho đổi máy.
-- **Chống gian lận trên trình duyệt**: rời tab, mở ứng dụng khác (mất tiêu điểm > 3 giây), thoát toàn màn hình tính là vi phạm (lần 1 cảnh báo, từ lần 2 trừ 10%, lần 5 khóa bài); chặn sao chép, dán, chuột phải, phím in/lưu/F12; phát hiện màn hình phụ. Chặn hẳn ứng dụng khác, điều khiển từ xa cần ứng dụng thi riêng (Đợt 3).
-- **Nhật ký** (`auditLogs/`, chỉ máy chủ ghi; trang `#/nhat-ky` cho Quản trị, Sở, Hiệu trưởng): mọi chức năng máy chủ (tài khoản, đơn vị, hạn mức, kì thi, giám thị) kèm IP, trình duyệt, kết quả (cả lần bị từ chối); đăng nhập, đăng xuất, mất mạng, rời cửa sổ, phím bị chặn, kiểm tra máy.
-- **Ngân hàng câu hỏi không gửi xuống trình duyệt**: thi thử, tự đánh giá rút đề trên máy chủ (`startPaper`), chấm trên máy chủ (`submitPaper`), xem lại bài chỉ nhận câu của bài đó (`reviewAttempt`). Ngân hàng gốc ở `bankFiles/{môn}` (Firestore, chỉ Quản trị đọc), câu bổ sung ở `questions/` (chỉ Quản trị và người soạn đọc). Công cụ trong `tools/` đọc bản sao ở `bank-private/` (không đưa lên GitHub).
-Đợt 2:
-- **Ma trận đề**: khi tạo kì thi chọn “Theo ma trận tự lập” (dạng câu × chủ đề × mức độ × số câu), hiện số câu ngân hàng đang có từng ô (`bankStats`); máy chủ rút đúng từng ô (`functions/bank.js` `buildFromMatrix`). Câu hỏi có thêm trường **Yêu cầu cần đạt** (`yccd`) và **Không trộn phương án** (`khong_tron`), cả trên biểu mẫu và tệp Excel mẫu.
-- **Phân quyền biên soạn, duyệt** (`users.bankRole` = editor | reviewer, `users.bankSubjects`): Quản trị giao cho mọi cán bộ, Sở giao cho hiệu trưởng, giáo viên trong tỉnh, Hiệu trưởng giao cho giáo viên của trường (Tài khoản → “Ngân hàng câu hỏi”, hàm `setBankRole`). Người soạn chỉ thấy câu mình gửi; người duyệt thấy, duyệt câu các môn được giao nhưng không tự duyệt câu mình soạn (quy tắc Firestore kiểm tra). Xuất ngân hàng: Excel theo tệp mẫu, JSON, Moodle XML (`src/bank-export.js`, kiểm thử `node tools/test-xuat-ngan-hang.mjs`).
-- **Làm phách** (Thi tự luận, tùy chọn “Chấm theo số phách”): hiệu trưởng hoặc người ra đề làm phách (`essayPhach`), giáo viên chấm bản không tên `essayBlind/` (`gradeBlind`), ghép phách xem ở trang chấm. Lưu ý: bài làm gốc `essaySubs/` vẫn đọc được với cán bộ trường như trước; chế độ phách ẩn tên trên giao diện chấm.
-- **Hồ sơ lưu trữ kì thi** (Coi thi → “Xuất hồ sơ lưu trữ”, `exportExamArchive`): tệp .zip gồm hoso.json, đề gốc và đáp án, kết quả, bài làm từng câu (theo đề của học sinh và theo phương án gốc, thời gian từng câu), nhật ký; mã băm SHA-256 lưu ở `archives/`.
-- **Báo cáo theo mẫu Công văn 8709** (`#/bao-cao-8709`, `report8709`): số liệu mục I.3 (cơ sở giáo dục, kì thi, lượt dự thi, điểm, sự cố) và tệp Word đề cương báo cáo điền sẵn số liệu.
-Đợt 3:
-- **Ứng dụng thi khóa máy**: kì thi có tùy chọn “Bắt buộc làm bài trong Safe Exam Browser” (máy chủ kiểm tra User-Agent khi vào phòng). Trang Coi thi tải tệp cấu hình `.seb` (`src/seb.js`, kiểm thử `node tools/test-seb.mjs`): chỉ truy cập địa chỉ của hệ thống, một màn hình, chặn chuyển ứng dụng, chụp màn hình, máy ảo, phần mềm điều khiển từ xa (UltraViewer, TeamViewer, AnyDesk…); thoát cần mật khẩu giám thị.
-- **Xác minh danh tính** (khuyến khích): tùy chọn chụp ảnh webcam khi vào phòng và 5 phút một lần (`examSessions/{id}/photos`, chỉ máy chủ đọc; giám thị xem bằng `getExamPhotos`).
-- Chưa làm: bản cài máy chủ tại trường (Phương án 2, 3 của Phụ lục II) và đồng bộ điểm sang phần mềm quản lý trường, học bạ (cần chọn hệ thống, định dạng cụ thể).
-- Triển khai: `npx -y firebase-tools@14 deploy --only functions,firestore:indexes,firestore:rules --project dayhocso-3acef`.
+| Tệp | Nội dung |
+| --- | --- |
+| [docs/kien-truc.md](docs/kien-truc.md) | 4 khối, cấu trúc thư mục, đường dẫn |
+| [docs/chuc-nang.md](docs/chuc-nang.md) | Mô tả chi tiết chức năng |
+| [docs/phan-quyen.md](docs/phan-quyen.md) | Tài khoản 4 cấp, phạm vi xem, hạn mức |
+| [docs/cv-8709.md](docs/cv-8709.md) | Kiểm tra, đánh giá trên máy tính theo CV 8709 |
+| [docs/noi-dung.md](docs/noi-dung.md) | Khóa học, nội dung trên Google Drive |
+| [docs/trien-khai.md](docs/trien-khai.md) | Triển khai, quy tắc Firestore, cập nhật phiên bản |
+| [data/README.md](data/README.md) | Định dạng dữ liệu |
 
-## Khóa học
-- `data/khoa-hoc/toan-on-tap.json` – Khóa Ôn tập môn Toán: 65 bài Video SCORM (30 bài, mỗi bài 1–3 phần) từ danh sách phát “Ôn thi THPT - môn Toán” của kênh @dayhocso8389, mỗi video 2 câu hỏi ở 40% và 60% thời lượng. Tạo bằng `python3 tools/tao-khoa-toan-on-tap.py`; đã nhập vào Firestore (`lessons/` mã `toan-ot-bXX-pY`, `topics/` cho 3 chuyên đề mới), nên sửa từng bài trên web (trình soạn bài học) thay vì nhập lại.
+## Kiểm thử
 
-- `data/khoa-hoc/anh-on-tap.json` – Khóa Ôn tập môn Tiếng Anh: 60 bài Video SCORM (30 bài × 2 phần) từ danh sách phát “Ôn thi THPT - môn Tiếng Anh” của kênh @dayhocso8389, câu hỏi soạn theo bộ slide từng bài (P1 ở 45% và cuối video, P2 ở 25% và cuối video; Bài 1 dùng mốc dò theo khung hình, dừng trước khi video hiện đáp án). Tạo bằng `python3 tools/tao-khoa-anh-on-tap.py`; đã nhập vào Firestore (`lessons/` mã `anh-ot-bXX-pY`, `topics/` cho 2 chuyên đề mới `anh-unit`, `anh-luyen-de`). Bài giảng SCORM cũ “Present perfect và past simple” đã gỡ khỏi Tiếng Anh · Ôn tập (vẫn còn ở Tiếng Anh lớp 10).
+```
+for f in tools/test-*.mjs; do node "$f"; done
+```
 
-## Kiến trúc
-- Trang tĩnh (HTML + ES modules, không cần build) chạy trên GitHub Pages.
-- Firebase dự án `dayhocso-3acef`: Authentication (Email/Password), Firestore (asia-southeast1).
-- Dữ liệu (catalog, câu hỏi, gói SCORM) ở thư mục `data/` cùng kho, để gói SCORM trong iframe gọi được API của trang cha.
-
-## Triển khai quy tắc Firestore
-Dán nội dung `firebase/firestore.rules` vào Firebase Console → Firestore → Rules → Publish.
-
-## Tài khoản
-- **Phạm vi xem**: mỗi cấp chỉ xem, quản lý tài khoản cấp dưới trong đơn vị (Sở: hiệu trưởng, giáo viên, học sinh trong tỉnh; Hiệu trưởng: giáo viên, học sinh trường mình; Giáo viên: học sinh lớp mình), không thấy tài khoản ngang cấp hay cấp trên; Quản trị thấy tất cả. Giao diện (`isBelow` trong `src/provinces.js`), quy tắc Firestore `users/` và Cloud Functions (`canManage`) cùng kiểm tra. Giáo viên tạo kì thi chỉ tự phân mình coi thi; hiệu trưởng phân giáo viên khác.
-- **Hạn mức theo cấp** (Quản lý → Đơn vị & hạn mức; Hiệu trưởng: Hạn mức các lớp): Quản trị cấp cho Sở (tỉnh/thành) → Sở chia cho các trường → Hiệu trưởng chia cho các lớp; tổng cấp cho cấp dưới không vượt hạn mức mình có. Mỗi Sở mặc định 1000 tài khoản khi Quản trị chưa cấp riêng; không cấp nào (kể cả Quản trị) được chia vượt hạn mức cấp trên. Trường đã chia theo lớp thì giáo viên, học sinh chỉ được cấp tài khoản vào lớp có hạn mức và còn suất; hiệu trưởng chỉ tính vào hạn mức trường. Máy chủ kiểm tra (`functions/quota.js`, hàm `setClassQuotas`, `upsertSchool`, `createUsers`); kiểm thử `node tools/test-han-muc.mjs`. Quản trị hệ thống cấp, sửa, xóa được ở mọi cấp: hạn mức Sở, trường (hàm `deleteSchool`: Quản trị xóa được cả trường còn tài khoản, kèm xóa các tài khoản; Sở chỉ xóa trường chưa có tài khoản), hạn mức lớp, tài khoản mọi vai trò.
-- Quản lý → Tài khoản: biểu mẫu tạo một tài khoản có ô **Trường** (chọn trường có sẵn hoặc thêm trường mới với Quản trị, cấp Sở). Nhập hàng loạt bằng tệp mẫu Excel tải từ trang (trang Tài khoản có cột Trường, Tỉnh/thành phố, danh sách chọn lấy từ các trường trong phạm vi người dùng); một tệp tạo được tài khoản cho nhiều trường, trường chưa có thì tạo mới (hạn mức 200). Đọc tệp: `src/account-import.js`, kiểm thử `node tools/test-tai-khoan.mjs`.
-- `dayhocso.vn@gmail.com` là chủ hệ thống, tự có quyền quản trị ở lần đăng nhập đầu.
-- Học sinh đăng nhập bằng tên đăng nhập (ví dụ `thpta.hs001`, được quy đổi thành `thpta.hs001@hs.dayhocso.vn`) hoặc bằng email riêng (đăng nhập được cả bằng Google); giáo viên, hiệu trưởng, cán bộ Sở dùng email. Nhập Excel: dòng có email mà để trống Vai trò thì hiểu là Giáo viên, nên học sinh dùng email cần ghi rõ Vai trò.
-
-## Nội dung trên Google Drive
-Thư mục `10_Dayhocso`: mỗi môn một thư mục, trong đó có `01_Ôn tập`, `02_Lớp 10`, `03_Lớp 11`, `04_Lớp 12`. Mã thư mục lưu ở `data/drive-folders.json`; trình soạn khóa học hiện đường dẫn thư mục tương ứng.
+`test-chat-luong.mjs` và `test-xuat-word.mjs` cần bản sao ngân hàng câu hỏi ở `bank-private/` (không đưa lên GitHub) nên chỉ chạy trên máy có bản sao.
 
 ## Cập nhật giao diện
-Mỗi lần đẩy thay đổi mã, tăng `VERSION` trong `src/app.js` để trình duyệt tải bản mới thay vì dùng bản cũ trong bộ nhớ đệm.
+
+Mỗi lần đẩy mã, tăng `VERSION` trong `src/app.js` (và `?v=` của `app.css` trong `index.html`).

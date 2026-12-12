@@ -1,0 +1,29 @@
+name: Kiểm thử
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  kiem-thu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm tra cú pháp mã giao diện
+        run: for f in $(find src -name '*.js'); do node --check "$f"; done
+      - name: Cài thư viện hàm máy chủ
+        run: npm ci --prefix functions
+      - name: Hàm máy chủ nạp được, đủ 34 hàm
+        run: |
+          GCLOUD_PROJECT=dayhocso-3acef FIREBASE_CONFIG='{"projectId":"dayhocso-3acef"}' \
+          node -e 'const n = Object.keys(require("./functions/index.js")).length; console.log(n, "hàm"); if (n < 34) process.exit(1)'
+      - name: Kiểm thử (bỏ qua bài cần ngân hàng riêng)
+        run: |
+          for f in tools/test-*.mjs; do
+            case "$f" in *test-chat-luong.mjs|*test-xuat-word.mjs) [ -d bank-private ] || { echo "bỏ qua $f"; continue; } ;; esac
+            echo "== $f"; node "$f"
+          done

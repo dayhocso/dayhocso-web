@@ -1,7 +1,7 @@
-// Kiểm thử xuất ngân hàng (src/bank-export.js): node tools/test-xuat-ngan-hang.mjs
+// Kiểm thử xuất ngân hàng (src/hoc-lieu/bank-export.js): node tools/test-xuat-ngan-hang.mjs
 import assert from "node:assert/strict";
-const E = await import("../src/bank-export.js");
-const { parseQuestionRows, buildSubjects } = await import("../src/question-rules.js");
+const E = await import("../src/hoc-lieu/bank-export.js");
+const { parseQuestionRows, buildSubjects } = await import("../src/hoc-lieu/question-rules.js");
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log("✓", name); };
 const items = [
   { id: "T1", dang: "mcq", chu_de: "ham-so", muc_do: "nhan_biet", de: "Giá trị $x^2$ khi x=2?", lua_chon: ["2", "4", "6", "8"], dap_an: 1, loi_giai: "Vì $2^2=4$", yccd: "Tính giá trị" },
@@ -25,7 +25,7 @@ await t("Moodle XML: hình đề, phương án, lời giải thành tệp đính
   assert.match(x, /@@PLUGINFILE@@\/T1-de\.png/); assert.match(x, /<file name="T1-de\.png" path="\/" encoding="base64">iVBORw0KGgo=<\/file>/);
   assert.match(x, /T1-loigiai\.png/); assert.match(x, /T1-pab\.png/);
 });
-const R = await import("../src/question-rules.js");
+const R = await import("../src/hoc-lieu/question-rules.js");
 await t("kiểm tra hình: đúng định dạng, không quá lớn", () => {
   const q = { ...items[0], mon: "toan", nhom: "on-tap" };
   assert.ok(R.validate({ ...q, hinh: "javascript:alert(1)" }, null).some(e => e.startsWith("Hình không hợp lệ")));

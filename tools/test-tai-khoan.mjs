@@ -1,7 +1,7 @@
 // Kiểm thử đọc tệp nhập tài khoản: node tools/test-tai-khoan.mjs
 import assert from "node:assert/strict";
-import { parseAccountRows, quotaProblems, parseRole, findProvince } from "../src/account-import.js";
-import { PROVINCES } from "../src/provinces.js";
+import { parseAccountRows, quotaProblems, parseRole, findProvince } from "../src/quan-tri/account-import.js";
+import { PROVINCES } from "../src/core/provinces.js";
 
 const schools = [
   { id: "s1", name: "Trường THPT Thử nghiệm dayhocso", code: "thpta", provinceId: "ha-noi", quota: 200, used: 198 },

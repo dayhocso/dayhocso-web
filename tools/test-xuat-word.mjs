@@ -1,7 +1,7 @@
-// Kiểm thử xuất đề thi ra Word (src/exam-word.js): node tools/test-xuat-word.mjs [thư-mục-ghi-tệp-mẫu]
+// Kiểm thử xuất đề thi ra Word (src/kiem-tra/exam-word.js): node tools/test-xuat-word.mjs [thư-mục-ghi-tệp-mẫu]
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
-const W = await import("../src/exam-word.js");
+const W = await import("../src/kiem-tra/exam-word.js");
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log("✓", name); };
 
 await t("LaTeX → công thức Word: phân số, căn, mũ, chỉ số, kí hiệu, độ", () => {

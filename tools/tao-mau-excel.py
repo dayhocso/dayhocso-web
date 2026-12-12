@@ -1,6 +1,6 @@
 # Tạo tệp mẫu Excel để tải lên hàng loạt câu hỏi: data/mau/mau-bo-sung-cau-hoi.xlsx
 # Chạy lại mỗi khi đổi môn, chủ đề (data/catalog.json, data/question-spec.json): python3 tools/tao-mau-excel.py
-# Cột phải khớp COLS, COLS_VAN trong src/question-rules.js.
+# Cột phải khớp COLS, COLS_VAN trong src/hoc-lieu/question-rules.js.
 import json
 from pathlib import Path
 from openpyxl import Workbook
@@ -14,7 +14,7 @@ spec = json.loads((ROOT / "question-spec.json").read_text(encoding="utf-8"))
 on_tap = next(g for g in catalog["groups"] if g["id"] == "on-tap")["subjects"]
 DANG = {"mcq": "Nhiều lựa chọn", "true_false": "Đúng/Sai", "short_answer": "Trả lời ngắn", "essay": "Tự luận", "essay_set": "Đề tự luận (trang Ngữ văn)"}
 
-# Lớp = các nhóm của ÔN LUYỆN; chủ đề từng nhóm như buildSubjects() trong src/question-rules.js
+# Lớp = các nhóm của ÔN LUYỆN; chủ đề từng nhóm như buildSubjects() trong src/hoc-lieu/question-rules.js
 # (không gồm chuyên đề thêm trên web: các chuyên đề đó vẫn được nhận khi tải lên).
 GROUPS = [("on-tap", "Ôn tập"), ("lop-10", "Lớp 10"), ("lop-11", "Lớp 11"), ("lop-12", "Lớp 12")]
 cat_groups = {g["id"]: g for g in catalog["groups"]}

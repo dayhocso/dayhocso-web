@@ -12,8 +12,8 @@ globalThis.fetch = async url => {
   if (!existsSync(u)) return { ok: false, status: 404, json: async () => [] };
   return { ok: true, json: async () => JSON.parse(readFileSync(u)) };
 };
-const data = await import("../src/data.js");
-const ia = await import("../src/item-analysis.js");
+const data = await import("../src/core/data.js");
+const ia = await import("../src/hoc-lieu/item-analysis.js");
 export const prepare = data.prepareBank;
 export const { buildMock, buildPractice, getQuestions, pickForPart } = data;
 export const { bankStructure, analyzeBank, analyzeItem, cronbachAlpha, scoreStats } = ia;

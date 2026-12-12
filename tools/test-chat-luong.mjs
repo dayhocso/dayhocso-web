@@ -1,7 +1,7 @@
 // Kiểm thử dựng đề theo nhóm đoạn văn và phân tích chất lượng câu hỏi: node tools/test-chat-luong.mjs
 import assert from "node:assert/strict";
 import { buildMock, getQuestions, analyzeBank, cronbachAlpha, scoreStats } from "./_bank.mjs";
-import { gradeExam } from "../src/grading.js";
+import { gradeExam } from "../src/kiem-tra/grading.js";
 
 let pass = 0;
 const ok = (name, fn) => { fn(); pass++; console.log("✓", name); };
