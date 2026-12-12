@@ -3,7 +3,7 @@ import { getBankSubjects, getBlueprints, getQuestionSubjects } from "../core/dat
 import { MUC_DO, DANG } from "../hoc-lieu/question-rules.js";
 import { SPEC_LABEL } from "./device-check.js";
 import { esc, toast } from "../core/util.js";
-import { STEPS, flowTable, bindFlow, visibleTo } from "./exam-flow.js";
+import { STEPS, flowTable, bindFlow, visibleTo, examsQuery } from "./exam-flow.js";
 
 export function roomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -17,9 +17,12 @@ export async function render(el, ctx) {
   const canCreate = p.role === "principal" || (p.role === "teacher" && p.canCreateExam);
   const [subs0, bps, examSnap, staffSnap, qsubs] = await Promise.all([
     getBankSubjects(), getBlueprints(),
-    getDocs(query(collection(db, "exams"), where("schoolId", "==", p.schoolId))),
+    getDocs(examsQuery({ uid: ctx.user.uid, ...p }, { db, collection, query, where })),
     // Hiệu trưởng đọc giáo viên, học sinh của trường; giáo viên chỉ đọc học sinh (không xem tài khoản ngang cấp).
-    getDocs(query(collection(db, "users"), where("schoolId", "==", p.schoolId), where("role", "in", p.role === "principal" ? ["teacher", "student"] : ["student"]))),
+    // Quản trị, Sở chỉ xem và duyệt (kì thi do trường tạo).
+    ["principal", "teacher"].includes(p.role)
+      ? getDocs(query(collection(db, "users"), where("schoolId", "==", p.schoolId), where("role", "in", p.role === "principal" ? ["teacher", "student"] : ["student"])))
+      : { docs: [] },
     getQuestionSubjects().catch(() => [])
   ]);
   // Môn THPT (ôn thi tốt nghiệp) và môn THCS có cấu trúc đề kiểm tra định kì theo Công văn 7991.
@@ -89,7 +92,8 @@ export async function render(el, ctx) {
         <button type="button" class="btn small ghost" id="addRoom">+ Thêm phòng</button></div>
       <p class="error" id="err"></p>
       <div class="row"><button class="btn accent" name="open" value="1">Tạo đề và gửi duyệt</button><button class="btn ghost" name="draft" value="1">Lưu nháp</button></div>
-    </form>` : `<div class="card muted">Bạn được phân công coi thi. Hiệu trưởng có thể cấp quyền tạo kì thi trong mục Tài khoản.</div>`}`;
+    </form>` : (["admin", "province"].includes(p.role) ? `<div class="card muted">Kì thi do hiệu trưởng, giáo viên của trường tạo. ${p.role === "admin" ? "Quản trị xem, duyệt đề mọi trường." : "Sở xem kì thi các trường trong tỉnh."}</div>`
+      : `<div class="card muted">Bạn được phân công coi thi. Hiệu trưởng có thể cấp quyền tạo kì thi trong mục Tài khoản.</div>`)}`;
 
   bindFlow(el.querySelector("#list"), exams, me, () => render(el, ctx));
   const f = el.querySelector("#f");

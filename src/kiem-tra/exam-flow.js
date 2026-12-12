@@ -57,7 +57,16 @@ function actions(e, me) {
   return out.join("");
 }
 
+// Kì thi người dùng đọc được: Quản trị mọi trường, Sở các trường trong tỉnh, cán bộ trường mình.
+export function examsQuery(me, { db, collection, query, where }) {
+  const c = collection(db, "exams");
+  if (me.role === "admin") return c;
+  if (me.role === "province") return query(c, where("provinceId", "==", me.provinceId || "-"));
+  return query(c, where("schoolId", "==", me.schoolId || "-"));
+}
+
 export function visibleTo(me, e) {
+  if (me.role === "province") return true;
   return me.role === "admin" || me.role === "principal" || e.createdBy === me.uid
     || (e.proctorUids || []).includes(me.uid) || (e.rooms || []).some(r => (r.proctors || []).includes(me.uid))
     || (e.graders || []).includes(me.uid) || (canReview(me, e) && e.status === "cho_duyet");

@@ -13,7 +13,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261212-5";
+export const VERSION = "20261212-7";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -44,7 +44,7 @@ const routes = [
   { re: /^\/ho-so$/, mod: "./kiem-tra/profile.js", nav: "ho-so" },
   { re: /^\/kiem-tra-may$/, mod: "./kiem-tra/device-test.js", nav: "kiem-tra-may" },
   { re: /^\/tham-gia-ki-thi$/, mod: "./kiem-tra/exam-join.js", nav: "tham-gia", roles: ["student"] },
-  { re: /^\/ki-thi$/, mod: "./kiem-tra/exams-manage.js", nav: "ki-thi", roles: ["principal", "teacher"] },
+  { re: /^\/ki-thi$/, mod: "./kiem-tra/exams-manage.js", nav: "ki-thi", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/coi-thi\/([\w-]+)$/, mod: "./kiem-tra/exam-monitor.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
   { re: /^\/cham-thi\/([\w-]+)$/, mod: "./kiem-tra/exam-essay-grade.js", nav: "ki-thi", roles: ["admin", "principal", "teacher"] },
   { re: /^\/danh-gia-dinh-ki$/, mod: "./kiem-tra/periodic.js", nav: "dinh-ki", roles: ["admin", "principal", "teacher"] },
@@ -97,7 +97,7 @@ function shell(nav) {
         ${r === "student" ? link("/tham-gia-ki-thi", "tham-gia", "Kì thi của tôi", "test") : ""}
         ${r === "student" ? link("/tu-luan", "tu-luan", "Bài tự luận được giao", "test") : ""}
         ${r === "student" ? link("/kiem-tra-may", "kiem-tra-may", "Kiểm tra máy trước khi thi", "test") : ""}
-        ${school ? link("/ki-thi", "ki-thi", "Kì thi thử", "test") : ""}
+        ${school || r === "admin" || r === "province" ? link("/ki-thi", "ki-thi", "Kì thi thử", "test") : ""}
         ${grader ? link("/danh-gia-dinh-ki", "dinh-ki", "Đánh giá định kì", "test") : ""}
         ${grader ? link("/tu-luan", "tu-luan", "Đề tự luận", "test") : ""}
         ${grader ? link("/cham-bai", "cham-bai", "Chấm bài", "test") : ""}

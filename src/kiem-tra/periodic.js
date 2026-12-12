@@ -2,7 +2,7 @@ import { db, collection, getDocs, query, where, call } from "../core/backend.js"
 import { getBlueprints, getQuestionSubjects } from "../core/data.js";
 import { MUC_DO, DANG } from "../hoc-lieu/question-rules.js";
 import { esc, toast } from "../core/util.js";
-import { flowTable, bindFlow, visibleTo } from "./exam-flow.js";
+import { flowTable, bindFlow, visibleTo, examsQuery } from "./exam-flow.js";
 
 // Đánh giá định kì: xây dựng đề kiểm tra định kì (giữa kì, cuối kì) theo Công văn 7991/BGDĐT-GDTrH
 // – chọn môn, lớp, phạm vi chủ đề, sửa ma trận mặc định 7–3 và 4–3–3 – rồi
@@ -38,7 +38,7 @@ export async function render(el, ctx) {
 
   const [bps, qsubs, examSnap, peopleSnap] = await Promise.all([
     getBlueprints(), getQuestionSubjects().catch(() => []),
-    school ? getDocs(query(collection(db, "exams"), where("schoolId", "==", p.schoolId))).catch(() => null) : null,
+    getDocs(examsQuery({ uid: ctx.user.uid, ...p }, { db, collection, query, where })).catch(() => null),
     school ? getDocs(query(collection(db, "users"), where("schoolId", "==", p.schoolId), where("role", "in", p.role === "principal" ? ["teacher", "student"] : ["student"]))).catch(() => null) : null
   ]);
 
@@ -109,7 +109,7 @@ export async function render(el, ctx) {
         <div class="row" style="margin-top:8px"><button type="button" class="btn accent" data-go="open">Giao và gửi duyệt</button><button type="button" class="btn ghost" data-go="draft">Lưu nháp</button></div>
       </div>` : ""}
     </form>
-    ${school ? `<div id="list">${flowTable(exams, me, { title: "Đề kiểm tra định kì giao làm trên máy", empty: "Chưa giao đề kiểm tra định kì nào.",
+    ${examSnap ? `<div id="list">${flowTable(exams, me, { title: "Đề kiểm tra định kì giao làm trên máy", empty: "Chưa giao đề kiểm tra định kì nào.",
       extra: e => e.summary ? ` · TN ${f2(e.summary.tn)} – TL ${f2(e.summary.tl)}` : "" })}</div>` : ""}`;
 
   const f = body.querySelector("#f");
@@ -260,5 +260,5 @@ export async function render(el, ctx) {
     });
   }
 
-  if (school) bindFlow(body.querySelector("#list"), exams, me, () => render(el, ctx));
+  if (examSnap) bindFlow(body.querySelector("#list"), exams, me, () => render(el, ctx));
 }
