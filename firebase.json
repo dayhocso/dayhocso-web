@@ -40,7 +40,11 @@
       "docs/**",
       "firebase/**",
       "bank-private/**",
-      "README.md"
+      "README.md",
+      "**/.git/**",
+      ".git/**",
+      "**/*.log",
+      "CNAME"
     ],
     "headers": [
       {
