@@ -1,0 +1,14 @@
+{
+  "name": "dayhocso-server",
+  "private": true,
+  "description": "Máy chủ dayhocso.vn cho hạ tầng trong nước: PostgreSQL + Node.js, chạy lại functions/ và thay Firebase",
+  "main": "src/main.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node test/run.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

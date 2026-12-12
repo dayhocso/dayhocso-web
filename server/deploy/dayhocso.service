@@ -1,0 +1,19 @@
+# /etc/systemd/system/dayhocso.service
+[Unit]
+Description=dayhocso.vn – máy chủ ứng dụng
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=dayhocso
+WorkingDirectory=/srv/dayhocso-web/server
+ExecStart=/usr/bin/node src/main.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

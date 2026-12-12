@@ -9,7 +9,7 @@
    "name": "THPT Thử nghiệm",
    "provinceId": "ha-noi",
    "quota": 200,
-   "classQuotas": {
+   "classQuota": {
     "12A1": 45,
     "12A2": 45
    }

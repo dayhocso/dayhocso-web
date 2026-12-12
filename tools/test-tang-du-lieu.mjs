@@ -27,8 +27,8 @@ await ok("ranh giới", () => {
     const t = readFileSync(f, "utf8");
     if (rel !== "core/driver-firebase.js")
       assert.ok(!/firebasejs|from ["']firebase\//.test(t), `${rel} nạp thẳng thư viện Firebase; hãy dùng core/backend.js`);
-    if (rel !== "core/backend.js")
-      assert.ok(!/driver-(firebase|memory)\.js/.test(t), `${rel} nạp thẳng bộ kết nối; hãy dùng core/backend.js`);
+    if (rel !== "core/backend.js" && !/^core\/driver-/.test(rel))
+      assert.ok(!/driver-(firebase|memory|vn)\.js/.test(t), `${rel} nạp thẳng bộ kết nối; hãy dùng core/backend.js`);
     for (const m of t.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'][./]*(?:core\/)?backend\.js["']/g))
       for (const name of m[1].split(",").map(s => s.trim().split(/\s+as\s+/)[0]).filter(Boolean))
         assert.ok(exported.has(name), `${rel} nhập "${name}" không có trong hợp đồng backend.js`);

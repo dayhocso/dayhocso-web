@@ -1,0 +1,196 @@
+// Máy chủ HTTP của dayhocso.vn trên hạ tầng trong nước.
+//   /api/auth/*   đăng nhập, phiên, đổi mật khẩu (thay Firebase Authentication)
+//   /api/db/*     đọc, truy vấn, ghi tài liệu theo phân quyền ở policies.js (thay Firestore phía trình duyệt)
+//   /api/call/:fn hàm máy chủ trong functions/ (thay Cloud Functions, cùng giao thức {data} → {result})
+//   còn lại       tệp tĩnh của giao diện (khi bật STATIC_DIR; trên máy thật Nginx phục vụ)
+"use strict";
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const V = require("./values.js");
+const runtime = require("./runtime.js");
+const { Store } = require("./store.js");
+const { Accounts, AuthError, signJwt, verifyJwt } = require("./accounts.js");
+const { loadFunctions, HttpsError, STATUS } = require("./shims/index.js");
+const fsShim = require("./shims/firestore.js");
+const P = require("./policies.js");
+
+const MAX_BODY = 25 * 1024 * 1024;
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".webp": "image/webp", ".woff2": "font/woff2",
+  ".zip": "application/zip", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".mp4": "video/mp4",
+  ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".pdf": "application/pdf" };
+
+class ApiError extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } }
+
+async function createServer(cfg) {
+  const store = new Store(cfg.databaseUrl);
+  await store.init();
+  const accounts = new Accounts(store, { firebaseHashConfig: cfg.firebaseHashConfig });
+  runtime.store = store; runtime.accounts = accounts; runtime.config = cfg;
+  const functions = loadFunctions(cfg.functionsDir);
+  const secret = cfg.jwtSecret || crypto.randomBytes(32).toString("hex");
+  const db = fsShim.getFirestore();
+  const loginTries = new Map(); // ip -> [thời điểm]
+
+  const getDocData = async p => { const r = await store.get(null, p); return r ? r.data : null; };
+  const send = (res, status, obj, headers = {}) => {
+    const body = JSON.stringify(obj);
+    res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers });
+    res.end(body);
+  };
+  const readBody = req => new Promise((resolve, reject) => {
+    let n = 0; const chunks = [];
+    req.on("data", c => { n += c.length; if (n > MAX_BODY) { reject(new ApiError(413, "too-large", "Dữ liệu gửi lên quá lớn.")); req.destroy(); } else chunks.push(c); });
+    req.on("end", () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {}); } catch (e) { reject(new ApiError(400, "invalid-argument", "JSON không hợp lệ.")); } });
+    req.on("error", reject);
+  });
+  const clientIp = req => (cfg.trustProxy && req.headers["x-forwarded-for"] ? String(req.headers["x-forwarded-for"]).split(",")[0].trim() : req.socket.remoteAddress);
+  async function sessionOf(req) {
+    const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
+    if (!m) return null;
+    return accounts.sessionUser(verifyJwt(m[1], secret));
+  }
+  const userView = u => ({ uid: u.uid, email: u.email, providerData: u.providerData, metadata: u.metadata });
+  const docOut = r => ({ id: r.id, path: r.path, data: V.toStored(r.data) });
+
+  async function api(req, res, url) {
+    const route = url.pathname.replace(/^\/api\//, "");
+    if (req.method === "GET" && route === "health") {
+      await store.pool.query("SELECT 1");
+      return send(res, 200, { ok: true, functions: Object.keys(functions).length, time: new Date().toISOString() });
+    }
+    if (req.method !== "POST") throw new ApiError(405, "method-not-allowed", "Chỉ nhận POST.");
+    const body = await readBody(req);
+    const session = await sessionOf(req);
+
+    // ----- Đăng nhập -----
+    if (route === "auth/login") {
+      const ip = clientIp(req), now = Date.now();
+      const tries = (loginTries.get(ip) || []).filter(t => now - t < 60000);
+      if (tries.length >= 10) throw new ApiError(429, "auth/too-many-requests", "Đăng nhập sai quá nhiều lần, thử lại sau 1 phút.");
+      try {
+        const u = await accounts.signIn(String(body.email || ""), String(body.password || ""));
+        loginTries.delete(ip);
+        return send(res, 200, { token: signJwt({ uid: u.uid, email: u.email }, secret, cfg.sessionHours * 3600), user: userView(u) });
+      } catch (e) {
+        tries.push(now); loginTries.set(ip, tries);
+        if (e instanceof AuthError) throw new ApiError(400, e.code, e.message);
+        throw e;
+      }
+    }
+    if (route === "auth/me") {
+      if (!session) return send(res, 200, { user: null });
+      return send(res, 200, { user: userView(await accounts.getUser(session.uid)) });
+    }
+    if (route === "auth/password") {
+      if (!session) throw new ApiError(401, "unauthenticated", "Chưa đăng nhập.");
+      if (!(await accounts.checkPassword(session.uid, String(body.oldPassword || "")))) throw new ApiError(400, "auth/wrong-password", "Mật khẩu hiện tại không đúng.");
+      try { await accounts.updateUser(session.uid, { password: String(body.newPassword || "") }); }
+      catch (e) { if (e instanceof AuthError) throw new ApiError(400, e.code, e.message); throw e; }
+      return send(res, 200, { token: signJwt({ uid: session.uid, email: session.email }, secret, cfg.sessionHours * 3600) });
+    }
+
+    // ----- Dữ liệu -----
+    if (route.startsWith("db/")) {
+      if (!session) throw new ApiError(401, "unauthenticated", "Chưa đăng nhập.");
+      const ctx = P.makeCtx(session, getDocData);
+      if (route === "db/get") {
+        const r = await store.get(null, String(body.path));
+        if (!(await P.canRead(ctx, body.path, r ? r.data : null))) throw new ApiError(403, "permission-denied", "Không có quyền đọc " + body.path);
+        return send(res, 200, r ? { exists: true, ...docOut(r) } : { exists: false, id: String(body.path).split("/").pop(), path: body.path });
+      }
+      if (route === "db/query") {
+        const spec = { coll: String(body.coll), where: (body.where || []).map(([f, op, v]) => [f, op, V.fromWire(v)]),
+          orderBy: body.orderBy || [], after: body.after ? { path: String(body.after) } : undefined };
+        const want = body.limit ? Number(body.limit) : Infinity;
+        const out = [];
+        let after = spec.after;
+        for (let page = 0; out.length < want && page < 50; page++) {
+          const rows = await store.query(null, { ...spec, after, limit: 500 });
+          for (const r of rows) {
+            if (await P.canRead(ctx, r.path, r.data)) out.push(docOut(r));
+            if (out.length >= want) break;
+          }
+          if (rows.length < 500) break;
+          after = { path: rows.at(-1).path };
+          if ((spec.orderBy || []).length > 1) break;
+        }
+        return send(res, 200, { docs: out });
+      }
+      if (route === "db/write") {
+        const ops = Array.isArray(body.ops) ? body.ops : [];
+        if (!ops.length || ops.length > 500) throw new ApiError(400, "invalid-argument", "Cần 1–500 lệnh ghi.");
+        const now = V.Timestamp.now();
+        const wctx = P.makeCtx(session, getDocData, now);
+        await store.tx(async c => {
+          for (const o of ops) {
+            const ref = db.doc(String(o.path));
+            const cur = await store.get(c, ref.path, { lock: true });
+            const type = o.op === "set" ? "set" : o.op === "update" ? "update" : o.op === "delete" ? "delete" : o.op === "create" ? "create" : null;
+            if (!type) throw new ApiError(400, "invalid-argument", "Lệnh ghi không hợp lệ: " + o.op);
+            let after = null;
+            const data = o.data !== undefined ? V.fromWire(o.data) : undefined;
+            if (type === "update" && !cur) throw new ApiError(404, "not-found", "Không có tài liệu: " + ref.path);
+            if (type === "create" && cur) throw new ApiError(409, "already-exists", "Tài liệu đã có: " + ref.path);
+            if (type === "set" || type === "create") after = o.merge ? V.mergeDeep(cur ? cur.data : {}, data, now) : V.resolveAll(data, cur ? cur.data : undefined, now);
+            if (type === "update") after = V.applyUpdate(cur.data, data, now);
+            const kind = type === "delete" ? "delete" : cur ? "update" : "create";
+            if (!(await P.canWrite(wctx, kind, ref.path, cur ? cur.data : null, after))) throw new ApiError(403, "permission-denied", "Không có quyền ghi " + ref.path);
+            if (type === "delete") { if (cur) await store.del(c, ref.path); }
+            else await store.put(c, ref.path, after);
+          }
+        });
+        return send(res, 200, { ok: true });
+      }
+      throw new ApiError(404, "not-found", "Không có " + route);
+    }
+
+    // ----- Hàm máy chủ -----
+    if (route.startsWith("call/")) {
+      const name = route.slice(5);
+      const fn = functions[name];
+      if (!fn) throw new ApiError(404, "not-found", "Không có hàm " + name);
+      const request = { data: V.fromWire(body.data ?? null), auth: session ? { uid: session.uid, token: { email: session.email, uid: session.uid } } : null,
+        rawRequest: { ip: clientIp(req), headers: req.headers }, acceptsStreaming: false };
+      try {
+        const result = await fn(request);
+        return send(res, 200, { result: V.toStored(result === undefined ? null : result) });
+      } catch (e) {
+        if (e instanceof HttpsError) return send(res, STATUS[e.code] || 500, { error: { status: e.code, message: e.message, details: e.details } });
+        throw e;
+      }
+    }
+    throw new ApiError(404, "not-found", "Không có " + route);
+  }
+
+  function serveStatic(req, res, url) {
+    if (!cfg.staticDir) { res.writeHead(404); return res.end(); }
+    let p = decodeURIComponent(url.pathname);
+    if (p.endsWith("/")) p += "index.html";
+    const file = path.join(cfg.staticDir, path.normalize(p).replace(/^(\.\.[/\\])+/, ""));
+    if (!file.startsWith(path.resolve(cfg.staticDir)) || /(^|[/\\])(\.|(functions|server|tools|docs|bank-private|firebase|node_modules)([/\\]|$))/.test(path.relative(cfg.staticDir, file))) { res.writeHead(404); return res.end(); }
+    fs.stat(file, (err, st) => {
+      if (err || !st.isFile()) { res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }); return res.end("Không tìm thấy"); }
+      res.writeHead(200, { "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream", "cache-control": "no-cache", "content-length": st.size });
+      fs.createReadStream(file).pipe(res);
+    });
+  }
+
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, "http://x");
+    if (!url.pathname.startsWith("/api/")) return serveStatic(req, res, url);
+    try { await api(req, res, url); }
+    catch (e) {
+      if (e instanceof ApiError) return send(res, e.status, { error: { status: e.code, message: e.message } });
+      console.error(new Date().toISOString(), url.pathname, e);
+      send(res, 500, { error: { status: "internal", message: "Lỗi máy chủ." } });
+    }
+  });
+  server.store = store; server.accounts = accounts; server.functions = functions;
+  return server;
+}
+
+module.exports = { createServer };

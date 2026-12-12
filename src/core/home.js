@@ -6,7 +6,7 @@ import { canSee } from "../on-luyen/courses.js";
 export async function render(el, ctx) {
   const p = ctx.profile;
   el.innerHTML = `
-    <div class="page-head"><div><h1>Chào ${esc(p.name)}</h1><p class="muted">Hôm nay em muốn ôn luyện hay kiểm tra?</p></div></div>
+    <div class="page-head"><div><h1>Chào ${esc(p.name)}</h1><p class="muted">${p.role === "student" ? "Hôm nay em muốn ôn luyện hay kiểm tra?" : "Hôm nay thầy cô muốn làm gì?"}</p></div></div>
     <div class="hub">
       <a href="#/hoc"><div class="tile learn"><div><span class="pill" style="background:rgba(255,255,255,.18);color:#fff">Bài giảng SCORM</span><h2 style="margin-top:10px">ÔN LUYỆN</h2><p>${esc(ctx.navGroups.length ? "Khóa học " + ctx.navGroups.map(g => g.name).join(", ") : "Khóa học theo nhóm THPT, THCS, bồi dưỡng năng lực")}; bài giảng có câu hỏi chặn sau mỗi đoạn; luyện đề chấm ngay.</p></div><div class="go">Vào ôn luyện →</div></div></a>
       <a href="#${p.role === "student" ? "/tham-gia-ki-thi" : ["principal", "teacher"].includes(p.role) ? "/ki-thi" : "/ho-so"}"><div class="tile test"><div><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">Thi thử · Kì thi</span><h2 style="margin-top:10px">KIỂM TRA – ĐÁNH GIÁ</h2><p>Kì thi thử, đánh giá định kì do nhà trường, Sở tổ chức; kết quả vào hồ sơ năng lực.</p></div><div class="go">Vào kiểm tra →</div></div></a>

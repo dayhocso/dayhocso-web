@@ -3,15 +3,21 @@
 // Bộ kết nối:
 //   - driver-firebase.js: Firebase (bản thật, bản thử) – mặc định
 //   - driver-memory.js: dữ liệu trong bộ nhớ, cho kiểm thử; chỉ bật trên bản thử/máy cá nhân bằng ?driver=memory
-//   - sau này: bộ kết nối tới máy chủ trong nước, cùng hợp đồng
+//   - driver-vn.js: máy chủ trong nước (server/), dùng trên các tên miền ở VN_HOSTS hoặc ?driver=vn trên bản thử
 import { IS_DEV } from "./firebase-config.js";
 
+// Tên miền chạy trên máy chủ trong nước. Ngày chuyển máy chủ: thêm "dayhocso.vn", "www.dayhocso.vn".
+export const VN_HOSTS = [];
 const chosen = (() => {
+  const host = typeof location !== "undefined" ? location.hostname : "";
+  if (VN_HOSTS.includes(host)) return "vn";
   if (!IS_DEV) return "firebase";
   try { return new URLSearchParams(location.search).get("driver") || localStorage.getItem("dhs-driver") || "firebase"; }
   catch (e) { return "firebase"; }
 })();
-const drv = chosen === "memory" ? await import("./driver-memory.js") : await import("./driver-firebase.js");
+const drv = chosen === "memory" ? await import("./driver-memory.js")
+  : chosen === "vn" ? await import("./driver-vn.js")
+  : await import("./driver-firebase.js");
 
 export const DRIVER = drv.NAME;
 export const {

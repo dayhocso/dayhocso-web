@@ -8,7 +8,7 @@ Mọi trang giao diện chỉ dùng các tên do `src/core/backend.js` xuất ra
 | --- | --- | --- |
 | `src/core/driver-firebase.js` | Bản thật, bản thử (mặc định) | Firebase Web SDK 10.12 |
 | `src/core/driver-memory.js` | Kiểm thử; chạy thử không cần mạng | Bật bằng `?driver=memory` (chỉ trên localhost, dayhocso-dev). Nạp `data/mau/du-lieu-thu.json`; tài khoản `qt`, `so`, `ht`, `gv`, `hs1`, mật khẩu `thu12345` |
-| (sau này) `src/core/driver-vn.js` | Máy chủ trong nước | Gọi API của máy chủ mới, cùng hợp đồng |
+| `src/core/driver-vn.js` | Máy chủ trong nước (`server/`) | Bật theo tên miền trong `VN_HOSTS` (backend.js) hoặc `?driver=vn` trên bản thử; `onSnapshot` hỏi lại 4 giây/lần |
 
 ## Hợp đồng
 

@@ -15,6 +15,7 @@ Nền tảng chia 4 khối: **ÔN LUYỆN**, **KIỂM TRA – ĐÁNH GIÁ**, **H
 | [docs/noi-dung.md](docs/noi-dung.md) | Khóa học, nội dung trên Google Drive |
 | [docs/tang-du-lieu.md](docs/tang-du-lieu.md) | Tầng dữ liệu: hợp đồng, bộ kết nối Firebase và bộ nhớ |
 | [docs/chuyen-may-chu.md](docs/chuyen-may-chu.md) | Phương án chuyển về máy chủ trong nước, xuất/nạp dữ liệu |
+| [docs/may-chu-trong-nuoc.md](docs/may-chu-trong-nuoc.md) | Máy chủ Node.js + PostgreSQL thay Firebase: cài đặt, kiểm thử, ngày chuyển |
 | [docs/trien-khai.md](docs/trien-khai.md) | Triển khai, quy tắc Firestore, cập nhật phiên bản |
 | [data/README.md](data/README.md) | Định dạng dữ liệu |
 

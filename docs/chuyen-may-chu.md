@@ -11,6 +11,8 @@ Cập nhật 12/12/2026. Thí điểm khoảng 500 học sinh chạy trên Fireb
 | Logic nghiệp vụ máy chủ tách khỏi Firebase | `functions/grading.js`, `exam-core.js`, `bank.js`, `quota.js`, `course-access.js` | Có từ trước, có kiểm thử |
 | Xuất toàn bộ Firestore ra JSON + băm SHA-256 | `tools/xuat-du-lieu.mjs` | Xong |
 | Nạp lại vào dự án khác để diễn tập | `tools/nap-du-lieu.mjs` | Xong (chặn ghi vào bản thật) |
+| Máy chủ trong nước: PostgreSQL, phân quyền, đăng nhập, 34 hàm máy chủ, bộ kết nối `driver-vn.js` | `server/`, [may-chu-trong-nuoc.md](may-chu-trong-nuoc.md) | Xong, 15 nhóm kiểm thử + 105 trang giao diện |
+| Nạp dữ liệu xuất từ Firebase vào PostgreSQL | `server/tools/nap.mjs` | Xong, tự đối chiếu sau khi nạp |
 
 ## Kiến trúc đích (đề xuất)
 
