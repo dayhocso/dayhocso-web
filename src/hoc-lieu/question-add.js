@@ -9,7 +9,7 @@ import {
   parseQuestionRows, parseVanRows, fold,
   listQuestions, getQuestion, saveQuestion, saveMany, review, removeQuestion, bankPerm
 } from "./question-bank.js";
-import { call } from "../core/firebase.js";
+import { call } from "../core/backend.js";
 
 // Ngân hàng câu hỏi → Bổ sung câu hỏi: soạn từng câu, tải lên hàng loạt từ tệp Excel mẫu, theo dõi và duyệt.
 // Giáo viên, cán bộ quản lí gửi câu chờ duyệt; Quản trị hệ thống duyệt (hoặc lưu thẳng vào ngân hàng).
@@ -50,7 +50,7 @@ export async function render(el, ctx) {
   const opt = (v, cur, text) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(text)}</option>`;
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Ngân hàng câu hỏi</h1>
+    <div class="page-head"><div><div class="crumbs">Học liệu</div><h1>Ngân hàng câu hỏi</h1>
       <p class="muted">Bổ sung câu hỏi cho mọi môn theo định dạng đề tốt nghiệp THPT: soạn từng câu hoặc tải lên hàng loạt bằng tệp Excel mẫu.
       ${admin ? "Câu Quản trị hệ thống lưu được đưa thẳng vào ngân hàng; câu người soạn gửi chờ duyệt." : `Câu gửi lên được người duyệt (tổ trưởng chuyên môn hoặc Quản trị) duyệt trước khi vào ngân hàng; người duyệt không tự duyệt câu mình soạn. Môn được giao: ${esc(subs.map(s => s.name).join(", "))}.`}</p></div></div>
     <div class="tabs" style="margin-bottom:12px">${perm.canSeeBank(sub0.id) ? bankTabs("bo-sung", { mon: sub0.id }) : ""}</div>

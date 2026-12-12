@@ -1,4 +1,4 @@
-import { db, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, writeBatch } from "../core/firebase.js";
+import { db, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, writeBatch } from "../core/backend.js";
 import { toBankItem, newCode, bankPerm } from "./question-rules.js";
 export * from "./question-rules.js";
 

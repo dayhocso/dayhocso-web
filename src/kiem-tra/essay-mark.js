@@ -1,5 +1,5 @@
 import { esc, rich, fmtDate, toast, round2, downloadCSV } from "../core/util.js";
-import { db, collection, query, where, getDocs, getDoc, doc, call } from "../core/firebase.js";
+import { db, collection, query, where, getDocs, getDoc, doc, call } from "../core/backend.js";
 import { hashParams } from "../app.js";
 import { getExam, getGuide, listSubs, saveGrade, returnSub, SUB_STATUS, label } from "./essay.js";
 

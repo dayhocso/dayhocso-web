@@ -1,5 +1,5 @@
 import { getSubject } from "../core/data.js";
-import { call } from "../core/firebase.js";
+import { call } from "../core/backend.js";
 import { esc } from "../core/util.js";
 import { hashParams } from "../app.js";
 import { runAttempt } from "../kiem-tra/attempt.js";

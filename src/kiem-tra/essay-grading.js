@@ -1,4 +1,4 @@
-import { db, collection, query, where, getDocs, doc, updateDoc, serverTimestamp } from "../core/firebase.js";
+import { db, collection, query, where, getDocs, doc, updateDoc, serverTimestamp } from "../core/backend.js";
 import { getQuestions } from "../core/data.js";
 import { esc, rich, fmtDate, toast, round2 } from "../core/util.js";
 

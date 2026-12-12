@@ -1,4 +1,4 @@
-import { changePassword } from "./firebase.js";
+import { changePassword } from "./backend.js";
 import { toast } from "./util.js";
 import { go } from "../app.js";
 

@@ -1,4 +1,4 @@
-import { db, collection, query, where, getDocs, call } from "../core/firebase.js";
+import { db, collection, query, where, getDocs, call } from "../core/backend.js";
 import { getQuestionSubjects, getBlueprints, getQuestions } from "../core/data.js";
 import { hashParams } from "../app.js";
 import { bankTabs } from "./bank-tabs.js";
@@ -28,7 +28,7 @@ export async function render(el, ctx) {
   const schools = sq ? (await getDocs(sq)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name, "vi")) : [];
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Ngân hàng câu hỏi</h1>
+    <div class="page-head"><div><div class="crumbs">Học liệu</div><h1>Ngân hàng câu hỏi</h1>
       <p class="muted">Cơ cấu ngân hàng và chất lượng từng câu theo lí thuyết khảo thí cổ điển: độ khó, độ phân biệt, phương án nhiễu và độ tin cậy của đề, tính từ bài làm thật của học sinh. Thêm câu mới ở mục <a href="#/bo-sung-cau-hoi">Bổ sung câu hỏi</a>.</p></div>
       <div class="row">
         <select id="lop" style="width:auto" title="Lớp (theo mục Ôn luyện)"><option value="">Mọi lớp</option>${GROUPS.map(g => `<option value="${g.id}">${g.short}</option>`).join("")}</select>

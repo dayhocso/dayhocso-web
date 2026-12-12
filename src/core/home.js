@@ -1,4 +1,4 @@
-import { db, collection, query, where, getDocs } from "./firebase.js";
+import { db, collection, query, where, getDocs } from "./backend.js";
 import { findLesson } from "./data.js";
 import { esc, fmtDate } from "./util.js";
 import { canSee } from "../on-luyen/courses.js";

@@ -1,4 +1,4 @@
-import { login, loginGoogle, hasPendingGoogle, linkPendingGoogle } from "./firebase.js";
+import { login, loginGoogle, hasPendingGoogle, linkPendingGoogle } from "./backend.js";
 import { toast } from "./util.js";
 
 const MSG = {

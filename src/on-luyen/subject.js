@@ -1,4 +1,4 @@
-import { db, collection, query, where, getDocs } from "../core/firebase.js";
+import { db, collection, query, where, getDocs } from "../core/backend.js";
 import { courseAsSubject, canSee } from "./courses.js";
 import { esc, toast } from "../core/util.js";
 import {

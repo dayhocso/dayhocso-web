@@ -1,4 +1,4 @@
-import { db, doc, getDoc, call } from "../core/firebase.js";
+import { db, doc, getDoc, call } from "../core/backend.js";
 import { getSubject } from "../core/data.js";
 import { esc, rich, fmtDate, fmtClock, renderMath } from "../core/util.js";
 import { topicProfile } from "../kiem-tra/grading.js";

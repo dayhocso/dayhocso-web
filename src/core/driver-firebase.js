@@ -1,3 +1,6 @@
+// Bộ kết nối Firebase cho tầng dữ liệu (xem docs/tang-du-lieu.md). Chỉ tệp này được nạp thư viện Firebase
+// trong trình duyệt; giao diện dùng src/core/backend.js. Chuyển máy chủ = thay tệp này bằng bộ kết nối khác.
+export const NAME = "firebase";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import {
@@ -15,15 +18,8 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// Tên đăng nhập không có "@" được đổi thành email nội bộ.
-export const USER_DOMAIN = "hs.dayhocso.vn";
-export function toEmail(username) {
-  const u = String(username || "").trim().toLowerCase();
-  return u.includes("@") ? u : `${u}@${USER_DOMAIN}`;
-}
-
-export async function login(username, password) {
-  return signInWithEmailAndPassword(auth, toEmail(username), password);
+export async function loginEmail(email, password) {
+  return signInWithEmailAndPassword(auth, email, password);
 }
 export function logout() { return signOut(auth); }
 
@@ -51,20 +47,10 @@ export async function linkPendingGoogle(user) {
   await linkWithCredential(user, cred);
   return true;
 }
-export const signedInWithGoogle = user => !!user && user.providerData.some(p => p.providerId === "google.com");
 export { onAuthStateChanged, updatePassword };
-
-export async function changePassword(oldPw, newPw) {
+export async function reauthenticate(password) {
   const user = auth.currentUser;
-  const cred = EmailAuthProvider.credential(user.email, oldPw);
-  await reauthenticateWithCredential(user, cred);
-  await updatePassword(user, newPw);
-  await updateDoc(doc(db, "users", user.uid), { mustChangePassword: false });
-}
-
-export async function getProfile(uid) {
-  const snap = await getDoc(doc(db, "users", uid));
-  return snap.exists() ? { uid, ...snap.data() } : null;
+  await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
 }
 
 // Gọi chức năng máy chủ (Cloud Functions, vùng Singapore).
@@ -76,15 +62,6 @@ export async function call(name, data) {
   } catch (e) {
     throw new Error(e.message || "Lỗi máy chủ");
   }
-}
-
-// Tài khoản chủ hệ thống tự tạo hồ sơ quản trị ở lần đăng nhập đầu tiên.
-export const OWNER_EMAIL = "dayhocso.vn@gmail.com";
-export async function bootstrapOwner(user) {
-  await setDoc(doc(db, "users", user.uid), {
-    username: user.email, name: "Quản trị dayhocso", role: "admin",
-    provinceId: "", schoolId: "", className: "", mustChangePassword: false, createdAt: serverTimestamp()
-  });
 }
 
 export {

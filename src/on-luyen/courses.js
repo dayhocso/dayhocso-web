@@ -1,4 +1,4 @@
-import { db, doc, setDoc, deleteDoc, collection, getDocs, serverTimestamp } from "../core/firebase.js";
+import { db, doc, setDoc, deleteDoc, collection, getDocs, serverTimestamp } from "../core/backend.js";
 import { getCatalog } from "../core/data.js";
 
 // KHÓA HỌC của mục Ôn luyện, chia theo nhóm (THPT, THCS, Bồi dưỡng năng lực…).

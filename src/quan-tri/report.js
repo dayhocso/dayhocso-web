@@ -1,4 +1,4 @@
-import { db, collection, query, where, getDocs } from "../core/firebase.js";
+import { db, collection, query, where, getDocs } from "../core/backend.js";
 import { getCatalog, allSubjects, getBankSubjects } from "../core/data.js";
 import { esc, downloadCSV } from "../core/util.js";
 import { listDbLessons } from "../on-luyen/lessons.js";
@@ -17,7 +17,7 @@ export async function render(el, ctx) {
   const schools = sq ? (await getDocs(sq)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name, "vi")) : [];
   const scope = extra => p.role === "province" ? [where("provinceId", "==", p.provinceId), ...extra] : extra;
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Báo cáo</h1>
+    <div class="page-head"><div><div class="crumbs">Quản trị</div><h1>Báo cáo</h1>
       <p class="muted">Tiến độ học bài (SCORM, video SCORM, tài liệu) và kết quả thi thử, kì thi của học sinh theo lớp.</p></div>
       <div class="row">${sq ? `<select id="sch" style="width:auto">${schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("") || "<option value=''>Chưa có trường</option>"}</select>` : ""}
       <select id="cls" style="width:auto"></select>

@@ -1,4 +1,4 @@
-import { db, collection, query, where, orderBy, limit, startAfter, getDocs } from "../core/firebase.js";
+import { db, collection, query, where, orderBy, limit, startAfter, getDocs } from "../core/backend.js";
 import { esc, downloadCSV } from "../core/util.js";
 import { ROLE_LABEL } from "../core/provinces.js";
 
@@ -31,7 +31,7 @@ export async function render(el, ctx) {
   const p = ctx.profile;
   const scope = p.role === "admin" ? "toàn hệ thống" : p.role === "province" ? "trong tỉnh/thành" : "trong trường";
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Nhật ký hệ thống</h1>
+    <div class="page-head"><div><div class="crumbs">Quản trị</div><h1>Nhật ký hệ thống</h1>
       <p class="muted">Hoạt động người dùng ${scope}: đăng nhập, tài khoản, kì thi, thao tác giám thị, vi phạm. Nhật ký do máy chủ ghi, không sửa, xóa được.</p></div>
       <button class="btn ghost" id="csv">Xuất CSV</button></div>
     <div class="card" style="margin-bottom:14px"><div class="grid three">

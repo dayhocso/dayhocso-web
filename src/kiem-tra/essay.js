@@ -12,7 +12,7 @@
 //                          total, max, comment, gradedBy, gradedByUid, gradedAt
 import {
   db, collection, query, where, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, serverTimestamp
-} from "../core/firebase.js";
+} from "../core/backend.js";
 
 export const STAFF = ["admin", "principal", "teacher"];
 export const EXAM_STATUS = { draft: ["grey", "Nháp"], open: ["good", "Đang mở"], closed: ["bad", "Đã đóng"] };

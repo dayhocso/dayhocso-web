@@ -1,4 +1,4 @@
-import { call } from "../core/firebase.js";
+import { call } from "../core/backend.js";
 import { fmtClock, esc } from "../core/util.js";
 import { renderParts, countAnswered } from "./quiz-ui.js";
 import { attachTools } from "./sitting.js";

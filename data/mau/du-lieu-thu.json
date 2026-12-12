@@ -1,0 +1,229 @@
+{
+ "_ghi_chu": "Dữ liệu giả để chạy thử bằng bộ nhớ: mở localhost/?driver=memory, đăng nhập qt|so|ht|gv|hs1 mật khẩu thu12345.",
+ "docs": {
+  "provinces/ha-noi": {
+   "name": "Hà Nội",
+   "quota": 1000
+  },
+  "schools/thpt-thu": {
+   "name": "THPT Thử nghiệm",
+   "provinceId": "ha-noi",
+   "quota": 200,
+   "classQuotas": {
+    "12A1": 45,
+    "12A2": 45
+   }
+  },
+  "users/qt": {
+   "name": "Quản trị thử",
+   "role": "admin",
+   "username": "qt",
+   "provinceId": "",
+   "schoolId": "",
+   "className": "",
+   "courseAccess": "all",
+   "mustChangePassword": false,
+   "createdAt": {
+    "$ts": "2026-12-01T01:00:00Z"
+   }
+  },
+  "users/so": {
+   "name": "Cán bộ Sở thử",
+   "role": "province",
+   "username": "so",
+   "provinceId": "ha-noi",
+   "schoolId": "",
+   "className": "",
+   "courseAccess": "all",
+   "mustChangePassword": false,
+   "createdAt": {
+    "$ts": "2026-12-01T01:00:00Z"
+   }
+  },
+  "users/ht": {
+   "name": "Hiệu trưởng thử",
+   "role": "principal",
+   "username": "ht",
+   "provinceId": "ha-noi",
+   "schoolId": "thpt-thu",
+   "className": "",
+   "courseAccess": "all",
+   "mustChangePassword": false,
+   "createdAt": {
+    "$ts": "2026-12-01T01:00:00Z"
+   }
+  },
+  "users/gv": {
+   "name": "Giáo viên thử",
+   "role": "teacher",
+   "username": "gv",
+   "provinceId": "ha-noi",
+   "schoolId": "thpt-thu",
+   "className": "",
+   "courseAccess": "all",
+   "mustChangePassword": false,
+   "createdAt": {
+    "$ts": "2026-12-01T01:00:00Z"
+   },
+   "canCreateExam": true,
+   "bankRole": "reviewer",
+   "bankSubjects": [
+    "toan"
+   ]
+  },
+  "users/hs1": {
+   "name": "Học sinh Một",
+   "role": "student",
+   "username": "hs1",
+   "provinceId": "ha-noi",
+   "schoolId": "thpt-thu",
+   "className": "12A1",
+   "courseAccess": "all",
+   "mustChangePassword": false,
+   "createdAt": {
+    "$ts": "2026-12-01T01:00:00Z"
+   }
+  },
+  "users/hs2": {
+   "name": "Học sinh Hai",
+   "role": "student",
+   "username": "hs2",
+   "provinceId": "ha-noi",
+   "schoolId": "thpt-thu",
+   "className": "12A1",
+   "courseAccess": "all",
+   "mustChangePassword": false,
+   "createdAt": {
+    "$ts": "2026-12-01T01:00:00Z"
+   }
+  },
+  "exams/e1": {
+   "name": "Thi thử Toán tháng 12",
+   "subject": "toan",
+   "subjectName": "Toán",
+   "schoolId": "thpt-thu",
+   "provinceId": "ha-noi",
+   "createdBy": "ht",
+   "status": "open",
+   "durationMin": 90,
+   "classes": [
+    "12A1"
+   ],
+   "rooms": [
+    {
+     "id": "p1",
+     "name": "Phòng 1",
+     "proctorUid": "gv"
+    }
+   ],
+   "proctorUids": [
+    "gv"
+   ],
+   "start": {
+    "$ts": "2026-12-12T01:00:00Z"
+   },
+   "end": {
+    "$ts": "2027-12-31T01:00:00Z"
+   }
+  },
+  "attempts/a1": {
+   "uid": "hs1",
+   "schoolId": "thpt-thu",
+   "provinceId": "ha-noi",
+   "className": "12A1",
+   "subject": "toan",
+   "subjectName": "Toán",
+   "kind": "mock",
+   "score10": 7.25,
+   "correct": 29,
+   "total": 40,
+   "submittedAt": {
+    "$ts": "2026-12-10T03:00:00Z"
+   },
+   "name": "Học sinh Một"
+  },
+  "attempts/a2": {
+   "uid": "hs1",
+   "schoolId": "thpt-thu",
+   "provinceId": "ha-noi",
+   "className": "12A1",
+   "subject": "toan",
+   "subjectName": "Toán",
+   "kind": "practice",
+   "score10": 8,
+   "correct": 8,
+   "total": 10,
+   "submittedAt": {
+    "$ts": "2026-12-11T03:00:00Z"
+   },
+   "name": "Học sinh Một"
+  },
+  "progress/hs1__toan-on-tap-b1": {
+   "uid": "hs1",
+   "lessonId": "toan-on-tap-b1",
+   "schoolId": "thpt-thu",
+   "className": "12A1",
+   "status": "completed",
+   "score": 100,
+   "updatedAt": {
+    "$ts": "2026-12-09T03:00:00Z"
+   }
+  },
+  "auditLogs/l1": {
+   "at": {
+    "$ts": "2026-12-12T02:00:00Z"
+   },
+   "type": "login",
+   "uid": "hs1",
+   "name": "Học sinh Một",
+   "username": "hs1",
+   "role": "student",
+   "schoolId": "thpt-thu",
+   "provinceId": "ha-noi",
+   "className": "12A1"
+  }
+ },
+ "accounts": [
+  {
+   "uid": "qt",
+   "email": "qt@hs.dayhocso.vn",
+   "password": "thu12345"
+  },
+  {
+   "uid": "so",
+   "email": "so@hs.dayhocso.vn",
+   "password": "thu12345"
+  },
+  {
+   "uid": "ht",
+   "email": "ht@hs.dayhocso.vn",
+   "password": "thu12345"
+  },
+  {
+   "uid": "gv",
+   "email": "gv@hs.dayhocso.vn",
+   "password": "thu12345"
+  },
+  {
+   "uid": "hs1",
+   "email": "hs1@hs.dayhocso.vn",
+   "password": "thu12345"
+  },
+  {
+   "uid": "hs2",
+   "email": "hs2@hs.dayhocso.vn",
+   "password": "thu12345"
+  }
+ ],
+ "calls": {
+  "logEvent": {
+   "ok": true
+  },
+  "bankStats": {
+   "subjects": {}
+  },
+  "getBank": {
+   "questions": []
+  }
+ }
+}

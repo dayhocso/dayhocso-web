@@ -1,4 +1,4 @@
-import { db, doc, getDoc, updateDoc, collection, query, where, getDocs, onSnapshot, call } from "../core/firebase.js";
+import { db, doc, getDoc, updateDoc, collection, query, where, getDocs, onSnapshot, call } from "../core/backend.js";
 import { esc, toast, fmtDate, fmtClock, downloadCSV } from "../core/util.js";
 import { roomCode } from "./exams-manage.js";
 

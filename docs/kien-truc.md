@@ -11,7 +11,7 @@ Cập nhật 12/12/2026 (Đợt 1 cấu trúc lại).
 | HỌC LIỆU | Ngân hàng câu hỏi, Khóa học | `src/hoc-lieu/` | `functions/src/hoc-lieu-ngan-hang.js` |
 | QUẢN TRỊ | Đơn vị & hạn mức, Tài khoản, Báo cáo, Báo cáo thi trên máy tính, Nhật ký | `src/quan-tri/` | `functions/src/quan-tri-tai-khoan.js`, `quan-tri-don-vi.js`, `quan-tri-nhat-ki.js` |
 
-Dùng chung: `src/core/` (Firebase, tiện ích, danh mục tỉnh, dữ liệu, trang chủ, đăng nhập), `src/app.js` (định tuyến, thanh bên), `functions/shared.js` (khởi tạo, hằng số, kiểm tra quyền, nhật kí).
+Dùng chung: `src/core/` (tầng dữ liệu `backend.js` với bộ kết nối Firebase và bộ nhớ – xem [tang-du-lieu.md](tang-du-lieu.md); tiện ích, danh mục tỉnh, dữ liệu, trang chủ, đăng nhập), `src/app.js` (định tuyến, thanh bên), `functions/shared.js` (khởi tạo, hằng số, kiểm tra quyền, nhật kí).
 
 Mỗi kì thi (thi thử, đánh giá định kì) đi qua 5 bước: tạo đề, duyệt đề, tổ chức thi, chấm thi, tổng hợp kết quả. Đợt 2 sẽ gộp đề tự luận vào kì thi chung và thêm bước duyệt đề; Đợt 1 chỉ sắp xếp lại mã và thanh bên.
 
@@ -20,7 +20,7 @@ Mỗi kì thi (thi thử, đánh giá định kì) đi qua 5 bước: tạo đ�
 ```
 src/
   app.js        định tuyến, thanh bên theo vai trò, VERSION
-  core/         firebase.js, firebase-config.js, util.js, provinces.js, data.js, radar.js, home.js, login.js, password.js
+  core/         backend.js, driver-firebase.js, driver-memory.js, firebase-config.js, util.js, provinces.js, data.js, radar.js, home.js, login.js, password.js
   on-luyen/     learn, subject, player, course-ui, courses, lessons, scorm, luyen-de, practice, mock, result
   kiem-tra/     exam-join, sitting, attempt, quiz-ui, grading, exams-manage, exam-monitor, exam-essay-grade,
                 exam-word, exam-word-dialog, periodic, essay*, device-check, device-test, seb, profile

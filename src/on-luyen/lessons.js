@@ -1,4 +1,4 @@
-import { db, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp } from "../core/firebase.js";
+import { db, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp } from "../core/backend.js";
 import { DATA_BASE } from "../core/data.js";
 
 // Bài học do Quản trị hệ thống soạn trên web, gắn vào nhóm → môn → chuyên đề của mục Ôn luyện.

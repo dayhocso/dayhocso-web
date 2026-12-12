@@ -1,4 +1,4 @@
-import { db, doc, getDoc } from "../core/firebase.js";
+import { db, doc, getDoc } from "../core/backend.js";
 import { esc, toast } from "../core/util.js";
 import { provinceName } from "../core/provinces.js";
 import { buildDocx, imageSources } from "./exam-word.js";

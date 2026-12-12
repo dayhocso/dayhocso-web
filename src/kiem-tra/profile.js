@@ -1,4 +1,4 @@
-import { db, collection, query, where, getDocs } from "../core/firebase.js";
+import { db, collection, query, where, getDocs } from "../core/backend.js";
 import { getBankSubjects } from "../core/data.js";
 import { topicProfile } from "./grading.js";
 import { esc, fmtDate } from "../core/util.js";

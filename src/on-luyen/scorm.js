@@ -1,4 +1,4 @@
-import { db, doc, getDoc, setDoc, serverTimestamp } from "../core/firebase.js";
+import { db, doc, getDoc, setDoc, serverTimestamp } from "../core/backend.js";
 import { toast } from "../core/util.js";
 
 // Phiên SCORM 1.2 dùng chung: cung cấp window.API cho gói bài giảng trong iframe

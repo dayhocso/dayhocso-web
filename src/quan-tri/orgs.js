@@ -1,4 +1,4 @@
-import { db, collection, getDocs, getDoc, doc, query, where, call } from "../core/firebase.js";
+import { db, collection, getDocs, getDoc, doc, query, where, call } from "../core/backend.js";
 import { PROVINCES, provinceName, BELOW } from "../core/provinces.js";
 import { esc, toast } from "../core/util.js";
 
@@ -19,7 +19,7 @@ export async function render(el, ctx) {
       <span class="muted">· Tổng cấp cho cấp dưới không vượt hạn mức của cấp trên.</span></div>`;
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Đơn vị và hạn mức tài khoản</h1>
+    <div class="page-head"><div><div class="crumbs">Quản trị</div><h1>Đơn vị và hạn mức tài khoản</h1>
       <p class="muted">${isAdmin ? "Cấp hạn mức cho từng Sở (tỉnh/thành); Sở chia cho các trường, Hiệu trưởng chia cho các lớp."
         : isProv ? `Hạn mức của Sở ${esc(provinceName(p.provinceId))} do Quản trị hệ thống cấp. Sở chia cho các trường; tổng không vượt hạn mức của Sở.`
         : "Hạn mức của trường do Sở cấp. Hiệu trưởng chia cho các lớp; tổng không vượt hạn mức của trường."}</p>${chain}</div></div>

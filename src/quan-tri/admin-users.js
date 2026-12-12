@@ -1,4 +1,4 @@
-import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../core/firebase.js";
+import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../core/backend.js";
 import { PROVINCES, provinceName, ROLE_LABEL, CAN_CREATE, DEFAULT_PASSWORD, BELOW, isBelow } from "../core/provinces.js";
 import { esc, toast, downloadCSV } from "../core/util.js";
 import { ACCOUNT_COLS, parseAccountRows, quotaProblems } from "./account-import.js";
@@ -51,7 +51,7 @@ export async function render(el, ctx) {
   }
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Tài khoản</h1>
+    <div class="page-head"><div><div class="crumbs">Quản trị</div><h1>Tài khoản</h1>
       <p class="muted">${isTeacher ? `Học sinh lớp ${esc(p.className)}: đặt lại mật khẩu khi các em quên.` : "Cấp tài khoản theo đơn vị. Mỗi tài khoản có Tỉnh/thành phố, Trường, Lớp; cán bộ quản lý đăng nhập bằng email."}</p></div></div>
     <div class="card" style="margin-bottom:16px"><div class="row">
       ${isAdmin ? `<div><label class="small">Tỉnh/thành phố</label><select id="fProv" style="width:auto"><option value="">— Chọn —</option>${PROVINCES.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>` : ""}

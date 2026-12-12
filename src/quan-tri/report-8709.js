@@ -1,4 +1,4 @@
-import { call } from "../core/firebase.js";
+import { call } from "../core/backend.js";
 import { esc, downloadCSV } from "../core/util.js";
 
 // Số liệu và đề cương báo cáo kết quả kiểm tra, đánh giá định kỳ trên máy tính (mẫu kèm Công văn 8709/BGDĐT-QLCL).
@@ -7,7 +7,7 @@ export async function render(el, ctx) {
   const p = ctx.profile;
   const y = new Date().getMonth() >= 7 ? new Date().getFullYear() : new Date().getFullYear() - 1;
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Báo cáo kiểm tra, đánh giá trên máy tính</h1>
+    <div class="page-head"><div><div class="crumbs">Quản trị</div><h1>Báo cáo kiểm tra, đánh giá trên máy tính</h1>
       <p class="muted">Số liệu theo đề cương báo cáo kèm Công văn 8709/BGDĐT-QLCL (03/12/2026). Sở GDĐT báo cáo Bộ trước ngày 30/4/2027.
       Phạm vi: ${p.role === "admin" ? "toàn hệ thống" : p.role === "province" ? "các trường trong tỉnh/thành" : "trường"}.</p></div></div>
     <div class="card" style="margin-bottom:14px"><div class="row">

@@ -1,5 +1,5 @@
 import { getSubject, getBlueprints } from "../core/data.js";
-import { call } from "../core/firebase.js";
+import { call } from "../core/backend.js";
 import { esc, rich, fmtClock } from "../core/util.js";
 import { guard, go } from "../app.js";
 import { runAttempt } from "../kiem-tra/attempt.js";

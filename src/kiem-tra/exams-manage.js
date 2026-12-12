@@ -1,4 +1,4 @@
-import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../core/firebase.js";
+import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../core/backend.js";
 import { getBankSubjects, getBlueprints, getQuestionSubjects } from "../core/data.js";
 import { MUC_DO, DANG } from "../hoc-lieu/question-rules.js";
 import { SPEC_LABEL } from "./device-check.js";

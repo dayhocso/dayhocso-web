@@ -1,6 +1,6 @@
 import { esc } from "../core/util.js";
 import { runChecks, renderChecks, SPEC_LABEL } from "./device-check.js";
-import { call } from "../core/firebase.js";
+import { call } from "../core/backend.js";
 
 // Học sinh tự kiểm tra máy trước khi thi (Công văn 8709, Phụ lục IV mục 3b): cấu hình, mạng, chuột, bàn phím.
 const KEYS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "-", "Backspace", "Tab", "Enter", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "];

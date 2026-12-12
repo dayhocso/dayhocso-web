@@ -1,4 +1,4 @@
-import { call } from "../core/firebase.js";
+import { call } from "../core/backend.js";
 import { esc, rich, renderMath, fig, toast, downloadCSV } from "../core/util.js";
 
 // Chấm phần tự luận của kì thi trên máy tính (đề kiểm tra định kì THCS theo Công văn 7991).

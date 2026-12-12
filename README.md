@@ -13,6 +13,8 @@ Nền tảng chia 4 khối: **ÔN LUYỆN**, **KIỂM TRA – ĐÁNH GIÁ**, **H
 | [docs/phan-quyen.md](docs/phan-quyen.md) | Tài khoản 4 cấp, phạm vi xem, hạn mức |
 | [docs/cv-8709.md](docs/cv-8709.md) | Kiểm tra, đánh giá trên máy tính theo CV 8709 |
 | [docs/noi-dung.md](docs/noi-dung.md) | Khóa học, nội dung trên Google Drive |
+| [docs/tang-du-lieu.md](docs/tang-du-lieu.md) | Tầng dữ liệu: hợp đồng, bộ kết nối Firebase và bộ nhớ |
+| [docs/chuyen-may-chu.md](docs/chuyen-may-chu.md) | Phương án chuyển về máy chủ trong nước, xuất/nạp dữ liệu |
 | [docs/trien-khai.md](docs/trien-khai.md) | Triển khai, quy tắc Firestore, cập nhật phiên bản |
 | [data/README.md](data/README.md) | Định dạng dữ liệu |
 

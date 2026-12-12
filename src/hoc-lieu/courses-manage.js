@@ -17,7 +17,7 @@ export async function render(el, ctx) {
   const shown = courses.filter(c => !filter || (filter === "_" ? c.orphan : c.groupId === filter));
 
   el.innerHTML = `
-    <div class="page-head"><div><div class="crumbs">Quản lý</div><h1>Khóa học</h1>
+    <div class="page-head"><div><div class="crumbs">Học liệu</div><h1>Khóa học</h1>
       <p class="muted">Nhóm khóa học hiện trên thanh điều hướng mục ÔN LUYỆN. Người dùng chỉ thấy khóa được cấp quyền (Quản lý → Tài khoản → Khóa học).</p></div>
       <div class="row"><a class="btn ghost" href="#/hoc">Xem mục Ôn luyện</a></div></div>
 

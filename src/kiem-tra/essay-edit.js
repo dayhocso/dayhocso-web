@@ -1,4 +1,4 @@
-import { db, collection, query, where, getDocs, Timestamp } from "../core/firebase.js";
+import { db, collection, query, where, getDocs, Timestamp } from "../core/backend.js";
 import { getBankSubjects } from "../core/data.js";
 import { esc, toast, round2 } from "../core/util.js";
 import { getExam, getGuide, saveExam, newId, listSubs } from "./essay.js";
