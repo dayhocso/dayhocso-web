@@ -26,7 +26,8 @@ node -v
 
 buoc "3/8 Người dùng hệ thống và mã nguồn"
 id dayhocso >/dev/null 2>&1 || useradd --system --home /srv --shell /usr/sbin/nologin dayhocso
-if [ -d "$DIR/.git" ]; then git -C "$DIR" pull -q --ff-only; else git clone -q --depth 1 https://github.com/dayhocso/dayhocso-web "$DIR"; fi
+# Bỏ chỉnh sửa tại chỗ (nếu có) rồi lấy bản mới nhất.
+if [ -d "$DIR/.git" ]; then git -C "$DIR" checkout -q -- . ; git -C "$DIR" pull -q --ff-only; else git clone -q --depth 1 https://github.com/dayhocso/dayhocso-web "$DIR"; fi
 (cd "$DIR/server" && npm ci --omit=dev --silent)
 git -C "$DIR" log --oneline -1
 
