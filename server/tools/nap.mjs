@@ -2,7 +2,7 @@
 //   Dữ liệu xuất từ Firebase (tools/xuat-du-lieu.mjs + firebase auth:export):
 //     DATABASE_URL=... node server/tools/nap.mjs --xuat ~/xuat-that [--auth ~/xuat-that/auth.json] [--ghi]
 //   Dữ liệu mẫu để chạy thử (data/mau/du-lieu-thu.json, tài khoản mật khẩu thu12345):
-//     DATABASE_URL=... node server/tools/nap.mjs --mau --ghi
+//     DATABASE_URL=... node server/tools/nap.mjs --mau --ghi [--mat-khau <mật khẩu riêng cho các tài khoản mẫu>]
 // Không có --ghi: chỉ đối chiếu (băm SHA-256, số tài liệu) và báo cáo, không ghi gì.
 // Sau khi ghi: đếm lại trong cơ sở dữ liệu và so với manifest.json; lệch là dừng với mã lỗi 1.
 import { createRequire } from "node:module";
@@ -30,6 +30,8 @@ if (args.mau) {
   const seed = JSON.parse(readFileSync(resolve(here, "../../data/mau/du-lieu-thu.json"), "utf8"));
   docs = Object.entries(seed.docs).map(([path, data]) => ({ path, data }));
   authUsers = seed.accounts;
+  // Máy chủ mở ra Internet: đặt mật khẩu riêng cho tài khoản mẫu thay cho thu12345.
+  if (typeof args["mat-khau"] === "string") authUsers = authUsers.map(a => ({ ...a, password: args["mat-khau"] }));
 } else if (args.xuat) {
   const dir = home(args.xuat);
   manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));

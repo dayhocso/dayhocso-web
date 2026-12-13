@@ -8,9 +8,13 @@ import { IS_DEV } from "./firebase-config.js";
 
 // Tên miền chạy trên máy chủ trong nước. Ngày chuyển máy chủ: thêm "dayhocso.vn", "www.dayhocso.vn".
 export const VN_HOSTS = [];
+// Tên miền chạy trên Firebase. Tên miền, địa chỉ IP khác (máy chủ tự cài, ví dụ máy chủ thử ở Viettel IDC) dùng máy chủ trong nước.
+const FIREBASE_HOSTS = ["dayhocso.vn", "www.dayhocso.vn", "dayhocso-3acef.web.app", "dayhocso-3acef.firebaseapp.com",
+  "dayhocso-dev.web.app", "dayhocso-dev.firebaseapp.com", "localhost", "127.0.0.1", ""];
 const chosen = (() => {
   const host = typeof location !== "undefined" ? location.hostname : "";
   if (VN_HOSTS.includes(host)) return "vn";
+  if (!FIREBASE_HOSTS.includes(host) && !host.endsWith(".github.io")) return "vn";
   if (!IS_DEV) return "firebase";
   try { return new URLSearchParams(location.search).get("driver") || localStorage.getItem("dhs-driver") || "firebase"; }
   catch (e) { return "firebase"; }
