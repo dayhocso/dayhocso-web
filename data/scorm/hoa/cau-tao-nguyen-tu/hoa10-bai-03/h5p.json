@@ -45,6 +45,11 @@
    "minorVersion": 15
   },
   {
+   "machineName": "H5P.InteractiveVideo",
+   "majorVersion": 1,
+   "minorVersion": 28
+  },
+  {
    "machineName": "H5P.MultiChoice",
    "majorVersion": 1,
    "minorVersion": 16
