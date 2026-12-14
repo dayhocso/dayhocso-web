@@ -1,0 +1,1 @@
+dist/h5p-interactive-book.js: addHashListener(top) -> addHashListener(window), để không ghi đè địa chỉ trang dayhocso.
