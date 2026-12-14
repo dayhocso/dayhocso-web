@@ -209,7 +209,46 @@
      "name": "Hóa học",
      "short": "Hó",
      "grade": 10,
-     "topics": []
+     "topics": [
+      {
+       "id": "cau-tao-nguyen-tu",
+       "name": "Chương 1. Cấu tạo nguyên tử",
+       "lessons": [
+        {
+         "id": "hoa10-bai-01",
+         "title": "Bài 1. Thành phần của nguyên tử",
+         "path": "scorm/hoa/cau-tao-nguyen-tu/hoa10-bai-01/",
+         "launch": "index.html",
+         "minutes": 30,
+         "yccd": "H10.1.1"
+        },
+        {
+         "id": "hoa10-bai-02",
+         "title": "Bài 2. Nguyên tố hoá học",
+         "path": "scorm/hoa/cau-tao-nguyen-tu/hoa10-bai-02/",
+         "launch": "index.html",
+         "minutes": 30,
+         "yccd": "H10.1.2"
+        },
+        {
+         "id": "hoa10-bai-03",
+         "title": "Bài 3. Cấu trúc lớp vỏ electron của nguyên tử",
+         "path": "scorm/hoa/cau-tao-nguyen-tu/hoa10-bai-03/",
+         "launch": "index.html",
+         "minutes": 35,
+         "yccd": "H10.1.3"
+        },
+        {
+         "id": "hoa10-bai-04",
+         "title": "Bài 4. Ôn tập chương 1",
+         "path": "scorm/hoa/cau-tao-nguyen-tu/hoa10-bai-04/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.1.4"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "sinh-10",

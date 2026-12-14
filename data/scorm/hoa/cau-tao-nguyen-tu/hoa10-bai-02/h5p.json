@@ -1,0 +1,63 @@
+{
+ "title": "Bài 2. Nguyên tố hoá học",
+ "language": "vi",
+ "mainLibrary": "H5P.InteractiveBook",
+ "embedTypes": [
+  "iframe"
+ ],
+ "license": "C",
+ "authors": [
+  {
+   "name": "Dạy học số (dhs)",
+   "role": "Author"
+  }
+ ],
+ "defaultLanguage": "vi",
+ "preloadedDependencies": [
+  {
+   "machineName": "H5P.AdvancedText",
+   "majorVersion": 1,
+   "minorVersion": 1
+  },
+  {
+   "machineName": "H5P.Blanks",
+   "majorVersion": 1,
+   "minorVersion": 14
+  },
+  {
+   "machineName": "H5P.Column",
+   "majorVersion": 1,
+   "minorVersion": 22
+  },
+  {
+   "machineName": "H5P.DragText",
+   "majorVersion": 1,
+   "minorVersion": 10
+  },
+  {
+   "machineName": "H5P.IFrameEmbed",
+   "majorVersion": 1,
+   "minorVersion": 0
+  },
+  {
+   "machineName": "H5P.Image",
+   "majorVersion": 1,
+   "minorVersion": 1
+  },
+  {
+   "machineName": "H5P.InteractiveBook",
+   "majorVersion": 1,
+   "minorVersion": 15
+  },
+  {
+   "machineName": "H5P.MultiChoice",
+   "majorVersion": 1,
+   "minorVersion": 16
+  },
+  {
+   "machineName": "H5P.TrueFalse",
+   "majorVersion": 1,
+   "minorVersion": 8
+  }
+ ]
+}
