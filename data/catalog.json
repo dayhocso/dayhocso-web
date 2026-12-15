@@ -339,6 +339,28 @@
          "yccd": "H10.3.5"
         }
        ]
+      },
+      {
+       "id": "phan-ung-oxi-hoa-khu",
+       "name": "Chương 4. Phản ứng oxi hoá – khử",
+       "lessons": [
+        {
+         "id": "hoa10-bai-15",
+         "title": "Bài 15. Phản ứng oxi hoá – khử",
+         "path": "scorm/hoa/phan-ung-oxi-hoa-khu/hoa10-bai-15/",
+         "launch": "index.html",
+         "minutes": 40,
+         "yccd": "H10.4.1"
+        },
+        {
+         "id": "hoa10-bai-16",
+         "title": "Bài 16. Ôn tập chương 4",
+         "path": "scorm/hoa/phan-ung-oxi-hoa-khu/hoa10-bai-16/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.4.2"
+        }
+       ]
       }
      ]
     },

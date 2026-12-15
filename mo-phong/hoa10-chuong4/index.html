@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng Hoá 10 – Chương 4</title>
+<meta name="claude:search" content="Bộ mô phỏng tương tác Hoá học 10, chương Phản ứng oxi hoá – khử: luyện xác định số oxi hoá, kẽm nhường electron cho ion đồng trong dung dịch, cân bằng phương trình theo bốn bước thăng bằng electron.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#980017;color:#fff;padding:14px 18px 0}
+header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+header h1{font-size:22px;font-weight:600;margin:0}
+nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--pri);opacity:1;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:20px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:0}
+.lbl{font-size:13px;color:var(--muted)}
+</style>
+<header>
+ <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Hoá 10 · Chương 4. Phản ứng oxi hoá – khử</h1></div>
+ <nav id="tabs">
+  <a href="#so-oxi-hoa" data-v="so-oxi-hoa">1. Xác định số oxi hoá</a>
+  <a href="#zn-cu" data-v="zn-cu">2. Kẽm và ion đồng</a>
+  <a href="#can-bang" data-v="can-bang">3. Cân bằng thăng bằng electron</a>
+ </nav>
+</header>
+
+<main>
+<style>
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:360px}
+.stage canvas{width:100%;height:auto;display:block}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{min-width:56px}
+.opts button.ok{background:var(--good);color:#fff;border-color:var(--good)}.opts button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.out{background:var(--pri-soft);border-radius:12px;padding:12px;font-size:15px}
+.out b{color:var(--pri)}
+.formula{font-size:clamp(38px,7vw,68px);font-weight:700;text-align:center;letter-spacing:1px;padding:18px 0}
+.formula .hl{color:var(--pri);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px}
+.eq{font-size:clamp(18px,2.6vw,26px);font-weight:600;text-align:center;line-height:2.2}
+.eq input{width:3.2em;text-align:center;font:inherit;font-size:.85em;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:2px}
+.eq input.ok{border-color:var(--good)}.eq input.no{border-color:var(--bad)}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.step.off{opacity:.4;pointer-events:none}
+.step h3{font-size:16px;color:var(--pri)}
+.half{font-size:19px;font-weight:600}
+.half input{width:2.6em;text-align:center;font:inherit;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.half input.ok{border-color:var(--good)}.half input.no{border-color:var(--bad)}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+.stat b{font-size:22px;color:var(--pri)}
+select{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--card);color:var(--ink);max-width:100%}
+</style>
+
+<section class="view" id="v-so-oxi-hoa">
+ <div class="stage">
+  <div class="lbl">Xác định số oxi hoá của nguyên tố được gạch chân</div>
+  <div class="formula" id="sF" aria-live="polite"></div>
+  <div class="opts" id="sOpt" style="justify-content:center"></div>
+  <div class="out" id="sFb" aria-live="polite">Chọn một đáp án.</div>
+ </div>
+ <div class="panel">
+  <h2>Xác định số oxi hoá</h2>
+  <p class="note">Nhớ 4 quy tắc: đơn chất bằng 0; H thường +1, O thường –2; tổng trong phân tử bằng 0; tổng trong ion bằng điện tích ion.</p>
+  <div class="stat"><span>Điểm: <b id="sSc">0/0</b></span></div>
+  <div class="row"><button id="sNext">Câu tiếp</button><button id="sReset">Làm lại từ đầu</button></div>
+ </div>
+</section>
+
+<section class="view" id="v-zn-cu">
+ <div class="stage">
+  <canvas id="zC" width="900" height="520" aria-label="Thanh kẽm trong dung dịch copper sulfate, electron chuyển từ kẽm sang ion đồng"></canvas>
+  <div class="stat"><span>Electron đã chuyển: <b id="zE">0</b></span><span>Nguyên tử Cu bám vào: <b id="zCu">0</b></span><span>Ion Zn²⁺ tan vào dung dịch: <b id="zZn">0</b></span></div>
+ </div>
+ <div class="panel">
+  <h2>Kẽm và ion đồng</h2>
+  <p class="note">Nhúng thanh kẽm vào dung dịch CuSO₄. Mỗi lần một ion Cu²⁺ chạm vào thanh kẽm, một nguyên tử Zn nhường 2 electron cho nó.</p>
+  <div class="row"><button id="zGo" class="on">Bắt đầu</button><button id="zSlow">Chậm lại</button><button id="zReset">Làm lại</button></div>
+  <div class="out" id="zOut">Zn → Zn²⁺ + 2e (quá trình oxi hoá) · Cu²⁺ + 2e → Cu (quá trình khử). Màu xanh của dung dịch nhạt dần vì ion Cu²⁺ giảm.</div>
+ </div>
+</section>
+
+<section class="view" id="v-can-bang">
+ <div class="stage">
+  <select id="cR" aria-label="Chọn phản ứng"></select>
+  <div class="eq" id="cEq"></div>
+  <div class="out" id="cFb" aria-live="polite"></div>
+ </div>
+ <div class="panel">
+  <h2>Cân bằng theo 4 bước</h2>
+  <div class="step" id="c1"><h3>Bước 1. Chất khử, chất oxi hoá</h3><div class="lbl">Chất khử là</div><div class="opts" id="c1r"></div><div class="lbl">Chất oxi hoá là</div><div class="opts" id="c1o"></div></div>
+  <div class="step off" id="c2"><h3>Bước 2. Quá trình oxi hoá, quá trình khử</h3><div class="half" id="c2r"></div><div class="half" id="c2o"></div><button id="c2b">Kiểm tra</button></div>
+  <div class="step off" id="c3"><h3>Bước 3. Thăng bằng electron</h3><div class="half" id="c3t"></div><button id="c3b">Kiểm tra</button></div>
+  <div class="step off" id="c4"><h3>Bước 4. Điền hệ số vào phương trình (ở khung bên trái)</h3><button id="c4b">Kiểm tra phương trình</button></div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S=s=>s.replace(/(\d)/g,m=>"₀₁₂₃₄₅₆₇₈₉"[m]);
+/* ---------- 1. số oxi hoá ---------- */
+// [công thức với dấu | quanh nguyên tố hỏi, đáp án, giải thích]
+const Q=[["H₂|S|O₄",6,"2(+1) + x + 4(–2) = 0 → x = +6"],["|S|O₂",4,"x + 2(–2) = 0 → x = +4"],["H₂|S|",-2,"2(+1) + x = 0 → x = –2"],["K|Mn|O₄",7,"+1 + x + 4(–2) = 0 → x = +7"],
+ ["|Mn|O₂",4,"x + 2(–2) = 0 → x = +4"],["H|N|O₃",5,"+1 + x + 3(–2) = 0 → x = +5"],["|N|H₃",-3,"x + 3(+1) = 0 → x = –3"],["|N|O₂",4,"x + 2(–2) = 0 → x = +4"],
+ ["|N|₂",0,"Đơn chất: số oxi hoá bằng 0"],["|Fe|₂O₃",3,"2x + 3(–2) = 0 → x = +3"],["|Fe|O",2,"x + (–2) = 0 → x = +2"],["|Fe|₃O₄",8/3,"3x + 4(–2) = 0 → x = +8/3 (trung bình)"],
+ ["K₂|Cr|₂O₇",6,"2(+1) + 2x + 7(–2) = 0 → x = +6"],["|C|H₄",-4,"x + 4(+1) = 0 → x = –4"],["|C|O₂",4,"x + 2(–2) = 0 → x = +4"],["Ca|C|O₃",4,"+2 + x + 3(–2) = 0 → x = +4"],
+ ["|N|H₄⁺",-3,"x + 4(+1) = +1 → x = –3"],["|S|O₄²⁻",6,"x + 4(–2) = –2 → x = +6"],["|Cl|₂",0,"Đơn chất: số oxi hoá bằng 0"],["Na|Cl|O",1,"+1 + x + (–2) = 0 → x = +1"],
+ ["K|Cl|O₃",5,"+1 + x + 3(–2) = 0 → x = +5"],["Na|H|",-1,"Ngoại lệ: trong hydride kim loại, H là –1"],["|Al|₂O₃",3,"Kim loại nhóm IIIA: +3"],["H₂|O|₂",-1,"2(+1) + 2x = 0 → x = –1 (ngoại lệ của O)"]];
+const fmt=v=>v===0?"0":(v>0?"+":"–")+(Number.isInteger(v)?Math.abs(v):"8/3");
+let sCur=null,sDone=false,sSc=0,sN=0,sOrder=[];
+function sNew(){if(!sOrder.length)sOrder=Q.map((_,i)=>i).sort(()=>Math.random()-.5);sCur=Q[sOrder.pop()];sDone=false;
+ const p=sCur[0].split("|");$("sF").innerHTML=`${p[0]}<span class="hl">${p[1]}</span>${p[2]}`;
+ const ch=new Set([sCur[1]]);const pool=[-4,-3,-2,-1,0,1,2,3,4,5,6,7];while(ch.size<5)ch.add(pool[Math.floor(Math.random()*pool.length)]);
+ $("sOpt").innerHTML="";[...ch].sort((a,b)=>a-b).forEach(v=>{const b=document.createElement("button");b.textContent=fmt(v);b.onclick=()=>sPick(b,v);$("sOpt").appendChild(b);});
+ $("sFb").textContent="Chọn một đáp án.";}
+function sPick(b,v){if(sDone)return;sDone=true;sN++;const ok=v===sCur[1];if(ok)sSc++;
+ $("sOpt").querySelectorAll("button").forEach(x=>{if(x.textContent===fmt(sCur[1]))x.classList.add("ok");});if(!ok)b.classList.add("no");
+ $("sFb").innerHTML=(ok?"<b style='color:var(--good)'>Chính xác!</b> ":"<b style='color:var(--bad)'>Chưa đúng.</b> ")+sCur[2]+".";$("sSc").textContent=`${sSc}/${sN}`;}
+$("sNext").onclick=sNew;$("sReset").onclick=()=>{sSc=0;sN=0;$("sSc").textContent="0/0";sNew();};sNew();
+
+/* ---------- 2. Zn + Cu2+ ---------- */
+const C=$("zC"),X=C.getContext("2d");let ions=[],els=[],znIons=[],dep=[],run=false,slow=false,cnt={e:0,cu:0,zn:0},raf=0;
+const PX=360,PW=70,TOP=120,BOT=480;
+function zReset(){ions=[];els=[];znIons=[];dep=[];cnt={e:0,cu:0,zn:0};
+ for(let i=0;i<26;i++)ions.push({x:470+Math.random()*380,y:150+Math.random()*310,vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6});
+ for(let i=0;i<6;i++)ions.push({x:60+Math.random()*260,y:150+Math.random()*310,vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6});
+ upd();if(!raf)draw();}
+function upd(){$("zE").textContent=cnt.e;$("zCu").textContent=cnt.cu;$("zZn").textContent=cnt.zn;}
+function step(){const k=slow?.35:1;
+ for(const a of ions){a.x+=a.vx*k;a.y+=a.vy*k;if(a.y<140||a.y>BOT-12)a.vy*=-1;if(a.x<40||a.x>870)a.vx*=-1;
+  const near=a.x>PX-18&&a.x<PX+PW+18&&a.y>TOP+30;
+  if(near&&!a.hit){a.hit=true;a.vx=a.vy=0;a.x=a.x<PX+PW/2?PX-14:PX+PW+14;
+   for(let j=0;j<2;j++)els.push({x:a.x<PX?PX+6:PX+PW-6,y:a.y+(j?6:-6),tx:a.x,ty:a.y+(j?6:-6),t:0,ion:a});
+   znIons.push({x:a.x<PX?PX-30:PX+PW+30,y:a.y+40,vx:(a.x<PX?-1:1)*(1+Math.random()),vy:(Math.random()-.5),age:0});cnt.zn++;}}
+ for(const e of els){e.t+=0.02*k;if(e.t>=1&&!e.done){e.done=true;cnt.e++;e.ion.got=(e.ion.got||0)+1;if(e.ion.got===2){e.ion.cu=true;dep.push({x:e.ion.x,y:e.ion.y});cnt.cu++;}}}
+ els=els.filter(e=>!e.done);ions=ions.filter(a=>!a.cu);
+ for(const z of znIons){z.x+=z.vx*k;z.y+=z.vy*k;z.age++;if(z.x<40||z.x>870)z.vx*=-1;if(z.y<140||z.y>BOT-12)z.vy*=-1;z.vx*=.995;}
+ upd();}
+function draw(){if(run)step();
+ X.clearRect(0,0,900,520);const left=ions.length/32;
+ X.fillStyle=`rgba(47,125,225,${0.08+0.22*left})`;X.fillRect(30,130,850,360);X.strokeStyle="#8A8F98";X.lineWidth=3;X.strokeRect(30,130,850,360);
+ X.fillStyle="#A9B1B7";X.fillRect(PX,40,PW,BOT-40);X.fillStyle="#1F2428";X.font="bold 22px 'Be Vietnam Pro',sans-serif";X.textAlign="center";X.fillText("Zn",PX+PW/2,30);
+ X.fillStyle="#5F666B";X.font="15px 'Be Vietnam Pro',sans-serif";X.fillText("dung dịch CuSO₄",640,508);
+ for(const d of dep){X.fillStyle="#B5651D";X.beginPath();X.arc(d.x,d.y,9,0,7);X.fill();}
+ for(const a of ions){X.fillStyle="#2F7DE1";X.beginPath();X.arc(a.x,a.y,13,0,7);X.fill();X.fillStyle="#fff";X.font="bold 10px sans-serif";X.fillText("Cu²⁺",a.x,a.y+4);}
+ for(const z of znIons){X.fillStyle="#8A8F98";X.beginPath();X.arc(z.x,z.y,12,0,7);X.fill();X.fillStyle="#fff";X.font="bold 10px sans-serif";X.fillText("Zn²⁺",z.x,z.y+4);}
+ for(const e of els){const x=e.x+(e.tx-e.x)*e.t,y=e.y+(e.ty-e.y)*e.t;X.fillStyle="#FFB000";X.beginPath();X.arc(x,y,5,0,7);X.fill();}
+ X.fillStyle="#1F2428";X.font="15px 'Be Vietnam Pro',sans-serif";X.textAlign="left";
+ X.fillText("● Cu²⁺",470,30);X.fillStyle="#8A8F98";X.fillText("● Zn²⁺",560,30);X.fillStyle="#B5651D";X.fillText("● Cu bám",650,30);X.fillStyle="#FFB000";X.fillText("● electron",755,30);
+ raf=$("v-zn-cu").classList.contains("on")?requestAnimationFrame(draw):0;}
+$("zGo").onclick=()=>{run=!run;$("zGo").textContent=run?"Tạm dừng":"Tiếp tục";if(!raf)draw();};
+$("zSlow").onclick=()=>{slow=!slow;$("zSlow").classList.toggle("on",slow);};
+$("zReset").onclick=()=>{run=false;$("zGo").textContent="Bắt đầu";zReset();};
+zReset();$("zGo").classList.remove("on");
+
+/* ---------- 3. Cân bằng ---------- */
+// sp: các chất (vế trái | vế phải), red/ox: chỉ số chất, eR/eO: số e mỗi "đơn vị", halfR/halfO: chuỗi, mR/mO: hệ số nhân, k: hệ số
+const R=[
+ {sp:[["Cu","H2SO4"],["CuSO4","SO2","H2O"]],red:0,ox:1,halfR:["Cu⁰ → Cu⁺² + ","e"],halfO:["S⁺⁶ + ","e → S⁺⁴"],eR:2,eO:2,mR:1,mO:1,k:[1,2,1,1,2],note:"Ngoài 1 H₂SO₄ bị khử thành SO₂, cần thêm 1 H₂SO₄ để tạo muối CuSO₄."},
+ {sp:[["Mg","HNO3"],["Mg(NO3)2","NO","H2O"]],red:0,ox:1,halfR:["Mg⁰ → Mg⁺² + ","e"],halfO:["N⁺⁵ + ","e → N⁺²"],eR:2,eO:3,mR:3,mO:2,k:[3,8,3,2,4],note:"2 HNO₃ bị khử thành NO, thêm 6 HNO₃ tạo 3 Mg(NO₃)₂: tổng 8 HNO₃."},
+ {sp:[["Al","Fe2O3"],["Al2O3","Fe"]],red:0,ox:1,halfR:["Al⁰ → Al⁺³ + ","e"],halfO:["2Fe⁺³ + ","e → 2Fe⁰"],eR:3,eO:6,mR:2,mO:1,k:[2,1,1,2],note:"Phản ứng nhiệt nhôm, dùng để hàn đường ray."},
+ {sp:[["Fe2O3","CO"],["Fe","CO2"]],red:1,ox:0,halfR:["C⁺² → C⁺⁴ + ","e"],halfO:["2Fe⁺³ + ","e → 2Fe⁰"],eR:2,eO:6,mR:3,mO:1,k:[1,3,2,3],note:"Phản ứng trong lò cao luyện gang."},
+ {sp:[["KMnO4","HCl"],["KCl","MnCl2","Cl2","H2O"]],red:1,ox:0,halfR:["2Cl⁻¹ → Cl₂⁰ + ","e"],halfO:["Mn⁺⁷ + ","e → Mn⁺²"],eR:2,eO:5,mR:5,mO:2,k:[2,16,2,2,5,8],note:"Điều chế chlorine trong phòng thí nghiệm. 10 HCl bị oxi hoá, 6 HCl tạo muối."}];
+const flat=r=>[...r.sp[0],...r.sp[1]];
+let cr=R[0],stage=1;
+R.forEach((r,i)=>{const o=document.createElement("option");o.value=i;o.textContent=r.sp[0].map(S).join(" + ")+" → "+r.sp[1].map(S).join(" + ");$("cR").appendChild(o);});
+function cLoad(){cr=R[+$("cR").value];stage=1;
+ const L=cr.sp[0].length,all=flat(cr);
+ $("cEq").innerHTML=all.map((s,i)=>`<input id="k${i}" inputmode="numeric" aria-label="Hệ số của ${S(s)}"> ${S(s)}`+(i===L-1?" → ":i<all.length-1?" + ":"")).join("");
+ for(const[box,key]of[["c1r","r"],["c1o","o"]]){$(box).innerHTML="";cr.sp[0].forEach((s,i)=>{const b=document.createElement("button");b.textContent=S(s);b.onclick=()=>c1(key,i,b);$(box).appendChild(b);});}
+ $("c2r").innerHTML=`${cr.halfR[0]}<input id="eR" inputmode="numeric" aria-label="số electron nhường">${cr.halfR[1]}`;
+ $("c2o").innerHTML=`${cr.halfO[0]}<input id="eO" inputmode="numeric" aria-label="số electron nhận">${cr.halfO[1]}`;
+ $("c3t").innerHTML=`Nhân quá trình oxi hoá × <input id="mR" inputmode="numeric" aria-label="hệ số nhân quá trình oxi hoá">, quá trình khử × <input id="mO" inputmode="numeric" aria-label="hệ số nhân quá trình khử">`;
+ c1done={r:false,o:false};["c2","c3","c4"].forEach(id=>$(id).classList.add("off"));
+ $("cFb").innerHTML="Bước 1: chọn chất khử và chất oxi hoá ở khung bên phải.";}
+let c1done={};
+function c1(key,i,b){const want=key==="r"?cr.red:cr.ox,ok=i===want;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("ok","no"));b.classList.add(ok?"ok":"no");c1done[key]=ok;
+ if(c1done.r&&c1done.o){$("c2").classList.remove("off");$("cFb").innerHTML=`Đúng: <b>${S(cr.sp[0][cr.red])}</b> là chất khử (số oxi hoá tăng), <b>${S(cr.sp[0][cr.ox])}</b> là chất oxi hoá (số oxi hoá giảm). Bước 2: điền số electron.`;}
+ else if(!ok)$("cFb").innerHTML="Chưa đúng. Chất khử có số oxi hoá tăng, chất oxi hoá có số oxi hoá giảm.";}
+function mark(id,ok){$(id).classList.remove("ok","no");$(id).classList.add(ok?"ok":"no");return ok;}
+$("c2b").onclick=()=>{const a=mark("eR",+$("eR").value===cr.eR),b=mark("eO",+$("eO").value===cr.eO);
+ if(a&&b){$("c3").classList.remove("off");$("cFb").innerHTML=`Chất khử nhường ${cr.eR}e, chất oxi hoá nhận ${cr.eO}e. Bước 3: tìm hệ số nhân để hai số electron bằng nhau (bội chung nhỏ nhất là ${cr.eR*cr.mR}).`;}
+ else $("cFb").innerHTML="Kiểm tra lại: số electron = độ chênh số oxi hoá × số nguyên tử.";};
+$("c3b").onclick=()=>{const a=mark("mR",+$("mR").value===cr.mR),b=mark("mO",+$("mO").value===cr.mO);
+ if(a&&b){$("c4").classList.remove("off");$("cFb").innerHTML=`${cr.eR} × ${cr.mR} = ${cr.eO} × ${cr.mO} = ${cr.eR*cr.mR} electron. Bước 4: điền hệ số vào phương trình, rồi cân bằng các nguyên tố còn lại.`;}
+ else $("cFb").innerHTML="Hai tích (số e × hệ số nhân) phải bằng nhau và nhỏ nhất.";};
+$("c4b").onclick=()=>{let all=true;cr.k.forEach((v,i)=>{const raw=$("k"+i).value.trim()||"1";all=mark("k"+i,+raw===v)&&all;});
+ $("cFb").innerHTML=all?`<b style="color:var(--good)">Chính xác!</b> ${cr.k.map((v,i)=>(v>1?v:"")+S(flat(cr)[i])).slice(0,cr.sp[0].length).join(" + ")} → ${cr.k.map((v,i)=>(v>1?v:"")+S(flat(cr)[i])).slice(cr.sp[0].length).join(" + ")}. ${cr.note}`:
+  "Chưa đúng ở các ô viền đỏ. Gợi ý: đặt hệ số của chất khử, chất oxi hoá từ bước 3, cân bằng kim loại, rồi gốc acid, cuối cùng H và O. Ô bỏ trống được hiểu là 1.";};
+$("cR").onchange=cLoad;cLoad();
+
+/* ---------- điều hướng ---------- */
+const views=["so-oxi-hoa","zn-cu","can-bang"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"so-oxi-hoa";
+ views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+ if(v==="zn-cu"&&!raf)draw();}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
