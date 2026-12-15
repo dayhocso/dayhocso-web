@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng Hoá 10 – Chương 2</title>
+<meta name="claude:search" content="Bộ mô phỏng tương tác Hoá học 10, chương Bảng tuần hoàn: bảng tuần hoàn lọc theo khối s, p, d, f và kim loại, phi kim, khí hiếm, xem cấu hình electron từng ô; bán kính nguyên tử và độ âm điện dạng 3D; oxide, hydroxide chu kì 3 trên thang acid – base; trò chơi đoán vị trí nguyên tố. Giao diện tiếng Việt, màu đỏ đô và cam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#980017;color:#fff;padding:14px 18px 0}
+header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+header h1{font-size:22px;font-weight:600;margin:0}
+nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--pri);opacity:1;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:20px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:0}
+.lbl{font-size:13px;color:var(--muted)}
+</style>
+<header>
+ <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Hoá 10 · Chương 2. Bảng tuần hoàn</h1></div>
+ <nav id="tabs">
+  <a href="#bang" data-v="bang">1. Bảng tuần hoàn</a>
+  <a href="#xu-huong" data-v="xu-huong">2. Bán kính, độ âm điện 3D</a>
+  <a href="#oxide" data-v="oxide">3. Oxide, hydroxide chu kì 3</a>
+  <a href="#doan-vi-tri" data-v="doan-vi-tri">4. Đoán vị trí</a>
+ </nav>
+</header>
+<main>
+
+<style>
+.pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;align-content:start}
+.pt .c{aspect-ratio:1/1.1;border-radius:4px;border:0;padding:1px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(9px,1.25vw,15px);font-weight:700;color:#1F2428;line-height:1.05;transition:opacity .2s}
+.pt .c small{font-size:.6em;font-weight:500;opacity:.8}
+.pt .c.dim{opacity:.18}.pt .c.sel{outline:3px solid #980017;outline-offset:1px}
+.pt .gap{grid-column:span 18;height:6px}
+.pt .gh{font-size:10px;color:var(--muted);text-align:center;align-self:end}
+.cell-big{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline}
+.sym{font-size:56px;font-weight:700;color:var(--pri);line-height:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+</style>
+<section class="view" id="v-bang">
+ <div class="pt" id="pt" role="grid" aria-label="Bảng tuần hoàn các nguyên tố hoá học"></div>
+ <div class="panel">
+  <h2>Lọc và tô màu</h2>
+  <div class="row" id="modeBtns"><button data-m="khoi" class="on">Theo khối s, p, d, f</button><button data-m="loai">Kim loại – phi kim – khí hiếm</button></div>
+  <div class="legend" id="legend"></div>
+  <div class="row" id="filterBtns"></div>
+  <p class="note">Bấm vào một ô để xem thông tin. Mũi tên trên bàn phím di chuyển giữa các ô.</p>
+  <div id="info"></div>
+ </div>
+</section>
+
+<style>
+.stage{background:radial-gradient(circle at 50% 40%,light-dark(#fff,#2a2324),light-dark(#efe9e9,#151213));border-radius:16px;border:1px solid var(--line);position:relative;min-height:420px;height:62vh;max-height:640px;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--muted);pointer-events:none}
+.tag{position:absolute;font-size:12px;font-weight:700;color:var(--ink);pointer-events:none;transform:translate(-50%,-50%);text-shadow:0 0 3px var(--card)}
+</style>
+<section class="view" id="v-xu-huong">
+ <div class="stage" id="st2"><div class="hint">Kéo để xoay · cuộn để phóng to</div></div>
+ <div class="panel">
+  <h2>Xu hướng trong chu kì và nhóm A</h2>
+  <div class="row" id="trendBtns"><button data-t="r" class="on">Bán kính nguyên tử</button><button data-t="en">Độ âm điện</button></div>
+  <p id="trendNote" style="margin:0"></p>
+  <div class="row"><label class="lbl" for="hl">Làm nổi</label>
+   <select id="hl" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 10px">
+    <option value="">Không</option><option value="p3">Chu kì 3</option><option value="g1">Nhóm IA</option><option value="g7">Nhóm VIIA</option></select></div>
+  <div id="pick2" class="note">Bấm vào một nguyên tố để xem giá trị.</div>
+  <p class="note">Bán kính (pm) theo Silberberg; độ âm điện theo thang Pauling. Khí hiếm không có độ âm điện trên thang Pauling nên để trống.</p>
+ </div>
+</section>
+
+<style>
+.ox{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ox button{font-size:22px;font-weight:700;padding:10px 0}
+.scale{height:22px;border-radius:11px;background:linear-gradient(90deg,#2F4FA8,#6C8FD8,#9BB7E8,#E8D9A8,#F2A65A,#E0563D,#B0182B);position:relative;margin:26px 4px 8px}
+.scale .mk{position:absolute;top:-30px;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap}
+.scale .mk::after{content:"";position:absolute;left:50%;top:20px;width:3px;height:28px;background:var(--ink);transform:translateX(-50%)}
+.litmus{width:64px;height:120px;border-radius:10px;border:2px solid var(--line);transition:background .5s}
+.eq{font-size:20px;font-weight:600}
+</style>
+<section class="view" id="v-oxide">
+ <div class="panel">
+  <h2>Chọn nguyên tố chu kì 3</h2>
+  <div class="ox" id="oxBtns"></div>
+  <div class="scale" id="scale"><span class="mk" id="mk">Na</span></div>
+  <div class="row" style="justify-content:space-between"><span class="lbl">Base mạnh</span><span class="lbl">Lưỡng tính</span><span class="lbl">Acid mạnh</span></div>
+  <div class="row" style="gap:18px;align-items:flex-start">
+   <div class="litmus" id="litmus" aria-label="Màu giấy quỳ tím"></div>
+   <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+    <div><span class="lbl">Oxide cao nhất</span><div class="eq" id="oxF"></div></div>
+    <div><span class="lbl">Hydroxide tương ứng</span><div class="eq" id="hyF"></div></div>
+    <div><span class="lbl">Tính chất</span><div id="kind" style="font-weight:600"></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>Phản ứng minh hoạ</h2>
+  <div class="eq" id="rx" style="font-size:18px"></div>
+  <p id="rxNote" style="margin:0"></p>
+  <p class="note">Màu quỳ tím: xanh với dung dịch base, đỏ với dung dịch acid. Al₂O₃, SiO₂ hầu như không tan trong nước nên quỳ tím không đổi màu.</p>
+  <p class="note">Trong chu kì 3, từ Na đến Cl: tính base của oxide và hydroxide giảm dần, tính acid tăng dần.</p>
+ </div>
+</section>
+
+<style>
+.qcard{font-size:22px;font-weight:700;color:var(--pri);background:var(--pri-soft);border-radius:12px;padding:16px;text-align:center}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button.ok{background:var(--good);color:#fff;border-color:var(--good)}.opts button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.score{font-size:40px;font-weight:700;color:var(--pri)}
+</style>
+<section class="view" id="v-doan-vi-tri">
+ <div class="panel">
+  <h2>Đoán vị trí nguyên tố</h2>
+  <div class="qcard" id="q"></div>
+  <div><span class="lbl">Chu kì</span><div class="opts" id="oP"></div></div>
+  <div><span class="lbl">Nhóm</span><div class="opts" id="oG"></div></div>
+  <div><span class="lbl">Loại nguyên tố</span><div class="opts" id="oK"></div></div>
+  <div class="row"><button id="chk" class="on">Kiểm tra</button><button id="nxt">Lượt mới</button><button id="rst">Chơi lại</button></div>
+  <p id="fb" style="margin:0;min-height:48px"></p>
+ </div>
+ <div class="panel">
+  <h2>Kết quả</h2>
+  <div><span class="score" id="sc">0/0</span> <span class="lbl">lượt đúng cả ba ý</span></div>
+  <p class="note">Mỗi lượt là một nguyên tố trong 20 nguyên tố đầu tiên, cho bằng số hiệu Z hoặc cấu hình electron. Chọn đúng chu kì, nhóm và loại nguyên tố. Mục tiêu: đúng 8/10 lượt.</p>
+  <p class="note">Gợi ý: số lớp electron là số thứ tự chu kì; số electron lớp ngoài cùng là số thứ tự nhóm A; 1–3 electron là kim loại (trừ H, He, B), 5–7 là phi kim, 8 là khí hiếm.</p>
+ </div>
+</section>
+</main>
+
+<script src="../hoa10-chuong1/lib/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SYM="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+const NAME="Hydrogen Helium Lithium Beryllium Boron Carbon Nitrogen Oxygen Fluorine Neon Sodium Magnesium Aluminium Silicon Phosphorus Sulfur Chlorine Argon Potassium Calcium Scandium Titanium Vanadium Chromium Manganese Iron Cobalt Nickel Copper Zinc Gallium Germanium Arsenic Selenium Bromine Krypton".split(" ");
+const NONMETAL=new Set("H B C N O F Si P S Cl As Se Br Te I At".split(" ")),NOBLE=new Set("He Ne Ar Kr Xe Rn Og".split(" "));
+const EN={1:2.20,3:.98,4:1.57,5:2.04,6:2.55,7:3.04,8:3.44,9:3.98,11:.93,12:1.31,13:1.61,14:1.90,15:2.19,16:2.58,17:3.16,19:.82,20:1.00,31:1.81,32:2.01,33:2.18,34:2.55,35:2.96,37:.82,38:.95,49:1.78,50:1.96,51:2.05,52:2.10,53:2.66};
+const RAD={1:37,2:31,3:152,4:112,5:85,6:77,7:75,8:73,9:72,10:71,11:186,12:160,13:143,14:118,15:110,16:103,17:100,18:98,19:227,20:197,31:135,32:122,33:120,34:119,35:114,36:112,37:248,38:215,49:167,50:140,51:140,52:142,53:133,54:131};
+const ROMAN=["","I","II","III","IV","V","VI","VII","VIII"];
+function pos(z){ if(z===1)return[1,1]; if(z===2)return[1,18];
+  const st=[[87,7],[55,6],[37,5],[19,4],[11,3],[3,2]]; let s,per; for(const[a,b]of st){if(z>=a){s=a;per=b;break}} const i=z-s;
+  if(per<=3)return[per,i<2?i+1:i+11]; if(per<=5)return[per,i+1]; if(i<2)return[per,i+1]; if(i===2)return[per,3]; if(i<=16)return[per+2,i+1]; return[per,i-13];}
+function block(z){const[r,c]=pos(z);if(r>=8)return"f";if(c<=2||z===2)return"s";if(c>=13)return"p";return"d";}
+function kind(z){const s=SYM[z-1];return NOBLE.has(s)?"kh":NONMETAL.has(s)?"pk":"kl";}
+const KN={kl:"Kim loại",pk:"Phi kim",kh:"Khí hiếm"};
+function group(z){const[r,c]=pos(z);if(r>=8)return"IIIB (họ "+(r===8?"lanthan":"actini")+")";if(c<=2)return ROMAN[c]+"A";if(c>=13)return ROMAN[c-10]+"A";if(c<=7)return ROMAN[c]+"B";if(c<=10)return"VIIIB";return ROMAN[c-10]+"B";}
+const ORDER=["1s","2s","2p","3s","3p","4s","3d","4p"],CAP={s:2,p:6,d:10};
+function config(z){ if(z>36)return null; if(z===24)return"1s²2s²2p⁶3s²3p⁶3d⁵4s¹"; if(z===29)return"1s²2s²2p⁶3s²3p⁶3d¹⁰4s¹";
+  const sup=n=>String(n).split("").map(d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join(""); let left=z,parts=[];
+  for(const o of ORDER){if(!left)break;const n=Math.min(CAP[o[1]],left);parts.push([o,n]);left-=n;}
+  parts.sort((a,b)=>a[0][0]-b[0][0]||"spd".indexOf(a[0][1])-"spd".indexOf(b[0][1]));
+  return parts.map(([o,n])=>o+sup(n)).join("");}
+function outer(z){const[r,c]=pos(z);if(block(z)==="s")return z===2?2:c;if(block(z)==="p")return c-10;return null;}
+
+/* ---- 1. Bảng tuần hoàn ---- */
+const CC={s:"var(--s)",p:"var(--p)",d:"var(--d)",f:"var(--f)",kl:"var(--s)",pk:"var(--p)",kh:"var(--d)"};
+let mode="khoi",filt=null,sel=8;
+const pt=$("pt");
+(function(){let h="";for(let c=1;c<=18;c++)h+=`<div class="gh">${c<=2?ROMAN[c]+"A":c>=13?ROMAN[c-10]+"A":""}</div>`;
+ const cells={};for(let z=1;z<=118;z++){const[r,c]=pos(z);cells[r+"_"+c]=z;}
+ for(let r=1;r<=9;r++){if(r===8)h+=`<div class="gap"></div>`;for(let c=1;c<=18;c++){const z=cells[r+"_"+c];h+=z?`<button class="c" data-z="${z}" aria-label="${SYM[z-1]}, Z = ${z}"><small>${z}</small>${SYM[z-1]}</button>`:`<div></div>`;}}
+ pt.innerHTML=h;})();
+function paint(){const keys=mode==="khoi"?["s","p","d","f"]:["kl","pk","kh"];
+ $("legend").innerHTML=keys.map(k=>`<span><i style="background:${CC[k]}"></i>${mode==="khoi"?"Khối "+k:KN[k]}</span>`).join("");
+ $("filterBtns").innerHTML=`<button data-f="" class="${filt?"":"on"}">Tất cả</button>`+keys.map(k=>`<button data-f="${k}" class="${filt===k?"on":""}">${mode==="khoi"?"Chỉ khối "+k:"Chỉ "+KN[k].toLowerCase()}</button>`).join("");
+ $("filterBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{filt=b.dataset.f||null;paint();});
+ pt.querySelectorAll(".c").forEach(b=>{const z=+b.dataset.z,k=mode==="khoi"?block(z):kind(z);b.style.background=CC[k];b.classList.toggle("dim",!!filt&&filt!==k);b.classList.toggle("sel",z===sel);});}
+function show(z){sel=z;paint();const[r,c]=pos(z),cf=config(z),o=outer(z);
+ $("info").innerHTML=`<div class="cell-big"><span class="sym">${SYM[z-1]}</span><div><div style="font-weight:700;font-size:20px">${NAME[z-1]||""}</div><div class="lbl">Ô số ${z}</div></div></div>
+ <dl class="kv"><dt>Chu kì</dt><dd>${r>=8?(r===8?6:7):r}</dd><dt>Nhóm</dt><dd>${group(z)}</dd><dt>Khối</dt><dd>Nguyên tố ${block(z)}</dd><dt>Loại</dt><dd>${KN[kind(z)]}</dd>
+ <dt>Cấu hình e</dt><dd>${cf||"(ngoài phạm vi lớp 10)"}</dd>${o!=null?`<dt>e lớp ngoài cùng</dt><dd>${o}</dd>`:""}${EN[z]?`<dt>Độ âm điện</dt><dd>${EN[z].toFixed(2).replace(".",",")}</dd>`:""}</dl>`;}
+pt.addEventListener("click",e=>{const b=e.target.closest(".c");if(b)show(+b.dataset.z);});
+pt.addEventListener("keydown",e=>{const m={ArrowRight:1,ArrowLeft:-1}[e.key];if(m){e.preventDefault();const z=Math.min(118,Math.max(1,sel+m));show(z);pt.querySelector(`[data-z="${z}"]`).focus();}});
+$("modeBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;filt=null;$("modeBtns").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));paint();});
+paint();show(8);
+
+/* ---- 2. Xu hướng 3D ---- */
+let S2=null,trend="r",objs=[];
+const MAIN=[];for(let z=1;z<=54;z++){const[r,c]=pos(z);if(r<=5&&(c<=2||c>=13))MAIN.push(z);}
+function gcol(z){const c=pos(z)[1];return c<=2?c:c-10;}
+function initS2(){const host=$("st2"),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));host.prepend(R.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,200);cam.position.set(0,12,19);cam.lookAt(0,0,0);
+ sc.add(new THREE.AmbientLight(0xffffff,.65));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(4,10,6);sc.add(dl);
+ const g=new THREE.Group();sc.add(g);g.rotation.y=-.25;let drag=null;const el=R.domElement;
+ el.onpointerdown=e=>{drag=[e.clientX,e.clientY,false];el.setPointerCapture(e.pointerId)};
+ el.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>3)drag[2]=true;g.rotation.y+=dx*.008;g.rotation.x=Math.max(-.6,Math.min(.9,g.rotation.x+dy*.006));drag[0]=e.clientX;drag[1]=e.clientY;};
+ el.onpointerup=e=>{if(drag&&!drag[2])pick(e);drag=null;};
+ el.addEventListener("wheel",e=>{e.preventDefault();cam.position.multiplyScalar(e.deltaY>0?1.08:.93);},{passive:false});
+ const fit=()=>{const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};new ResizeObserver(fit).observe(host);fit();
+ const ray=new THREE.Raycaster();function pick(e){const b=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);const h=ray.intersectObjects(objs);if(h.length){const z=h[0].object.userData.z;$("pick2").innerHTML=`<b>${SYM[z-1]}</b> (Z = ${z}, chu kì ${pos(z)[0]}, nhóm ${group(z)}): bán kính ${RAD[z]||"–"} pm; độ âm điện ${EN[z]?EN[z].toFixed(2).replace(".",","):"–"}`;}}
+ S2={R,sc,cam,g};}
+function build2(){const g=S2.g;while(g.children.length)g.remove(g.children[0]);objs=[];const hl=$("hl").value;
+ const base=new THREE.Mesh(new THREE.BoxGeometry(17,.1,11),new THREE.MeshStandardMaterial({color:0xece6e6}));base.position.y=-.06;g.add(base);
+ for(const z of MAIN){const[r]=pos(z),c=gcol(z),x=(c-4.5)*2,zz=(r-3)*2.1;
+  const on=!hl||(hl==="p3"&&r===3)||(hl==="g1"&&c===1)||(hl==="g7"&&c===7);
+  const col=new THREE.Color(block(z)==="s"?0xE97A8A:kind(z)==="kh"?0x7CC4C7:0xF5A25A);
+  const mat=new THREE.MeshStandardMaterial({color:col,transparent:!on,opacity:on?1:.18,roughness:.5});
+  let m;if(trend==="r"){const rr=(RAD[z]||60)/260*0.95;m=new THREE.Mesh(new THREE.SphereGeometry(rr,28,20),mat);m.position.set(x,rr,zz);}
+  else{const v=EN[z];if(!v)continue;const h=v*1.3;m=new THREE.Mesh(new THREE.BoxGeometry(1.2,h,1.2),mat);m.position.set(x,h/2,zz);}
+  m.userData.z=z;g.add(m);objs.push(m);}
+ $("trendNote").textContent=trend==="r"?"Hàng ngang là chu kì 1–5, cột là nhóm IA–VIIIA. Quả cầu nhỏ dần từ trái sang phải trong chu kì, to dần từ trên (xa) xuống dưới (gần) trong nhóm.":"Cột càng cao, độ âm điện càng lớn: tăng từ trái sang phải trong chu kì, giảm từ trên xuống dưới trong nhóm. Cao nhất là F.";}
+$("trendBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{trend=b.dataset.t;$("trendBtns").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));build2();});
+$("hl").onchange=()=>build2();
+
+/* ---- 3. Oxide ---- */
+const OX=[["Na","Na₂O","NaOH","base mạnh",4,"#2F4FA8","Na₂O + H₂O → 2NaOH","Tan hoàn toàn; quỳ tím hoá xanh đậm."],
+ ["Mg","MgO","Mg(OH)₂","base yếu",20,"#6C8FD8","MgO + H₂O → Mg(OH)₂","Tan một phần; quỳ tím hoá xanh nhạt."],
+ ["Al","Al₂O₃","Al(OH)₃","lưỡng tính",42,"#9A6FB0","Al(OH)₃ + 3HCl → AlCl₃ + 3H₂O","Al₂O₃ hầu như không tan trong nước; Al(OH)₃ phản ứng được với cả acid và base mạnh."],
+ ["Si","SiO₂","H₂SiO₃","acid yếu",58,"#9A6FB0","SiO₂ + 2NaOH → Na₂SiO₃ + H₂O (khi nấu chảy)","SiO₂ không tan trong nước; H₂SiO₃ là acid rất yếu."],
+ ["P","P₂O₅","H₃PO₄","acid trung bình",72,"#E0563D","P₂O₅ + 3H₂O → 2H₃PO₄","Tan hoàn toàn; quỳ tím hoá đỏ."],
+ ["S","SO₃","H₂SO₄","acid mạnh",86,"#C3263A","SO₃ + H₂O → H₂SO₄","Tan hoàn toàn; quỳ tím hoá đỏ."],
+ ["Cl","Cl₂O₇","HClO₄","acid rất mạnh",96,"#A8142A","Cl₂O₇ + H₂O → 2HClO₄","Tan hoàn toàn; quỳ tím hoá đỏ."]];
+$("oxBtns").innerHTML=OX.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join("");
+function setOx(i){const o=OX[i];$("oxBtns").querySelectorAll("button").forEach((b,j)=>b.classList.toggle("on",j===i));
+ $("mk").style.left=o[4]+"%";$("mk").textContent=o[0];$("oxF").textContent=o[1];$("hyF").textContent=o[2];$("kind").textContent=o[3];
+ $("litmus").style.background=(i===2||i===3)?"#8E6CB5":o[5];$("rx").textContent=o[6];$("rxNote").textContent=o[7];}
+$("oxBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>setOx(+b.dataset.i));setOx(0);
+
+/* ---- 4. Trò chơi ---- */
+let cur=null,ans={},score=0,turns=0,checked=false;
+function opts(id,list,key){$(id).innerHTML=list.map(v=>`<button data-v="${v}">${v}</button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{if(checked)return;ans[key]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));});}
+function newQ(){checked=false;ans={};const z=1+Math.floor(Math.random()*20);cur=z;
+ $("q").textContent=Math.random()<.5?`Z = ${z}`:config(z);
+ opts("oP",["1","2","3","4"],"p");opts("oG",["IA","IIA","IIIA","IVA","VA","VIA","VIIA","VIIIA"],"g");opts("oK",["Kim loại","Phi kim","Khí hiếm"],"k");$("fb").textContent="";}
+$("chk").onclick=()=>{if(checked||!cur)return;if(!ans.p||!ans.g||!ans.k){$("fb").textContent="Em hãy chọn đủ chu kì, nhóm và loại nguyên tố.";return;}
+ checked=true;turns++;const p=String(pos(cur)[0]),g=group(cur),k=KN[kind(cur)];const ok=ans.p===p&&ans.g===g&&ans.k===k;if(ok)score++;
+ [["oP",p,"p"],["oG",g,"g"],["oK",k,"k"]].forEach(([id,v,key])=>$(id).querySelectorAll("button").forEach(b=>{if(b.dataset.v===v)b.classList.add("ok");else if(b.dataset.v===ans[key])b.classList.add("no");}));
+ $("fb").innerHTML=(ok?"<b style='color:var(--good)'>Chính xác!</b> ":"<b style='color:var(--bad)'>Chưa đúng.</b> ")+`${SYM[cur-1]} (Z = ${cur}): ${config(cur)} → chu kì ${p}, nhóm ${g}, ${k.toLowerCase()}.`;
+ $("sc").textContent=`${score}/${turns}`;};
+$("nxt").onclick=newQ;$("rst").onclick=()=>{score=0;turns=0;$("sc").textContent="0/0";newQ();};newQ();
+
+/* ---- điều hướng ---- */
+const views=["bang","xu-huong","oxide","doan-vi-tri"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"bang";
+ views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+ if(v==="xu-huong"&&!S2&&typeof THREE!=="undefined"){initS2();build2();}}
+addEventListener("hashchange",route);route();
+(function loop(){requestAnimationFrame(loop);if(S2&&$("v-xu-huong").classList.contains("on"))S2.R.render(S2.sc,S2.cam);})();
+}
+</script>
+</body>
+</html>

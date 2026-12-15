@@ -247,6 +247,52 @@
          "yccd": "H10.1.4"
         }
        ]
+      },
+      {
+       "id": "bang-tuan-hoan",
+       "name": "Chương 2. Bảng tuần hoàn các nguyên tố hoá học và định luật tuần hoàn",
+       "lessons": [
+        {
+         "id": "hoa10-bai-05",
+         "title": "Bài 5. Cấu tạo của bảng tuần hoàn các nguyên tố hoá học",
+         "path": "scorm/hoa/bang-tuan-hoan/hoa10-bai-05/",
+         "launch": "index.html",
+         "minutes": 30,
+         "yccd": "H10.2.1"
+        },
+        {
+         "id": "hoa10-bai-06",
+         "title": "Bài 6. Xu hướng biến đổi một số tính chất của nguyên tử các nguyên tố trong một chu kì và trong một nhóm",
+         "path": "scorm/hoa/bang-tuan-hoan/hoa10-bai-06/",
+         "launch": "index.html",
+         "minutes": 30,
+         "yccd": "H10.2.2"
+        },
+        {
+         "id": "hoa10-bai-07",
+         "title": "Bài 7. Xu hướng biến đổi thành phần và một số tính chất của hợp chất trong một chu kì",
+         "path": "scorm/hoa/bang-tuan-hoan/hoa10-bai-07/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.2.3"
+        },
+        {
+         "id": "hoa10-bai-08",
+         "title": "Bài 8. Định luật tuần hoàn. Ý nghĩa của bảng tuần hoàn các nguyên tố hoá học",
+         "path": "scorm/hoa/bang-tuan-hoan/hoa10-bai-08/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.2.4"
+        },
+        {
+         "id": "hoa10-bai-09",
+         "title": "Bài 9. Ôn tập chương 2",
+         "path": "scorm/hoa/bang-tuan-hoan/hoa10-bai-09/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.2.5"
+        }
+       ]
       }
      ]
     },
