@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng Hoá 10 – Chương 3</title>
+<meta name="claude:search" content="Bộ mô phỏng tương tác Hoá học 10, chương Liên kết hoá học: đạt octet bằng nhường, nhận, góp chung electron; tinh thể NaCl 3D lắp từng lớp; xen phủ orbital tạo liên kết sigma, pi và phân loại liên kết theo hiệu độ âm điện; liên kết hydrogen trong nước lỏng và nước đá.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#980017;color:#fff;padding:14px 18px 0}
+header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+header h1{font-size:22px;font-weight:600;margin:0}
+nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--pri);opacity:1;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:20px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:0}
+.lbl{font-size:13px;color:var(--muted)}
+</style>
+<header>
+ <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Hoá 10 · Chương 3. Liên kết hoá học</h1></div>
+ <nav id="tabs">
+  <a href="#octet" data-v="octet">1. Đạt octet</a>
+  <a href="#nacl" data-v="nacl">2. Tinh thể NaCl 3D</a>
+  <a href="#xen-phu" data-v="xen-phu">3. Xen phủ orbital, phân cực</a>
+  <a href="#hydrogen" data-v="hydrogen">4. Liên kết hydrogen</a>
+ </nav>
+</header>
+
+<main>
+<style>
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:380px}
+.stage svg,.stage canvas{width:100%;height:auto;display:block;touch-action:none}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{min-width:52px}
+.big{font-size:22px;font-weight:700;color:var(--pri)}
+.out{background:var(--pri-soft);border-radius:12px;padding:12px;font-size:15px}
+.out b{color:var(--pri)}
+.e{transition:transform .9s ease,opacity .9s ease}
+.e.gone{opacity:0}
+.scale{position:relative;height:34px;border-radius:8px;overflow:hidden;display:flex}
+.scale div{height:100%}
+.mk{position:absolute;top:-6px;width:4px;height:46px;background:var(--ink);border-radius:2px;transition:left .5s}
+select{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--card);color:var(--ink)}
+.three{width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;cursor:grab;background:light-dark(#F3F1F0,#1b1718)}
+.legend{display:flex;gap:14px;font-size:14px;align-items:center;flex-wrap:wrap}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+</style>
+
+<section class="view" id="v-octet">
+ <div class="stage">
+  <svg id="oSvg" viewBox="0 0 640 360" role="img" aria-label="Sơ đồ electron lớp ngoài cùng của nguyên tử được chọn"></svg>
+  <div class="legend"><span><span class="dot" style="background:#2F7DE1"></span>electron lớp ngoài cùng</span><span><span class="dot" style="background:#FF7F24"></span>electron nhận thêm hoặc của nguyên tử kia</span></div>
+ </div>
+ <div class="panel">
+  <h2>Đạt octet</h2>
+  <p class="note">Chọn một nguyên tố nhóm A, rồi bấm nút để xem nguyên tử nhường, nhận hay góp chung electron để có 8 electron lớp ngoài cùng.</p>
+  <div class="lbl">Kim loại</div><div class="opts" id="oMet"></div>
+  <div class="lbl">Phi kim</div><div class="opts" id="oNon"></div>
+  <div class="row"><button id="oIon" class="on">Tạo ion</button><button id="oShare">Góp chung electron</button><button id="oReset">Về ban đầu</button></div>
+  <div class="out" id="oOut" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="view" id="v-nacl">
+ <div class="stage">
+  <div class="three" id="nBox" aria-label="Mô hình tinh thể sodium chloride ba chiều, kéo để xoay"></div>
+  <div class="legend"><span><span class="dot" style="background:#980017"></span>Na⁺</span><span><span class="dot" style="background:#3FA34D"></span>Cl⁻</span><span class="note">Kéo để xoay, cuộn để phóng to.</span></div>
+ </div>
+ <div class="panel">
+  <h2>Tinh thể NaCl 3D</h2>
+  <p class="note">Bấm <b>Lắp thêm lớp</b> để dựng mạng tinh thể từng lớp ion. Sau đó làm nổi ion ở giữa để đếm các ion trái dấu gần nhất.</p>
+  <div class="row"><button id="nAdd">Lắp thêm lớp</button><button id="nAll">Hiện đủ 3 lớp</button><button id="nClear">Xoá</button></div>
+  <div class="row"><button id="nCenter">Làm nổi ion Na⁺ ở giữa</button></div>
+  <div class="out" id="nOut" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="view" id="v-xen-phu">
+ <div class="stage">
+  <svg id="xSvg" viewBox="0 0 640 300" role="img" aria-label="Sơ đồ xen phủ orbital của phân tử được chọn"></svg>
+  <div class="out" id="xOut" aria-live="polite"></div>
+ </div>
+ <div class="panel">
+  <h2>Liên kết σ và π</h2>
+  <div class="opts" id="xMol"></div>
+  <h2 style="margin-top:8px">Phân loại liên kết theo Δχ</h2>
+  <div class="row"><select id="xA" aria-label="Nguyên tử thứ nhất"></select><span>–</span><select id="xB" aria-label="Nguyên tử thứ hai"></select></div>
+  <div style="position:relative;margin:10px 0 4px"><div class="scale"><div style="flex:.4;background:var(--d)"></div><div style="flex:1.3;background:var(--p)"></div><div style="flex:1.6;background:var(--s)"></div></div><div class="mk" id="xMk"></div></div>
+  <div class="row lbl" style="justify-content:space-between"><span>0</span><span>0,4</span><span>1,7</span><span>3,3</span></div>
+  <div class="out" id="xEn" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="view" id="v-hydrogen">
+ <div class="stage">
+  <canvas id="hC" width="900" height="560" aria-label="Các phân tử nước và liên kết hydrogen giữa chúng"></canvas>
+  <div class="legend"><span><span class="dot" style="background:#980017"></span>O</span><span><span class="dot" style="background:#D9DDE0;border:1px solid #888"></span>H</span><span style="color:var(--aq);font-weight:600">- - - liên kết hydrogen</span><span class="note">Bấm vào một phân tử để đếm liên kết hydrogen của nó.</span></div>
+ </div>
+ <div class="panel">
+  <h2>Liên kết hydrogen trong nước</h2>
+  <div class="row"><button id="hLiq" class="on">Nước lỏng</button><button id="hIce">Nước đá</button></div>
+  <div class="out" id="hOut" aria-live="polite"></div>
+  <p class="note">Hình vẽ phẳng của mô hình không gian. Trong nước đá thật, mỗi phân tử nước tạo 4 liên kết hydrogen với 4 phân tử xung quanh, xếp theo hình tứ diện.</p>
+ </div>
+</section>
+</main>
+
+<script src="../hoa10-chuong1/lib/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const BLUE="#2F7DE1",ORA="#FF7F24",RED="#980017",INK=getComputedStyle(document.body).color;
+
+/* ---------- 1. Octet ---------- */
+const AT={Na:[1,"[Ne]",11,"kl"],K:[1,"[Ar]",19,"kl"],Mg:[2,"[Ne]",12,"kl"],Ca:[2,"[Ar]",20,"kl"],Al:[3,"[Ne]",13,"kl"],
+ N:[5,"[Ne]",7,"pk"],O:[6,"[Ne]",8,"pk"],S:[6,"[Ar]",16,"pk"],F:[7,"[Ne]",9,"pk"],Cl:[7,"[Ar]",17,"pk"]};
+const SUP=n=>String(n).split("").map(d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("");
+const chg=(n,s)=>(n===1?"":SUP(n))+(s>0?"⁺":"⁻");
+let oCur="Na",oMode="ion";
+function slot(i,n){ // vị trí Lewis: một electron mỗi phía trước, rồi ghép cặp
+ const side=i<4?i:i-4, paired=n>4&&(side<n-4);
+ const off=paired?(i<4?-9:9):0, d=[[0,-1],[1,0],[0,1],[-1,0]][side];
+ return [d[0]*52+(d[1]?off:0), d[1]*52+(d[0]?off:0)];}
+function atom(g,x,y,s,n,col,extra=0,ring=true){
+ if(ring)el("circle",{cx:x,cy:y,r:70,fill:"none",stroke:"#85CED1","stroke-width":2,"stroke-dasharray":"5 5"},g);
+ el("text",{x,y:y+13,"text-anchor":"middle","font-size":40,"font-weight":700,fill:INK},g).textContent=s;
+ const tot=n+extra,ds=[];
+ for(let i=0;i<tot;i++){const[dx,dy]=slot(i,tot);ds.push(el("circle",{cx:x+dx,cy:y+dy,r:7,fill:i<n?col:ORA,class:"e"},g));}
+ return ds;}
+function cap(t,x,y,size=17,fill=INK,w=400){const e=el("text",{x,y,"text-anchor":"middle","font-size":size,fill,"font-weight":w},$("oSvg"));e.textContent=t;return e;}
+function oDraw(){
+ const svg=$("oSvg");svg.innerHTML="";const[n,core,z,k]=AT[oCur];
+ atom(svg,320,170,oCur,n,BLUE);
+ cap(`${oCur} (Z = ${z}): ${core} + ${n} electron lớp ngoài cùng`,320,330,18);
+ $("oOut").innerHTML=`Nguyên tử <b>${oCur}</b> có <b>${n}</b> electron lớp ngoài cùng. ${k==="kl"?"Đây là kim loại.":"Đây là phi kim."} Bấm <b>${oMode==="ion"?"Tạo ion":"Góp chung electron"}</b> để xem cách đạt octet.`;
+ $("oShare").disabled=k==="kl";
+}
+function oRun(){
+ const svg=$("oSvg"),[n,core,z,k]=AT[oCur];
+ if(oMode==="ion"){
+  if(k==="kl"){svg.innerHTML="";const ds=atom(svg,220,170,oCur,n,BLUE);
+   requestAnimationFrame(()=>ds.forEach((d,i)=>{d.style.transform=`translate(${260+i*20}px,${-40+i*30}px)`;d.classList.add("gone");}));
+   setTimeout(()=>{svg.innerHTML="";const g=el("g",{},svg);atom(g,250,170,oCur,8,"#8A8F98",0,true);
+    el("text",{x:330,y:110,"font-size":30,"font-weight":700,fill:RED},g).textContent=chg(n,1);
+    cap(`${oCur} → ${oCur}${chg(n,1)} + ${n}e`,250,330,22,RED,700);
+    for(let i=0;i<n;i++)el("circle",{cx:470+i*26,cy:170,r:8,fill:BLUE},svg);cap(`${n} electron đã nhường`,500,215,15);
+   },950);
+   $("oOut").innerHTML=`${oCur} <b>nhường ${n} electron</b> lớp ngoài cùng, tạo ion <b>${oCur}${chg(n,1)}</b>. Lớp electron bên trong trở thành lớp ngoài cùng với <b>8 electron</b>, giống khí hiếm ${core.slice(1,-1)}.`;
+  }else{const need=8-n;svg.innerHTML="";const g=el("g",{},svg);const ds=atom(g,320,170,oCur,n,BLUE,need);
+   ds.slice(n).forEach((d,i)=>{d.style.transform=`translate(${240}px,${-60+i*40}px)`;d.style.opacity=0;});
+   requestAnimationFrame(()=>requestAnimationFrame(()=>ds.slice(n).forEach(d=>{d.style.transform="";d.style.opacity=1;})));
+   setTimeout(()=>{el("text",{x:400,y:110,"font-size":30,"font-weight":700,fill:"#23777B"},g).textContent=chg(need,-1);},900);
+   cap(`${oCur} + ${need}e → ${oCur}${chg(need,-1)}`,320,330,22,"#23777B",700);
+   const ng={"[Ne]":"Ne","[Ar]":"Ar"}[core],next=core==="[Ne]"?(z<=10?"Ne":"Ar"):"Ar";
+   $("oOut").innerHTML=`${oCur} <b>nhận thêm ${need} electron</b>, tạo ion <b>${oCur}${chg(need,-1)}</b> có 8 electron lớp ngoài cùng, giống khí hiếm <b>${z<=10?"Ne":"Ar"}</b>.`;}
+ }else{ // góp chung
+  if(k==="kl")return;svg.innerHTML="";
+  if(oCur==="S"){const g=el("g",{},svg);atom(g,320,170,"S",6,BLUE,0,false);
+   [[-1,0,150],[1,0,490]].forEach(([dx,dy,hx])=>{el("text",{x:hx,y:183,"text-anchor":"middle","font-size":40,"font-weight":700,fill:INK},g).textContent="H";
+    el("circle",{cx:320+dx*90,cy:161,r:7,fill:ORA},g);});
+   cap("H₂S: S góp chung 2 electron với 2 nguyên tử H",320,330,20,RED,700);
+   $("oOut").innerHTML="Sulfur góp chung 2 electron với 2 nguyên tử hydrogen, tạo 2 cặp electron dùng chung. S có 8 electron, mỗi H có 2 electron.";return;}
+  const pairs=8-n,lone=(n-pairs)/2,xL=230,xR=410;
+  [xL,xR].forEach((x,j)=>{el("text",{x,y:183,"text-anchor":"middle","font-size":42,"font-weight":700,fill:INK},svg).textContent=oCur;
+   const outer=j?1:-1,sides=[[0,-1],[0,1],[outer,0]];
+   for(let i=0;i<lone;i++){const[dx,dy]=sides[i];for(const o of[-9,9])el("circle",{cx:x+dx*50+(dy?o:0),cy:170+dy*50+(dx?o:0),r:7,fill:j?ORA:BLUE},svg);}});
+  for(let p=0;p<pairs;p++){const y=170+(p-(pairs-1)/2)*24;el("circle",{cx:310,cy:y,r:7,fill:BLUE},svg);el("circle",{cx:330,cy:y,r:7,fill:ORA},svg);}
+  el("ellipse",{cx:320,cy:170,rx:30,ry:16+pairs*12,fill:"none",stroke:RED,"stroke-width":2.5,"stroke-dasharray":"6 4"},svg);
+  const name={1:"liên kết đơn",2:"liên kết đôi",3:"liên kết ba"}[pairs],bar={1:"–",2:"=",3:"≡"}[pairs];
+  cap(`${oCur}₂: ${oCur} ${bar} ${oCur}  (${pairs} cặp electron dùng chung, ${name})`,320,330,20,RED,700);
+  $("oOut").innerHTML=`Mỗi nguyên tử ${oCur} góp <b>${pairs} electron</b>, tạo <b>${pairs} cặp electron dùng chung</b> (${name}). Đếm cả cặp dùng chung, mỗi nguyên tử có <b>8 electron</b> lớp ngoài cùng.`;}
+}
+["Na","K","Mg","Ca","Al"].forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{oCur=s;if(oMode==="share")oMode="ion",modeBtns();oDraw();sel();};$("oMet").appendChild(b);});
+["N","O","S","F","Cl"].forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{oCur=s;oDraw();sel();};$("oNon").appendChild(b);});
+function sel(){document.querySelectorAll("#oMet button,#oNon button").forEach(b=>b.classList.toggle("on",b.textContent===oCur));}
+function modeBtns(){$("oIon").classList.toggle("on",oMode==="ion");$("oShare").classList.toggle("on",oMode==="share");}
+$("oIon").onclick=()=>{oMode="ion";modeBtns();oRun();};$("oShare").onclick=()=>{oMode="share";modeBtns();oRun();};$("oReset").onclick=oDraw;
+oDraw();sel();
+
+/* ---------- 2. NaCl ---------- */
+let N3=null,layers=0,centerOn=false;
+function initN(){
+ const box=$("nBox"),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.appendChild(R.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,4/3,.1,100);cam.position.set(0,0,11);
+ sc.add(new THREE.AmbientLight(0xffffff,.65));const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(5,8,6);sc.add(L);
+ const root=new THREE.Group();sc.add(root);root.rotation.set(.45,-.6,0);
+ const gNa=new THREE.SphereGeometry(.32,32,16),gCl=new THREE.SphereGeometry(.5,32,16);
+ const mNa=new THREE.MeshStandardMaterial({color:0x980017,roughness:.45}),mCl=new THREE.MeshStandardMaterial({color:0x3FA34D,roughness:.45});
+ const ions=[];
+ for(let k=0;k<3;k++)for(let j=0;j<3;j++)for(let i=0;i<3;i++){const na=(i+j+k)%2===1;
+  const m=new THREE.Mesh(na?gNa:gCl,(na?mNa:mCl).clone());m.position.set((i-1)*1.6,(k-1)*1.6,(j-1)*1.6);m.userData={i,j,k,na};m.visible=false;root.add(m);ions.push(m);}
+ const lm=new THREE.LineBasicMaterial({color:0x9aa0a4}),lines=[];
+ for(const a of ions)for(const b of ions){const d=a.position.distanceTo(b.position);if(d>1.5&&d<1.7&&a.id<b.id){
+  const g=new THREE.BufferGeometry().setFromPoints([a.position,b.position]);const l=new THREE.Line(g,lm);l.userData={k:Math.max(a.userData.k,b.userData.k)};l.visible=false;root.add(l);lines.push(l);}}
+ let drag=null;R.domElement.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];R.domElement.setPointerCapture(e.pointerId);});
+ R.domElement.addEventListener("pointermove",e=>{if(!drag)return;root.rotation.y+=(e.clientX-drag[0])*.01;root.rotation.x+=(e.clientY-drag[1])*.01;drag=[e.clientX,e.clientY];});
+ R.domElement.addEventListener("pointerup",()=>drag=null);
+ R.domElement.addEventListener("wheel",e=>{e.preventDefault();cam.position.z=Math.min(18,Math.max(6,cam.position.z+e.deltaY*.01));},{passive:false});
+ function size(){const w=box.clientWidth;R.setSize(w,w*3/4,false);R.domElement.style.width="100%";R.domElement.style.height="100%";}
+ new ResizeObserver(size).observe(box);size();
+ N3={R,sc,cam,ions,lines};}
+function nShow(){
+ if(!N3)return;N3.ions.forEach(m=>{m.visible=m.userData.k<layers;const isC=m.userData.i===1&&m.userData.j===1&&m.userData.k===1;
+  const nb=Math.abs(m.userData.i-1)+Math.abs(m.userData.j-1)+Math.abs(m.userData.k-1)===1;
+  m.material.transparent=centerOn;m.material.opacity=centerOn&&!(isC||nb)?.12:1;m.material.emissive=new THREE.Color(centerOn&&(isC||nb)?0x331100:0);});
+ N3.lines.forEach(l=>l.visible=l.userData.k<layers&&!centerOn);
+ const vis=N3.ions.filter(m=>m.visible),na=vis.filter(m=>m.userData.na).length;
+ $("nOut").innerHTML=layers===0?"Chưa có ion nào. Bấm <b>Lắp thêm lớp</b>.":
+  centerOn?"Ion <b>Na⁺</b> ở giữa được bao quanh bởi <b>6 ion Cl⁻</b> gần nhất: trên, dưới, trái, phải, trước, sau. Tương tự, mỗi ion Cl⁻ cũng có 6 ion Na⁺ gần nhất.":
+  `Đã lắp <b>${layers}/3</b> lớp: ${na} ion Na⁺ và ${vis.length-na} ion Cl⁻. Trong mỗi lớp, ion Na⁺ và Cl⁻ xếp xen kẽ; lớp trên đặt lệch để ion trái dấu nằm chồng lên nhau.`;}
+$("nAdd").onclick=()=>{centerOn=false;layers=Math.min(3,layers+1);nShow();};
+$("nAll").onclick=()=>{centerOn=false;layers=3;nShow();};
+$("nClear").onclick=()=>{centerOn=false;layers=0;nShow();};
+$("nCenter").onclick=()=>{layers=3;centerOn=!centerOn;$("nCenter").classList.toggle("on",centerOn);nShow();};
+
+/* ---------- 3. Xen phủ ---------- */
+const MOL={H2:["H₂","H–H",[["s","s","σ"]],"1 liên kết σ (xen phủ s – s)"],HF:["HF","H–F",[["s","p","σ"]],"1 liên kết σ (xen phủ s – p)"],
+ F2:["F₂","F–F",[["p","p","σ"]],"1 liên kết σ (xen phủ trục p – p)"],O2:["O₂","O=O",[["p","p","σ"],["p","p","π"]],"liên kết đôi: 1 σ + 1 π"],
+ N2:["N₂","N≡N",[["p","p","σ"],["p","p","π"],["p","p","π"]],"liên kết ba: 1 σ + 2 π"],C2H4:["C₂H₄","C=C",[["sp","sp","σ"],["p","p","π"]],"liên kết C=C: 1 σ + 1 π; thêm 4 liên kết σ C–H. Cả phân tử: 5 σ, 1 π"]};
+let xCur="H2";
+function lobe(g,x,y,ang,L,W,c){const e=el("ellipse",{cx:x+Math.cos(ang)*L/2,cy:y+Math.sin(ang)*L/2,rx:L/2,ry:W/2,fill:c,"fill-opacity":.8,stroke:"#fff",transform:`rotate(${ang*180/Math.PI} ${x+Math.cos(ang)*L/2} ${y+Math.sin(ang)*L/2})`},g);return e;}
+function xDraw(){
+ const svg=$("xSvg");svg.innerHTML="";const[nm,f,bonds,txt]=MOL[xCur],n=bonds.length;
+ bonds.forEach((b,i)=>{const cx=n===1?320:110+i*(420/(n-1)),cy=140,g=el("g",{},svg),a=cx-38,c=cx+38;
+  if(b[2]==="σ"){
+   if(b[0]==="s")el("circle",{cx:a,cy,r:42,fill:"#85CED1","fill-opacity":.85},g);else{lobe(g,a,cy,0,70,44,"#FF7F24");lobe(g,a,cy,Math.PI,50,36,"#FF7F24");}
+   if(b[1]==="s")el("circle",{cx:c,cy,r:42,fill:"#85CED1","fill-opacity":.75},g);else{lobe(g,c,cy,Math.PI,70,44,"#980017");lobe(g,c,cy,0,50,36,"#980017");}
+   el("line",{x1:a-60,y1:cy,x2:c+60,y2:cy,stroke:INK,"stroke-dasharray":"4 4"},g);
+  }else{for(const[x,col]of[[a+8,"#FF7F24"],[c-8,"#980017"]]){lobe(g,x,cy,-Math.PI/2,62,34,col);lobe(g,x,cy,Math.PI/2,62,34,col);}
+   el("rect",{x:a+8,y:cy-62,width:c-a-16,height:30,fill:"#FF7F24","fill-opacity":.25},g);el("rect",{x:a+8,y:cy+32,width:c-a-16,height:30,fill:"#FF7F24","fill-opacity":.25},g);
+   el("line",{x1:a-60,y1:cy,x2:c+60,y2:cy,stroke:INK,"stroke-dasharray":"4 4"},g);}
+  el("circle",{cx:a,cy,r:5,fill:INK},g);el("circle",{cx:c,cy,r:5,fill:INK},g);
+  el("text",{x:cx,y:255,"text-anchor":"middle","font-size":22,"font-weight":700,fill:b[2]==="σ"?RED:"#23777B"},g).textContent=b[2]==="σ"?"σ (xen phủ trục)":"π (xen phủ bên)";});
+ el("text",{x:320,y:290,"text-anchor":"middle","font-size":18,fill:INK},svg).textContent=`${nm}: ${f}`;
+ $("xOut").innerHTML=`<b>${nm}</b> (${f}): ${txt}. Liên kết π có vùng xen phủ nằm hai bên đường nối hai hạt nhân nên kém bền hơn liên kết σ.`;
+ document.querySelectorAll("#xMol button").forEach(b=>b.classList.toggle("on",b.dataset.k===xCur));}
+Object.entries(MOL).forEach(([k,v])=>{const b=document.createElement("button");b.textContent=v[0];b.dataset.k=k;b.onclick=()=>{xCur=k;xDraw();};$("xMol").appendChild(b);});
+const ENV={H:2.20,Li:.98,C:2.55,N:3.04,O:3.44,F:3.98,Na:.93,Mg:1.31,Al:1.61,Si:1.90,P:2.19,S:2.58,Cl:3.16,K:.82,Ca:1.00,Br:2.96,I:2.66};
+for(const s of["xA","xB"])for(const k in ENV){const o=document.createElement("option");o.value=k;o.textContent=`${k} (${String(ENV[k]).replace(".",",")})`;$(s).appendChild(o);}
+$("xA").value="H";$("xB").value="Cl";
+function xEn(){const a=$("xA").value,b=$("xB").value,d=Math.abs(ENV[a]-ENV[b]),dd=d.toFixed(2).replace(".",",");
+ $("xMk").style.left=`calc(${Math.min(d,3.3)/3.3*100}% - 2px)`;
+ const t=d<.4?"liên kết cộng hoá trị <b>không phân cực</b>":d<1.7?"liên kết cộng hoá trị <b>có cực</b>":"thường là <b>liên kết ion</b>";
+ const hi=ENV[a]>ENV[b]?a:b;
+ $("xEn").innerHTML=`Δχ(${a}–${b}) = |${String(ENV[a]).replace(".",",")} – ${String(ENV[b]).replace(".",",")}| = <b>${dd}</b> → ${t}.`+(d>=.4&&a!==b?` Cặp electron lệch về phía <b>${hi}</b>.`:"")+(a===b?" Hai nguyên tử giống nhau nên cặp electron không lệch.":"");}
+$("xA").onchange=$("xB").onchange=xEn;xDraw();xEn();
+
+/* ---------- 4. Liên kết hydrogen ---------- */
+const C=$("hC"),X=C.getContext("2d");let hMode="liq",mols=[],pick=-1,raf=0;
+const OH=26;
+function makeLiq(){mols=[];let tries=0;while(mols.length<34&&tries<4000){tries++;const m={x:60+Math.random()*780,y:60+Math.random()*440,a:Math.random()*6.28,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,va:(Math.random()-.5)*.03};
+ if(mols.every(o=>Math.hypot(o.x-m.x,o.y-m.y)>62))mols.push(m);}}
+function makeIce(){mols=[];const sx=150,sy=128;for(let j=0;j<4;j++)for(let i=0;i<6;i++)mols.push({x:75+i*sx,y:88+j*sy,ice:true,i,j});}
+function hs(m){if(m.ice){return[[m.x+OH,m.y],[m.x,m.y-OH]];}// H hướng sang phải và lên trên
+ return[-52,52].map(d=>{const a=m.a+d*Math.PI/180;return[m.x+OH*Math.cos(a),m.y+OH*Math.sin(a)];});}
+function bonds(){const out=[];mols.forEach((m,mi)=>hs(m).forEach(h=>mols.forEach((o,oi)=>{if(oi===mi)return;
+ const d=Math.hypot(o.x-h[0],o.y-h[1]);if(m.ice?d<sxNb(m,o):d<46)out.push([mi,oi,h]);})));return out;}
+function sxNb(m,o){return 130;}
+function step(){if(hMode==="liq")for(const m of mols){m.x+=m.vx;m.y+=m.vy;m.a+=m.va;if(m.x<40||m.x>860)m.vx*=-1;if(m.y<40||m.y>520)m.vy*=-1;}}
+function draw(){X.clearRect(0,0,900,560);const B=bonds();
+ X.setLineDash([6,6]);X.lineWidth=3;
+ for(const[mi,oi,h]of B){const o=mols[oi],hl=pick>=0&&(mi===pick||oi===pick);X.strokeStyle=hl?"#FF7F24":"#23777B";X.globalAlpha=pick>=0&&!hl?.25:1;
+  X.beginPath();X.moveTo(h[0],h[1]);X.lineTo(o.x,o.y);X.stroke();}
+ X.setLineDash([]);X.globalAlpha=1;
+ mols.forEach((m,i)=>{X.globalAlpha=pick>=0&&i!==pick?.55:1;
+  for(const h of hs(m)){X.strokeStyle="#8A8F98";X.lineWidth=5;X.beginPath();X.moveTo(m.x,m.y);X.lineTo(h[0],h[1]);X.stroke();
+   X.fillStyle="#D9DDE0";X.beginPath();X.arc(h[0],h[1],10,0,7);X.fill();X.strokeStyle="#777";X.lineWidth=1;X.stroke();}
+  X.fillStyle=i===pick?"#FF7F24":"#980017";X.beginPath();X.arc(m.x,m.y,17,0,7);X.fill();
+  X.fillStyle="#fff";X.font="bold 15px 'Be Vietnam Pro',sans-serif";X.textAlign="center";X.textBaseline="middle";X.fillText("O",m.x,m.y+1);});
+ X.globalAlpha=1;
+ if(pick>=0){const n=B.filter(b=>b[0]===pick||b[1]===pick).length;$("hCnt")&&($("hCnt").textContent=n);}
+}
+function loop(){step();draw();if(hMode==="liq"&&$("v-hydrogen").classList.contains("on"))raf=requestAnimationFrame(loop);else raf=0;}
+function hSet(m){hMode=m;pick=-1;$("hLiq").classList.toggle("on",m==="liq");$("hIce").classList.toggle("on",m==="ice");
+ if(m==="liq"){makeLiq();$("hOut").innerHTML="<b>Nước lỏng:</b> các phân tử chuyển động hỗn loạn, liên kết hydrogen liên tục hình thành rồi bị phá vỡ. Các phân tử nằm khá sát nhau. Phân tử đang chọn có <b id='hCnt'>–</b> liên kết hydrogen.";}
+ else{makeIce();$("hOut").innerHTML="<b>Nước đá:</b> mỗi phân tử liên kết hydrogen với các phân tử xung quanh theo trật tự cố định, để lại nhiều khoảng trống. Vì vậy nước đá (0,92 g/cm³) nhẹ hơn nước lỏng (1,00 g/cm³) và nổi lên trên. Phân tử đang chọn có <b id='hCnt'>–</b> liên kết hydrogen.";}
+ if(!raf)loop();}
+C.addEventListener("click",e=>{const r=C.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*560/r.height;
+ let best=-1,bd=40;mols.forEach((m,i)=>{const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;best=i;}});pick=best;if(!raf)draw();});
+$("hLiq").onclick=()=>hSet("liq");$("hIce").onclick=()=>hSet("ice");
+
+/* ---------- điều hướng ---------- */
+const views=["octet","nacl","xen-phu","hydrogen"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"octet";
+ views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+ if(v==="nacl"&&!N3&&typeof THREE!=="undefined"){initN();nShow();}
+ if(v==="hydrogen"){if(!mols.length)hSet("liq");else if(!raf)loop();}}
+addEventListener("hashchange",route);route();
+(function rl(){requestAnimationFrame(rl);if(N3&&$("v-nacl").classList.contains("on"))N3.R.render(N3.sc,N3.cam);})();
+}
+</script>
+</body>
+</html>

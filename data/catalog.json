@@ -293,6 +293,52 @@
          "yccd": "H10.2.5"
         }
        ]
+      },
+      {
+       "id": "lien-ket-hoa-hoc",
+       "name": "Chương 3. Liên kết hoá học",
+       "lessons": [
+        {
+         "id": "hoa10-bai-10",
+         "title": "Bài 10. Quy tắc octet",
+         "path": "scorm/hoa/lien-ket-hoa-hoc/hoa10-bai-10/",
+         "launch": "index.html",
+         "minutes": 20,
+         "yccd": "H10.3.1"
+        },
+        {
+         "id": "hoa10-bai-11",
+         "title": "Bài 11. Liên kết ion",
+         "path": "scorm/hoa/lien-ket-hoa-hoc/hoa10-bai-11/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.3.2"
+        },
+        {
+         "id": "hoa10-bai-12",
+         "title": "Bài 12. Liên kết cộng hoá trị",
+         "path": "scorm/hoa/lien-ket-hoa-hoc/hoa10-bai-12/",
+         "launch": "index.html",
+         "minutes": 40,
+         "yccd": "H10.3.3"
+        },
+        {
+         "id": "hoa10-bai-13",
+         "title": "Bài 13. Liên kết hydrogen và tương tác van der Waals",
+         "path": "scorm/hoa/lien-ket-hoa-hoc/hoa10-bai-13/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.3.4"
+        },
+        {
+         "id": "hoa10-bai-14",
+         "title": "Bài 14. Ôn tập chương 3",
+         "path": "scorm/hoa/lien-ket-hoa-hoc/hoa10-bai-14/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.3.5"
+        }
+       ]
       }
      ]
     },
