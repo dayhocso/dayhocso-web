@@ -163,7 +163,38 @@
      "name": "Toán",
      "short": "To",
      "grade": 10,
-     "topics": [],
+     "topics": [
+      {
+       "id": "toan10-ch1-menh-de-va-tap-hop",
+       "name": "Chương I. Mệnh đề và tập hợp",
+       "lessons": [
+        {
+         "id": "toan10-bai-01",
+         "title": "Bài 1. Mệnh đề",
+         "path": "scorm/toan/toan10-ch1-menh-de-va-tap-hop/toan10-bai-01/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.1.1"
+        },
+        {
+         "id": "toan10-bai-02",
+         "title": "Bài 2. Tập hợp và các phép toán trên tập hợp",
+         "path": "scorm/toan/toan10-ch1-menh-de-va-tap-hop/toan10-bai-02/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.1.2"
+        },
+        {
+         "id": "toan10-on-tap-1",
+         "title": "Ôn tập chương I",
+         "path": "scorm/toan/toan10-ch1-menh-de-va-tap-hop/toan10-on-tap-1/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.1.3"
+        }
+       ]
+      }
+     ],
      "bank": "toan"
     },
     {
