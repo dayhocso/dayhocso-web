@@ -383,6 +383,28 @@
          "yccd": "H10.5.2"
         }
        ]
+      },
+      {
+       "id": "toc-do-phan-ung",
+       "name": "Chương 6. Tốc độ phản ứng",
+       "lessons": [
+        {
+         "id": "hoa10-bai-19",
+         "title": "Bài 19. Tốc độ phản ứng",
+         "path": "scorm/hoa/toc-do-phan-ung/hoa10-bai-19/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "H10.6.1"
+        },
+        {
+         "id": "hoa10-bai-20",
+         "title": "Bài 20. Ôn tập chương 6",
+         "path": "scorm/hoa/toc-do-phan-ung/hoa10-bai-20/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.6.2"
+        }
+       ]
       }
      ]
     },
