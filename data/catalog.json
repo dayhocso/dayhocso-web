@@ -405,6 +405,36 @@
          "yccd": "H10.6.2"
         }
        ]
+      },
+      {
+       "id": "nhom-halogen",
+       "name": "Chương 7. Nguyên tố nhóm halogen",
+       "lessons": [
+        {
+         "id": "hoa10-bai-21",
+         "title": "Bài 21. Nhóm halogen",
+         "path": "scorm/hoa/nhom-halogen/hoa10-bai-21/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "H10.7.1"
+        },
+        {
+         "id": "hoa10-bai-22",
+         "title": "Bài 22. Hydrogen halide. Muối halide",
+         "path": "scorm/hoa/nhom-halogen/hoa10-bai-22/",
+         "launch": "index.html",
+         "minutes": 40,
+         "yccd": "H10.7.2"
+        },
+        {
+         "id": "hoa10-bai-23",
+         "title": "Bài 23. Ôn tập chương 7",
+         "path": "scorm/hoa/nhom-halogen/hoa10-bai-23/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "H10.7.3"
+        }
+       ]
       }
      ]
     },

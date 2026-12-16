@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng Hoá 10 – Chương 7</title>
+<meta name="claude:search" content="Bộ mô phỏng tương tác Hoá học 10, chương Nguyên tố nhóm halogen: trạng thái của F2, Cl2, Br2, I2 theo nhiệt độ; phản ứng thế giữa halogen và muối halide; nhận biết ion halide bằng dung dịch AgNO3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#980017;color:#fff;padding:14px 18px 0}
+header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+header h1{font-size:22px;font-weight:600;margin:0}
+nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--pri);opacity:1;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:20px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:0}
+.lbl{font-size:13px;color:var(--muted)}
+</style>
+<header>
+ <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Hoá 10 · Chương 7. Nguyên tố nhóm halogen</h1></div>
+ <nav id="tabs">
+  <a href="#trang-thai" data-v="trang-thai">1. Trạng thái halogen theo nhiệt độ</a>
+  <a href="#phan-ung-the" data-v="phan-ung-the">2. Phản ứng thế giữa các halogen</a>
+  <a href="#nhan-biet" data-v="nhan-biet">3. Nhận biết ion halide</a>
+ </nav>
+</header>
+
+<main>
+<style>
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:360px}
+.stage svg{width:100%;height:auto;display:block}
+.out{background:var(--pri-soft);border-radius:12px;padding:12px;font-size:15px;line-height:1.6}
+.out b{color:var(--pri)}
+input[type=range]{width:100%;accent-color:#980017}
+select{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--card);color:var(--ink);max-width:100%}
+.ctl{display:grid;grid-template-columns:8em 1fr 6em;gap:8px;align-items:center;font-size:15px}
+.ctl output{font-weight:600;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:14px}
+.card h3{margin:2px 0;font-size:20px}
+.card .st{font-weight:700;font-size:16px}
+.eq{font-size:clamp(16px,2.2vw,20px);font-weight:600;text-align:center}
+.tubes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tube{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px}
+.tube svg{max-width:90px}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+</style>
+
+<section class="view" id="v-trang-thai">
+ <div class="stage">
+  <div class="ctl"><label for="tT">Nhiệt độ</label><input id="tT" type="range" min="-240" max="200" step="5" value="25"><output id="tTo">25 °C</output></div>
+  <div class="row"><button id="tRoom">Nhiệt độ phòng (25 °C)</button><button id="tCold">–150 °C</button><button id="tHot">150 °C</button></div>
+  <div class="cards" id="tCards"></div>
+ </div>
+ <div class="panel">
+  <h2>Trạng thái halogen theo nhiệt độ</h2>
+  <p class="note">Kéo thanh nhiệt độ và quan sát mỗi halogen ở thể rắn, lỏng hay khí. Một chất là rắn khi nhiệt độ thấp hơn nhiệt độ nóng chảy, là khí khi nhiệt độ cao hơn nhiệt độ sôi (ở áp suất 1 bar).</p>
+  <div class="out" id="tOut" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="view" id="v-phan-ung-the">
+ <div class="stage">
+  <div class="row"><label for="pX">Nhỏ</label><select id="pX"><option value="Cl">nước chlorine (Cl₂)</option><option value="Br">nước bromine (Br₂)</option><option value="I">dung dịch iodine (I₂)</option></select>
+   <label for="pY">vào dung dịch</label><select id="pY"><option value="F">NaF</option><option value="Cl">NaCl</option><option value="Br">NaBr</option><option value="I" selected>NaI</option></select></div>
+  <div class="row"><button id="pGo" class="on">Nhỏ và lắc đều</button><button id="pStarch" aria-pressed="false">Thêm hồ tinh bột</button><button id="pReset">Làm lại</button></div>
+  <svg id="pSvg" viewBox="0 0 700 330" role="img" aria-label="Ống nghiệm chứa dung dịch muối halide"></svg>
+  <div class="eq" id="pEq" aria-live="polite"></div>
+ </div>
+ <div class="panel">
+  <h2>Phản ứng thế giữa các halogen</h2>
+  <p class="note">Halogen có tính oxi hoá mạnh hơn đẩy halogen yếu hơn ra khỏi dung dịch muối: F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂. Iodine làm hồ tinh bột chuyển màu xanh tím.</p>
+  <div class="out" id="pOut" aria-live="polite">Chọn chất rồi bấm Nhỏ và lắc đều.</div>
+ </div>
+</section>
+
+<section class="view" id="v-nhan-biet">
+ <div class="stage">
+  <div class="tubes" id="nTubes"></div>
+  <div class="row"><button id="nChk" class="on">Kiểm tra nhãn</button><button id="nNew">Bộ ống mới</button></div>
+ </div>
+ <div class="panel">
+  <h2>Nhận biết ion halide</h2>
+  <p class="note">Bốn ống nghiệm chứa NaF, NaCl, NaBr, NaI nhưng chưa ghi nhãn. Bấm Nhỏ AgNO₃ dưới mỗi ống, quan sát kết tủa rồi chọn nhãn và bấm Kiểm tra nhãn.</p>
+  <div class="out" id="nOut" aria-live="polite">AgCl: trắng · AgBr: vàng nhạt · AgI: vàng · AgF tan, không có kết tủa.</div>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const INK=()=>getComputedStyle(document.body).color;
+const vn=x=>x.toLocaleString("vi-VN",{maximumFractionDigits:1});
+
+/* ---------- 1. Trạng thái ---------- */
+const HX=[["F₂","Fluorine",-219.6,-188.1,"#E8E39A","vàng nhạt"],["Cl₂","Chlorine",-101.0,-34.1,"#B9CF3A","vàng lục"],["Br₂","Bromine",-7.3,59.2,"#8E2A12","nâu đỏ"],["I₂","Iodine",113.6,185.5,"#3B1E4F","tím đen"]];
+function dots(svg,state,col){const g=el("g",{},svg);const rng=(i)=>((Math.sin(i*12.9898)*43758.5453)%1+1)%1;
+ if(state==="rắn"){for(let r=0;r<4;r++)for(let c=0;c<4;c++)el("circle",{cx:22+c*19,cy:60+r*14,r:7,fill:col,stroke:"#0003"},g);}
+ else if(state==="lỏng"){for(let i=0;i<14;i++)el("circle",{cx:18+rng(i)*64,cy:70+rng(i+7)*40,r:7,fill:col,stroke:"#0003"},g);el("line",{x1:8,y1:62,x2:92,y2:62,stroke:"#8889","stroke-dasharray":"3 3"},g);}
+ else{for(let i=0;i<7;i++)el("circle",{cx:14+rng(i+3)*72,cy:14+rng(i+11)*96,r:7,fill:col,stroke:"#0003"},g);}}
+function tDraw(){const T=+$("tT").value;$("tTo").textContent=vn(T)+" °C";const box=$("tCards");box.innerHTML="";const res=[];
+ HX.forEach(([f,n,mp,bp,col,cn])=>{const st=T<mp?"rắn":T<bp?"lỏng":"khí";res.push(f+": "+st);
+  const d=document.createElement("div");d.className="card";
+  d.innerHTML=`<h3>${f}</h3><div>${n}</div><svg viewBox="0 0 100 125" aria-label="${n} ở thể ${st}"><rect x="4" y="4" width="92" height="117" rx="8" fill="none" stroke="currentColor" stroke-opacity=".3"/></svg><div class="st">${st}</div><div class="lbl">t<sub>nc</sub> ${vn(mp)} °C · t<sub>s</sub> ${vn(bp)} °C</div><div class="lbl">màu ${cn}</div>`;
+  box.appendChild(d);dots(d.querySelector("svg"),st,col);});
+ $("tOut").innerHTML=`Ở <b>${vn(T)} °C</b>: ${res.join(" · ")}.<br>Từ F₂ đến I₂, khối lượng phân tử và tương tác van der Waals tăng nên nhiệt độ nóng chảy, nhiệt độ sôi tăng.`;}
+$("tT").oninput=tDraw;$("tRoom").onclick=()=>{$("tT").value=25;tDraw();};$("tCold").onclick=()=>{$("tT").value=-150;tDraw();};$("tHot").onclick=()=>{$("tT").value=150;tDraw();};tDraw();
+
+/* ---------- 2. Phản ứng thế ---------- */
+const RANK={F:4,Cl:3,Br:2,I:1},SUB={Cl:"Cl₂",Br:"Br₂",I:"I₂"},WCOL={Cl:"#E6EFB0",Br:"#E9B44C",I:"#B8743A"};
+let pAdded=false,starch=false;
+function pDraw(){const s=$("pSvg");s.innerHTML="";const x=$("pX").value,y=$("pY").value;
+ let liq="#EEF3F6",prod=null;
+ if(pAdded){if(RANK[x]>RANK[y])prod=y;liq=prod?WCOL[prod]:WCOL[x];if(starch&&(prod==="I"||x==="I"))liq="#2B2F8F";}
+ el("rect",{x:300,y:20,width:100,height:280,rx:48,fill:"#fff",stroke:INK(),"stroke-width":3},s);
+ el("rect",{x:306,y:150,width:88,height:144,rx:42,fill:liq},s);
+ if(!pAdded)el("path",{d:"M350 0 L350 18",stroke:WCOL[x],"stroke-width":8},s);
+ el("text",{x:350,y:322,"text-anchor":"middle","font-size":17,fill:INK()},s).textContent="Na"+(y==="I"?"I":y==="F"?"F":y)+(pAdded?" + "+SUB[x]:"");
+ const eqs={"Cl-Br":"Cl₂ + 2NaBr → 2NaCl + Br₂","Cl-I":"Cl₂ + 2NaI → 2NaCl + I₂","Br-I":"Br₂ + 2NaI → 2NaBr + I₂"};
+ if(!pAdded){$("pEq").textContent="";return;}
+ const key=x+"-"+y;
+ if(prod){$("pEq").textContent=eqs[key];$("pOut").innerHTML=`<b>Có phản ứng.</b> ${SUB[x]} có tính oxi hoá mạnh hơn ${SUB[y]} nên đẩy ${SUB[y]} ra khỏi muối; dung dịch chuyển màu ${y==="Br"?"vàng nâu":"nâu"}.`+(y==="I"?(starch?" Hồ tinh bột chuyển <b>xanh tím</b>: có I₂.":" Thêm hồ tinh bột để chứng minh có I₂."):"");}
+ else{$("pEq").textContent="Không xảy ra phản ứng";$("pOut").innerHTML=x===y?`Halogen và muối của chính nó: không có phản ứng thế.`:`<b>Không phản ứng.</b> ${SUB[x]} có tính oxi hoá yếu hơn ${y==="F"?"F₂":SUB[y]}, không đẩy được halogen đó ra khỏi muối. Màu dung dịch chỉ là màu của nước ${SUB[x].replace("₂","")}.`+(starch&&x==="I"?" Hồ tinh bột xanh tím do chính I₂ vừa nhỏ vào.":"");}}
+$("pGo").onclick=()=>{pAdded=true;pDraw();};
+$("pStarch").onclick=()=>{starch=!starch;$("pStarch").classList.toggle("on",starch);$("pStarch").setAttribute("aria-pressed",starch);$("pStarch").textContent=starch?"Bỏ hồ tinh bột":"Thêm hồ tinh bột";pDraw();};
+$("pReset").onclick=()=>{pAdded=false;starch=false;$("pStarch").classList.remove("on");$("pStarch").textContent="Thêm hồ tinh bột";$("pOut").textContent="Chọn chất rồi bấm Nhỏ và lắc đều.";pDraw();};
+["pX","pY"].forEach(id=>$(id).onchange=()=>{pAdded=false;$("pOut").textContent="Bấm Nhỏ và lắc đều.";pDraw();});
+pDraw();
+
+/* ---------- 3. Nhận biết ---------- */
+const SALT=["NaF","NaCl","NaBr","NaI"],PPT={NaF:null,NaCl:["#FFFFFF","trắng"],NaBr:["#F3E7A6","vàng nhạt"],NaI:["#F1C632","vàng"]};
+let order=[],dropped=[];
+function shuffle(){order=SALT.slice();for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}dropped=[0,0,0,0];nDraw();$("nOut").textContent="AgCl: trắng · AgBr: vàng nhạt · AgI: vàng · AgF tan, không có kết tủa.";}
+function nDraw(){const box=$("nTubes");const sel=[...box.querySelectorAll("select")].map(s=>s.value);box.innerHTML="";
+ order.forEach((s,i)=>{const d=document.createElement("div");d.className="tube";
+  const p=dropped[i]&&PPT[s];
+  d.innerHTML=`<b>Ống ${i+1}</b><svg viewBox="0 0 60 160" aria-label="Ống ${i+1}"><rect x="8" y="4" width="44" height="150" rx="22" fill="#fff" stroke="currentColor" stroke-width="2"/><rect x="11" y="70" width="38" height="81" rx="19" fill="${dropped[i]?(p?(s==="NaCl"?"#DDE1E5":p[0]+"aa"):"#EEF3F6"):"#EEF3F6"}"/>${p?`<ellipse cx="30" cy="140" rx="17" ry="9" fill="${p[0]}" stroke="#555"/>`:""}</svg>
+  <button data-i="${i}">Nhỏ AgNO₃</button><select aria-label="Nhãn ống ${i+1}"><option value="">– chọn –</option>${SALT.map(x=>`<option ${sel[i]===x?"selected":""}>${x}</option>`).join("")}</select>`;
+  box.appendChild(d);});
+ box.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;dropped[i]=1;nDraw();const s=order[i];
+  $("nOut").innerHTML=`Ống ${i+1}: `+(PPT[s]?`xuất hiện kết tủa <b>${PPT[s][1]}</b>.`:`<b>không có kết tủa</b>.`);});}
+$("nChk").onclick=()=>{const sel=[...$("nTubes").querySelectorAll("select")].map(s=>s.value);
+ if(sel.some(v=>!v)){$("nOut").textContent="Em hãy chọn nhãn cho cả 4 ống.";return;}
+ const ok=sel.map((v,i)=>v===order[i]);const n=ok.filter(Boolean).length;
+ $("nOut").innerHTML=ok.map((o,i)=>`Ống ${i+1}: <span class="${o?"ok":"no"}">${o?"đúng":"chưa đúng"}</span>`).join(" · ")+(n===4?"<br><b>Tuyệt vời!</b> Em đã nhận biết đúng cả 4 ion halide.":"<br>Nhỏ AgNO₃ vào ống chưa chắc chắn và so màu kết tủa.");};
+$("nNew").onclick=shuffle;shuffle();
+
+/* ---------- điều hướng ---------- */
+const views=["trang-thai","phan-ung-the","nhan-biet"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"trang-thai";
+ views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
