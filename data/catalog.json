@@ -193,6 +193,318 @@
          "yccd": "T10.1.3"
         }
        ]
+      },
+      {
+       "id": "toan10-ch2-bat-phuong-trinh-va-he-bat",
+       "name": "Chương II. Bất phương trình và hệ bất phương trình bậc nhất hai ẩn",
+       "lessons": [
+        {
+         "id": "toan10-bai-03",
+         "title": "Bài 3. Bất phương trình bậc nhất hai ẩn",
+         "path": "scorm/toan/toan10-ch2-bat-phuong-trinh-va-he-bat/toan10-bai-03/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.2.1"
+        },
+        {
+         "id": "toan10-bai-04",
+         "title": "Bài 4. Hệ bất phương trình bậc nhất hai ẩn",
+         "path": "scorm/toan/toan10-ch2-bat-phuong-trinh-va-he-bat/toan10-bai-04/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.2.2"
+        },
+        {
+         "id": "toan10-on-tap-2",
+         "title": "Ôn tập chương II",
+         "path": "scorm/toan/toan10-ch2-bat-phuong-trinh-va-he-bat/toan10-on-tap-2/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.2.3"
+        }
+       ]
+      },
+      {
+       "id": "toan10-ch3-he-thuc-luong-trong-tam-giac",
+       "name": "Chương III. Hệ thức lượng trong tam giác",
+       "lessons": [
+        {
+         "id": "toan10-bai-05",
+         "title": "Bài 5. Giá trị lượng giác của một góc từ 0° đến 180°",
+         "path": "scorm/toan/toan10-ch3-he-thuc-luong-trong-tam-giac/toan10-bai-05/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.3.1"
+        },
+        {
+         "id": "toan10-bai-06",
+         "title": "Bài 6. Hệ thức lượng trong tam giác",
+         "path": "scorm/toan/toan10-ch3-he-thuc-luong-trong-tam-giac/toan10-bai-06/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.3.2"
+        },
+        {
+         "id": "toan10-on-tap-3",
+         "title": "Ôn tập chương III",
+         "path": "scorm/toan/toan10-ch3-he-thuc-luong-trong-tam-giac/toan10-on-tap-3/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.3.3"
+        }
+       ]
+      },
+      {
+       "id": "toan10-ch4-vecto",
+       "name": "Chương IV. Vectơ",
+       "lessons": [
+        {
+         "id": "toan10-bai-07",
+         "title": "Bài 7. Các khái niệm mở đầu",
+         "path": "scorm/toan/toan10-ch4-vecto/toan10-bai-07/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.4.1"
+        },
+        {
+         "id": "toan10-bai-08",
+         "title": "Bài 8. Tổng và hiệu của hai vectơ",
+         "path": "scorm/toan/toan10-ch4-vecto/toan10-bai-08/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.4.2"
+        },
+        {
+         "id": "toan10-bai-09",
+         "title": "Bài 9. Tích của một vectơ với một số",
+         "path": "scorm/toan/toan10-ch4-vecto/toan10-bai-09/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.4.3"
+        },
+        {
+         "id": "toan10-bai-10",
+         "title": "Bài 10. Vectơ trong mặt phẳng toạ độ",
+         "path": "scorm/toan/toan10-ch4-vecto/toan10-bai-10/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.4.4"
+        },
+        {
+         "id": "toan10-bai-11",
+         "title": "Bài 11. Tích vô hướng của hai vectơ",
+         "path": "scorm/toan/toan10-ch4-vecto/toan10-bai-11/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.4.5"
+        },
+        {
+         "id": "toan10-on-tap-4",
+         "title": "Ôn tập chương IV",
+         "path": "scorm/toan/toan10-ch4-vecto/toan10-on-tap-4/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.4.6"
+        }
+       ]
+      },
+      {
+       "id": "toan10-ch5-cac-so-dac-trung-cua-mau",
+       "name": "Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm",
+       "lessons": [
+        {
+         "id": "toan10-bai-12",
+         "title": "Bài 12. Số gần đúng và sai số",
+         "path": "scorm/toan/toan10-ch5-cac-so-dac-trung-cua-mau/toan10-bai-12/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.5.1"
+        },
+        {
+         "id": "toan10-bai-13",
+         "title": "Bài 13. Các số đặc trưng đo xu thế trung tâm",
+         "path": "scorm/toan/toan10-ch5-cac-so-dac-trung-cua-mau/toan10-bai-13/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.5.2"
+        },
+        {
+         "id": "toan10-bai-14",
+         "title": "Bài 14. Các số đặc trưng đo độ phân tán",
+         "path": "scorm/toan/toan10-ch5-cac-so-dac-trung-cua-mau/toan10-bai-14/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.5.3"
+        },
+        {
+         "id": "toan10-on-tap-5",
+         "title": "Ôn tập chương V",
+         "path": "scorm/toan/toan10-ch5-cac-so-dac-trung-cua-mau/toan10-on-tap-5/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.5.4"
+        }
+       ]
+      },
+      {
+       "id": "toan10-ch6-ham-so-do-thi-va-ung",
+       "name": "Chương VI. Hàm số, đồ thị và ứng dụng",
+       "lessons": [
+        {
+         "id": "toan10-bai-15",
+         "title": "Bài 15. Hàm số",
+         "path": "scorm/toan/toan10-ch6-ham-so-do-thi-va-ung/toan10-bai-15/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.6.1"
+        },
+        {
+         "id": "toan10-bai-16",
+         "title": "Bài 16. Hàm số bậc hai",
+         "path": "scorm/toan/toan10-ch6-ham-so-do-thi-va-ung/toan10-bai-16/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.6.2"
+        },
+        {
+         "id": "toan10-bai-17",
+         "title": "Bài 17. Dấu của tam thức bậc hai",
+         "path": "scorm/toan/toan10-ch6-ham-so-do-thi-va-ung/toan10-bai-17/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.6.3"
+        },
+        {
+         "id": "toan10-bai-18",
+         "title": "Bài 18. Phương trình quy về phương trình bậc hai",
+         "path": "scorm/toan/toan10-ch6-ham-so-do-thi-va-ung/toan10-bai-18/",
+         "launch": "index.html",
+         "minutes": 40,
+         "yccd": "T10.6.4"
+        },
+        {
+         "id": "toan10-on-tap-6",
+         "title": "Ôn tập chương VI",
+         "path": "scorm/toan/toan10-ch6-ham-so-do-thi-va-ung/toan10-on-tap-6/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.6.5"
+        }
+       ]
+      },
+      {
+       "id": "toan10-ch7-phuong-phap-toa-do-trong-mat",
+       "name": "Chương VII. Phương pháp toạ độ trong mặt phẳng",
+       "lessons": [
+        {
+         "id": "toan10-bai-19",
+         "title": "Bài 19. Phương trình đường thẳng",
+         "path": "scorm/toan/toan10-ch7-phuong-phap-toa-do-trong-mat/toan10-bai-19/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.7.1"
+        },
+        {
+         "id": "toan10-bai-20",
+         "title": "Bài 20. Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách",
+         "path": "scorm/toan/toan10-ch7-phuong-phap-toa-do-trong-mat/toan10-bai-20/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.7.2"
+        },
+        {
+         "id": "toan10-bai-21",
+         "title": "Bài 21. Đường tròn trong mặt phẳng toạ độ",
+         "path": "scorm/toan/toan10-ch7-phuong-phap-toa-do-trong-mat/toan10-bai-21/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.7.3"
+        },
+        {
+         "id": "toan10-bai-22",
+         "title": "Bài 22. Ba đường conic",
+         "path": "scorm/toan/toan10-ch7-phuong-phap-toa-do-trong-mat/toan10-bai-22/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.7.4"
+        },
+        {
+         "id": "toan10-on-tap-7",
+         "title": "Ôn tập chương VII",
+         "path": "scorm/toan/toan10-ch7-phuong-phap-toa-do-trong-mat/toan10-on-tap-7/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.7.5"
+        }
+       ]
+      },
+      {
+       "id": "toan10-ch8-dai-so-to-hop",
+       "name": "Chương VIII. Đại số tổ hợp",
+       "lessons": [
+        {
+         "id": "toan10-bai-23",
+         "title": "Bài 23. Quy tắc đếm",
+         "path": "scorm/toan/toan10-ch8-dai-so-to-hop/toan10-bai-23/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.8.1"
+        },
+        {
+         "id": "toan10-bai-24",
+         "title": "Bài 24. Hoán vị, chỉnh hợp và tổ hợp",
+         "path": "scorm/toan/toan10-ch8-dai-so-to-hop/toan10-bai-24/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.8.2"
+        },
+        {
+         "id": "toan10-bai-25",
+         "title": "Bài 25. Nhị thức Newton",
+         "path": "scorm/toan/toan10-ch8-dai-so-to-hop/toan10-bai-25/",
+         "launch": "index.html",
+         "minutes": 40,
+         "yccd": "T10.8.3"
+        },
+        {
+         "id": "toan10-on-tap-8",
+         "title": "Ôn tập chương VIII",
+         "path": "scorm/toan/toan10-ch8-dai-so-to-hop/toan10-on-tap-8/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.8.4"
+        }
+       ]
+      },
+      {
+       "id": "toan10-ch9-tinh-xac-suat-theo-dinh-nghia",
+       "name": "Chương IX. Tính xác suất theo định nghĩa cổ điển",
+       "lessons": [
+        {
+         "id": "toan10-bai-26",
+         "title": "Bài 26. Biến cố và định nghĩa cổ điển của xác suất",
+         "path": "scorm/toan/toan10-ch9-tinh-xac-suat-theo-dinh-nghia/toan10-bai-26/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.9.1"
+        },
+        {
+         "id": "toan10-bai-27",
+         "title": "Bài 27. Thực hành tính xác suất theo định nghĩa cổ điển",
+         "path": "scorm/toan/toan10-ch9-tinh-xac-suat-theo-dinh-nghia/toan10-bai-27/",
+         "launch": "index.html",
+         "minutes": 45,
+         "yccd": "T10.9.2"
+        },
+        {
+         "id": "toan10-on-tap-9",
+         "title": "Ôn tập chương IX",
+         "path": "scorm/toan/toan10-ch9-tinh-xac-suat-theo-dinh-nghia/toan10-on-tap-9/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T10.9.3"
+        }
+       ]
       }
      ],
      "bank": "toan"

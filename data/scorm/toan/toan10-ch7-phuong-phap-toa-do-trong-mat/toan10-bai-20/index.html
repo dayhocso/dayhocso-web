@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 20. Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách</title>
+<style>
+  body{margin:0;background:#F8F7F6;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#1F2428}
+  #h5p{max-width:1200px;margin:0 auto}
+  #msg{padding:24px;text-align:center;color:#5F666B}
+</style>
+<script src="../../../../h5p/player/main.bundle.js"></script>
+</head>
+<body>
+<div id="msg">Đang tải bài học…</div>
+<div id="h5p"></div>
+<script>
+// Bài H5P trong khung SCORM 1.2 của dayhocso: ghi trạng thái, điểm (thang 100) khi học sinh nộp bài.
+(function () {
+  var PASS = 80;
+  function findAPI(win) {
+    var n = 0;
+    while (win && n < 10) { if (win.API) return win.API; if (win.parent === win) break; win = win.parent; n++; }
+    return (window.opener && window.opener.API) || null;
+  }
+  var api = findAPI(window), best = -1, t0 = Date.now();
+  if (api) {
+    api.LMSInitialize("");
+    var st = api.LMSGetValue("cmi.core.lesson_status");
+    if (!st || st === "not attempted") api.LMSSetValue("cmi.core.lesson_status", "incomplete");
+    var old = parseFloat(api.LMSGetValue("cmi.core.score.raw"));
+    if (!isNaN(old)) best = old;
+    api.LMSCommit("");
+  }
+  function hhmmss(ms) {
+    var s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    s = s % 60; return String(h).padStart(4, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  function onXAPI(e) {
+    if (!api) return;
+    var st = e.data && e.data.statement; if (!st || !st.result || !st.result.score) return;
+    var ctx = st.context && st.context.contextActivities;
+    if (ctx && ctx.parent && ctx.parent.length) return;            // chỉ lấy kết quả của cả bài
+    var verb = (st.verb && st.verb.id || "").split("/").pop();
+    if (verb !== "completed") return;                               // chỉ khi nộp bài
+    if (/subContentId=/.test(st.object && st.object.id || "")) return;
+    var sc = st.result.score, raw = sc.max ? Math.round(sc.raw / sc.max * 100) : 0;
+    if (raw < best) return;                                         // giữ điểm cao nhất
+    best = raw;
+    api.LMSSetValue("cmi.core.score.raw", String(raw));
+    api.LMSSetValue("cmi.core.lesson_status", raw >= PASS ? "passed" : "failed");
+    api.LMSSetValue("cmi.core.session_time", hhmmss(Date.now() - t0)); t0 = Date.now();
+    api.LMSCommit("");
+  }
+  addEventListener("beforeunload", function () { if (api) api.LMSFinish(""); });
+  new H5PStandalone.H5P(document.getElementById("h5p"), {
+    h5pJsonPath: ".",
+    librariesPath: "../../../../h5p/libraries",
+    frameJs: "../../../../h5p/player/frame.bundle.js",
+    frameCss: "../../../../h5p/player/styles/h5p.css",
+    embedType: "div",
+    fullScreen: true,
+    reportingIsEnabled: true
+  }).then(function () {
+    document.getElementById("msg").remove();
+    H5P.externalDispatcher.on("xAPI", onXAPI);
+  }).catch(function (err) {
+    document.getElementById("msg").textContent = "Không tải được bài học. Em tải lại trang hoặc báo giáo viên.";
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
