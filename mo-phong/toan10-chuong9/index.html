@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng Toán 10 – Chương IX</title>
+<meta name="claude:search" content="Mô phỏng Toán 10 chương IX: gieo xúc xắc, tung đồng xu nhiều lần, so sánh tần suất với xác suất theo định nghĩa cổ điển P(A) = n(A)/n(Ω); rút thẻ, lấy bi nhiều lần và tính xác suất bằng tổ hợp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#980017;color:#fff;padding:14px 18px 0}
+header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+header h1{font-size:22px;font-weight:600;margin:0}
+nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--pri);opacity:1;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:20px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:0}
+.lbl{font-size:13px;color:var(--muted)}
+</style>
+<header>
+ <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Toán 10 · Chương IX. Tính xác suất theo định nghĩa cổ điển</h1></div>
+ <nav id="tabs">
+  <a href="#gieo" data-v="gieo">1. Gieo xúc xắc, tung đồng xu: tần suất và xác suất</a>
+  <a href="#rut" data-v="rut">2. Rút thẻ, lấy bi nhiều lần</a>
+ </nav>
+</header>
+
+<main>
+<style>
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:340px}
+.stage svg{width:100%;height:auto;display:block}
+.out{background:var(--pri-soft);border-radius:12px;padding:12px;font-size:15px;line-height:1.6}
+.out b{color:var(--pri)}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--card);color:var(--ink);font:inherit;max-width:100%}
+input[type=range]{width:100%;accent-color:#980017}
+.ctl{display:grid;grid-template-columns:7em 1fr 4em;gap:8px;align-items:center;font-size:15px}
+.ctl output{font-weight:600;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{border-radius:6px;text-align:center;padding:6px 0;font-size:13px;font-weight:600;background:light-dark(#F1EFEE,#2a2526);color:var(--muted)}
+.cell.pq{background:#23777B;color:#fff}.cell.p{background:#980017;color:#fff}.cell.q{background:#85CED1;color:#1F2428}
+.cell.cur{outline:3px solid #FF7F24}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.big{font-size:clamp(16px,2.2vw,20px);font-weight:600;text-align:center}
+</style>
+<style>
+.stage svg{touch-action:none;user-select:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv b{color:var(--pri)}
+table.t{border-collapse:collapse;font-size:15px;width:100%}
+table.t td,table.t th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.t th{background:var(--pri-soft);color:var(--pri)}
+.hint{font-size:13px;color:var(--muted)}
+</style>
+
+<section class="view" id="v-gieo">
+ <div class="stage">
+  <div class="row"><label for="gX">Phép thử</label><select id="gX"><option value="d1">Gieo 1 xúc xắc</option><option value="d2" selected>Gieo 2 xúc xắc</option><option value="c3">Tung 3 đồng xu</option></select>
+   <label for="gE">Biến cố A</label><select id="gE"></select></div>
+  <div class="row"><button data-n="1">Thử 1 lần</button><button data-n="10">10 lần</button><button data-n="100">100 lần</button><button data-n="1000">1 000 lần</button><button id="gReset">Làm lại</button></div>
+  <div class="big" id="gLast" aria-live="polite">Chưa thử.</div>
+  <svg id="gSvg" viewBox="0 0 600 260" role="img" aria-label="Đồ thị tần suất của biến cố A theo số lần thử, so với xác suất"></svg>
+ </div>
+ <div class="panel"><h2>Tần suất và xác suất</h2>
+  <p class="note">Xác suất theo định nghĩa cổ điển: P(A) = n(A)/n(Ω), các kết quả đồng khả năng. Khi số lần thử tăng, tần suất xuất hiện A dao động quanh P(A).</p>
+  <div class="out" id="gOut" aria-live="polite"></div></div>
+</section>
+
+<section class="view" id="v-rut">
+ <div class="stage">
+  <div class="row"><label>Hộp có</label><input id="rR" type="number" min="0" max="15" value="5" style="width:4.5em" aria-label="Số bi đỏ"> bi đỏ và <input id="rX" type="number" min="0" max="15" value="4" style="width:4.5em" aria-label="Số bi xanh"> bi xanh; lấy ngẫu nhiên đồng thời <input id="rK" type="number" min="1" max="10" value="3" style="width:4.5em" aria-label="Số bi lấy ra"> bi.</div>
+  <div class="row"><label for="rE">Biến cố A:</label><select id="rE"><option value="eq">có đúng m bi đỏ</option><option value="ge">có ít nhất m bi đỏ</option><option value="same">các bi cùng màu</option></select> m = <input id="rM" type="number" min="0" max="10" value="2" style="width:4.5em" aria-label="m"></div>
+  <div class="row"><button data-r="1">Lấy 1 lần</button><button data-r="100">100 lần</button><button data-r="1000">1 000 lần</button><button id="rReset">Làm lại</button></div>
+  <div id="rBox" style="display:flex;gap:8px;flex-wrap:wrap;min-height:40px"></div>
+ </div>
+ <div class="panel"><h2>Rút thẻ, lấy bi</h2>
+  <p class="note">n(Ω) = C(tổng, k). Đếm n(A) bằng quy tắc nhân và tổ hợp, rồi P(A) = n(A)/n(Ω). Biến cố đối: P(Ā) = 1 − P(A).</p>
+  <div class="out" id="rOut" aria-live="polite"></div></div>
+</section>
+
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const INK=()=>getComputedStyle(document.body).color;
+const C={pri:"#980017",acc:"#FF7F24",aq:"#23777B",aql:"#85CED1",pink:"#F6C9CF",grid:"#8884"};
+const r2=x=>Math.round(x*100)/100;
+const vn=(x,d=2)=>{if(x===Infinity)return"+∞";if(x===-Infinity)return"−∞";const k=10**d;const v=Math.round(x*k)/k;return(Object.is(v,-0)?0:v).toLocaleString("vi-VN",{maximumFractionDigits:d}).replace("-","−");};
+const txt=(s,x,y,t,a={})=>{t=String(t);if(window._vtxt&&t.includes("\u20D7"))return window._vtxt(s,x,y,t,a);const e=el("text",{x,y,"font-size":16,fill:INK(),...a},s);e.textContent=t;return e;};
+/* Mặt phẳng toạ độ trong SVG: P = plane(svg,{xmin,xmax,ymin,ymax,W,H,step}) */
+function plane(s,o){
+ const W=o.W||600,H=o.H||480,pad=o.pad??24;
+ const X=x=>pad+(x-o.xmin)/(o.xmax-o.xmin)*(W-2*pad),Y=y=>H-pad-(y-o.ymin)/(o.ymax-o.ymin)*(H-2*pad);
+ const iX=px=>o.xmin+(px-pad)/(W-2*pad)*(o.xmax-o.xmin),iY=py=>o.ymin+(H-pad-py)/(H-2*pad)*(o.ymax-o.ymin);
+ const P={X,Y,iX,iY,W,H,s,o};
+ P.axes=(step=o.step||1,labels=true)=>{const g=el("g",{},s);
+  if(o.grid!==false){for(let x=Math.ceil(o.xmin/step)*step;x<=o.xmax+1e-9;x+=step)el("line",{x1:X(x),y1:Y(o.ymin),x2:X(x),y2:Y(o.ymax),stroke:C.grid},g);
+   for(let y=Math.ceil(o.ymin/step)*step;y<=o.ymax+1e-9;y+=step)el("line",{x1:X(o.xmin),y1:Y(y),x2:X(o.xmax),y2:Y(y),stroke:C.grid},g);}
+  const ink=INK();el("line",{x1:X(o.xmin),y1:Y(0),x2:X(o.xmax),y2:Y(0),stroke:ink,"stroke-width":1.5},g);el("line",{x1:X(0),y1:Y(o.ymin),x2:X(0),y2:Y(o.ymax),stroke:ink,"stroke-width":1.5},g);
+  txt(g,X(o.xmax)-14,Y(0)-8,"x",{"font-style":"italic"});txt(g,X(0)+8,Y(o.ymax)+16,"y",{"font-style":"italic"});txt(g,X(0)-16,Y(0)+18,"O",{"font-size":14});
+  if(labels){const ls=o.label||step*2;for(let x=Math.ceil(o.xmin/ls)*ls;x<=o.xmax;x+=ls)if(Math.abs(x)>1e-9)txt(g,X(x),Y(0)+18,vn(x),{"font-size":12,"text-anchor":"middle",fill:"#888"});
+   for(let y=Math.ceil(o.ymin/ls)*ls;y<=o.ymax;y+=ls)if(Math.abs(y)>1e-9)txt(g,X(0)-6,Y(y)+4,vn(y),{"font-size":12,"text-anchor":"end",fill:"#888"});}
+  return g;};
+ P.line=(a,b,c,attr)=>{/* ax+by=c, cắt khung */const pts=[];const add=(x,y)=>{if(x>=o.xmin-1e-9&&x<=o.xmax+1e-9&&y>=o.ymin-1e-9&&y<=o.ymax+1e-9)pts.push([x,y]);};
+  if(Math.abs(b)>1e-12){add(o.xmin,(c-a*o.xmin)/b);add(o.xmax,(c-a*o.xmax)/b);}if(Math.abs(a)>1e-12){add((c-b*o.ymin)/a,o.ymin);add((c-b*o.ymax)/a,o.ymax);}
+  if(pts.length<2)return null;pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const p=pts[0],q=pts[pts.length-1];
+  return el("line",{x1:X(p[0]),y1:Y(p[1]),x2:X(q[0]),y2:Y(q[1]),stroke:C.pri,"stroke-width":2.5,...attr},s);};
+ P.poly=(pts,attr)=>el("polygon",{points:pts.map(p=>X(p[0])+","+Y(p[1])).join(" "),...attr},s);
+ P.path=(f,a,b,attr,n=300)=>{let d="",pen=false;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(!isFinite(y)||y<o.ymin-50||y>o.ymax+50){pen=false;continue;}d+=(pen?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1);pen=true;}return el("path",{d,fill:"none",stroke:C.pri,"stroke-width":2.5,...attr},s);};
+ P.arrow=(x1,y1,x2,y2,col,w=3,lab)=>{const g=el("g",{},s);const a=Math.atan2(Y(y2)-Y(y1),X(x2)-X(x1)),L=14;
+  el("line",{x1:X(x1),y1:Y(y1),x2:X(x2)-Math.cos(a)*L*0.8,y2:Y(y2)-Math.sin(a)*L*0.8,stroke:col,"stroke-width":w},g);
+  el("path",{d:`M${X(x2)} ${Y(y2)} L${X(x2)-L*Math.cos(a-0.4)} ${Y(y2)-L*Math.sin(a-0.4)} L${X(x2)-L*Math.cos(a+0.4)} ${Y(y2)-L*Math.sin(a+0.4)}Z`,fill:col},g);
+  if(lab)txt(g,(X(x1)+X(x2))/2+10,(Y(y1)+Y(y2))/2-10,lab,{fill:col,"font-weight":700});return g;};
+ P.dot=(x,y,col=C.pri,r=6,lab)=>{const g=el("g",{},s);el("circle",{cx:X(x),cy:Y(y),r,fill:col},g);if(lab)txt(g,X(x)+9,Y(y)-9,lab,{"font-weight":700,fill:col});return g;};
+ return P;}
+/* Kéo điểm: drag(svg, P, getPts()->[[x,y],...], (i,x,y)=>{}, snap) */
+function drag(s,P,get,set,snap=0){let cur=-1;
+ const pt=e=>{const r=s.getBoundingClientRect();const vb=s.viewBox.baseVal;return[(e.clientX-r.left)/r.width*vb.width,(e.clientY-r.top)/r.height*vb.height];};
+ s.addEventListener("pointerdown",e=>{const[px,py]=pt(e);let best=-1,bd=900;get().forEach((p,i)=>{const d=(P.X(p[0])-px)**2+(P.Y(p[1])-py)**2;if(d<bd){bd=d;best=i;}});if(best>=0){cur=best;s.setPointerCapture(e.pointerId);e.preventDefault();}});
+ s.addEventListener("pointermove",e=>{if(cur<0)return;const[px,py]=pt(e);let x=P.iX(px),y=P.iY(py);if(snap){x=Math.round(x/snap)*snap;y=Math.round(y/snap)*snap;}
+  x=Math.max(P.o.xmin,Math.min(P.o.xmax,x));y=Math.max(P.o.ymin,Math.min(P.o.ymax,y));set(cur,x,y);});
+ s.addEventListener("pointerup",()=>cur=-1);s.addEventListener("pointercancel",()=>cur=-1);}
+const bindRange=(id,fn)=>{const i=$(id),o=$(id+"o");const f=()=>{if(o)o.textContent=vn(+i.value);fn();};i.addEventListener("input",f);return f;};
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(",",".").replace("−","-");const v=parseFloat(s);return isNaN(v)?null:v;};
+const nums=s=>String(s).split(/[;\s]+|,(?=\s)/).map(x=>num(x)).filter(x=>x!==null);
+/* Kí hiệu vectơ: thay "a⃗" bằng chữ có mũi tên vẽ bằng CSS/SVG (không phụ thuộc phông) */
+(()=>{const st=document.createElement("style");st.textContent=".vec{position:relative;display:inline-block;font-style:italic;padding-top:.15em}.vec>i{position:absolute;left:0;right:0;top:-.42em;text-align:center;font-style:normal;font-size:.72em;line-height:1}";document.head.appendChild(st);
+ const RX=/([A-Za-zĐ₀-₉0]{1,3})\u20D7/g;
+ const fix=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes("\u20D7")&&!n.parentNode.closest("svg,textarea,option,select")?1:2});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const sp=document.createElement("span");sp.innerHTML=n.nodeValue.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(RX,'<span class="vec"><i aria-hidden="true">→</i>$1</span>');n.replaceWith(...sp.childNodes);});};
+ const go=()=>{fix(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)fix(x);else if(x.nodeType===3&&x.parentNode)fix(x.parentNode);}))).observe(document.body,{childList:true,subtree:true});};
+ document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();
+ // SVG: vẽ mũi tên trên chữ
+ const _txt=txt;window._vtxt=(s,x,y,t,a)=>{if(!t.includes("\u20D7"))return _txt(s,x,y,t,a);const fs=(a&&a["font-size"])||16;const e=el("text",{x,y,"font-size":fs,fill:INK(),...a},s);
+  t.split(/([A-Za-z₀-₉]{1,3}\u20D7)/).forEach(seg=>{if(!seg)return;if(seg.endsWith("\u20D7")){const w=(seg.length-1)*fs*0.55;const t1=el("tspan",{"font-style":"italic"},e);t1.textContent=seg.slice(0,-1);const t2=el("tspan",{dx:-w-1,dy:-fs*0.62,"font-size":fs*0.7},e);t2.textContent="→".padEnd(1);const t3=el("tspan",{dy:fs*0.62,dx:Math.max(0,w-fs*0.7*0.9)},e);t3.textContent="\u200B";}else{const t0=el("tspan",{},e);t0.textContent=seg;}});return e;};})();
+
+
+const fact=n=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r;};const Cn=(n,k)=>k<0||k>n?0:Math.round(fact(n)/(fact(k)*fact(n-k)));
+const gcd=(a,b)=>b?gcd(b,a%b):a,frac=(a,b)=>{const g=gcd(a,b)||1;return`${a/g}/${b/g}`;};
+/* ---------- 1. Gieo ---------- */
+const EXP={d1:{omega:()=>[1,2,3,4,5,6].map(x=>[x]),show:r=>"🎲 "+r[0],ev:{"chan":["Số chấm là số chẵn",r=>r[0]%2===0],"lon4":["Số chấm lớn hơn 4",r=>r[0]>4],"nt":["Số chấm là số nguyên tố",r=>[2,3,5].includes(r[0])]}},
+ d2:{omega:()=>{const o=[];for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)o.push([i,j]);return o;},show:r=>`🎲 ${r[0]} · 🎲 ${r[1]}`,ev:{"t7":["Tổng số chấm bằng 7",r=>r[0]+r[1]===7],"t8":["Tổng số chấm bằng 8",r=>r[0]+r[1]===8],"kep":["Hai số chấm bằng nhau",r=>r[0]===r[1]],"it1":["Có ít nhất một mặt 6 chấm",r=>r.includes(6)]}},
+ c3:{omega:()=>{const o=[];for(const a of"SN")for(const b of"SN")for(const c of"SN")o.push([a,b,c]);return o;},show:r=>r.join(" "),ev:{"dung2":["Có đúng 2 mặt sấp (S)",r=>r.filter(x=>x==="S").length===2],"it1":["Có ít nhất 1 mặt sấp",r=>r.includes("S")],"cung":["Ba mặt giống nhau",r=>r[0]===r[1]&&r[1]===r[2]]}}};
+let gN=0,gA=0,gHist=[];
+function gSetup(){const X=EXP[$("gX").value];$("gE").innerHTML=Object.entries(X.ev).map(([k,[t]])=>`<option value="${k}">${t}</option>`).join("");gReset();}
+function gReset(){gN=0;gA=0;gHist=[];$("gLast").textContent="Chưa thử.";gDraw();}
+function gRun(n){const X=EXP[$("gX").value],O=X.omega(),f=X.ev[$("gE").value][1];let last;for(let i=0;i<n;i++){last=O[Math.floor(Math.random()*O.length)];gN++;if(f(last))gA++;if(gN<=50||gN%Math.ceil(gN/200)===0)gHist.push([gN,gA/gN]);}
+ $("gLast").textContent=`Lần cuối: ${X.show(last)} → A ${f(last)?"xảy ra":"không xảy ra"}`;gDraw();}
+function gDraw(){const X=EXP[$("gX").value],O=X.omega(),[t,f]=X.ev[$("gE").value],nA=O.filter(f).length,p=nA/O.length,s=$("gSvg");s.innerHTML="";
+ const W=600,H=260,x0=50,y0=220,X_=n=>x0+Math.log10(Math.max(1,n))/Math.log10(Math.max(10,gN))*(W-x0-20),Y=v=>y0-v*190;
+ el("line",{x1:x0,y1:y0,x2:W-10,y2:y0,stroke:INK()},s);el("line",{x1:x0,y1:y0,x2:x0,y2:20,stroke:INK()},s);
+ [0,0.25,0.5,0.75,1].forEach(v=>{txt(s,x0-8,Y(v)+4,vn(v),{"text-anchor":"end","font-size":12,fill:"#888"});el("line",{x1:x0,y1:Y(v),x2:W-10,y2:Y(v),stroke:C.grid},s);});
+ el("line",{x1:x0,y1:Y(p),x2:W-10,y2:Y(p),stroke:C.aq,"stroke-width":2.5,"stroke-dasharray":"8 5"},s);txt(s,W-12,Y(p)-6,"P(A) = "+vn(p,3),{"text-anchor":"end",fill:C.aq,"font-weight":700,"font-size":14});
+ if(gHist.length)el("path",{d:gHist.map((q,i)=>(i?"L":"M")+X_(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join(""),fill:"none",stroke:C.pri,"stroke-width":2.5},s);
+ txt(s,W-12,y0+30,"số lần thử (thang logarit)",{"text-anchor":"end","font-size":12,fill:"#888"});
+ $("gOut").innerHTML=`n(Ω) = ${O.length}, n(A) = ${nA} ⇒ <b>P(A) = ${frac(nA,O.length)} ≈ ${vn(p,4)}</b><br>Đã thử ${gN} lần, A xảy ra ${gA} lần ⇒ tần suất ${gN?vn(gA/gN,4):"—"}`;}
+$("gX").oninput=gSetup;$("gE").oninput=gReset;$("gReset").onclick=gReset;document.querySelectorAll("#v-gieo [data-n]").forEach(b=>b.onclick=()=>gRun(+b.dataset.n));gSetup();
+
+/* ---------- 2. Rút bi ---------- */
+let rN=0,rA=0;
+function rSpec(){const R=Math.max(0,+$("rR").value),X=Math.max(0,+$("rX").value),k=Math.max(1,Math.min(R+X,+$("rK").value)),m=Math.max(0,+$("rM").value),e=$("rE").value;
+ const T=R+X,nO=Cn(T,k);let nA=0,how="";
+ if(e==="eq"){nA=Cn(R,m)*Cn(X,k-m);how=`n(A) = C(${R}, ${m}) · C(${X}, ${k-m}) = ${Cn(R,m)} · ${Cn(X,k-m)} = ${nA}`;}
+ if(e==="ge"){const parts=[];for(let i=m;i<=k;i++){nA+=Cn(R,i)*Cn(X,k-i);parts.push(`C(${R}, ${i})·C(${X}, ${k-i})`);}how=`n(A) = ${parts.join(" + ")} = ${nA}`;}
+ if(e==="same"){nA=Cn(R,k)+Cn(X,k);how=`n(A) = C(${R}, ${k}) + C(${X}, ${k}) = ${nA}`;}
+ const test=red=>e==="eq"?red===m:e==="ge"?red>=m:(red===k||red===0);return{R,X,k,T,nO,nA,how,test};}
+function rRun(n){const S=rSpec();let last;for(let i=0;i<n;i++){const box=[...Array(S.R).fill("đ"),...Array(S.X).fill("x")];for(let j=box.length-1;j>0;j--){const q=Math.floor(Math.random()*(j+1));[box[j],box[q]]=[box[q],box[j]];}last=box.slice(0,S.k);rN++;if(S.test(last.filter(c=>c==="đ").length))rA++;}
+ $("rBox").innerHTML=last.map(c=>`<span style="width:34px;height:34px;border-radius:50%;display:inline-block;background:${c==="đ"?"#980017":"#23777B"}" title="${c==="đ"?"bi đỏ":"bi xanh"}"></span>`).join("")+`<span class="hint" style="align-self:center">${last.filter(c=>c==="đ").length} đỏ, ${last.filter(c=>c==="x").length} xanh</span>`;rDraw();}
+function rDraw(){const S=rSpec();$("rOut").innerHTML=`n(Ω) = C(${S.T}, ${S.k}) = ${S.nO}<br>${S.how}<br><b>P(A) = ${S.nO?frac(S.nA,S.nO):"—"} ≈ ${S.nO?vn(S.nA/S.nO,4):"—"}</b>; P(Ā) = 1 − P(A) ≈ ${S.nO?vn(1-S.nA/S.nO,4):"—"}<br>Đã lấy ${rN} lần, A xảy ra ${rA} lần ⇒ tần suất ${rN?vn(rA/rN,4):"—"}`;}
+const rReset=()=>{rN=0;rA=0;$("rBox").innerHTML="";rDraw();};["rR","rX","rK","rE","rM"].forEach(id=>$(id).oninput=rReset);$("rReset").onclick=rReset;
+document.querySelectorAll("#v-rut [data-r]").forEach(b=>b.onclick=()=>rRun(+b.dataset.r));rDraw();
+
+/* ---------- điều hướng ---------- */
+const views=["gieo","rut"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):views[0];
+ views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));dispatchEvent(new Event("viewchange"));}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>

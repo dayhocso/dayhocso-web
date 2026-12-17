@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng Toán 10 – Chương V</title>
+<meta name="claude:search" content="Mô phỏng Toán 10 chương V: số gần đúng, độ chính xác, sai số tuyệt đối và sai số tương đối, quy tròn số; tính số trung bình, trung vị, tứ phân vị, mốt, khoảng biến thiên, khoảng tứ phân vị, phương sai, độ lệch chuẩn, giá trị bất thường và biểu đồ hộp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#980017;color:#fff;padding:14px 18px 0}
+header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+header h1{font-size:22px;font-weight:600;margin:0}
+nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--pri);opacity:1;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:20px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:0}
+.lbl{font-size:13px;color:var(--muted)}
+</style>
+<header>
+ <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Toán 10 · Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm</h1></div>
+ <nav id="tabs">
+  <a href="#sai-so" data-v="sai-so">1. Máy tính sai số và số quy tròn</a>
+  <a href="#dac-trung" data-v="dac-trung">2. Các số đặc trưng và biểu đồ hộp</a>
+ </nav>
+</header>
+
+<main>
+<style>
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:340px}
+.stage svg{width:100%;height:auto;display:block}
+.out{background:var(--pri-soft);border-radius:12px;padding:12px;font-size:15px;line-height:1.6}
+.out b{color:var(--pri)}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--card);color:var(--ink);font:inherit;max-width:100%}
+input[type=range]{width:100%;accent-color:#980017}
+.ctl{display:grid;grid-template-columns:7em 1fr 4em;gap:8px;align-items:center;font-size:15px}
+.ctl output{font-weight:600;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{border-radius:6px;text-align:center;padding:6px 0;font-size:13px;font-weight:600;background:light-dark(#F1EFEE,#2a2526);color:var(--muted)}
+.cell.pq{background:#23777B;color:#fff}.cell.p{background:#980017;color:#fff}.cell.q{background:#85CED1;color:#1F2428}
+.cell.cur{outline:3px solid #FF7F24}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.big{font-size:clamp(16px,2.2vw,20px);font-weight:600;text-align:center}
+</style>
+<style>
+.stage svg{touch-action:none;user-select:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv b{color:var(--pri)}
+table.t{border-collapse:collapse;font-size:15px;width:100%}
+table.t td,table.t th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.t th{background:var(--pri-soft);color:var(--pri)}
+.hint{font-size:13px;color:var(--muted)}
+</style>
+
+<section class="view" id="v-sai-so">
+ <div class="stage">
+  <div class="row"><label for="eA">Số gần đúng a =</label><input id="eA" type="text" value="3,14"></div>
+  <div class="row"><label for="eD">Độ chính xác d =</label><input id="eD" type="text" value="0,01"></div>
+  <div class="row"><label for="eX">(Tuỳ chọn) giá trị đúng ā =</label><input id="eX" type="text" value="3,14159265"></div>
+  <svg id="eSvg" viewBox="0 0 600 160" role="img" aria-label="Đoạn [a − d; a + d] trên trục số chứa giá trị đúng"></svg>
+  <hr style="border:0;border-top:1px solid var(--line);width:100%">
+  <div class="row"><label for="qN">Quy tròn số</label><input id="qN" type="text" value="1234,5678"><label for="qH">đến hàng</label>
+   <select id="qH"><option value="-3">nghìn</option><option value="-2">trăm</option><option value="-1">chục</option><option value="0">đơn vị</option><option value="1">phần mười</option><option value="2" selected>phần trăm</option><option value="3">phần nghìn</option></select></div>
+  <div class="out" id="qOut" aria-live="polite"></div>
+ </div>
+ <div class="panel"><h2>Số gần đúng và sai số</h2>
+  <p class="note">Nếu |Δa| = |ā − a| ≤ d thì ā ∈ [a − d; a + d], viết ā = a ± d; d là độ chính xác. Sai số tương đối δa = |Δa|/|a| ≤ d/|a|. Khi quy tròn đến một hàng, sai số tuyệt đối không vượt quá nửa đơn vị của hàng đó.</p>
+  <div class="out" id="eOut" aria-live="polite"></div></div>
+</section>
+
+<section class="view" id="v-dac-trung">
+ <div class="stage">
+  <label for="sIn">Mẫu số liệu (cách nhau bởi dấu chấm phẩy hoặc khoảng trắng):</label>
+  <textarea id="sIn" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)">7; 8; 6; 9; 7; 8; 10; 5; 8; 7; 6; 9; 8; 2</textarea>
+  <svg id="sSvg" viewBox="0 0 600 220" role="img" aria-label="Biểu đồ hộp và các giá trị của mẫu"></svg>
+ </div>
+ <div class="panel"><h2>Các số đặc trưng và biểu đồ hộp</h2>
+  <p class="note">Mẫu được sắp xếp tăng dần. Q₂ là trung vị; Q₁, Q₃ là trung vị của nửa dưới, nửa trên (không tính Q₂ khi n lẻ). Giá trị x là bất thường nếu x &lt; Q₁ − 1,5Δ_Q hoặc x &gt; Q₃ + 1,5Δ_Q.</p>
+  <div class="out" id="sOut" aria-live="polite"></div></div>
+</section>
+
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const INK=()=>getComputedStyle(document.body).color;
+const C={pri:"#980017",acc:"#FF7F24",aq:"#23777B",aql:"#85CED1",pink:"#F6C9CF",grid:"#8884"};
+const r2=x=>Math.round(x*100)/100;
+const vn=(x,d=2)=>{if(x===Infinity)return"+∞";if(x===-Infinity)return"−∞";const k=10**d;const v=Math.round(x*k)/k;return(Object.is(v,-0)?0:v).toLocaleString("vi-VN",{maximumFractionDigits:d}).replace("-","−");};
+const txt=(s,x,y,t,a={})=>{t=String(t);if(window._vtxt&&t.includes("\u20D7"))return window._vtxt(s,x,y,t,a);const e=el("text",{x,y,"font-size":16,fill:INK(),...a},s);e.textContent=t;return e;};
+/* Mặt phẳng toạ độ trong SVG: P = plane(svg,{xmin,xmax,ymin,ymax,W,H,step}) */
+function plane(s,o){
+ const W=o.W||600,H=o.H||480,pad=o.pad??24;
+ const X=x=>pad+(x-o.xmin)/(o.xmax-o.xmin)*(W-2*pad),Y=y=>H-pad-(y-o.ymin)/(o.ymax-o.ymin)*(H-2*pad);
+ const iX=px=>o.xmin+(px-pad)/(W-2*pad)*(o.xmax-o.xmin),iY=py=>o.ymin+(H-pad-py)/(H-2*pad)*(o.ymax-o.ymin);
+ const P={X,Y,iX,iY,W,H,s,o};
+ P.axes=(step=o.step||1,labels=true)=>{const g=el("g",{},s);
+  if(o.grid!==false){for(let x=Math.ceil(o.xmin/step)*step;x<=o.xmax+1e-9;x+=step)el("line",{x1:X(x),y1:Y(o.ymin),x2:X(x),y2:Y(o.ymax),stroke:C.grid},g);
+   for(let y=Math.ceil(o.ymin/step)*step;y<=o.ymax+1e-9;y+=step)el("line",{x1:X(o.xmin),y1:Y(y),x2:X(o.xmax),y2:Y(y),stroke:C.grid},g);}
+  const ink=INK();el("line",{x1:X(o.xmin),y1:Y(0),x2:X(o.xmax),y2:Y(0),stroke:ink,"stroke-width":1.5},g);el("line",{x1:X(0),y1:Y(o.ymin),x2:X(0),y2:Y(o.ymax),stroke:ink,"stroke-width":1.5},g);
+  txt(g,X(o.xmax)-14,Y(0)-8,"x",{"font-style":"italic"});txt(g,X(0)+8,Y(o.ymax)+16,"y",{"font-style":"italic"});txt(g,X(0)-16,Y(0)+18,"O",{"font-size":14});
+  if(labels){const ls=o.label||step*2;for(let x=Math.ceil(o.xmin/ls)*ls;x<=o.xmax;x+=ls)if(Math.abs(x)>1e-9)txt(g,X(x),Y(0)+18,vn(x),{"font-size":12,"text-anchor":"middle",fill:"#888"});
+   for(let y=Math.ceil(o.ymin/ls)*ls;y<=o.ymax;y+=ls)if(Math.abs(y)>1e-9)txt(g,X(0)-6,Y(y)+4,vn(y),{"font-size":12,"text-anchor":"end",fill:"#888"});}
+  return g;};
+ P.line=(a,b,c,attr)=>{/* ax+by=c, cắt khung */const pts=[];const add=(x,y)=>{if(x>=o.xmin-1e-9&&x<=o.xmax+1e-9&&y>=o.ymin-1e-9&&y<=o.ymax+1e-9)pts.push([x,y]);};
+  if(Math.abs(b)>1e-12){add(o.xmin,(c-a*o.xmin)/b);add(o.xmax,(c-a*o.xmax)/b);}if(Math.abs(a)>1e-12){add((c-b*o.ymin)/a,o.ymin);add((c-b*o.ymax)/a,o.ymax);}
+  if(pts.length<2)return null;pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const p=pts[0],q=pts[pts.length-1];
+  return el("line",{x1:X(p[0]),y1:Y(p[1]),x2:X(q[0]),y2:Y(q[1]),stroke:C.pri,"stroke-width":2.5,...attr},s);};
+ P.poly=(pts,attr)=>el("polygon",{points:pts.map(p=>X(p[0])+","+Y(p[1])).join(" "),...attr},s);
+ P.path=(f,a,b,attr,n=300)=>{let d="",pen=false;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(!isFinite(y)||y<o.ymin-50||y>o.ymax+50){pen=false;continue;}d+=(pen?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1);pen=true;}return el("path",{d,fill:"none",stroke:C.pri,"stroke-width":2.5,...attr},s);};
+ P.arrow=(x1,y1,x2,y2,col,w=3,lab)=>{const g=el("g",{},s);const a=Math.atan2(Y(y2)-Y(y1),X(x2)-X(x1)),L=14;
+  el("line",{x1:X(x1),y1:Y(y1),x2:X(x2)-Math.cos(a)*L*0.8,y2:Y(y2)-Math.sin(a)*L*0.8,stroke:col,"stroke-width":w},g);
+  el("path",{d:`M${X(x2)} ${Y(y2)} L${X(x2)-L*Math.cos(a-0.4)} ${Y(y2)-L*Math.sin(a-0.4)} L${X(x2)-L*Math.cos(a+0.4)} ${Y(y2)-L*Math.sin(a+0.4)}Z`,fill:col},g);
+  if(lab)txt(g,(X(x1)+X(x2))/2+10,(Y(y1)+Y(y2))/2-10,lab,{fill:col,"font-weight":700});return g;};
+ P.dot=(x,y,col=C.pri,r=6,lab)=>{const g=el("g",{},s);el("circle",{cx:X(x),cy:Y(y),r,fill:col},g);if(lab)txt(g,X(x)+9,Y(y)-9,lab,{"font-weight":700,fill:col});return g;};
+ return P;}
+/* Kéo điểm: drag(svg, P, getPts()->[[x,y],...], (i,x,y)=>{}, snap) */
+function drag(s,P,get,set,snap=0){let cur=-1;
+ const pt=e=>{const r=s.getBoundingClientRect();const vb=s.viewBox.baseVal;return[(e.clientX-r.left)/r.width*vb.width,(e.clientY-r.top)/r.height*vb.height];};
+ s.addEventListener("pointerdown",e=>{const[px,py]=pt(e);let best=-1,bd=900;get().forEach((p,i)=>{const d=(P.X(p[0])-px)**2+(P.Y(p[1])-py)**2;if(d<bd){bd=d;best=i;}});if(best>=0){cur=best;s.setPointerCapture(e.pointerId);e.preventDefault();}});
+ s.addEventListener("pointermove",e=>{if(cur<0)return;const[px,py]=pt(e);let x=P.iX(px),y=P.iY(py);if(snap){x=Math.round(x/snap)*snap;y=Math.round(y/snap)*snap;}
+  x=Math.max(P.o.xmin,Math.min(P.o.xmax,x));y=Math.max(P.o.ymin,Math.min(P.o.ymax,y));set(cur,x,y);});
+ s.addEventListener("pointerup",()=>cur=-1);s.addEventListener("pointercancel",()=>cur=-1);}
+const bindRange=(id,fn)=>{const i=$(id),o=$(id+"o");const f=()=>{if(o)o.textContent=vn(+i.value);fn();};i.addEventListener("input",f);return f;};
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(",",".").replace("−","-");const v=parseFloat(s);return isNaN(v)?null:v;};
+const nums=s=>String(s).split(/[;\s]+|,(?=\s)/).map(x=>num(x)).filter(x=>x!==null);
+/* Kí hiệu vectơ: thay "a⃗" bằng chữ có mũi tên vẽ bằng CSS/SVG (không phụ thuộc phông) */
+(()=>{const st=document.createElement("style");st.textContent=".vec{position:relative;display:inline-block;font-style:italic;padding-top:.15em}.vec>i{position:absolute;left:0;right:0;top:-.42em;text-align:center;font-style:normal;font-size:.72em;line-height:1}";document.head.appendChild(st);
+ const RX=/([A-Za-zĐ₀-₉0]{1,3})\u20D7/g;
+ const fix=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes("\u20D7")&&!n.parentNode.closest("svg,textarea,option,select")?1:2});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const sp=document.createElement("span");sp.innerHTML=n.nodeValue.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(RX,'<span class="vec"><i aria-hidden="true">→</i>$1</span>');n.replaceWith(...sp.childNodes);});};
+ const go=()=>{fix(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)fix(x);else if(x.nodeType===3&&x.parentNode)fix(x.parentNode);}))).observe(document.body,{childList:true,subtree:true});};
+ document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();
+ // SVG: vẽ mũi tên trên chữ
+ const _txt=txt;window._vtxt=(s,x,y,t,a)=>{if(!t.includes("\u20D7"))return _txt(s,x,y,t,a);const fs=(a&&a["font-size"])||16;const e=el("text",{x,y,"font-size":fs,fill:INK(),...a},s);
+  t.split(/([A-Za-z₀-₉]{1,3}\u20D7)/).forEach(seg=>{if(!seg)return;if(seg.endsWith("\u20D7")){const w=(seg.length-1)*fs*0.55;const t1=el("tspan",{"font-style":"italic"},e);t1.textContent=seg.slice(0,-1);const t2=el("tspan",{dx:-w-1,dy:-fs*0.62,"font-size":fs*0.7},e);t2.textContent="→".padEnd(1);const t3=el("tspan",{dy:fs*0.62,dx:Math.max(0,w-fs*0.7*0.9)},e);t3.textContent="\u200B";}else{const t0=el("tspan",{},e);t0.textContent=seg;}});return e;};})();
+
+
+/* ---------- 1. Sai số ---------- */
+function eDraw(){const a=num($("eA").value),d=num($("eD").value),x=num($("eX").value),s=$("eSvg");s.innerHTML="";
+ if(a===null||d===null||d<0){$("eOut").textContent="Nhập a và d (d ≥ 0).";return;}
+ const lo=a-d,hi=a+d,span=Math.max(d*4,1e-9),X=v=>300+(v-a)/span*500;
+ el("line",{x1:20,y1:80,x2:580,y2:80,stroke:INK(),"stroke-width":1.5},s);
+ el("line",{x1:X(lo),y1:80,x2:X(hi),y2:80,stroke:C.pri,"stroke-width":8},s);
+ [[lo,"a − d"],[a,"a"],[hi,"a + d"]].forEach(([v,l])=>{el("circle",{cx:X(v),cy:80,r:6,fill:C.pri},s);txt(s,X(v),60,l,{"text-anchor":"middle","font-size":14});txt(s,X(v),110,vn(v,8),{"text-anchor":"middle","font-size":13,fill:"#888"});});
+ let h=`ā ∈ [${vn(lo,8)}; ${vn(hi,8)}], viết ā = ${vn(a,8)} ± ${vn(d,8)}<br>Sai số tương đối δa ≤ d/|a| = <b>${vn(100*d/Math.abs(a),4)}%</b>`;
+ if(x!==null){const D=Math.abs(x-a);el("circle",{cx:Math.max(20,Math.min(580,X(x))),cy:80,r:7,fill:C.acc},s);txt(s,Math.max(30,Math.min(570,X(x))),140,"ā",{"text-anchor":"middle",fill:C.acc,"font-weight":700});
+  h+=`<br>Với ā = ${vn(x,8)}: Δa = |ā − a| = <b>${vn(D,8)}</b> ${D<=d+1e-15?"≤":">"} d ⇒ ${D<=d+1e-15?"ā nằm trong đoạn, d là một độ chính xác hợp lệ":"d chưa đủ lớn để làm độ chính xác"}; δa = ${vn(100*D/Math.abs(a),5)}%`;}
+ $("eOut").innerHTML=h;}
+function qDraw(){const v=num($("qN").value),k=+$("qH").value;if(v===null){$("qOut").textContent="Nhập số cần quy tròn.";return;}
+ const f=10**k,r=Math.round(v*f)/f,half=0.5/f;
+ $("qOut").innerHTML=`Quy tròn ${vn(v,8)} đến hàng ${$("qH").selectedOptions[0].text}: <b>${vn(r,Math.max(0,k))}</b><br>Sai số tuyệt đối |${vn(v,8)} − ${vn(r,Math.max(0,k))}| = ${vn(Math.abs(v-r),8)} ≤ ${vn(half,8)} (nửa đơn vị hàng quy tròn).`;}
+["eA","eD","eX"].forEach(id=>$(id).oninput=eDraw);["qN","qH"].forEach(id=>$(id).oninput=qDraw);eDraw();qDraw();
+
+/* ---------- 2. Số đặc trưng ---------- */
+const med=a=>{const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;};
+function sDraw(){const x=nums($("sIn").value).sort((p,q)=>p-q),n=x.length,s=$("sSvg");s.innerHTML="";
+ if(n<2){$("sOut").textContent="Cần ít nhất 2 giá trị.";return;}
+ const mean=x.reduce((t,v)=>t+v,0)/n,Q2=med(x),lowH=x.slice(0,Math.floor(n/2)),upH=x.slice(Math.ceil(n/2)),Q1=med(lowH),Q3=med(upH),IQR=Q3-Q1;
+ const v2=x.reduce((t,v)=>t+(v-mean)**2,0)/n,sd=Math.sqrt(v2);const cnt={};x.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mx=Math.max(...Object.values(cnt)),modes=Object.keys(cnt).filter(k=>cnt[k]===mx).map(Number);
+ const lf=Q1-1.5*IQR,uf=Q3+1.5*IQR,out=x.filter(v=>v<lf||v>uf),inl=x.filter(v=>v>=lf&&v<=uf);
+ const lo=Math.min(...x),hi=Math.max(...x),pad=(hi-lo)*0.08||1,X=v=>30+(v-lo+pad)/(hi-lo+2*pad)*540;
+ el("line",{x1:20,y1:180,x2:580,y2:180,stroke:INK()},s);
+ const step=Math.pow(10,Math.floor(Math.log10((hi-lo)||1)));for(let t=Math.ceil(lo/step)*step;t<=hi;t+=step){el("line",{x1:X(t),y1:176,x2:X(t),y2:184,stroke:INK()},s);txt(s,X(t),202,vn(t),{"text-anchor":"middle","font-size":12,fill:"#888"});}
+ const wl=Math.min(...inl),wh=Math.max(...inl);
+ el("line",{x1:X(wl),y1:90,x2:X(Q1),y2:90,stroke:C.pri,"stroke-width":2},s);el("line",{x1:X(Q3),y1:90,x2:X(wh),y2:90,stroke:C.pri,"stroke-width":2},s);
+ [wl,wh].forEach(v=>el("line",{x1:X(v),y1:72,x2:X(v),y2:108,stroke:C.pri,"stroke-width":2},s));
+ el("rect",{x:X(Q1),y:55,width:Math.max(1,X(Q3)-X(Q1)),height:70,fill:C.aql+"99",stroke:C.aq,"stroke-width":2},s);el("line",{x1:X(Q2),y1:55,x2:X(Q2),y2:125,stroke:C.pri,"stroke-width":3},s);
+ el("path",{d:`M${X(mean)} 135 l-7 12 h14z`,fill:C.acc},s);txt(s,X(mean)+10,150,"x̄",{fill:C.acc,"font-weight":700});
+ [["Q₁",Q1],["Q₂",Q2],["Q₃",Q3]].forEach(([l,v])=>txt(s,X(v),45,l,{"text-anchor":"middle","font-size":14,"font-weight":700}));
+ out.forEach(v=>{el("circle",{cx:X(v),cy:90,r:6,fill:"none",stroke:C.acc,"stroke-width":2.5},s);});
+ $("sOut").innerHTML=`<div class="kv"><span>Mẫu sắp xếp</span><b>${x.map(v=>vn(v)).join("; ")}</b><span>Cỡ mẫu</span><b>n = ${n}</b><span>Số trung bình</span><b>x̄ = ${vn(mean)}</b><span>Trung vị</span><b>Mₑ = Q₂ = ${vn(Q2)}</b><span>Tứ phân vị</span><b>Q₁ = ${vn(Q1)}, Q₃ = ${vn(Q3)}</b><span>Mốt</span><b>${mx>1?modes.map(v=>vn(v)).join("; "):"không có (mọi giá trị xuất hiện 1 lần)"}</b><span>Khoảng biến thiên</span><b>R = ${vn(hi)} − ${vn(lo)} = ${vn(hi-lo)}</b><span>Khoảng tứ phân vị</span><b>Δ_Q = ${vn(IQR)}</b><span>Phương sai</span><b>s² = ${vn(v2,3)}</b><span>Độ lệch chuẩn</span><b>s = ${vn(sd,3)}</b><span>Giá trị bất thường</span><b>${out.length?out.map(v=>vn(v)).join("; ")+` (ngoài [${vn(lf)}; ${vn(uf)}])`:"không có"}</b></div>`;}
+$("sIn").oninput=sDraw;sDraw();
+
+/* ---------- điều hướng ---------- */
+const views=["sai-so","dac-trung"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):views[0];
+ views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));dispatchEvent(new Event("viewchange"));}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>

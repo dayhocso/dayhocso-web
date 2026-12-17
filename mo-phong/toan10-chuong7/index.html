@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng Toán 10 – Chương VII</title>
+<meta name="claude:search" content="Mô phỏng Toán 10 chương VII: phương trình đường thẳng qua hai điểm, vectơ pháp tuyến, vectơ chỉ phương, khoảng cách từ điểm đến đường thẳng, góc giữa hai đường thẳng; đường tròn tâm I bán kính R và tiếp tuyến; vẽ elip, hypebol, parabol theo định nghĩa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#980017;color:#fff;padding:14px 18px 0}
+header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+header h1{font-size:22px;font-weight:600;margin:0}
+nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--pri);opacity:1;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:20px;color:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:0}
+.lbl{font-size:13px;color:var(--muted)}
+</style>
+<header>
+ <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Toán 10 · Chương VII. Phương pháp toạ độ trong mặt phẳng</h1></div>
+ <nav id="tabs">
+  <a href="#duong-thang" data-v="duong-thang">1. Đường thẳng, pháp tuyến và khoảng cách</a>
+  <a href="#duong-tron" data-v="duong-tron">2. Đường tròn và tiếp tuyến</a>
+  <a href="#conic" data-v="conic">3. Vẽ ba đường conic theo định nghĩa</a>
+ </nav>
+</header>
+
+<main>
+<style>
+.view{display:none}.view.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:340px}
+.stage svg{width:100%;height:auto;display:block}
+.out{background:var(--pri-soft);border-radius:12px;padding:12px;font-size:15px;line-height:1.6}
+.out b{color:var(--pri)}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--card);color:var(--ink);font:inherit;max-width:100%}
+input[type=range]{width:100%;accent-color:#980017}
+.ctl{display:grid;grid-template-columns:7em 1fr 4em;gap:8px;align-items:center;font-size:15px}
+.ctl output{font-weight:600;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{border-radius:6px;text-align:center;padding:6px 0;font-size:13px;font-weight:600;background:light-dark(#F1EFEE,#2a2526);color:var(--muted)}
+.cell.pq{background:#23777B;color:#fff}.cell.p{background:#980017;color:#fff}.cell.q{background:#85CED1;color:#1F2428}
+.cell.cur{outline:3px solid #FF7F24}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.big{font-size:clamp(16px,2.2vw,20px);font-weight:600;text-align:center}
+</style>
+<style>
+.stage svg{touch-action:none;user-select:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv b{color:var(--pri)}
+table.t{border-collapse:collapse;font-size:15px;width:100%}
+table.t td,table.t th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.t th{background:var(--pri-soft);color:var(--pri)}
+.hint{font-size:13px;color:var(--muted)}
+</style>
+
+<section class="view" id="v-duong-thang">
+ <div class="stage">
+  <svg id="aSvg" viewBox="0 0 600 480" role="img" aria-label="Đường thẳng qua A, B; điểm M và hình chiếu H"></svg>
+  <label class="row"><input type="checkbox" id="aD2"> Thêm đường thẳng thứ hai qua C, D</label>
+  <p class="hint">Kéo các điểm A, B, M (C, D) — bắt vào nút lưới.</p>
+ </div>
+ <div class="panel"><h2>Đường thẳng, pháp tuyến và khoảng cách</h2>
+  <p class="note">Đường thẳng qua A, B có vectơ chỉ phương u⃗ = AB⃗ = (a; b), vectơ pháp tuyến n⃗ = (b; −a). Khoảng cách d(M, Δ) = |ax₀ + by₀ + c| / √(a² + b²) với Δ: ax + by + c = 0.</p>
+  <div class="out" id="aOut" aria-live="polite"></div></div>
+</section>
+
+<section class="view" id="v-duong-tron">
+ <div class="stage">
+  <div class="ctl"><label for="oR">Bán kính R</label><input id="oR" type="range" min="1" max="5" step="0.5" value="3"><output id="oRo">3</output></div>
+  <svg id="oSvg" viewBox="0 0 600 480" role="img" aria-label="Đường tròn tâm I, điểm M trên đường tròn và tiếp tuyến tại M"></svg>
+  <p class="hint">Kéo tâm I (bắt nút lưới) và điểm M trên đường tròn.</p>
+ </div>
+ <div class="panel"><h2>Đường tròn và tiếp tuyến</h2>
+  <p class="note">Đường tròn tâm I(a; b), bán kính R: (x − a)² + (y − b)² = R². Tiếp tuyến tại M(x₀; y₀) nhận IM⃗ làm vectơ pháp tuyến.</p>
+  <div class="out" id="oOut" aria-live="polite"></div></div>
+</section>
+
+<section class="view" id="v-conic">
+ <div class="stage">
+  <div class="row" role="group" aria-label="Loại conic"><button data-c="elip" class="on">Elip</button><button data-c="hyp">Hypebol</button><button data-c="par">Parabol</button></div>
+  <div class="ctl" id="kArow"><label for="kA">a</label><input id="kA" type="range" min="1" max="6" step="0.5" value="5"><output id="kAo">5</output></div>
+  <div class="ctl"><label for="kC" id="kCl">c</label><input id="kC" type="range" min="0.5" max="6" step="0.5" value="3"><output id="kCo">3</output></div>
+  <div class="ctl"><label for="kT">Vị trí M</label><input id="kT" type="range" min="0" max="360" value="50"><output id="kTo">50</output></div>
+  <svg id="kSvg" viewBox="0 0 600 440" role="img" aria-label="Đường conic, tiêu điểm và khoảng cách từ M"></svg>
+  <button id="kRun">Vẽ dần theo định nghĩa</button>
+ </div>
+ <div class="panel"><h2>Ba đường conic</h2>
+  <p class="note">Elip: MF₁ + MF₂ = 2a (a &gt; c). Hypebol: |MF₁ − MF₂| = 2a (a &lt; c). Parabol: MF = d(M, Δ), tiêu điểm F(p/2; 0), đường chuẩn Δ: x = −p/2.</p>
+  <div class="out" id="kOut" aria-live="polite"></div></div>
+</section>
+
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const INK=()=>getComputedStyle(document.body).color;
+const C={pri:"#980017",acc:"#FF7F24",aq:"#23777B",aql:"#85CED1",pink:"#F6C9CF",grid:"#8884"};
+const r2=x=>Math.round(x*100)/100;
+const vn=(x,d=2)=>{if(x===Infinity)return"+∞";if(x===-Infinity)return"−∞";const k=10**d;const v=Math.round(x*k)/k;return(Object.is(v,-0)?0:v).toLocaleString("vi-VN",{maximumFractionDigits:d}).replace("-","−");};
+const txt=(s,x,y,t,a={})=>{t=String(t);if(window._vtxt&&t.includes("\u20D7"))return window._vtxt(s,x,y,t,a);const e=el("text",{x,y,"font-size":16,fill:INK(),...a},s);e.textContent=t;return e;};
+/* Mặt phẳng toạ độ trong SVG: P = plane(svg,{xmin,xmax,ymin,ymax,W,H,step}) */
+function plane(s,o){
+ const W=o.W||600,H=o.H||480,pad=o.pad??24;
+ const X=x=>pad+(x-o.xmin)/(o.xmax-o.xmin)*(W-2*pad),Y=y=>H-pad-(y-o.ymin)/(o.ymax-o.ymin)*(H-2*pad);
+ const iX=px=>o.xmin+(px-pad)/(W-2*pad)*(o.xmax-o.xmin),iY=py=>o.ymin+(H-pad-py)/(H-2*pad)*(o.ymax-o.ymin);
+ const P={X,Y,iX,iY,W,H,s,o};
+ P.axes=(step=o.step||1,labels=true)=>{const g=el("g",{},s);
+  if(o.grid!==false){for(let x=Math.ceil(o.xmin/step)*step;x<=o.xmax+1e-9;x+=step)el("line",{x1:X(x),y1:Y(o.ymin),x2:X(x),y2:Y(o.ymax),stroke:C.grid},g);
+   for(let y=Math.ceil(o.ymin/step)*step;y<=o.ymax+1e-9;y+=step)el("line",{x1:X(o.xmin),y1:Y(y),x2:X(o.xmax),y2:Y(y),stroke:C.grid},g);}
+  const ink=INK();el("line",{x1:X(o.xmin),y1:Y(0),x2:X(o.xmax),y2:Y(0),stroke:ink,"stroke-width":1.5},g);el("line",{x1:X(0),y1:Y(o.ymin),x2:X(0),y2:Y(o.ymax),stroke:ink,"stroke-width":1.5},g);
+  txt(g,X(o.xmax)-14,Y(0)-8,"x",{"font-style":"italic"});txt(g,X(0)+8,Y(o.ymax)+16,"y",{"font-style":"italic"});txt(g,X(0)-16,Y(0)+18,"O",{"font-size":14});
+  if(labels){const ls=o.label||step*2;for(let x=Math.ceil(o.xmin/ls)*ls;x<=o.xmax;x+=ls)if(Math.abs(x)>1e-9)txt(g,X(x),Y(0)+18,vn(x),{"font-size":12,"text-anchor":"middle",fill:"#888"});
+   for(let y=Math.ceil(o.ymin/ls)*ls;y<=o.ymax;y+=ls)if(Math.abs(y)>1e-9)txt(g,X(0)-6,Y(y)+4,vn(y),{"font-size":12,"text-anchor":"end",fill:"#888"});}
+  return g;};
+ P.line=(a,b,c,attr)=>{/* ax+by=c, cắt khung */const pts=[];const add=(x,y)=>{if(x>=o.xmin-1e-9&&x<=o.xmax+1e-9&&y>=o.ymin-1e-9&&y<=o.ymax+1e-9)pts.push([x,y]);};
+  if(Math.abs(b)>1e-12){add(o.xmin,(c-a*o.xmin)/b);add(o.xmax,(c-a*o.xmax)/b);}if(Math.abs(a)>1e-12){add((c-b*o.ymin)/a,o.ymin);add((c-b*o.ymax)/a,o.ymax);}
+  if(pts.length<2)return null;pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const p=pts[0],q=pts[pts.length-1];
+  return el("line",{x1:X(p[0]),y1:Y(p[1]),x2:X(q[0]),y2:Y(q[1]),stroke:C.pri,"stroke-width":2.5,...attr},s);};
+ P.poly=(pts,attr)=>el("polygon",{points:pts.map(p=>X(p[0])+","+Y(p[1])).join(" "),...attr},s);
+ P.path=(f,a,b,attr,n=300)=>{let d="",pen=false;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(!isFinite(y)||y<o.ymin-50||y>o.ymax+50){pen=false;continue;}d+=(pen?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1);pen=true;}return el("path",{d,fill:"none",stroke:C.pri,"stroke-width":2.5,...attr},s);};
+ P.arrow=(x1,y1,x2,y2,col,w=3,lab)=>{const g=el("g",{},s);const a=Math.atan2(Y(y2)-Y(y1),X(x2)-X(x1)),L=14;
+  el("line",{x1:X(x1),y1:Y(y1),x2:X(x2)-Math.cos(a)*L*0.8,y2:Y(y2)-Math.sin(a)*L*0.8,stroke:col,"stroke-width":w},g);
+  el("path",{d:`M${X(x2)} ${Y(y2)} L${X(x2)-L*Math.cos(a-0.4)} ${Y(y2)-L*Math.sin(a-0.4)} L${X(x2)-L*Math.cos(a+0.4)} ${Y(y2)-L*Math.sin(a+0.4)}Z`,fill:col},g);
+  if(lab)txt(g,(X(x1)+X(x2))/2+10,(Y(y1)+Y(y2))/2-10,lab,{fill:col,"font-weight":700});return g;};
+ P.dot=(x,y,col=C.pri,r=6,lab)=>{const g=el("g",{},s);el("circle",{cx:X(x),cy:Y(y),r,fill:col},g);if(lab)txt(g,X(x)+9,Y(y)-9,lab,{"font-weight":700,fill:col});return g;};
+ return P;}
+/* Kéo điểm: drag(svg, P, getPts()->[[x,y],...], (i,x,y)=>{}, snap) */
+function drag(s,P,get,set,snap=0){let cur=-1;
+ const pt=e=>{const r=s.getBoundingClientRect();const vb=s.viewBox.baseVal;return[(e.clientX-r.left)/r.width*vb.width,(e.clientY-r.top)/r.height*vb.height];};
+ s.addEventListener("pointerdown",e=>{const[px,py]=pt(e);let best=-1,bd=900;get().forEach((p,i)=>{const d=(P.X(p[0])-px)**2+(P.Y(p[1])-py)**2;if(d<bd){bd=d;best=i;}});if(best>=0){cur=best;s.setPointerCapture(e.pointerId);e.preventDefault();}});
+ s.addEventListener("pointermove",e=>{if(cur<0)return;const[px,py]=pt(e);let x=P.iX(px),y=P.iY(py);if(snap){x=Math.round(x/snap)*snap;y=Math.round(y/snap)*snap;}
+  x=Math.max(P.o.xmin,Math.min(P.o.xmax,x));y=Math.max(P.o.ymin,Math.min(P.o.ymax,y));set(cur,x,y);});
+ s.addEventListener("pointerup",()=>cur=-1);s.addEventListener("pointercancel",()=>cur=-1);}
+const bindRange=(id,fn)=>{const i=$(id),o=$(id+"o");const f=()=>{if(o)o.textContent=vn(+i.value);fn();};i.addEventListener("input",f);return f;};
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(",",".").replace("−","-");const v=parseFloat(s);return isNaN(v)?null:v;};
+const nums=s=>String(s).split(/[;\s]+|,(?=\s)/).map(x=>num(x)).filter(x=>x!==null);
+/* Kí hiệu vectơ: thay "a⃗" bằng chữ có mũi tên vẽ bằng CSS/SVG (không phụ thuộc phông) */
+(()=>{const st=document.createElement("style");st.textContent=".vec{position:relative;display:inline-block;font-style:italic;padding-top:.15em}.vec>i{position:absolute;left:0;right:0;top:-.42em;text-align:center;font-style:normal;font-size:.72em;line-height:1}";document.head.appendChild(st);
+ const RX=/([A-Za-zĐ₀-₉0]{1,3})\u20D7/g;
+ const fix=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes("\u20D7")&&!n.parentNode.closest("svg,textarea,option,select")?1:2});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const sp=document.createElement("span");sp.innerHTML=n.nodeValue.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(RX,'<span class="vec"><i aria-hidden="true">→</i>$1</span>');n.replaceWith(...sp.childNodes);});};
+ const go=()=>{fix(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)fix(x);else if(x.nodeType===3&&x.parentNode)fix(x.parentNode);}))).observe(document.body,{childList:true,subtree:true});};
+ document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();
+ // SVG: vẽ mũi tên trên chữ
+ const _txt=txt;window._vtxt=(s,x,y,t,a)=>{if(!t.includes("\u20D7"))return _txt(s,x,y,t,a);const fs=(a&&a["font-size"])||16;const e=el("text",{x,y,"font-size":fs,fill:INK(),...a},s);
+  t.split(/([A-Za-z₀-₉]{1,3}\u20D7)/).forEach(seg=>{if(!seg)return;if(seg.endsWith("\u20D7")){const w=(seg.length-1)*fs*0.55;const t1=el("tspan",{"font-style":"italic"},e);t1.textContent=seg.slice(0,-1);const t2=el("tspan",{dx:-w-1,dy:-fs*0.62,"font-size":fs*0.7},e);t2.textContent="→".padEnd(1);const t3=el("tspan",{dy:fs*0.62,dx:Math.max(0,w-fs*0.7*0.9)},e);t3.textContent="\u200B";}else{const t0=el("tspan",{},e);t0.textContent=seg;}});return e;};})();
+
+
+const fmtLine=(a,b,c)=>{const t=(k,v,first)=>k===0?"":(k<0?" − ":first?"":" + ")+(Math.abs(k)===1&&v?"":vn(Math.abs(k)))+v;let s=t(a,"x",true)+t(b,"y",a===0)+(c?t(c,"",a===0&&b===0):"");return(s.startsWith(" − ")?"−"+s.slice(3):s)+" = 0";};
+/* ---------- 1. Đường thẳng ---------- */
+let A7=[[-4,-2],[3,2],[1,4],[-3,3],[4,-3]];const aP=()=>plane($("aSvg"),{xmin:-7,xmax:7,ymin:-5,ymax:6,W:600,H:480,label:2});
+function aDraw(){const s=$("aSvg");s.innerHTML="";const P=aP();P.axes(1);const[A,B,M,Cc,D]=A7;
+ const u=[B[0]-A[0],B[1]-A[1]];if(!u[0]&&!u[1]){$("aOut").textContent="A và B phải khác nhau.";return;}
+ const a=u[1],b=-u[0],c=-(a*A[0]+b*A[1]);P.line(a,b,-c,{});
+ const d=Math.abs(a*M[0]+b*M[1]+c)/Math.hypot(a,b),t=(a*M[0]+b*M[1]+c)/(a*a+b*b),H=[M[0]-a*t,M[1]-b*t];
+ el("line",{x1:P.X(M[0]),y1:P.Y(M[1]),x2:P.X(H[0]),y2:P.Y(H[1]),stroke:C.acc,"stroke-width":2,"stroke-dasharray":"6 4"},s);P.dot(H[0],H[1],C.acc,5,"H");
+ P.arrow(A[0],A[1],A[0]+u[0]/Math.hypot(...u)*2,A[1]+u[1]/Math.hypot(...u)*2,C.aq,3,"u⃗");P.arrow(A[0],A[1],A[0]+a/Math.hypot(a,b)*2,A[1]+b/Math.hypot(a,b)*2,C.acc,3,"n⃗");
+ [["A",A],["B",B],["M",M]].forEach(([n,p])=>P.dot(p[0],p[1],n==="M"?C.aq:C.pri,8,`${n}(${vn(p[0])}; ${vn(p[1])})`));
+ let h=`u⃗ = AB⃗ = (${vn(u[0])}; ${vn(u[1])}), n⃗ = (${vn(a)}; ${vn(b)})<br>Phương trình tham số: x = ${vn(A[0])} + ${vn(u[0])}t, y = ${vn(A[1])} + ${vn(u[1])}t<br>Phương trình tổng quát Δ: <b>${fmtLine(a,b,c)}</b><br>d(M, Δ) = |${vn(a)}·${vn(M[0])} + ${vn(b)}·${vn(M[1])} + ${vn(c)}| / √(${vn(a*a+b*b)}) = <b>${vn(d)}</b>`;
+ if($("aD2").checked){const v=[D[0]-Cc[0],D[1]-Cc[1]];if(v[0]||v[1]){const a2=v[1],b2=-v[0],c2=-(a2*Cc[0]+b2*Cc[1]);P.line(a2,b2,-c2,{stroke:C.aq});[["C",Cc],["D",D]].forEach(([n,p])=>P.dot(p[0],p[1],C.aq,8,n));
+  const cs=Math.abs(a*a2+b*b2)/(Math.hypot(a,b)*Math.hypot(a2,b2)),g=Math.acos(Math.min(1,cs))*180/Math.PI,cr=a*b2-a2*b;
+  h+=`<br><br>Δ′: <b>${fmtLine(a2,b2,c2)}</b><br>${Math.abs(cr)<1e-9?(Math.abs(a*Cc[0]+b*Cc[1]+c)<1e-9?"Δ trùng Δ′":"Δ song song với Δ′"):"Δ cắt Δ′"}; cos(Δ, Δ′) = |n⃗·n⃗′|/(|n⃗|·|n⃗′|) = ${vn(cs,3)} ⇒ góc ≈ <b>${vn(g,1)}°</b>${Math.abs(a*a2+b*b2)<1e-9?" (vuông góc)":""}`;}}
+ $("aOut").innerHTML=h;}
+drag($("aSvg"),aP(),()=>$("aD2").checked?A7:A7.slice(0,3),(i,x,y)=>{A7[i]=[x,y];aDraw();},1);$("aD2").oninput=aDraw;aDraw();
+
+/* ---------- 2. Đường tròn ---------- */
+let I7=[1,0],tM=0.9;const oP=()=>plane($("oSvg"),{xmin:-7,xmax:7,ymin:-5,ymax:6,W:600,H:480,label:2});
+function oDraw(){const s=$("oSvg");s.innerHTML="";const P=oP();P.axes(1);const R=+$("oR").value;$("oRo").textContent=vn(R);
+ el("circle",{cx:P.X(I7[0]),cy:P.Y(I7[1]),r:P.X(R)-P.X(0),fill:C.aql+"33",stroke:C.aq,"stroke-width":3},s);
+ const M=[I7[0]+R*Math.cos(tM),I7[1]+R*Math.sin(tM)],n=[M[0]-I7[0],M[1]-I7[1]],c=-(n[0]*M[0]+n[1]*M[1]);
+ P.line(n[0],n[1],-c,{stroke:C.acc});el("line",{x1:P.X(I7[0]),y1:P.Y(I7[1]),x2:P.X(M[0]),y2:P.Y(M[1]),stroke:C.pri,"stroke-width":2},s);
+ P.dot(I7[0],I7[1],C.pri,8,`I(${vn(I7[0])}; ${vn(I7[1])})`);P.dot(M[0],M[1],C.acc,8,`M(${vn(M[0])}; ${vn(M[1])})`);
+ const a=-2*I7[0],b=-2*I7[1],cc=I7[0]**2+I7[1]**2-R*R;
+ $("oOut").innerHTML=`Phương trình: <b>(x ${I7[0]<0?"+":"−"} ${vn(Math.abs(I7[0]))})² + (y ${I7[1]<0?"+":"−"} ${vn(Math.abs(I7[1]))})² = ${vn(R*R)}</b><br>Dạng khai triển: x² + y² ${a<0?"−":"+"} ${vn(Math.abs(a))}x ${b<0?"−":"+"} ${vn(Math.abs(b))}y ${cc<0?"−":"+"} ${vn(Math.abs(cc))} = 0<br>Tiếp tuyến tại M nhận IM⃗ = (${vn(n[0])}; ${vn(n[1])}) làm vectơ pháp tuyến:<br><b>${vn(n[0])}(x − ${vn(M[0])}) + ${vn(n[1])}(y − ${vn(M[1])}) = 0</b>`;}
+drag($("oSvg"),oP(),()=>{const R=+$("oR").value;return[I7,[I7[0]+R*Math.cos(tM),I7[1]+R*Math.sin(tM)]];},(i,x,y)=>{if(i===0)I7=[Math.round(x),Math.round(y)];else tM=Math.atan2(y-I7[1],x-I7[0]);oDraw();});
+$("oR").oninput=oDraw;oDraw();
+
+/* ---------- 3. Conic ---------- */
+let kT="elip",kTrace=[];
+function kDraw(){const s=$("kSvg");s.innerHTML="";const P=plane(s,{xmin:-9,xmax:9,ymin:-6.5,ymax:6.5,W:600,H:440,label:2});P.axes(1);
+ let a=+$("kA").value,c=+$("kC").value;const t=+$("kT").value*Math.PI/180;["kA","kC","kT"].forEach(i=>$(i+"o").textContent=vn(+$(i).value));
+ $("kArow").style.display=kT==="par"?"none":"";$("kCl").textContent=kT==="par"?"p":"c";let h="",M;
+ if(kT==="elip"){if(a<=c){$("kOut").innerHTML="Elip cần a > c. Hãy tăng a hoặc giảm c.";return;}const b=Math.sqrt(a*a-c*c);
+  el("ellipse",{cx:P.X(0),cy:P.Y(0),rx:P.X(a)-P.X(0),ry:P.Y(0)-P.Y(b),fill:"none",stroke:C.pri,"stroke-width":2.5},s);M=[a*Math.cos(t),b*Math.sin(t)];
+  const d1=Math.hypot(M[0]+c,M[1]),d2=Math.hypot(M[0]-c,M[1]);h=`(E): x²/${vn(a*a)} + y²/${vn(b*b)} = 1 (b² = a² − c² = ${vn(b*b)})<br>MF₁ = ${vn(d1)}, MF₂ = ${vn(d2)}<br>MF₁ + MF₂ = <b>${vn(d1+d2)} = 2a</b>`;}
+ if(kT==="hyp"){if(a>=c){$("kOut").innerHTML="Hypebol cần a < c. Hãy giảm a hoặc tăng c.";return;}const b=Math.sqrt(c*c-a*a);
+  P.path(y=>0,0,0);[1,-1].forEach(sg=>{let d="";for(let i=-60;i<=60;i++){const u=i/20,x=sg*a*Math.cosh(u),y=b*Math.sinh(u);d+=(i===-60?"M":"L")+P.X(x)+" "+P.Y(y);}el("path",{d,fill:"none",stroke:C.pri,"stroke-width":2.5},s);});
+  P.line(b,-a,0,{stroke:C.grid,"stroke-dasharray":"6 4"});P.line(b,a,0,{stroke:C.grid,"stroke-dasharray":"6 4"});
+  const u=Math.sin(t)*1.6,sg=Math.cos(t)>=0?1:-1;M=[sg*a*Math.cosh(u),b*Math.sinh(u)];const d1=Math.hypot(M[0]+c,M[1]),d2=Math.hypot(M[0]-c,M[1]);
+  h=`(H): x²/${vn(a*a)} − y²/${vn(b*b)} = 1 (b² = c² − a² = ${vn(b*b)})<br>MF₁ = ${vn(d1)}, MF₂ = ${vn(d2)}<br>|MF₁ − MF₂| = <b>${vn(Math.abs(d1-d2))} = 2a</b>`;}
+ if(kT==="par"){const p=c;P.path(y=>0,0,0);let d="";for(let i=-60;i<=60;i++){const y=i/10,x=y*y/(2*p);d+=(i===-60?"M":"L")+P.X(x)+" "+P.Y(y);}el("path",{d,fill:"none",stroke:C.pri,"stroke-width":2.5},s);
+  el("line",{x1:P.X(-p/2),y1:P.Y(-6.5),x2:P.X(-p/2),y2:P.Y(6.5),stroke:C.aq,"stroke-width":2.5},s);txt(s,P.X(-p/2)+6,P.Y(6),"Δ",{fill:C.aq,"font-weight":700});
+  const y=Math.sin(t)*5;M=[y*y/(2*p),y];el("line",{x1:P.X(M[0]),y1:P.Y(M[1]),x2:P.X(-p/2),y2:P.Y(M[1]),stroke:C.aq,"stroke-dasharray":"5 4","stroke-width":2},s);
+  el("line",{x1:P.X(M[0]),y1:P.Y(M[1]),x2:P.X(p/2),y2:P.Y(0),stroke:C.acc,"stroke-width":2},s);P.dot(p/2,0,C.acc,7,"F");
+  const dF=Math.hypot(M[0]-p/2,M[1]);h=`(P): y² = ${vn(2*p)}x, F(${vn(p/2)}; 0), Δ: x = ${vn(-p/2)}<br>MF = <b>${vn(dF)}</b>, d(M, Δ) = <b>${vn(M[0]+p/2)}</b> — luôn bằng nhau.`;}
+ else{[[-c,"F₁"],[c,"F₂"]].forEach(([x,l])=>{el("line",{x1:P.X(M[0]),y1:P.Y(M[1]),x2:P.X(x),y2:P.Y(0),stroke:C.acc,"stroke-width":2},s);P.dot(x,0,C.acc,7,l);});}
+ kTrace.forEach(q=>el("circle",{cx:P.X(q[0]),cy:P.Y(q[1]),r:3,fill:C.aq},s));
+ P.dot(M[0],M[1],C.pri,8,"M");$("kOut").innerHTML=h;return M;}
+document.querySelectorAll("#v-conic [data-c]").forEach(b=>b.onclick=()=>{kT=b.dataset.c;kTrace=[];document.querySelectorAll("#v-conic [data-c]").forEach(x=>x.classList.toggle("on",x===b));kDraw();});
+["kA","kC"].forEach(id=>$(id).oninput=()=>{kTrace=[];kDraw();});$("kT").oninput=kDraw;
+let kTimer=null;$("kRun").onclick=()=>{if(kTimer){clearInterval(kTimer);kTimer=null;$("kRun").textContent="Vẽ dần theo định nghĩa";return;}kTrace=[];let d=0;$("kRun").textContent="Dừng";
+ kTimer=setInterval(()=>{$("kT").value=d;const M=kDraw();if(M)kTrace.push(M);d+=6;if(d>360){clearInterval(kTimer);kTimer=null;$("kRun").textContent="Vẽ dần theo định nghĩa";}},60);};
+kDraw();
+
+/* ---------- điều hướng ---------- */
+const views=["duong-thang","duong-tron","conic"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):views[0];
+ views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));dispatchEvent(new Event("viewchange"));}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
