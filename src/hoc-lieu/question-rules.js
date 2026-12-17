@@ -91,7 +91,10 @@ export function findTopic(subject, v, nhom) {
   const f = fold(v);
   if (!f) return null;
   const list = nhom ? topicsOf(subject, nhom) : subject.topics;
-  return list.find(t => t.id === String(v).trim() || fold(t.name) === f) || list.find(t => fold(t.name).startsWith(f)) || null;
+  // Tên chủ đề có thể kèm "Chương IV." đứng trước: gõ có hay không có phần này đều khớp.
+  const bare = n => fold(n).replace(/^chuong [ivxl]+ /, "");
+  return list.find(t => t.id === String(v).trim() || fold(t.name) === f || bare(t.name) === f)
+    || list.find(t => fold(t.name).startsWith(f) || bare(t.name).startsWith(f)) || null;
 }
 // "Ôn tập", "ôn thi", "Lớp 10", "10", 11 → mã nhóm; ô trống → Ôn tập; không đọc được → "".
 export function parseNhom(v) {

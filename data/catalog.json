@@ -925,11 +925,59 @@
      "topics": [
       {
        "id": "ung-dung-dao-ham",
-       "name": "Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
+       "name": "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị của hàm số",
        "lessons": [
         {
+         "id": "toan12-bai-01",
+         "title": "Bài 1. Tính đơn điệu và cực trị của hàm số",
+         "path": "scorm/toan/toan12-ch1-ung-dung-dao-ham/toan12-bai-01/",
+         "launch": "index.html",
+         "minutes": 46,
+         "yccd": "T12.1.1"
+        },
+        {
+         "id": "toan12-bai-02",
+         "title": "Bài 2. Giá trị lớn nhất và giá trị nhỏ nhất của hàm số",
+         "path": "scorm/toan/toan12-ch1-ung-dung-dao-ham/toan12-bai-02/",
+         "launch": "index.html",
+         "minutes": 50,
+         "yccd": "T12.1.2"
+        },
+        {
+         "id": "toan12-bai-03",
+         "title": "Bài 3. Đường tiệm cận của đồ thị hàm số",
+         "path": "scorm/toan/toan12-ch1-ung-dung-dao-ham/toan12-bai-03/",
+         "launch": "index.html",
+         "minutes": 46,
+         "yccd": "T12.1.3"
+        },
+        {
+         "id": "toan12-bai-04",
+         "title": "Bài 4. Khảo sát sự biến thiên và vẽ đồ thị của hàm số",
+         "path": "scorm/toan/toan12-ch1-ung-dung-dao-ham/toan12-bai-04/",
+         "launch": "index.html",
+         "minutes": 48,
+         "yccd": "T12.1.4"
+        },
+        {
+         "id": "toan12-bai-05",
+         "title": "Bài 5. Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn",
+         "path": "scorm/toan/toan12-ch1-ung-dung-dao-ham/toan12-bai-05/",
+         "launch": "index.html",
+         "minutes": 46,
+         "yccd": "T12.1.5"
+        },
+        {
+         "id": "toan12-on-tap-1",
+         "title": "Bài tập cuối chương I",
+         "path": "scorm/toan/toan12-ch1-ung-dung-dao-ham/toan12-on-tap-1/",
+         "launch": "index.html",
+         "minutes": 25,
+         "yccd": "T12.1.6"
+        },
+        {
          "id": "toan-dao-ham-01",
-         "title": "Tính đơn điệu và cực trị của hàm số",
+         "title": "Bổ sung: Tính đơn điệu và cực trị của hàm số (video có câu hỏi)",
          "path": "scorm/toan/ung-dung-dao-ham/toan-dao-ham-01/",
          "launch": "index.html",
          "minutes": 15,
@@ -938,13 +986,28 @@
        ]
       },
       {
+       "id": "toan12-ch2-vecto-khong-gian",
+       "name": "Chương II. Vectơ và hệ trục tọa độ trong không gian",
+       "lessons": []
+      },
+      {
+       "id": "toan12-ch3-so-dac-trung-phan-tan",
+       "name": "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm",
+       "lessons": []
+      },
+      {
        "id": "nguyen-ham-tich-phan",
-       "name": "Nguyên hàm và tích phân",
+       "name": "Chương IV. Nguyên hàm và tích phân",
+       "lessons": []
+      },
+      {
+       "id": "toan12-ch5-toa-do-khong-gian",
+       "name": "Chương V. Phương pháp tọa độ trong không gian",
        "lessons": []
       },
       {
        "id": "xac-suat",
-       "name": "Xác suất có điều kiện",
+       "name": "Chương VI. Xác suất có điều kiện",
        "lessons": []
       }
      ],
