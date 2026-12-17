@@ -56,7 +56,6 @@ export async function render(el, ctx) {
     <div class="card" style="margin-bottom:16px"><div class="row">
       ${isAdmin ? `<div><label class="small">Tỉnh/thành phố</label><select id="fProv" style="width:auto"><option value="">— Chọn —</option>${PROVINCES.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>` : ""}
       <div><label class="small">Trường</label><select id="fSchool" style="width:auto;min-width:240px"></select></div>
-      <div><label class="small">Lớp</label><select id="fClass" style="width:auto"><option value="">Tất cả</option></select></div>
       <div id="quota" class="small muted" style="margin-left:auto"></div>
     </div></div>
     ${roles.length ? `<div class="grid two" style="margin-bottom:16px">
@@ -87,7 +86,10 @@ export async function render(el, ctx) {
         <div class="row" style="margin-bottom:10px"><button class="btn small ghost" id="tpl">⬇ Tải tệp mẫu Excel</button></div>
         <input type="file" id="file" accept=".xlsx,.xls,.csv"><div id="preview" style="margin-top:12px"></div>
       </div></div>` : ""}
-    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Danh sách</h3><span class="small muted" id="cnt"></span></div>
+    <div class="card"><div class="row" style="align-items:flex-end;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Danh sách</h3>
+        <div><label class="small">Vai trò</label><select id="fRole" style="width:auto"><option value="">Tất cả</option></select></div>
+        <div><label class="small">Lớp</label><select id="fClass" style="width:auto"><option value="">Tất cả</option></select></div>
+        <span class="small muted" id="cnt" style="margin-left:auto"></span></div>
       <div class="bulk-bar hidden" id="bulk"><b id="bulkN"></b>
         <button class="btn small" data-bulk="add">Cấp thêm khóa học</button>
         <button class="btn small ghost" data-bulk="remove">Thu hồi khóa học</button>
@@ -95,7 +97,7 @@ export async function render(el, ctx) {
         <button class="btn small ghost" data-bulk="clear">Bỏ chọn</button></div>
       <div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="selAll" class="acc-sel" title="Chọn mọi tài khoản cấp được khóa học"></th><th>Tài khoản</th><th>Vai trò</th><th>Lớp</th><th>Khóa học</th><th>Trạng thái</th><th></th></tr></thead><tbody id="list"></tbody></table></div></div>`;
 
-  const fProv = el.querySelector("#fProv"), fSchool = el.querySelector("#fSchool"), fClass = el.querySelector("#fClass");
+  const fProv = el.querySelector("#fProv"), fSchool = el.querySelector("#fSchool"), fClass = el.querySelector("#fClass"), fRole = el.querySelector("#fRole");
   const curSchool = () => schools.find(s => s.id === fSchool.value);
   const provOf = () => isAdmin ? (fProv.value || curSchool()?.provinceId || "") : p.provinceId;
 
@@ -106,7 +108,7 @@ export async function render(el, ctx) {
       + list.map(s => `<option value="${s.id}" ${s.id === p.schoolId ? "selected" : ""}>${esc(s.name)}</option>`).join("");
   }
   if (fProv) fProv.onchange = () => { fillSchools(); fillFormSchools(); load(); };
-  fSchool.onchange = () => { syncFormSchool(); load(); }; fClass.onchange = draw;
+  fSchool.onchange = () => { syncFormSchool(); load(); }; fClass.onchange = draw; fRole.onchange = draw;
   fillSchools();
 
   // Ô Trường của biểu mẫu "Tạo một tài khoản": cùng danh sách với bộ lọc ở đầu trang, thêm lựa chọn trường mới.
@@ -152,7 +154,12 @@ export async function render(el, ctx) {
     users = q ? (await getDocs(q)).docs.map(d => ({ uid: d.id, ...d.data() })) : [];
     users = users.filter(u => isBelow({ ...p, uid: ctx.user.uid }, { ...u }));
     const classes = [...new Set(users.map(u => u.className).filter(Boolean))].sort();
-    fClass.innerHTML = `<option value="">Tất cả</option>` + classes.map(c => `<option ${isTeacher && c === p.className ? "selected" : ""}>${esc(c)}</option>`).join("");
+    const keepClass = fClass.value, keepRole = fRole.value;
+    fClass.innerHTML = `<option value="">Tất cả</option>` + classes.map(c => `<option ${c === keepClass || (!keepClass && isTeacher && c === p.className) ? "selected" : ""}>${esc(c)}</option>`).join("");
+    // Bộ lọc Vai trò: chỉ các vai trò có trong danh sách, theo thứ tự cấp.
+    const roleOrder = ["admin", "province", "principal", "teacher", "student"];
+    const present = roleOrder.filter(r => users.some(u => u.role === r));
+    fRole.innerHTML = `<option value="">Tất cả</option>` + present.map(r => `<option value="${r}" ${r === keepRole ? "selected" : ""}>${esc(ROLE_LABEL[r] || r)}</option>`).join("");
     updateScopeNote();
     draw();
   }
@@ -166,9 +173,10 @@ export async function render(el, ctx) {
       el.querySelector("#quota").innerHTML = `Hạn mức trường: <b>${sc.used || 0}/${sc.quota ?? 200}</b>`
         + (c && cq[c] !== undefined ? ` · Lớp ${esc(c)}: <b>${inClass}/${cq[c]}</b>` : c && Object.keys(cq).length ? ` · Lớp ${esc(c)}: <span style="color:var(--bad)">chưa phân hạn mức</span>` : "");
     }
-    const list = users.filter(u => !c || u.className === c)
+    const r = fRole.value;
+    const list = users.filter(u => (!c || u.className === c) && (!r || u.role === r))
       .sort((a, b) => (a.role === b.role ? 0 : a.role === "student" ? 1 : -1) || (a.className || "").localeCompare(b.className || "") || a.name.localeCompare(b.name, "vi"));
-    el.querySelector("#cnt").textContent = `${list.length} tài khoản`;
+    el.querySelector("#cnt").textContent = c || r ? `${list.length}/${users.length} tài khoản` : `${list.length} tài khoản`;
     shownList = list;
     const canToggleExam = isAdmin || p.role === "principal";
     el.querySelector("#list").innerHTML = list.map(u => {
@@ -189,7 +197,7 @@ export async function render(el, ctx) {
         ${(isAdmin && ["province", "principal", "teacher"].includes(u.role)) || (isProv && ["principal", "teacher"].includes(u.role)) || (p.role === "principal" && u.role === "teacher") ? `<button class="btn small ghost" data-act="bank" data-u="${u.uid}">Ngân hàng câu hỏi</button>` : ""}
         ${isAdmin ? `<button class="btn small ghost" data-act="role" data-u="${u.uid}">Đổi vai trò</button>` : ""}
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="delete" data-u="${u.uid}" style="color:var(--bad)">Xóa</button>`}`}</div></td></tr>`;
-    }).join("") || `<tr><td colspan="7" class="muted">${curSchool() || (isAdmin && provOf()) ? "Chưa có tài khoản cấp dưới." : isProv ? "Chọn trường để xem tài khoản cấp dưới." : "Chọn tỉnh/thành và trường để xem."}</td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="muted">${users.length ? "Không có tài khoản khớp bộ lọc Vai trò, Lớp." : curSchool() || (isAdmin && provOf()) ? "Chưa có tài khoản cấp dưới." : isProv ? "Chọn trường để xem tài khoản cấp dưới." : "Chọn tỉnh/thành và trường để xem."}</td></tr>`;
     el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, users.find(u => u.uid === b.dataset.u)));
     el.querySelectorAll("[data-sel]").forEach(b => b.onchange = () => { b.checked ? selected.add(b.dataset.sel) : selected.delete(b.dataset.sel); b.closest("tr").classList.toggle("sel", b.checked); syncBulk(); });
     syncBulk();
