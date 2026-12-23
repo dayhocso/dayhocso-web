@@ -71,14 +71,18 @@ async function createServer(cfg) {
     // ----- Đăng nhập -----
     if (route === "auth/login") {
       const ip = clientIp(req), now = Date.now();
-      const tries = (loginTries.get(ip) || []).filter(t => now - t < 60000);
-      if (tries.length >= 10) throw new ApiError(429, "auth/too-many-requests", "Đăng nhập sai quá nhiều lần, thử lại sau 1 phút.");
+      // Cả trường thường đi chung một IP: đếm lần sai theo từng tài khoản (10/phút), IP chỉ chặn khi quá 300/phút.
+      const key = ip + "|" + String(body.email || "").toLowerCase();
+      const recent = k => (loginTries.get(k) || []).filter(t => now - t < 60000);
+      const tries = recent(key), ipTries = recent(ip);
+      if (loginTries.size > 20000) loginTries.clear();
+      if (tries.length >= 10 || ipTries.length >= 300) throw new ApiError(429, "auth/too-many-requests", "Đăng nhập sai quá nhiều lần, thử lại sau 1 phút.");
       try {
         const u = await accounts.signIn(String(body.email || ""), String(body.password || ""));
-        loginTries.delete(ip);
+        loginTries.delete(key);
         return send(res, 200, { token: signJwt({ uid: u.uid, email: u.email }, secret, cfg.sessionHours * 3600), user: userView(u) });
       } catch (e) {
-        tries.push(now); loginTries.set(ip, tries);
+        tries.push(now); loginTries.set(key, tries); ipTries.push(now); loginTries.set(ip, ipTries);
         if (e instanceof AuthError) throw new ApiError(400, e.code, e.message);
         throw e;
       }

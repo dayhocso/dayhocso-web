@@ -48,9 +48,9 @@ DATABASE_URL=postgres://... STATIC_DIR=.. PORT=8090 node src/main.js
 
 1. Thông báo trước cho trường; chọn ngày không có kì thi.
 2. Xuất từ Firebase (Cloud Shell): `node tools/xuat-du-lieu.mjs --project dayhocso-3acef --out ~/xuat` và `npx -y firebase-tools@14 auth:export ~/xuat/auth.json --format=json --project dayhocso-3acef`.
-3. Chép thư mục xuất lên máy chủ mới (scp), rồi: `node server/tools/nap.mjs --xuat ~/xuat` (đối chiếu) → thêm `--ghi` (nạp, tự đối chiếu số tài liệu từng bộ sưu tập).
-4. Thêm `"dayhocso.vn", "www.dayhocso.vn"` vào `VN_HOSTS` trong `src/core/backend.js`, đẩy mã, `git pull` trên máy chủ.
-5. Trỏ DNS dayhocso.vn (Mắt Bão) về IP máy chủ mới; kiểm tra đăng nhập từng vai trò.
+3. Chép thư mục xuất lên máy chủ mới (scp), đặt `FIREBASE_HASH_CONFIG='{...}'` (có dấu nháy đơn) trong `server/.env`, rồi `sudo server/deploy/chuyen-may-chu.sh nap ~/xuat`: đối chiếu, sao lưu, xóa dữ liệu thử, nạp; lỗi thì tự khôi phục. Cuối cùng in các tài khoản chưa có mật khẩu.
+4. `sudo server/deploy/chuyen-may-chu.sh cap-nhat`: lấy mã mới, đặt `VN_HOSTS` tại chỗ. Không thêm dayhocso.vn vào `VN_HOSTS` trên nhánh main khi tên miền còn trỏ GitHub Pages: trang thật sẽ hỏng ngay.
+5. Trỏ DNS dayhocso.vn, www (Mắt Bão) về IP máy chủ mới, chạy `sudo server/deploy/chuyen-may-chu.sh https`; kiểm tra đăng nhập từng vai trò. Không chạy lại `cai-dat.sh` sau bước này (ghi đè cấu hình HTTPS).
 6. Xóa thư mục xuất trên Cloud Shell và máy chủ sau khi đối chiếu xong.
 
 ## Còn phải làm trước khi chuyển
