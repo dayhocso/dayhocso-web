@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980019,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#D9600A;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
@@ -22,9 +22,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </head>
 <body>
 <style>
-header{background:#980017;color:#fff;padding:14px 18px 0}
+header{background:#8C0A18;color:#fff;padding:14px 18px 0}
 header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
-.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+.logo{height:40px;width:auto;flex:none;display:block}
 header h1{font-size:22px;font-weight:600;margin:0}
 nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
@@ -39,7 +39,7 @@ main{max-width:1240px;margin:0 auto;padding:18px}
 .lbl{font-size:13px;color:var(--muted)}
 </style>
 <header>
- <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Hoá 10 · Chương 3. Liên kết hoá học</h1></div>
+ <div class="top"><img class="logo" src="../../assets/img/bieu-tuong-dhs-trang.svg" alt="dhs"><h1>Mô phỏng Hoá 10 · Chương 3. Liên kết hoá học</h1></div>
  <nav id="tabs">
   <a href="#octet" data-v="octet">1. Đạt octet</a>
   <a href="#nacl" data-v="nacl">2. Tinh thể NaCl 3D</a>
@@ -88,7 +88,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44
 <section class="view" id="v-nacl">
  <div class="stage">
   <div class="three" id="nBox" aria-label="Mô hình tinh thể sodium chloride ba chiều, kéo để xoay"></div>
-  <div class="legend"><span><span class="dot" style="background:#980017"></span>Na⁺</span><span><span class="dot" style="background:#3FA34D"></span>Cl⁻</span><span class="note">Kéo để xoay, cuộn để phóng to.</span></div>
+  <div class="legend"><span><span class="dot" style="background:#980019"></span>Na⁺</span><span><span class="dot" style="background:#3FA34D"></span>Cl⁻</span><span class="note">Kéo để xoay, cuộn để phóng to.</span></div>
  </div>
  <div class="panel">
   <h2>Tinh thể NaCl 3D</h2>
@@ -118,7 +118,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44
 <section class="view" id="v-hydrogen">
  <div class="stage">
   <canvas id="hC" width="900" height="560" aria-label="Các phân tử nước và liên kết hydrogen giữa chúng"></canvas>
-  <div class="legend"><span><span class="dot" style="background:#980017"></span>O</span><span><span class="dot" style="background:#D9DDE0;border:1px solid #888"></span>H</span><span style="color:var(--aq);font-weight:600">- - - liên kết hydrogen</span><span class="note">Bấm vào một phân tử để đếm liên kết hydrogen của nó.</span></div>
+  <div class="legend"><span><span class="dot" style="background:#980019"></span>O</span><span><span class="dot" style="background:#D9DDE0;border:1px solid #888"></span>H</span><span style="color:var(--aq);font-weight:600">- - - liên kết hydrogen</span><span class="note">Bấm vào một phân tử để đếm liên kết hydrogen của nó.</span></div>
  </div>
  <div class="panel">
   <h2>Liên kết hydrogen trong nước</h2>
@@ -134,7 +134,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44
 {
 const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
-const BLUE="#2F7DE1",ORA="#FF7F24",RED="#980017",INK=getComputedStyle(document.body).color;
+const BLUE="#2F7DE1",ORA="#FF7F24",RED="#980019",INK=getComputedStyle(document.body).color;
 
 /* ---------- 1. Octet ---------- */
 const AT={Na:[1,"[Ne]",11,"kl"],K:[1,"[Ar]",19,"kl"],Mg:[2,"[Ne]",12,"kl"],Ca:[2,"[Ar]",20,"kl"],Al:[3,"[Ne]",13,"kl"],
@@ -210,7 +210,7 @@ function initN(){
  sc.add(new THREE.AmbientLight(0xffffff,.65));const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(5,8,6);sc.add(L);
  const root=new THREE.Group();sc.add(root);root.rotation.set(.45,-.6,0);
  const gNa=new THREE.SphereGeometry(.32,32,16),gCl=new THREE.SphereGeometry(.5,32,16);
- const mNa=new THREE.MeshStandardMaterial({color:0x980017,roughness:.45}),mCl=new THREE.MeshStandardMaterial({color:0x3FA34D,roughness:.45});
+ const mNa=new THREE.MeshStandardMaterial({color:0x980019,roughness:.45}),mCl=new THREE.MeshStandardMaterial({color:0x3FA34D,roughness:.45});
  const ions=[];
  for(let k=0;k<3;k++)for(let j=0;j<3;j++)for(let i=0;i<3;i++){const na=(i+j+k)%2===1;
   const m=new THREE.Mesh(na?gNa:gCl,(na?mNa:mCl).clone());m.position.set((i-1)*1.6,(k-1)*1.6,(j-1)*1.6);m.userData={i,j,k,na};m.visible=false;root.add(m);ions.push(m);}
@@ -249,9 +249,9 @@ function xDraw(){
  bonds.forEach((b,i)=>{const cx=n===1?320:110+i*(420/(n-1)),cy=140,g=el("g",{},svg),a=cx-38,c=cx+38;
   if(b[2]==="σ"){
    if(b[0]==="s")el("circle",{cx:a,cy,r:42,fill:"#85CED1","fill-opacity":.85},g);else{lobe(g,a,cy,0,70,44,"#FF7F24");lobe(g,a,cy,Math.PI,50,36,"#FF7F24");}
-   if(b[1]==="s")el("circle",{cx:c,cy,r:42,fill:"#85CED1","fill-opacity":.75},g);else{lobe(g,c,cy,Math.PI,70,44,"#980017");lobe(g,c,cy,0,50,36,"#980017");}
+   if(b[1]==="s")el("circle",{cx:c,cy,r:42,fill:"#85CED1","fill-opacity":.75},g);else{lobe(g,c,cy,Math.PI,70,44,"#980019");lobe(g,c,cy,0,50,36,"#980019");}
    el("line",{x1:a-60,y1:cy,x2:c+60,y2:cy,stroke:INK,"stroke-dasharray":"4 4"},g);
-  }else{for(const[x,col]of[[a+8,"#FF7F24"],[c-8,"#980017"]]){lobe(g,x,cy,-Math.PI/2,62,34,col);lobe(g,x,cy,Math.PI/2,62,34,col);}
+  }else{for(const[x,col]of[[a+8,"#FF7F24"],[c-8,"#980019"]]){lobe(g,x,cy,-Math.PI/2,62,34,col);lobe(g,x,cy,Math.PI/2,62,34,col);}
    el("rect",{x:a+8,y:cy-62,width:c-a-16,height:30,fill:"#FF7F24","fill-opacity":.25},g);el("rect",{x:a+8,y:cy+32,width:c-a-16,height:30,fill:"#FF7F24","fill-opacity":.25},g);
    el("line",{x1:a-60,y1:cy,x2:c+60,y2:cy,stroke:INK,"stroke-dasharray":"4 4"},g);}
   el("circle",{cx:a,cy,r:5,fill:INK},g);el("circle",{cx:c,cy,r:5,fill:INK},g);
@@ -290,7 +290,7 @@ function draw(){X.clearRect(0,0,900,560);const B=bonds();
  mols.forEach((m,i)=>{X.globalAlpha=pick>=0&&i!==pick?.55:1;
   for(const h of hs(m)){X.strokeStyle="#8A8F98";X.lineWidth=5;X.beginPath();X.moveTo(m.x,m.y);X.lineTo(h[0],h[1]);X.stroke();
    X.fillStyle="#D9DDE0";X.beginPath();X.arc(h[0],h[1],10,0,7);X.fill();X.strokeStyle="#777";X.lineWidth=1;X.stroke();}
-  X.fillStyle=i===pick?"#FF7F24":"#980017";X.beginPath();X.arc(m.x,m.y,17,0,7);X.fill();
+  X.fillStyle=i===pick?"#FF7F24":"#980019";X.beginPath();X.arc(m.x,m.y,17,0,7);X.fill();
   X.fillStyle="#fff";X.font="bold 15px 'Be Vietnam Pro',sans-serif";X.textAlign="center";X.textBaseline="middle";X.fillText("O",m.x,m.y+1);});
  X.globalAlpha=1;
  if(pick>=0){const n=B.filter(b=>b[0]===pick||b[1]===pick).length;$("hCnt")&&($("hCnt").textContent=n);}

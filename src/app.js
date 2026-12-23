@@ -13,7 +13,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261218-1";
+export const VERSION = "20261223-1";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -104,11 +104,11 @@ function shell(nav) {
   const link = (href, key, text, cls = "") => `<a href="#${href}" class="${cls} ${nav === key ? "active" : ""}">${text}</a>`;
   return `
   <div class="shell" id="shell">
-    <div class="topbar"><button id="menuBtn" aria-label="Mở menu">☰</button><img src="assets/img/logo-mark.png" alt="dhs" class="top-logo"><b>dayhocso.vn</b></div>
+    <div class="topbar"><button id="menuBtn" aria-label="Mở menu">☰</button><img src="assets/img/bieu-tuong-dhs-trang.svg" alt="dhs" class="top-logo"><b>dayhocso.vn</b></div>
     <button class="side-toggle" id="sideShow" title="Hiện thanh điều hướng" aria-label="Hiện thanh điều hướng">☰</button>
     <aside class="sidebar">
       <div class="brand-row">
-        <a class="brand" href="#/" title="Trang chủ dayhocso.vn"><img src="assets/img/logo-mark.png" alt="dhs"><span>Dạy mọi nơi – Học mọi lúc</span></a>${IS_DEV ? `<span class="pill bad" title="Dự án dayhocso-dev, dữ liệu thử" style="position:absolute;top:6px;left:8px;font-size:.7rem">BẢN THỬ</span>` : ""}
+        <a class="brand" href="#/" title="Trang chủ dayhocso.vn"><img src="assets/img/logo-dhs-nen-do.svg" alt="dhs – Dạy mọi nơi, Học mọi lúc"></a>${IS_DEV ? `<span class="pill bad" title="Dự án dayhocso-dev, dữ liệu thử" style="margin:0 0 6px 8px;font-size:.7rem">BẢN THỬ</span>` : ""}
         <button class="side-hide" id="sideHide" title="Ẩn thanh điều hướng" aria-label="Ẩn thanh điều hướng">«</button>
       </div>
       <nav class="nav">

@@ -3,7 +3,7 @@
 // Cần ít nhất 3 trục; giá trị null được vẽ là 0 và ghi "–" ở nhãn.
 import { esc } from "./util.js";
 
-export const RADAR_COLORS = ["#980017", "#FF7F24", "#23777B", "#5B4BB7"];
+export const RADAR_COLORS = ["#980019", "#D9600A", "#23777B", "#5B4BB7"];
 
 function wrap(s, max = 17) {
   const words = String(s).split(/\s+/), lines = [];

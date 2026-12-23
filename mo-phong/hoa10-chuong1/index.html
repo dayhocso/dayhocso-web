@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aqua:light-dark(#23777B,#85CED1);--p:#D7263D;--n:#8A8F98;--e:#2F7DE1;--good:light-dark(#1E8E5A,#5ccf95)}
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980019,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#D9600A;--aqua:light-dark(#23777B,#85CED1);--p:#D7263D;--n:#8A8F98;--e:#2F7DE1;--good:light-dark(#1E8E5A,#5ccf95)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
@@ -24,7 +24,7 @@ button.on{background:var(--pri);border-color:var(--pri);color:#fff}
 <style>
 header{background:var(--pri);color:#fff;padding:14px 18px 0}
 header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
-.logo{font-weight:700;font-size:20px;letter-spacing:.5px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+.logo{height:40px;width:auto;flex:none;display:block}
 header h1{font-size:22px;font-weight:600}
 nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
@@ -55,7 +55,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .ok{color:var(--good);font-weight:600}
 </style>
 <header>
-  <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Hoá 10 · Chương 1. Cấu tạo nguyên tử</h1></div>
+  <div class="top"><img class="logo" src="../../assets/img/bieu-tuong-dhs-trang.svg" alt="dhs"><h1>Mô phỏng Hoá 10 · Chương 1. Cấu tạo nguyên tử</h1></div>
   <nav id="tabs">
     <a href="#nguyen-tu" data-v="nguyen-tu">1. Nguyên tử 3D</a>
     <a href="#pho-khoi" data-v="pho-khoi">2. Phổ khối lượng</a>

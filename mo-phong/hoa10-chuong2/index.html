@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980019,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#D9600A;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
@@ -22,9 +22,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </head>
 <body>
 <style>
-header{background:#980017;color:#fff;padding:14px 18px 0}
+header{background:#8C0A18;color:#fff;padding:14px 18px 0}
 header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
-.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+.logo{height:40px;width:auto;flex:none;display:block}
 header h1{font-size:22px;font-weight:600;margin:0}
 nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
@@ -39,7 +39,7 @@ main{max-width:1240px;margin:0 auto;padding:18px}
 .lbl{font-size:13px;color:var(--muted)}
 </style>
 <header>
- <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Hoá 10 · Chương 2. Bảng tuần hoàn</h1></div>
+ <div class="top"><img class="logo" src="../../assets/img/bieu-tuong-dhs-trang.svg" alt="dhs"><h1>Mô phỏng Hoá 10 · Chương 2. Bảng tuần hoàn</h1></div>
  <nav id="tabs">
   <a href="#bang" data-v="bang">1. Bảng tuần hoàn</a>
   <a href="#xu-huong" data-v="xu-huong">2. Bán kính, độ âm điện 3D</a>
@@ -53,7 +53,7 @@ main{max-width:1240px;margin:0 auto;padding:18px}
 .pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;align-content:start}
 .pt .c{aspect-ratio:1/1.1;border-radius:4px;border:0;padding:1px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(9px,1.25vw,15px);font-weight:700;color:#1F2428;line-height:1.05;transition:opacity .2s}
 .pt .c small{font-size:.6em;font-weight:500;opacity:.8}
-.pt .c.dim{opacity:.18}.pt .c.sel{outline:3px solid #980017;outline-offset:1px}
+.pt .c.dim{opacity:.18}.pt .c.sel{outline:3px solid #980019;outline-offset:1px}
 .pt .gap{grid-column:span 18;height:6px}
 .pt .gh{font-size:10px;color:var(--muted);text-align:center;align-self:end}
 .cell-big{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline}

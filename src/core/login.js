@@ -16,7 +16,7 @@ export function render(root) {
   root.innerHTML = `
   <div class="login">
     <section class="login-hero">
-      <div class="login-logo"><img src="assets/img/logo-full.png" alt="dhs – Dạy mọi nơi, Học mọi lúc"></div>
+      <div class="login-logo"><img src="assets/img/logo-dhs-nen-do.svg" alt="dhs – Dạy mọi nơi, Học mọi lúc"></div>
       <div>
         <h1>Ôn luyện và Kiểm tra – Đánh giá ở trường phổ thông</h1>
         <p style="opacity:.85;max-width:440px">Học theo từng chuyên đề, từng bài theo chương trình GDPT. Kiểm tra – đánh giá định kỳ, thi thử tốt nghiệp THPT.</p>
@@ -29,7 +29,7 @@ export function render(root) {
     </section>
     <section class="login-form">
       <form class="card" id="f" autocomplete="on">
-        <img class="form-logo" src="assets/img/logo-mark.png" alt="dhs">
+        <img class="form-logo" src="assets/img/bieu-tuong-dhs.svg" alt="dhs">
         <h2 style="text-align:center">Đăng nhập dayhocso.vn</h2>
         <div class="field"><label for="u">Tên đăng nhập</label><input id="u" name="username" autocomplete="username" required placeholder="ví dụ: thpta.hs001 hoặc email"></div>
         <div class="field"><label for="p">Mật khẩu</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>

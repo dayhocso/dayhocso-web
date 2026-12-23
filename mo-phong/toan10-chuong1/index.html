@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980017,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#FF7F24;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
+:root{color-scheme:light dark;--bg:light-dark(#F8F7F6,#151213);--card:light-dark(#fff,#211c1d);--ink:light-dark(#1F2428,#EFEAEA);--muted:light-dark(#5F666B,#B3ABAB);--line:light-dark(#E7E2E2,#3a3233);--pri:light-dark(#980019,#E0566A);--pri-soft:light-dark(#FBE8EA,#3a1a1f);--acc:#D9600A;--aq:light-dark(#23777B,#85CED1);--s:#F7B7BF;--p:#FFD2A8;--d:#BFE6E8;--f:#D9D3EA;--good:light-dark(#1E8E5A,#5ccf95);--bad:light-dark(#C0392B,#ff7b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
@@ -22,9 +22,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </head>
 <body>
 <style>
-header{background:#980017;color:#fff;padding:14px 18px 0}
+header{background:#8C0A18;color:#fff;padding:14px 18px 0}
 header .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
-.logo{font-weight:700;font-size:20px;background:#fff;color:#980017;border-radius:8px;padding:2px 10px}
+.logo{height:40px;width:auto;flex:none;display:block}
 header h1{font-size:22px;font-weight:600;margin:0}
 nav{display:flex;gap:6px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;opacity:.85}
@@ -39,7 +39,7 @@ main{max-width:1240px;margin:0 auto;padding:18px}
 .lbl{font-size:13px;color:var(--muted)}
 </style>
 <header>
- <div class="top"><span class="logo">dhs</span><h1>Mô phỏng Toán 10 · Chương I. Mệnh đề và tập hợp</h1></div>
+ <div class="top"><img class="logo" src="../../assets/img/bieu-tuong-dhs-trang.svg" alt="dhs"><h1>Mô phỏng Toán 10 · Chương I. Mệnh đề và tập hợp</h1></div>
  <nav id="tabs">
   <a href="#chan-tri" data-v="chan-tri">1. Kiểm tra mệnh đề kéo theo</a>
   <a href="#ven" data-v="ven">2. Biểu đồ Ven và các phép toán</a>
@@ -56,12 +56,12 @@ main{max-width:1240px;margin:0 auto;padding:18px}
 .out{background:var(--pri-soft);border-radius:12px;padding:12px;font-size:15px;line-height:1.6}
 .out b{color:var(--pri)}
 select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;background:var(--card);color:var(--ink);font:inherit;max-width:100%}
-input[type=range]{width:100%;accent-color:#980017}
+input[type=range]{width:100%;accent-color:#980019}
 .ctl{display:grid;grid-template-columns:7em 1fr 4em;gap:8px;align-items:center;font-size:15px}
 .ctl output{font-weight:600;text-align:right}
 .grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 .cell{border-radius:6px;text-align:center;padding:6px 0;font-size:13px;font-weight:600;background:light-dark(#F1EFEE,#2a2526);color:var(--muted)}
-.cell.pq{background:#23777B;color:#fff}.cell.p{background:#980017;color:#fff}.cell.q{background:#85CED1;color:#1F2428}
+.cell.pq{background:#23777B;color:#fff}.cell.p{background:#980019;color:#fff}.cell.q{background:#85CED1;color:#1F2428}
 .cell.cur{outline:3px solid #FF7F24}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -75,7 +75,7 @@ input[type=range]{width:100%;accent-color:#980017}
   <div class="ctl"><label for="kN">Thử n =</label><input id="kN" type="range" min="1" max="100" value="12"><output id="kNo">12</output></div>
   <div class="big" id="kNow" aria-live="polite"></div>
   <div class="grid" id="kGrid" role="img" aria-label="Bảng các số từ 1 đến 100 tô màu theo P(n), Q(n)"></div>
-  <div class="leg"><span><i class="dot" style="background:#23777B"></i>P và Q cùng đúng</span><span><i class="dot" style="background:#980017"></i>P đúng, Q sai (phản ví dụ của P ⇒ Q)</span><span><i class="dot" style="background:#85CED1"></i>Q đúng, P sai (phản ví dụ của Q ⇒ P)</span></div>
+  <div class="leg"><span><i class="dot" style="background:#23777B"></i>P và Q cùng đúng</span><span><i class="dot" style="background:#980019"></i>P đúng, Q sai (phản ví dụ của P ⇒ Q)</span><span><i class="dot" style="background:#85CED1"></i>Q đúng, P sai (phản ví dụ của Q ⇒ P)</span></div>
  </div>
  <div class="panel">
   <h2>Kiểm tra mệnh đề kéo theo</h2>
@@ -157,8 +157,8 @@ function vDraw(){const A=parse($("vA").value),B=parse($("vB").value),s=$("vSvg")
  if(vop==="giao"){el("circle",{...cb,fill,"clip-path":"url(#cA)"},s);}
  if(vop==="ab"){el("circle",{...ca,fill},s);el("circle",{...cb,fill:getComputedStyle(document.querySelector('.stage')).backgroundColor,"clip-path":"url(#cA)"},s);}
  if(vop==="ba"){el("circle",{...cb,fill},s);el("circle",{...ca,fill:getComputedStyle(document.querySelector('.stage')).backgroundColor,"clip-path":"url(#cB)"},s);}
- el("circle",{...ca,fill:"none",stroke:"#980017","stroke-width":3},s);el("circle",{...cb,fill:"none",stroke:"#23777B","stroke-width":3},s);
- el("text",{x:150,y:60,"font-size":26,"font-weight":700,fill:"#980017"},s).textContent="A";el("text",{x:535,y:60,"font-size":26,"font-weight":700,fill:"#23777B"},s).textContent="B";
+ el("circle",{...ca,fill:"none",stroke:"#980019","stroke-width":3},s);el("circle",{...cb,fill:"none",stroke:"#23777B","stroke-width":3},s);
+ el("text",{x:150,y:60,"font-size":26,"font-weight":700,fill:"#980019"},s).textContent="A";el("text",{x:535,y:60,"font-size":26,"font-weight":700,fill:"#23777B"},s).textContent="B";
  const put=(arr,x0,x1)=>arr.forEach((v,i)=>{const cols=x1-x0<120?1:2,cx=x0+((i%cols)+0.5)*(x1-x0)/cols,cy=110+Math.floor(i/cols)*34;el("text",{x:cx,y:cy,"text-anchor":"middle","font-size":19,fill:ink},s).textContent=v;});
  put(onlyA,150,330);put(both,315,385);put(onlyB,370,550);
  const R={giao:both,hop:[...A,...onlyB],ab:onlyA,ba:onlyB}[vop],nm={giao:"A ∩ B",hop:"A ∪ B",ab:"A \\ B",ba:"B \\ A"}[vop];
@@ -191,7 +191,7 @@ function tDraw(){const s=$("tSvg");s.innerHTML="";const ink=INK();const A=readI(
   el("line",{x1:30,y1:y,x2:670,y2:y,stroke:"#8889","stroke-width":2},s);el("path",{d:`M670 ${y} l-10 -6 v12z`,fill:"#8889"},s);
   set.forEach(I=>{el("line",{x1:X(I.a),y1:y,x2:X(I.b),y2:y,stroke:col,"stroke-width":8},s);
    [[I.a,I.lc],[I.b,I.rc]].forEach(([v,c])=>{if(!isFinite(v))return;el("circle",{cx:X(v),cy:y,r:8,fill:c?col:"#fff",stroke:col,"stroke-width":3},s);el("text",{x:X(v),y:y+28,"text-anchor":"middle","font-size":15,fill:ink},s).textContent=vn(v);});});};
- line(70,"A",A,"#980017");line(150,"B",B,"#23777B");line(240,"Kết quả",R,"#FF7F24");
+ line(70,"A",A,"#980019");line(150,"B",B,"#23777B");line(240,"Kết quả",R,"#FF7F24");
  $("tOut").innerHTML=`A = ${fmt(A)}, B = ${fmt(B)}<br><b>${nm}</b> = <b>${fmt(R)}</b>`;}
 document.querySelectorAll("#v-truc-so [data-o]").forEach(b=>b.onclick=()=>{top=b.dataset.o;document.querySelectorAll("#v-truc-so [data-o]").forEach(x=>x.classList.toggle("on",x===b));tDraw();});
 ["aL","aa","ab","aR","bL","ba","bb","bR"].forEach(id=>$(id).oninput=tDraw);tDraw();

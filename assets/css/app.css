@@ -1,10 +1,14 @@
-/* dayhocso.vn – bộ màu: đỏ, cam (logo dhs) + Aqua Splash (ôn luyện) */
+/* dayhocso.vn – bộ nhận diện theo logo dhs 12/2026, xem docs/nhan-dien.md */
 :root {
   /* Đỏ, cam theo logo dhs; xanh PANTONE 14-4812 TCX Aqua Splash (#85CED1) cho phân hệ Ôn luyện */
-  --primary: #980017;
-  --primary-dark: #6B0010;
+  --primary: #980019;
+  --primary-dark: #7A0713;
+  --brand-bg: #8C0A18;
   --primary-soft: #FBE8EA;
-  --accent: #FF7F24;
+  --accent: #D9600A;
+  --accent-strong: #C25205;
+  --gold: #F0A62B;
+  --gold-soft: #FFD08A;
   --accent-dark: #B54D00;
   --accent-soft: #FFF0E3;
   --aqua: #85CED1;
@@ -43,7 +47,7 @@ p { margin: 0 0 .75em; }
 
 /* Bố cục chính */
 .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
-.sidebar { background: var(--primary-dark); color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+.sidebar { background: var(--brand-bg); color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; color: #fff; text-decoration: none; }
 .brand img { width: 36px; height: 36px; }
 .brand b { font-size: 1.15rem; letter-spacing: .2px; }
@@ -64,7 +68,7 @@ p { margin: 0 0 .75em; }
   .shell { grid-template-columns: 1fr; }
   .sidebar { position: fixed; inset: 0 auto 0 0; width: 260px; transform: translateX(-100%); transition: transform .2s; z-index: 30; }
   .shell.open .sidebar { transform: none; }
-  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--primary-dark); color: #fff; position: sticky; top: 0; z-index: 20; }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--brand-bg); color: #fff; position: sticky; top: 0; z-index: 20; }
   .topbar button { background: none; border: 0; color: #fff; font-size: 1.4rem; padding: 4px 8px; }
   .main { padding-top: 18px; }
 }
@@ -81,8 +85,8 @@ p { margin: 0 0 .75em; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; background: var(--primary); color: #fff; }
 .btn:hover { background: var(--primary-dark); }
-.btn.accent { background: var(--accent); color: #2B1A04; }
-.btn.accent:hover { background: #F06A0C; }
+.btn.accent { background: var(--accent-strong); color: #fff; }
+.btn.accent:hover { background: #A64500; }
 .btn.ghost { background: transparent; color: var(--primary); border-color: var(--line); }
 .btn.ghost:hover { background: var(--primary-soft); }
 .btn.small { padding: 6px 12px; font-size: .85rem; }
@@ -113,16 +117,16 @@ th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: 
 
 /* Trang đăng nhập */
 .login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
-.login-hero { background: linear-gradient(160deg, var(--primary-dark), var(--primary)); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
+.login-hero { background: linear-gradient(160deg, var(--primary-dark), var(--brand-bg) 60%); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
 .login-hero h1 { font-size: 2rem; max-width: 460px; }
 .login-hero .parts { display: grid; gap: 14px; max-width: 460px; }
 .login-hero .part { background: rgba(255, 255, 255, .1); border-radius: 12px; padding: 14px 16px; }
 .login-hero .part b { display: block; }
-.login-hero .part.test { border-left: 4px solid var(--accent); }
+.login-hero .part.test { border-left: 4px solid var(--gold); }
 .login-hero .part.learn { border-left: 4px solid var(--aqua); }
 .login-form { display: grid; place-content: center; padding: 32px; }
 .login-form .card { width: min(400px, 90vw); }
-@media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login-hero { padding: 28px; } }
+@media (max-width: 860px) { .login { grid-template-columns: minmax(0, 1fr); } .login-hero { padding: 28px; } }
 
 /* Trang chủ hai phân hệ */
 .hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 24px; }
@@ -142,7 +146,7 @@ th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: 
 .lesson:last-child { border-bottom: 0; }
 .lesson .status { width: 26px; height: 26px; border-radius: 50%; display: grid; place-content: center; font-size: .8rem; flex: none; background: #EEF2F3; color: var(--muted); }
 .lesson .status.done { background: var(--good); color: #fff; }
-.lesson .status.doing { background: var(--accent); color: #2B1A04; }
+.lesson .status.doing { background: var(--accent-strong); color: #fff; }
 .lesson .grow { flex: 1; }
 
 /* Trình phát SCORM */
@@ -254,14 +258,13 @@ textarea, select, input { font: inherit; }
 .doc-prev .ce-empty { color: var(--muted); }
 
 /* Logo dhs: nền trắng để màu đỏ của logo nổi trên thanh điều hướng */
-.brand { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 12px 8px; margin: 0 0 6px; background: #fff; border-radius: 14px; text-decoration: none; flex: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
-.brand img { width: 128px; height: auto; }
-.brand span { display: block; font-size: .74rem; font-style: italic; font-weight: 600; color: #F2701A; opacity: 1; }
+.brand { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 6px; text-decoration: none; flex: 1; }
+.brand img { width: 162px; height: auto; }
 .brand-row { align-items: flex-start; gap: 8px; margin-bottom: 4px; }
-.top-logo { height: 28px; background: #fff; border-radius: 6px; padding: 2px 4px; }
+.top-logo { height: 34px; width: auto; }
 .boot img { width: 220px; height: auto; }
-.login-logo { background: #fff; border-radius: 16px; padding: 12px 18px; width: fit-content; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); }
-.login-logo img { width: 220px; display: block; }
+.login-logo { width: fit-content; margin-bottom: 20px; }
+.login-logo img { width: 250px; display: block; }
 .form-logo { display: block; width: 110px; margin: 0 auto 8px; }
 
 /* Nhóm điều hướng tách riêng, mỗi nhóm một màu */
@@ -272,8 +275,8 @@ textarea, select, input { font: inherit; }
 .nav-sec a { padding: 7px 10px; }
 .nav-sec.learn { background: rgba(133, 206, 209, .14); border-color: var(--aqua); }
 .nav-sec.learn .nav-group { color: var(--aqua); }
-.nav-sec.test { background: rgba(255, 127, 36, .16); border-color: var(--accent); }
-.nav-sec.test .nav-group { color: #FFB47E; }
+.nav-sec.test { background: rgba(240, 166, 43, .14); border-color: var(--gold); }
+.nav-sec.test .nav-group { color: var(--gold-soft); }
 .nav-sec.admin { background: rgba(255, 255, 255, .08); border-color: #F3B9C0; }
 .nav-sec.admin .nav-group { color: #F8CDD2; }
 .nav-sec.learn a.active { background: var(--aqua-soft); color: var(--aqua-dark); box-shadow: none; }
@@ -282,10 +285,8 @@ textarea, select, input { font: inherit; }
 
 /* Logo thanh điều hướng: khẩu hiệu một dòng, nút ẩn thanh nằm góc thẻ logo */
 .brand-row { position: relative; display: block; margin-bottom: 4px; }
-.brand { width: 100%; padding: 10px 8px 8px; }
-.brand span { white-space: nowrap; font-size: .78rem; letter-spacing: -.1px; }
-.brand-row .side-hide { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; margin: 0; font-size: .85rem; background: #EEF2F3; color: var(--primary-dark); }
-.brand-row .side-hide:hover { background: var(--primary-soft); }
+.brand { width: 100%; padding: 2px 8px 6px; align-items: flex-start; }
+.brand-row .side-hide { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; margin: 0; font-size: .85rem; }
 
 /* Tên môn đầy đủ trong hộp màu (thay chữ viết tắt) */
 .name-badge { display: inline-block; margin: 0; padding: 8px 14px; border-radius: 12px; font-size: 1.05rem; font-weight: 700; line-height: 1.3; background: var(--primary-soft); color: var(--primary-dark); }
@@ -298,12 +299,11 @@ textarea, select, input { font: inherit; }
 .btn.google:hover { background: #F7F8F8; }
 
 /* Phân hệ Ôn luyện dùng Aqua Splash; Kiểm tra – Đánh giá dùng cam */
-.btn.accent { color: #3A1600; }
 .progress > i { background: var(--aqua-dark); }
 .progress.accent > i { background: var(--accent); }
 .hub .tile.learn { background: linear-gradient(140deg, #1B5E61, var(--aqua-dark) 55%, #4FB3B7); }
-.hub .tile.test { background: linear-gradient(140deg, #A64500, var(--accent)); }
-.login-hero { background: linear-gradient(160deg, var(--primary-dark), var(--primary)); }
+.hub .tile.test { background: linear-gradient(140deg, #A64500, var(--accent-strong)); }
+.login-hero { background: linear-gradient(160deg, var(--primary-dark), var(--brand-bg) 60%); }
 .tab:hover { background: var(--aqua-soft); color: var(--aqua-dark); }
 .tab.active { background: var(--aqua-dark); color: #fff; }
 .name-badge { background: var(--aqua-soft); color: var(--aqua-dark); }
