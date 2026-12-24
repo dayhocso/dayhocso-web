@@ -15,12 +15,20 @@ const url = process.env.TEST_DATABASE_URL;
 if (!url) { console.log("Bỏ qua: chưa đặt TEST_DATABASE_URL."); process.exit(0); }
 
 const { Pool } = require("pg");
-{ const p = new Pool({ connectionString: url }); await p.query("DROP TABLE IF EXISTS docs, accounts, sessions, devices"); await p.end(); }
+{ const p = new Pool({ connectionString: url }); await p.query("DROP TABLE IF EXISTS docs, accounts, sessions, devices, email_codes, mail_log, parent_consents"); await p.end(); }
 
 const { createServer } = require("../src/app.js");
 const V = require("../src/values.js");
 const { getFirestore } = require("../src/shims/firestore.js");
-const server = await createServer({ databaseUrl: url, jwtSecret: "kiem-thu-".padEnd(40, "x"), staticDir: repo, sessionHours: 1 });
+const thu = []; // thư đã "gửi"
+// Máy chủ Google giả: trả id_token theo nội dung googleGia.claims.
+const googleGia = { claims: {} };
+{ const h = (await import("node:http")).createServer((req, res) => { let b = ""; req.on("data", c => { b += c; }).on("end", () => { googleGia.body = new URLSearchParams(b); res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ id_token: "x." + Buffer.from(JSON.stringify(googleGia.claims)).toString("base64url") + ".y" })); }); });
+  await new Promise(r => h.listen(0, "127.0.0.1", r)); h.unref(); googleGia.url = `http://127.0.0.1:${h.address().port}/token`; }
+const server = await createServer({ databaseUrl: url, jwtSecret: "kiem-thu-".padEnd(40, "x"), staticDir: repo, sessionHours: 1,
+  publicUrl: "http://trang.thu", openRegister: true, mail: { send: async m => { thu.push(m); } },
+  google: { clientId: "cid", clientSecret: "cs", get tokenUrl() { return googleGia.url; } } });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 globalThis.window = { DHS_API: base + "/api" };
@@ -304,6 +312,123 @@ await ok("mạng của trường: thiết bị không tính vào giới hạn; k
   await sql("DELETE FROM sessions WHERE uid LIKE 'lop%'");
   await xoaPhien("hs1"); await sql("UPDATE accounts SET device_removed_at = NULL");
   await sql("DELETE FROM docs WHERE coll = 'auditLogs' AND data->>'type' LIKE 'account.%'");
+});
+// ---------- Tự đăng ký, nhóm Miễn phí, Google ----------
+const maTrong = m => /\b(\d{6})\b/.exec(m.text)[1];
+const dk = { name: "Em Lan", loai: "student", duoi16: false, dongY: true, password: "matkhau-1" };
+const goi = (n, d, t) => api("call/" + n, { data: d ?? null }, t);
+let lan;
+await ok("đăng ký bằng email: mã sai, mã đúng; vào nhóm miễn phí; không thấy dữ liệu của ai", async () => {
+  assert.equal((await api("auth/register", { ...dk, email: "lan@vidu.vn", dongY: false })).status, 400);
+  assert.equal((await api("auth/register", { ...dk, email: "x@mailinator.com" })).status, 400);
+  assert.equal((await api("auth/register", { ...dk, email: "x@hs.dayhocso.vn" })).status, 400);
+  assert.equal((await api("auth/register", { ...dk, email: "Lan@vidu.vn", role: "admin" })).sent, true);
+  assert.equal((await api("auth/register", { ...dk, email: "lan@vidu.vn" })).status, 429, "gửi lại phải chờ 1 phút");
+  const code = maTrong(thu.at(-1));
+  assert.equal((await api("auth/register/verify", { email: "lan@vidu.vn", code: code === "000000" ? "000001" : "000000" })).error.status, "auth/code-wrong");
+  const r = await api("auth/register/verify", { email: "lan@vidu.vn", code, deviceId: "l1" });
+  lan = r.token; assert.ok(lan);
+  const p = (await fs.doc("users/" + r.user.uid).get()).data();
+  assert.equal(p.role, "free"); assert.equal(p.loai, "student"); assert.equal(p.schoolId, "");
+  assert.equal((await api("auth/register/verify", { email: "lan@vidu.vn", code })).status, 400, "mã chỉ dùng một lần");
+  assert.equal((await api("db/get", { path: "users/hs1" }, lan)).status, 403);
+  assert.equal((await api("db/query", { coll: "users" }, lan)).docs.length, 1, "chỉ thấy hồ sơ của mình");
+  for (const n of ["createUsers", "resetPassword", "createExam", "getBank", "accountSecurity"]) { const x = await goi(n, { uid: "hs1", uids: ["hs1"], subject: "toan", users: [{ username: "abc", name: "x", role: "student" }] }, lan); assert.ok(x.status >= 400 || JSON.stringify(x.result) === "{}" || (x.result.results && !x.result.results[0].ok), n); }
+  assert.equal((await api("db/write", { ops: [{ op: "update", path: "users/" + r.user.uid, data: { role: "admin" } }] }, lan)).status, 403);
+});
+await ok("email đã có tài khoản: trả lời giống hệt, chủ hộp thư được báo; dò mã bị chặn sau 5 lần", async () => {
+  const r = await api("auth/register", { ...dk, email: "lan@vidu.vn" });
+  assert.equal(r.sent, true); assert.match(thu.at(-1).text, /đã có tài khoản/);
+  await api("auth/register", { ...dk, email: "do@vidu.vn" });
+  const code = maTrong(thu.at(-1)), sai = code === "111111" ? "222222" : "111111";
+  await Promise.all(Array.from({ length: 8 }, () => api("auth/register/verify", { email: "do@vidu.vn", code: sai })));
+  assert.equal((await api("auth/register/verify", { email: "do@vidu.vn", code })).error.status, "auth/code-expired");
+});
+await ok("giới hạn miễn phí: 1 đề thử mỗi môn, 3 lượt luyện mỗi ngày", async () => {
+  const uid = (await api("auth/me", {}, lan)).user.uid;
+  const de = kind => goi("startPaper", { kind, subject: "toan", topics: [], n: 5 }, lan);
+  assert.equal((await de("mock")).status, 200);
+  assert.equal((await de("mock")).status, 429);
+  for (let i = 0; i < 3; i++) { assert.equal((await de("practice")).status, 200); }
+  assert.equal((await de("practice")).status, 429);
+});
+await ok("dưới 16 tuổi: vào học ngay, chưa lưu kết quả; phụ huynh đồng ý thì mở; từ chối thì xóa sạch", async () => {
+  const be = { ...dk, name: "Bé Na", duoi16: true };
+  assert.equal((await api("auth/register", { ...be, email: "na@vidu.vn" })).status, 400, "phải có email phụ huynh");
+  await api("auth/register", { ...be, email: "na@vidu.vn", emailPhuHuynh: "me@vidu.vn" });
+  const r = await api("auth/register/verify", { email: "na@vidu.vn", code: maTrong(thu.at(-1)), deviceId: "n1" });
+  const uid = r.user.uid, t = r.token, m = thu.at(-1);
+  assert.equal(m.to, "me@vidu.vn"); const ma = /ma=([\w-]+)/.exec(m.text)[1];
+  const ghi = () => api("db/write", { ops: [{ op: "set", path: `progress/${uid}__b1`, data: { uid, lessonId: "b1" } }] }, t);
+  assert.equal((await ghi()).status, 403);
+  assert.equal((await goi("startPaper", { kind: "practice", subject: "toan" }, t)).status, 400);
+  assert.equal((await goi("freeStatus", {}, t)).result.emailPhuHuynh, "m***@vidu.vn");
+  assert.equal((await api("auth/parent", { ma: "sai" })).status, 404);
+  assert.equal((await api("auth/parent", { ma })).agreed, false, "mở liên kết chưa phải là đồng ý");
+  assert.equal((await api("auth/parent", { ma, traLoi: "dong-y" })).agreed, true);
+  assert.equal((await ghi()).status, 200);
+  assert.equal((await api("auth/parent", { ma, traLoi: "khong" })).deleted, true);
+  assert.equal(await con(t), false);
+  assert.equal((await sql("SELECT count(*)::int n FROM docs WHERE data->>'uid' = $1 OR id = $1", [uid])).rows[0].n, 0);
+  assert.equal(await server.accounts.byUid(uid), null);
+});
+await ok("xin vào trường: hiệu trưởng duyệt, tính hạn mức, có quyền theo vai trò; người khác không duyệt được", async () => {
+  await goi("requestJoin", { schoolId: "thpt-thu", className: "12A1" }, lan);
+  const uid = (await api("auth/me", {}, lan)).user.uid;
+  const gv = (await vao("gv", "g1")).token, ht = (await vao("ht", "h1")).token;
+  assert.deepEqual((await goi("listJoin", {}, gv)).result, []);
+  assert.equal((await goi("decideJoin", { uid, accept: true }, gv)).status, 403);
+  assert.equal((await goi("decideJoin", { uid, accept: true }, lan)).status, 403);
+  assert.equal((await goi("listJoin", {}, ht)).result.length, 1);
+  const truoc = (await fs.doc("schools/thpt-thu").get()).data().used || 0;
+  assert.equal((await goi("decideJoin", { uid, accept: true }, ht)).status, 200);
+  const p = (await fs.doc("users/" + uid).get()).data();
+  assert.equal(p.role, "student"); assert.equal(p.schoolId, "thpt-thu");
+  assert.equal((await fs.doc("schools/thpt-thu").get()).data().used, truoc + 1);
+  assert.equal((await goi("deleteMe", {}, lan)).status, 403, "đã thuộc trường thì không tự xóa");
+  await goi("deleteUser", { uid }, ht);
+});
+await ok("quên mật khẩu qua email: không lộ email có tồn tại; đặt lại thì phiên cũ thoát", async () => {
+  await sql("UPDATE accounts SET email = 'gv@vidu.vn' WHERE uid = 'gv'");
+  const cu = (await api("auth/login", { email: "gv@vidu.vn", password: "thu12345", deviceId: "g1" })).token;
+  const n = thu.length;
+  assert.deepEqual(await api("auth/reset", { email: "khong-co@vidu.vn" }), await api("auth/reset", { email: "gv@vidu.vn" }));
+  assert.equal(thu.length, n + 1);
+  assert.equal((await api("auth/reset/verify", { email: "gv@vidu.vn", code: maTrong(thu.at(-1)), password: "moi-123456" })).ok, true);
+  assert.equal(await con(cu), false);
+  assert.ok((await api("auth/login", { email: "gv@vidu.vn", password: "moi-123456", deviceId: "g1" })).token);
+  await server.accounts.updateUser("gv", { email: "gv@hs.dayhocso.vn", password: "thu12345" });
+});
+const quaGoogle = async (claims, { cookie, nonce } = {}) => {
+  const a = await fetch(base + "/api/auth/google/start", { redirect: "manual" });
+  const q = new URL(a.headers.get("location")).searchParams, ck = cookie || a.headers.get("set-cookie").split(";")[0];
+  googleGia.claims = { iss: "https://accounts.google.com", aud: "cid", exp: Date.now() / 1000 + 600, nonce: nonce || q.get("nonce"), email_verified: true, ...claims };
+  const b = await fetch(`${base}/api/auth/google/callback?code=c&state=${q.get("state")}`, { redirect: "manual", headers: { cookie: ck } });
+  return { ve: (/ve=([\w-]+)/.exec(b.headers.get("location")) || [])[1], ck };
+};
+const xong = async ({ ve, ck }, d = {}, cookie = ck) => { const r = await fetch(base + "/api/auth/google/finish", { method: "POST", headers: { cookie }, body: JSON.stringify({ ve, deviceId: "gg", ...d }) }); return { status: r.status, ...(await r.json()) }; };
+await ok("Google: tài khoản mới, liên kết tài khoản có sẵn, chặn giả mạo", async () => {
+  let g = await quaGoogle({ email: "moi@gmail.com", name: "Thầy Mới" });
+  assert.equal(googleGia.body.get("client_secret"), "cs"); assert.ok(googleGia.body.get("code_verifier"));
+  assert.equal((await xong(g, {}, "dhs_g=khac")).status, 400, "trình duyệt khác không dùng được mã");
+  let r = await xong(g); assert.equal(r.needRegister, true); assert.equal(r.email, "moi@gmail.com");
+  r = await xong(g, { dangKy: { name: "Thầy Mới", loai: "teacher", dongY: true } }); assert.ok(r.token);
+  assert.equal((await fs.doc("users/" + r.user.uid).get()).data().role, "free");
+  assert.equal((await xong(g)).status, 400, "mã chỉ dùng một lần");
+  assert.ok((await xong(await quaGoogle({ email: "moi@gmail.com" }))).token, "lần sau vào thẳng");
+  await sql("UPDATE accounts SET email = 'qt@gmail.com' WHERE uid = 'qt'");
+  assert.equal((await xong(await quaGoogle({ email: "qt@gmail.com" }))).user.uid, "qt");
+  await sql("UPDATE accounts SET email = 'ht@truong.vn' WHERE uid = 'ht'");
+  assert.equal((await xong(await quaGoogle({ email: "ht@truong.vn" }))).error.status, "auth/google-not-linked");
+  assert.ok((await xong(await quaGoogle({ email: "ht@truong.vn", hd: "truong.vn" }))).token);
+  for (const [c, o] of [[{ email: "a@gmail.com", email_verified: false }], [{ email: "a@gmail.com", aud: "khac" }], [{ email: "a@gmail.com" }, { nonce: "sai" }], [{ email: "a@gmail.com" }, { cookie: "dhs_g=sai" }]])
+    assert.equal((await quaGoogle(c, o)).ve, undefined);
+  await sql("UPDATE accounts SET email = uid || '@hs.dayhocso.vn' WHERE uid IN ('qt','ht')");
+  server.signup.open = false;
+  assert.equal((await xong(await quaGoogle({ email: "la@gmail.com" }))).error.status, "auth/not-granted", "chưa mở tự đăng ký thì email lạ không vào được");
+  assert.equal((await api("auth/register", { ...dk, email: "la@vidu.vn" })).status, 403);
+  server.signup.open = true;
+  await sql("DELETE FROM docs WHERE coll = 'auditLogs' AND data->>'type' LIKE 'account.%'"); await sql("DELETE FROM docs WHERE coll = 'papers'");
 });
 // ---------- Kì thi: quy trình 5 bước (tạo đề – duyệt đề – tổ chức thi – chấm thi – tổng hợp kết quả) ----------
 const mcq = (id, dap) => ({ id, dang: "mcq", de: "Câu " + id, lua_chon: ["A1", "B1", "C1", "D1"], dap_an: dap, muc_do: "biet" });

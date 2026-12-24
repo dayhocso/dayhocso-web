@@ -18,7 +18,7 @@ export const provinceName = id => (PROVINCES.find(p => p.id === id) || {}).name 
 
 export const ROLE_LABEL = {
   admin: "Quản trị hệ thống", province: "Quản lý cấp Sở", principal: "Hiệu trưởng",
-  teacher: "Giáo viên", student: "Học sinh"
+  teacher: "Giáo viên", student: "Học sinh", free: "Miễn phí"
 };
 
 // Vai trò mà mỗi cấp được phép tạo.

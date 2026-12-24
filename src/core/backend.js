@@ -35,6 +35,8 @@ export const {
   // hàm máy chủ
   call
 } = drv;
+// Tự đăng ký, quên mật khẩu, Google: chỉ có trên máy chủ trong nước; nơi khác là null.
+export const signup = drv.signup || null;
 // Chỉ có ở bộ nhớ (kiểm thử): nạp dữ liệu mẫu từ window.__DHS_SEED hoặc tệp data/mau/du-lieu-thu.json.
 export const memory = drv.NAME === "memory" ? drv : null;
 if (memory) {

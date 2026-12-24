@@ -1,5 +1,6 @@
 // Phiên đăng nhập và thiết bị: hạn chế một tài khoản dùng cho nhiều người.
 //   Học sinh: 1 phiên hoạt động (đăng nhập máy mới → máy cũ tự thoát), tối đa 3 thiết bị (thiết bị 30 ngày không dùng thì bỏ).
+//   Tài khoản miễn phí: 1 phiên, 2 thiết bị.
 //   Giáo viên, quản lý: 2 phiên, không giới hạn thiết bị.
 //   Mạng của trường (≥ 15 tài khoản cùng trường đăng nhập trong 7 ngày trên một IP): thiết bị ở đó không tính vào giới hạn.
 //   Đang làm bài thi trên máy khác: không cho đăng nhập máy mới (giám thị bấm “Cho đổi máy” thì được), để không ai đẩy học sinh ra.
@@ -9,7 +10,7 @@ const crypto = require("crypto");
 const fsShim = require("./shims/firestore.js");
 const { HttpsError } = require("./shims/index.js");
 
-const LIMITS = { student: { sessions: 1, devices: 3 }, other: { sessions: 2, devices: Infinity },
+const LIMITS = { student: { sessions: 1, devices: 3 }, free: { sessions: 1, devices: 2 }, other: { sessions: 2, devices: Infinity },
   deviceDays: 30, removeDays: 30, sharedAccounts: 15, sharedDays: 7, examFreshSec: 120, flagSwitches: 6, flagRejects: 3 };
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS sessions (
@@ -65,7 +66,7 @@ class Sessions {
     await this.store.pool.query("DELETE FROM devices WHERE last_seen < now() - interval '90 days'");
   }
   async profile(uid) { const r = await this.store.get(null, "users/" + uid); return r ? r.data : null; }
-  limits(role) { return role === "student" ? LIMITS.student : LIMITS.other; }
+  limits(role) { return LIMITS[role === "student" || role === "free" ? role : "other"]; }
   clientInfo(req, ip, device) {
     const ua = String(req.headers["user-agent"] || "").slice(0, 200);
     const d = String(device || "").replace(/[^\w-]/g, "").slice(0, 64);

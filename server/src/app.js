@@ -16,6 +16,8 @@ const { loadFunctions, HttpsError, STATUS } = require("./shims/index.js");
 const fsShim = require("./shims/firestore.js");
 const P = require("./policies.js");
 const { Sessions, LoginRefused } = require("./sessions.js");
+const { Mailer } = require("./mail.js");
+const { Signup, SignupError } = require("./signup.js");
 
 const MAX_BODY = 25 * 1024 * 1024;
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -32,9 +34,12 @@ async function createServer(cfg) {
   const accounts = new Accounts(store, { firebaseHashConfig: cfg.firebaseHashConfig });
   const sessions = new Sessions(store, { sessionHours: cfg.sessionHours });
   await sessions.init();
-  setInterval(() => sessions.cleanup().catch(e => console.error("cleanup", e)), 24 * 3600 * 1000).unref();
+  const functionsDir = cfg.functionsDir || path.resolve(__dirname, "../../functions");
+  const signup = new Signup({ store, accounts, sessions, mailer: new Mailer(cfg.mail), google: cfg.google, publicUrl: cfg.publicUrl, open: cfg.openRegister, functionsDir });
+  await signup.init();
+  setInterval(() => Promise.all([sessions.cleanup(), signup.cleanup()]).catch(e => console.error("cleanup", e)), 24 * 3600 * 1000).unref();
   accounts.sessions = sessions;
-  const own = sessions.handlers();
+  const own = { ...sessions.handlers(), ...signup.handlers() };
   runtime.store = store; runtime.accounts = accounts; runtime.config = cfg;
   // Hàm máy chủ đọc cấu trúc đề, ngân hàng tệp tại chỗ (functions/bank.js) thay vì tải từ dayhocso.vn.
   if (!process.env.DHS_DATA_DIR) process.env.DHS_DATA_DIR = cfg.dataDir || path.resolve(__dirname, "../../data");
@@ -68,6 +73,7 @@ async function createServer(cfg) {
     return u && { ...u, sid: claims.sid };
   }
   const tokenFor = (u, sid) => signJwt({ uid: u.uid, email: u.email, sid }, secret, cfg.sessionHours * 3600);
+  const cookieOf = (req, name) => (String(req.headers.cookie || "").split(/;\s*/).find(x => x.startsWith(name + "=")) || "").slice(name.length + 1);
   const userView = u => ({ uid: u.uid, email: u.email, providerData: u.providerData, metadata: u.metadata });
   const docOut = r => ({ id: r.id, path: r.path, data: V.toStored(r.data) });
 
@@ -76,6 +82,19 @@ async function createServer(cfg) {
     if (req.method === "GET" && route === "health") {
       await store.pool.query("SELECT 1");
       return send(res, 200, { ok: true, functions: Object.keys(functions).length, time: new Date().toISOString() });
+    }
+    if (req.method === "GET" && route === "config") return send(res, 200, signup.publicConfig());
+    // Google: chuyển sang trang đăng nhập của Google rồi quay lại trang đăng nhập với mã dùng một lần (nằm sau dấu #, không vào nhật kí máy chủ).
+    const secure = String(cfg.publicUrl || "").startsWith("https:") ? "; Secure" : "";
+    if (req.method === "GET" && route === "auth/google/start") {
+      const g = signup.googleStart();
+      res.writeHead(302, { location: g.url, "cache-control": "no-store", "set-cookie": `dhs_g=${g.cookie}; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=600${secure}` });
+      return res.end();
+    }
+    if (req.method === "GET" && route === "auth/google/callback") {
+      const ve = await signup.googleCallback(url.searchParams, cookieOf(req, "dhs_g")).catch(e => { console.error("google", e.message); return null; });
+      res.writeHead(302, { location: "/#/google?" + (ve ? "ve=" + ve : "loi=1"), "cache-control": "no-store" });
+      return res.end();
     }
     if (req.method !== "POST") throw new ApiError(405, "method-not-allowed", "Chỉ nhận POST.");
     const body = await readBody(req);
@@ -100,6 +119,31 @@ async function createServer(cfg) {
         if (e instanceof LoginRefused) throw new ApiError(403, e.code, e.message, e.details);
         tries.push(now); loginTries.set(key, tries); ipTries.push(now); loginTries.set(ip, ipTries);
         if (e instanceof AuthError) throw new ApiError(400, e.code, e.message);
+        throw e;
+      }
+    }
+    // ----- Tự đăng ký, quên mật khẩu, Google (signup.js) -----
+    const openSession = async (u, removeDevice) => {
+      const sid = await sessions.open(u.uid, sessions.clientInfo(req, clientIp(req), body.deviceId), { removeDevice });
+      await store.pool.query("UPDATE accounts SET last_sign_in_at = now() WHERE uid = $1", [u.uid]);
+      return { token: tokenFor(u, sid), user: userView(await accounts.getUser(u.uid)) };
+    };
+    const flow = { "auth/register": () => signup.register(body, clientIp(req)),
+      "auth/register/verify": async () => openSession(await signup.registerVerify(body, clientIp(req))),
+      "auth/reset": () => signup.resetRequest(body, clientIp(req)), "auth/reset/verify": () => signup.resetVerify(body, clientIp(req)),
+      "auth/parent": () => signup.parent(body, clientIp(req)),
+      "auth/google/finish": async () => {
+        const r = await signup.googleLogin(body, cookieOf(req, "dhs_g"), clientIp(req));
+        if (r.needRegister) return r;
+        const out = await openSession(r.user, body.removeDevice);
+        r.done();
+        return out;
+      } }[route];
+    if (flow) {
+      try { return send(res, 200, await flow()); }
+      catch (e) {
+        if (e instanceof LoginRefused) throw new ApiError(403, e.code, e.message, e.details);
+        if (e instanceof SignupError) throw new ApiError(e.status, e.code, e.message);
         throw e;
       }
     }
@@ -188,6 +232,7 @@ async function createServer(cfg) {
       const request = { data: V.fromWire(body.data ?? null), auth: session ? { uid: session.uid, token: { email: session.email, uid: session.uid } } : null,
         rawRequest: { ip: clientIp(req), headers: { ...req.headers, "x-forwarded-for": clientIp(req) } }, acceptsStreaming: false };
       try {
+        await signup.before(name, session, request.data);
         const result = await fn(request);
         return send(res, 200, { result: V.toStored(result === undefined ? null : result) });
       } catch (e) {
@@ -221,7 +266,7 @@ async function createServer(cfg) {
       send(res, 500, { error: { status: "internal", message: "Lỗi máy chủ." } });
     }
   });
-  server.store = store; server.sessions = sessions; server.accounts = accounts; server.functions = functions;
+  server.store = store; server.sessions = sessions; server.signup = signup; server.accounts = accounts; server.functions = functions;
   return server;
 }
 

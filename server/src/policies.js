@@ -160,6 +160,8 @@ async function canWrite(ctx, op, path, before, after) {
       return false;
     case "provinces": case "schools": return false;
     case "progress":
+      // Học sinh dưới 16 tuổi tự đăng ký: chưa lưu kết quả khi phụ huynh chưa đồng ý.
+      if ((cre || upd) && get(me, "choPhuHuynh", false) === true) return false;
       if (cre || upd) return (await ctx.hasProfile()) && eq(N.uid, ctx.uid) && id === ctx.uid + "__" + N.lessonId;
       return ctx.isAdmin();
     case "lessons":

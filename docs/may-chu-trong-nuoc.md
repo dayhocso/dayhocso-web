@@ -73,3 +73,28 @@ Chỉ có trên máy chủ trong nước: `server/src/sessions.js`, bảng `sess
 - “Nghi dùng chung”: đổi máy từ 6 lần trong 24 giờ, hoặc bị chặn quá số thiết bị từ 3 lần trong 7 ngày. Chỉ đánh dấu, không tự khóa.
 - Dữ liệu lưu: mã máy ngẫu nhiên, địa chỉ mạng, loại trình duyệt, thời điểm; xóa sau 90 ngày. Cần nêu trong chính sách dữ liệu cá nhân.
 - Mức giới hạn: hằng `LIMITS` ở đầu tệp.
+
+## Tự đăng ký, nhóm Miễn phí, đăng nhập bằng Google
+
+Mặc định **tắt**. Chỉ bật khi trang đã có HTTPS và chính sách dữ liệu đã được rà soát.
+
+Trong `server/.env`:
+
+| Biến | Tác dụng |
+| --- | --- |
+| `PUBLIC_URL` | Địa chỉ trang, ví dụ `https://dayhocso.edu.vn`; dùng trong thư và khi quay về từ Google |
+| `MAIL_USER`, `MAIL_PASS` | Hộp thư Gmail và **mật khẩu ứng dụng** 16 kí tự (cần bật xác minh 2 bước). Có hai biến này thì mở "Quên mật khẩu" |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud › Credentials › OAuth client ID › Web application. Redirect URI: `<PUBLIC_URL>/api/auth/google/callback` |
+| `OPEN_REGISTER=1` | Mở tự đăng ký |
+
+Sửa xong: `systemctl restart dayhocso`.
+
+Quyền của nhóm Miễn phí (`role: "free"`, `loai: "student" | "teacher"`):
+
+- Bài đầu tiên của mỗi chuyên đề; 1 đề thi thử mỗi môn; 3 lượt luyện mỗi ngày; hồ sơ năng lực của mình.
+- Không xem, không quản lý được tài khoản khác, ngân hàng câu hỏi hay kì thi. 1 phiên, 2 thiết bị.
+- Khóa bài giảng chỉ ở giao diện (tệp bài giảng là tệp tĩnh công khai); giới hạn luyện đề, thi thử do máy chủ kiểm soát.
+- Xin vào trường: người quản lý trường duyệt ở Quản trị › Tài khoản; duyệt xong mới có vai trò Học sinh/Giáo viên và tính vào hạn mức.
+- Dưới 16 tuổi: vào học ngay; chỉ lưu kết quả và mở luyện đề sau khi phụ huynh đồng ý qua email; 30 ngày không trả lời thì tự xóa.
+
+Google: Gmail hoặc Google Workspace trùng email với tài khoản có sẵn thì vào thẳng tài khoản đó. Email khác loại phải đăng nhập bằng mật khẩu.

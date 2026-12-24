@@ -3,6 +3,7 @@ import { esc, toast } from "../core/util.js";
 import { startScorm, statusPill } from "./scorm.js";
 import { LESSON_TYPES, videoPayload, embedUrl } from "./lessons.js";
 import { courseAsSubject, canSee } from "./courses.js";
+import { lessonLocked } from "./free.js";
 
 // Trình học một bài trong mục Ôn luyện. Mọi định dạng đều ghi tiến độ qua phiên SCORM 1.2 dùng chung:
 //  - scorm: gói trình chiếu đóng gói sẵn trong data/scorm/...
@@ -18,6 +19,9 @@ export async function render(el, ctx, lessonId) {
   const course = await courseAsSubject(subject.id);
   if (!admin && (!course || course.course.status === "draft" || !canSee(ctx.profile, subject.id))) {
     el.innerHTML = `<div class="card"><p>Tài khoản chưa được cấp quyền xem khóa học chứa bài này.</p><a class="btn ghost" href="#/hoc">← Về Ôn luyện</a></div>`; return;
+  }
+  if (await lessonLocked(ctx, subject.id, lessonId)) {
+    el.innerHTML = `<div class="card"><h2>${esc(lesson.title)}</h2><p>Bài này có trong gói đầy đủ. Tài khoản miễn phí học được bài đầu tiên của mỗi chuyên đề.</p><a class="btn" href="#/tai-khoan-mien-phi">Xin vào trường của bạn</a> <a class="btn ghost" href="#/hoc/${esc(subject.id)}">← Về khóa học</a></div>`; return;
   }
   const nav = course ? course.nav : subject.group;
   const docSrc = type === "doc" ? embedUrl(lesson.url) : "";

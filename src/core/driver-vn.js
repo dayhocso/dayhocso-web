@@ -212,6 +212,19 @@ export async function loginGoogle() { throw noGoogle(); }
 export const hasPendingGoogle = () => false;
 export async function linkPendingGoogle() { return false; }
 
+// ---------- Tự đăng ký, quên mật khẩu, Google (server/src/signup.js) ----------
+const enter = j => { if (j.token) { setToken(j.token); setUser(makeUser(j.user)); } return j; };
+export const signup = {
+  config: () => fetch(`${API}/config`).then(r => r.json()).catch(() => ({})),
+  register: d => post("auth/register", d),
+  verify: d => post("auth/register/verify", { ...d, deviceId: deviceId() }).then(enter),
+  reset: d => post("auth/reset", d),
+  resetVerify: d => post("auth/reset/verify", d),
+  parent: d => post("auth/parent", d),
+  googleUrl: API + "/auth/google/start",
+  google: d => post("auth/google/finish", { ...d, deviceId: deviceId() }).then(enter)
+};
+
 // ---------- Hàm máy chủ ----------
 export async function call(name, data) {
   try { return dec((await post("call/" + name, { data: enc(data === undefined ? null : data) })).result); }

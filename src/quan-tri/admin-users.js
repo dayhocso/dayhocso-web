@@ -58,6 +58,7 @@ export async function render(el, ctx) {
       <div><label class="small">Trường</label><select id="fSchool" style="width:auto;min-width:240px"></select></div>
       <div id="quota" class="small muted" style="margin-left:auto"></div>
     </div></div>
+    <div id="joins"></div>
     ${roles.length ? `<div class="grid two" style="margin-bottom:16px">
       <form class="card" id="one"><h3>Tạo một tài khoản</h3>
         <div class="grid two">
@@ -136,6 +137,23 @@ export async function render(el, ctx) {
     schools.sort((a, b) => a.name.localeCompare(b.name, "vi"));
   }
 
+  // Yêu cầu vào trường của người dùng miễn phí (máy chủ trong nước).
+  async function loadJoins() {
+    const list = await call("listJoin"), box = el.querySelector("#joins");
+    box.innerHTML = !list.length ? "" : `<div class="card" style="margin-bottom:16px"><h3>Yêu cầu vào trường (${list.length})</h3>
+      <p class="small muted">Người gửi tự khai vai trò và lớp. Kiểm tra đúng là giáo viên, học sinh của trường rồi mới duyệt; mỗi tài khoản được nhận tính vào hạn mức.</p>
+      ${list.map(r => `<div class="lesson"><div class="grow"><b>${esc(r.name)}</b> · ${r.loai === "teacher" ? "Giáo viên" : "Học sinh"} · lớp ${esc(r.className)}<div class="small muted">${esc(r.username)} · ${esc(r.schoolName)}</div></div>
+        <button class="btn small" data-ok="${esc(r.uid)}">Duyệt</button><button class="btn small ghost" data-no="${esc(r.uid)}">Từ chối</button></div>`).join("")}</div>`;
+    const decide = async (uid, accept) => {
+      const note = accept ? "" : prompt("Lí do từ chối (người gửi sẽ thấy):", "");
+      if (note === null) return;
+      try { await call("decideJoin", { uid, accept, note }); toast(accept ? "Đã nhận vào trường." : "Đã từ chối."); await loadJoins(); load(); } catch (e) { toast(e.message, 6000); }
+    };
+    box.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => decide(b.dataset.ok, true));
+    box.querySelectorAll("[data-no]").forEach(b => b.onclick = () => decide(b.dataset.no, false));
+  }
+  if (DRIVER === "vn" && !isTeacher) loadJoins().catch(e => console.warn(e));
+
   let users = [];
   async function load() {
     const s = curSchool();
@@ -149,7 +167,7 @@ export async function render(el, ctx) {
     } else if (provOf() && isAdmin) {
       q = query(collection(db, "users"), where("provinceId", "==", provOf()), where("role", "==", "province"));
     } else if (isAdmin) {
-      q = query(collection(db, "users"), where("role", "in", ["admin", "province"]));
+      q = query(collection(db, "users"), where("role", "in", DRIVER === "vn" ? ["admin", "province", "free"] : ["admin", "province"]));
     }
     users = q ? (await getDocs(q)).docs.map(d => ({ uid: d.id, ...d.data() })) : [];
     users = users.filter(u => isBelow({ ...p, uid: ctx.user.uid }, { ...u }));
@@ -157,7 +175,7 @@ export async function render(el, ctx) {
     const keepClass = fClass.value, keepRole = fRole.value;
     fClass.innerHTML = `<option value="">Tất cả</option>` + classes.map(c => `<option ${c === keepClass || (!keepClass && isTeacher && c === p.className) ? "selected" : ""}>${esc(c)}</option>`).join("");
     // Bộ lọc Vai trò: chỉ các vai trò có trong danh sách, theo thứ tự cấp.
-    const roleOrder = ["admin", "province", "principal", "teacher", "student"];
+    const roleOrder = ["admin", "province", "principal", "teacher", "student", "free"];
     const present = roleOrder.filter(r => users.some(u => u.role === r));
     fRole.innerHTML = `<option value="">Tất cả</option>` + present.map(r => `<option value="${r}" ${r === keepRole ? "selected" : ""}>${esc(ROLE_LABEL[r] || r)}</option>`).join("");
     updateScopeNote();
@@ -189,7 +207,7 @@ export async function render(el, ctx) {
       const acc = u.role === "admin" ? "all" : u.courseAccess;
       return `<tr class="${selected.has(u.uid) ? "sel" : ""}"><td>${g ? `<input type="checkbox" class="acc-sel" data-sel="${u.uid}" ${selected.has(u.uid) ? "checked" : ""}>` : ""}</td>
       <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.username)}</div></td>
-      <td>${ROLE_LABEL[u.role] || u.role}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}${u.role === "teacher" && u.canReviewExam ? ' <span class="pill accent">Duyệt đề thi</span>' : ""}${u.bankRole ? ` <span class="pill grey" title="${esc((u.bankSubjects || []).map(x => x === "*" ? "mọi môn" : BANK_SUBJECTS[x] || x).join(", "))}">${u.bankRole === "reviewer" ? "Duyệt câu hỏi" : "Soạn câu hỏi"}</span>` : ""}</td>
+      <td>${ROLE_LABEL[u.role] || u.role}${u.role === "free" ? ` · ${u.loai === "teacher" ? "Giáo viên" : "Học sinh"}${u.choPhuHuynh ? ' <span class="pill grey">Chờ phụ huynh</span>' : ""}` : ""}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}${u.role === "teacher" && u.canReviewExam ? ' <span class="pill accent">Duyệt đề thi</span>' : ""}${u.bankRole ? ` <span class="pill grey" title="${esc((u.bankSubjects || []).map(x => x === "*" ? "mọi môn" : BANK_SUBJECTS[x] || x).join(", "))}">${u.bankRole === "reviewer" ? "Duyệt câu hỏi" : "Soạn câu hỏi"}</span>` : ""}</td>
       <td>${esc(u.className)}</td>
       <td>${g ? `<button class="btn small ghost" data-act="courses" data-u="${u.uid}" title="${esc(accessSummary(acc === undefined || acc === "all" ? "all" : acc))}">${esc(accessText(acc, cAll))}</button>` : `<span class="small muted">${esc(accessText(acc, cAll))}</span>`}</td>
       <td>${u.disabled ? '<span class="pill bad">Đã khóa</span>' : u.mustChangePassword ? '<span class="pill grey">Chưa đổi mật khẩu</span>' : '<span class="pill good">Đang dùng</span>'}${security[u.uid]?.reasons.length ? ` <span class="pill bad" title="${esc(security[u.uid].reasons.join("; "))}">Nghi dùng chung</span>` : ""}</td>

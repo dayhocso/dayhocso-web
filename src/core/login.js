@@ -1,4 +1,4 @@
-import { DRIVER, login, loginGoogle, hasPendingGoogle, linkPendingGoogle } from "./backend.js";
+import { DRIVER, signup, login, loginGoogle, hasPendingGoogle, linkPendingGoogle } from "./backend.js";
 import { esc, toast } from "./util.js";
 
 const MSG = {
@@ -25,7 +25,7 @@ export function render(root) {
           <div class="part test"><b>KIỂM TRA – ĐÁNH GIÁ</b><span class="small">Kì thi thử và đánh giá định kì của nhà trường, Sở; tạo đề, duyệt đề, tổ chức thi, chấm thi, tổng hợp kết quả.</span></div>
         </div>
       </div>
-      <p class="small" style="opacity:.7;margin:0">Tài khoản do nhà trường hoặc quản trị viên cấp.</p>
+      <p class="small" style="opacity:.7;margin:0">Tài khoản của trường do nhà trường hoặc quản trị viên cấp.</p>
     </section>
     <section class="login-form">
       <form class="card" id="f" autocomplete="on">
@@ -41,7 +41,7 @@ export function render(root) {
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
           Đăng nhập bằng Google</button>
         <p class="small muted" style="margin:8px 0 0">Dùng cho tài khoản email đã được cấp trên dayhocso (quản lý, giáo viên).</p>
-        <p class="small muted" style="margin-top:14px">Quên mật khẩu? Liên hệ giáo viên chủ nhiệm hoặc quản trị viên để được đặt lại.</p>
+        <p class="small muted" style="margin-top:14px" id="forgot">Quên mật khẩu? Liên hệ giáo viên chủ nhiệm hoặc quản trị viên để được đặt lại.</p>
       </form>
     </section>
   </div>`;
@@ -49,8 +49,17 @@ export function render(root) {
   const devs = root.querySelector("#devs");
   // Vì sao máy này vừa bị thoát (đăng nhập ở máy khác, đăng xuất từ xa…).
   try { const n = sessionStorage.getItem("dhs-notice"); if (n) { err.textContent = n; toast(n, 9000); sessionStorage.removeItem("dhs-notice"); } } catch (e) { /* bỏ qua */ }
-  // Máy chủ trong nước chưa có đăng nhập Google.
-  if (DRIVER === "vn") for (const e of [root.querySelector(".or"), root.querySelector("#g"), root.querySelector("#g").nextElementSibling]) e.style.display = "none";
+  // Máy chủ trong nước: Google, tự đăng ký, quên mật khẩu chỉ hiện khi máy chủ đã bật.
+  if (DRIVER === "vn") {
+    const parts = [root.querySelector(".or"), root.querySelector("#g"), root.querySelector("#g").nextElementSibling];
+    for (const e of parts) e.style.display = "none";
+    signup.config().then(c => {
+      if (c.google) for (const e of parts) e.style.display = "";
+      if (c.google && c.register) parts[2].textContent = "Chưa có tài khoản thì được tạo tài khoản miễn phí.";
+      if (c.reset) root.querySelector("#forgot").innerHTML = `<a href="#/quen-mat-khau">Quên mật khẩu?</a> Tài khoản do trường cấp không có email thì nhờ giáo viên chủ nhiệm đặt lại.`;
+      if (c.register) root.querySelector("#forgot").insertAdjacentHTML("beforebegin", `<a class="btn ghost" style="width:100%;margin-top:14px;text-align:center" href="#/dang-ky">Tạo tài khoản miễn phí</a>`);
+    });
+  }
   f.onsubmit = e => { e.preventDefault(); submit(); };
   async function submit(opts) {
     err.textContent = ""; devs.innerHTML = "";
@@ -78,6 +87,7 @@ export function render(root) {
   g.onclick = async () => {
     err.textContent = "";
     g.disabled = true;
+    if (DRIVER === "vn") { location.href = signup.googleUrl; return; }
     try {
       await loginGoogle();
     } catch (ex) {

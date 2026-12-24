@@ -15,6 +15,7 @@ const GROUPS = {
 };
 const TYPE = {
   login: "Đăng nhập", logout: "Đăng xuất",
+  "account.register": "Tự đăng ký", "account.resetByEmail": "Đặt lại mật khẩu qua email", "account.joinAccept": "Nhận vào trường", "account.joinReject": "Từ chối vào trường",
   "account.deviceLimit": "Quá số thiết bị", "account.examBlocked": "Đăng nhập khi đang thi", "account.signOutAll": "Đăng xuất mọi máy", "account.removeDevice": "Gỡ thiết bị",
   "user.create": "Tạo tài khoản", "user.resetPassword": "Đặt lại mật khẩu", "user.disable": "Khóa/mở tài khoản", "user.delete": "Xóa tài khoản", "user.courseAccess": "Cấp quyền khóa học",
   "org.province": "Hạn mức Sở", "org.school": "Thêm/sửa trường", "org.deleteSchool": "Xóa trường", "org.classQuota": "Hạn mức lớp",

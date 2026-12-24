@@ -36,6 +36,7 @@ export async function startScorm(ctx, opts) {
 
   async function commit() {
     if (!dirty) return true;
+    if (ctx.profile.choPhuHuynh) { dirty = false; return true; } // chưa có đồng ý của phụ huynh: không lưu kết quả
     dirty = false;
     // Đã hoàn thành rồi thì học lại không làm tụt trạng thái.
     const status = doneStates.includes(best) && !doneStates.includes(cmi["cmi.core.lesson_status"])

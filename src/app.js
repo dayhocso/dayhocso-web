@@ -13,7 +13,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261224-1";
+export const VERSION = "20261224-2";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -87,6 +87,7 @@ const routes = [
   { re: /^\/bao-cao$/, mod: "./quan-tri/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/bao-cao-8709$/, mod: "./quan-tri/report-8709.js", nav: "bao-cao-8709", roles: ["admin", "province", "principal"] },
   { re: /^\/nhat-ky$/, mod: "./quan-tri/audit-log.js", nav: "nhat-ky", roles: ["admin", "province", "principal"] },
+  { re: /^\/tai-khoan-mien-phi$/, mod: "./core/free-account.js", nav: "mien-phi", roles: ["free"] },
   { re: /^\/doi-mat-khau$/, mod: "./core/password.js", nav: "" }
 ];
 
@@ -113,6 +114,7 @@ function shell(nav) {
       </div>
       <nav class="nav">
         ${link("/", "home", "Trang chủ")}
+        ${r === "free" ? link("/tai-khoan-mien-phi", "mien-phi", "Tài khoản miễn phí") : ""}
         <div class="nav-sec learn"><div class="nav-group">ÔN LUYỆN</div>
         ${ctx.navGroups.map(g => link("/hoc?nhom=" + g.id, "hoc:" + g.id, esc(g.name), "learn")).join("")
           || `<span class="small muted" style="padding:4px 12px;display:block">Chưa được cấp khóa học</span>`}
@@ -149,11 +151,15 @@ function shell(nav) {
   </div>`;
 }
 
+// Trang mở được khi chưa đăng nhập (đăng ký, quên mật khẩu, Google, phụ huynh xác nhận).
+const PUBLIC = /^\/(dang-ky|quen-mat-khau|google|phu-huynh)$/;
 async function render() {
+  if (PUBLIC.test(path()) && (!ctx.user || path() === "/phu-huynh")) return (await import("./core/signup.js" + V)).render(root, path());
   if (!ctx.user) {
     const m = await import("./core/login.js" + V);
     return m.render(root);
   }
+  if (!ctx.profile) return; // vừa đăng nhập, đang tải hồ sơ: vẽ sau khi tải xong
   let p = path();
   if (ctx.profile.mustChangePassword && p !== "/doi-mat-khau") { go("/doi-mat-khau"); return; }
   const route = routes.find(r => r.re.test(p)) || routes[0];

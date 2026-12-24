@@ -1,6 +1,7 @@
 import { db, collection, query, where, getDocs } from "../core/backend.js";
 import { courseAsSubject, canSee } from "./courses.js";
 import { esc, toast } from "../core/util.js";
+import { isFree, openIds } from "./free.js";
 import {
   LESSON_TYPES, AUTHORABLE, listDbLessons, listDbTopics, mergeSubject, saveTopic, removeTopic,
   setLessonOrder, newId, fmtTime
@@ -26,6 +27,7 @@ export async function render(el, ctx, subjectId) {
   if (prog) prog.docs.forEach(d => { const x = d.data(); state[x.lessonId] = x; });
   const g = s.group;
   const topics = mergeSubject(s, dbTopics, dbLessons);
+  const open = isFree(ctx.profile) ? openIds(topics) : null;
   const nLessons = topics.reduce((a, t) => a + t.lessons.length, 0);
 
   const lessonRow = (l, t, i) => {
@@ -48,7 +50,7 @@ export async function render(el, ctx, subjectId) {
           <button title="Lên" data-mv="-1" data-id="${l.id}" data-t="${t.id}" ${k > 0 ? "" : "disabled"}>↑</button>
           <button title="Xuống" data-mv="1" data-id="${l.id}" data-t="${t.id}" ${k < dbs.length - 1 ? "" : "disabled"}>↓</button></span>
         <a class="btn small ghost" href="#/quan-tri/bai-hoc/${l.id}">Sửa</a>` : ""}
-      <a class="btn small ${isDone ? "ghost" : ""}" href="#/bai/${l.id}">${isDone ? "Học lại" : st ? "Học tiếp" : "Bắt đầu"}</a></div>`;
+      ${open && !open.has(l.id) ? `<span class="pill grey" title="Có trong gói trả phí hoặc khi thuộc một trường dùng dhs">🔒 Gói đầy đủ</span></div>` : `<a class="btn small ${isDone ? "ghost" : ""}" href="#/bai/${l.id}">${isDone ? "Học lại" : st ? "Học tiếp" : "Bắt đầu"}</a></div>`}`;
   };
 
   const addMenu = t => admin && !t.virtual ? `<div class="add-row">
