@@ -8,17 +8,7 @@ import { esc } from "../core/util.js";
 
 export const SPEC_LABEL = { basic: "Kiểm tra cơ bản", pl3: "Theo Phụ lục III (CPU ≥ 6 nhân, RAM ≥ 8 GB)" };
 
-export function deviceId() {
-  try {
-    let id = localStorage.getItem("dhs-device");
-    if (!id) {
-      const b = new Uint8Array(12); crypto.getRandomValues(b);
-      id = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
-      localStorage.setItem("dhs-device", id);
-    }
-    return id;
-  } catch (e) { return ""; }
-}
+export { deviceId } from "../core/device-id.js";
 
 export async function runChecks({ spec = "basic", requireFullscreen = true } = {}) {
   const items = [];

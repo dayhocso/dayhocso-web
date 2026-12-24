@@ -62,3 +62,14 @@ DATABASE_URL=postgres://... STATIC_DIR=.. PORT=8090 node src/main.js
 | Thử tải | 500 học sinh nộp bài cùng lúc; đo thời gian phản hồi trên Cloud Server thật |
 | Hồ sơ cấp độ an toàn hệ thống thông tin | Theo Luật An ninh mạng; nhà cung cấp hỗ trợ tài liệu hạ tầng |
 | Theo dõi thời gian thực | Màn hình coi thi đang hỏi lại 4 giây một lần; đủ cho quy mô thí điểm |
+
+## Phiên đăng nhập và thiết bị (chống dùng chung tài khoản)
+
+Chỉ có trên máy chủ trong nước: `server/src/sessions.js`, bảng `sessions`, `devices` (tự tạo khi khởi động).
+
+- Học sinh: 1 phiên, tối đa 3 thiết bị (30 ngày không dùng thì bỏ), mỗi tháng tự gỡ 1 thiết bị. Giáo viên, quản lý: 2 phiên, không giới hạn thiết bị.
+- Mạng có từ 15 tài khoản cùng trường đăng nhập trong 7 ngày coi là mạng của trường; thiết bị ở đó không tính.
+- Đang làm bài thi trên máy còn liên lạc (2 phút gần nhất): không cho đăng nhập máy khác, trừ khi giám thị bấm “Cho đổi máy”.
+- “Nghi dùng chung”: đổi máy từ 6 lần trong 24 giờ, hoặc bị chặn quá số thiết bị từ 3 lần trong 7 ngày. Chỉ đánh dấu, không tự khóa.
+- Dữ liệu lưu: mã máy ngẫu nhiên, địa chỉ mạng, loại trình duyệt, thời điểm; xóa sau 90 ngày. Cần nêu trong chính sách dữ liệu cá nhân.
+- Mức giới hạn: hằng `LIMITS` ở đầu tệp.

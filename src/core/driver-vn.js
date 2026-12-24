@@ -1,5 +1,6 @@
 // Bộ kết nối tới máy chủ dayhocso trên hạ tầng trong nước (server/ trong kho mã): cùng hợp đồng với
 // driver-firebase.js (xem docs/tang-du-lieu.md), giao tiếp qua /api. Theo dõi thay đổi (onSnapshot) bằng hỏi lại định kì.
+import { deviceId } from "./device-id.js";
 export const NAME = "vn";
 const API = (typeof window !== "undefined" && window.DHS_API) || "/api";
 const POLL_MS = 4000;
@@ -43,8 +44,23 @@ function dec(v) {
 let token = null;
 try { token = localStorage.getItem(TOKEN_KEY); } catch (e) { /* không có localStorage */ }
 function setToken(t) { token = t; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) { /* bỏ qua */ } }
+// Phiên bị kết thúc từ nơi khác: về trang đăng nhập, kèm lí do.
+const ENDED = {
+  replaced: "Tài khoản vừa đăng nhập trên máy khác nên máy này đã thoát. Nếu không phải em, hãy đăng nhập lại và đổi mật khẩu ngay.",
+  signed_out: "Phiên đăng nhập trên máy này đã được đăng xuất từ xa.",
+  removed: "Thiết bị này đã bị gỡ khỏi tài khoản.",
+  password: "Mật khẩu vừa được thay đổi. Đăng nhập lại bằng mật khẩu mới.",
+  disabled: "Tài khoản đã bị khóa."
+};
+function kicked(reason) {
+  if (!token) return;
+  setToken(null);
+  try { sessionStorage.removeItem("dhs-login"); if (ENDED[reason]) sessionStorage.setItem("dhs-notice", ENDED[reason]); } catch (e) { /* bỏ qua */ }
+  setUser(null);
+}
 async function post(route, body) {
   let r;
+  const sent = token;
   try {
     r = await fetch(`${API}/${route}`, { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: JSON.stringify(body || {}) });
   } catch (e) { const er = new Error("Không có kết nối mạng."); er.code = "auth/network-request-failed"; throw er; }
@@ -53,7 +69,7 @@ async function post(route, body) {
     const er = new Error((j.error && j.error.message) || `Lỗi máy chủ (${r.status})`);
     er.code = (j.error && j.error.status) || "internal";
     er.details = j.error && j.error.details;
-    if (r.status === 401 && !route.startsWith("auth/")) { setToken(null); setUser(null); }
+    if (r.status === 401 && !route.startsWith("auth/") && sent === token) kicked(er.details && er.details.reason);
     throw er;
   }
   return j;
@@ -158,7 +174,7 @@ function makeUser(u) {
 function setUser(u) { auth.currentUser = u; for (const l of [...authListeners]) l(u); }
 const restored = (async () => {
   if (!token) return;
-  try { const j = await post("auth/me"); auth.currentUser = makeUser(j.user); if (!j.user) setToken(null); }
+  try { const j = await post("auth/me"); auth.currentUser = makeUser(j.user); if (!j.user) kicked(j.ended); }
   catch (e) { if (e.code === "unauthenticated") setToken(null); }
 })().finally(() => { ready = true; });
 export function onAuthStateChanged(_auth, cb) {
@@ -166,14 +182,24 @@ export function onAuthStateChanged(_auth, cb) {
   restored.then(() => cb(auth.currentUser));
   return () => authListeners.delete(cb);
 }
-export async function loginEmail(email, password) {
-  const j = await post("auth/login", { email, password });
+// Hỏi lại phiên mỗi phút và khi quay lại trang: máy bị thay thế thoát ngay cả khi đang xem bài.
+async function heartbeat() {
+  if (!token || !auth.currentUser) return;
+  const sent = token;
+  try { const j = await post("auth/me"); if (!j.user && sent === token) kicked(j.ended); } catch (e) { /* mất mạng: thử lại lần sau */ }
+}
+if (typeof document !== "undefined") {
+  setInterval(heartbeat, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) heartbeat(); });
+}
+export async function loginEmail(email, password, { removeDevice } = {}) {
+  const j = await post("auth/login", { email, password, deviceId: deviceId(), removeDevice });
   setToken(j.token);
   const user = makeUser(j.user);
   setUser(user);
   return { user };
 }
-export async function logout() { setToken(null); setUser(null); }
+export async function logout() { if (token) await post("auth/logout").catch(() => null); setToken(null); setUser(null); }
 let pendingOld = null;
 export async function reauthenticate(password) { pendingOld = password; }
 export async function updatePassword(_user, newPassword) {

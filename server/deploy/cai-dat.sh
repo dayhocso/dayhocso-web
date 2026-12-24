@@ -15,7 +15,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 buoc "1/8 Cài phần mềm (nginx, PostgreSQL, git)"
 apt-get update -qq
-apt-get install -y -qq nginx postgresql git curl ufw ca-certificates >/dev/null
+apt-get install -y -qq nginx cron postgresql git curl ufw ca-certificates >/dev/null
 
 buoc "2/8 Cài Node.js 22"
 if ! node -v 2>/dev/null | grep -q '^v22'; then

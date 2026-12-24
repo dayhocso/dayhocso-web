@@ -1,4 +1,4 @@
-import { db, collection, getDocs, query, where, doc, updateDoc, call } from "../core/backend.js";
+import { DRIVER, db, collection, getDocs, query, where, doc, updateDoc, call } from "../core/backend.js";
 import { PROVINCES, provinceName, ROLE_LABEL, CAN_CREATE, DEFAULT_PASSWORD, BELOW, isBelow } from "../core/provinces.js";
 import { esc, toast, downloadCSV } from "../core/util.js";
 import { ACCOUNT_COLS, parseAccountRows, quotaProblems } from "./account-import.js";
@@ -161,8 +161,12 @@ export async function render(el, ctx) {
     const present = roleOrder.filter(r => users.some(u => u.role === r));
     fRole.innerHTML = `<option value="">Tất cả</option>` + present.map(r => `<option value="${r}" ${r === keepRole ? "selected" : ""}>${esc(ROLE_LABEL[r] || r)}</option>`).join("");
     updateScopeNote();
+    security = {};
     draw();
+    // Máy chủ trong nước: dấu hiệu dùng chung tài khoản, tải sau để không chậm danh sách.
+    if (DRIVER === "vn" && users.length) call("accountSecurity", { uids: users.map(u => u.uid) }).then(r => { security = r; draw(); }).catch(e => console.warn(e));
   }
+  let security = {};
 
   function draw() {
     const c = fClass.value;
@@ -188,9 +192,10 @@ export async function render(el, ctx) {
       <td>${ROLE_LABEL[u.role] || u.role}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}${u.role === "teacher" && u.canReviewExam ? ' <span class="pill accent">Duyệt đề thi</span>' : ""}${u.bankRole ? ` <span class="pill grey" title="${esc((u.bankSubjects || []).map(x => x === "*" ? "mọi môn" : BANK_SUBJECTS[x] || x).join(", "))}">${u.bankRole === "reviewer" ? "Duyệt câu hỏi" : "Soạn câu hỏi"}</span>` : ""}</td>
       <td>${esc(u.className)}</td>
       <td>${g ? `<button class="btn small ghost" data-act="courses" data-u="${u.uid}" title="${esc(accessSummary(acc === undefined || acc === "all" ? "all" : acc))}">${esc(accessText(acc, cAll))}</button>` : `<span class="small muted">${esc(accessText(acc, cAll))}</span>`}</td>
-      <td>${u.disabled ? '<span class="pill bad">Đã khóa</span>' : u.mustChangePassword ? '<span class="pill grey">Chưa đổi mật khẩu</span>' : '<span class="pill good">Đang dùng</span>'}</td>
+      <td>${u.disabled ? '<span class="pill bad">Đã khóa</span>' : u.mustChangePassword ? '<span class="pill grey">Chưa đổi mật khẩu</span>' : '<span class="pill good">Đang dùng</span>'}${security[u.uid]?.reasons.length ? ` <span class="pill bad" title="${esc(security[u.uid].reasons.join("; "))}">Nghi dùng chung</span>` : ""}</td>
       <td><div class="row" style="gap:6px">${mine ? "" : `
         <button class="btn small ghost" data-act="reset" data-u="${u.uid}">Đặt lại mật khẩu</button>
+        ${security[u.uid] ? `<button class="btn small ghost" data-act="devices" data-u="${u.uid}">Thiết bị (${security[u.uid].devices.length})</button>` : ""}
         ${isTeacher ? "" : `<button class="btn small ghost" data-act="${u.disabled ? "unlock" : "lock"}" data-u="${u.uid}">${u.disabled ? "Mở khóa" : "Khóa"}</button>`}
         ${canToggleExam && u.role === "teacher" ? `<button class="btn small ghost" data-act="exam" data-u="${u.uid}">${u.canCreateExam ? "Bỏ quyền tạo kì thi" : "Cho tạo kì thi"}</button>` : ""}
         ${canToggleExam && u.role === "teacher" ? `<button class="btn small ghost" data-act="review" data-u="${u.uid}">${u.canReviewExam ? "Bỏ quyền duyệt đề" : "Cho duyệt đề thi"}</button>` : ""}
@@ -258,6 +263,20 @@ export async function render(el, ctx) {
         if (!confirm(`Xóa hẳn tài khoản ${u.name} (${u.username})? Thao tác này không hoàn tác được; hạn mức được trả lại cho trường.`)) return;
         await call("deleteUser", { uid: u.uid });
         toast("Đã xóa tài khoản.");
+      } else if (a === "devices") {
+        const s = security[u.uid];
+        const m = modal(`Thiết bị của ${u.name}`, `${s.reasons.length ? `<p class="error">Nghi dùng chung: ${esc(s.reasons.join("; "))}. Nên hỏi lại học sinh trước khi xử lí.</p>` : ""}
+          ${s.devices.map(d => `<label class="opt" style="margin:0 0 6px"><input type="checkbox" value="${esc(d.id)}"> <span>${esc(d.label)}${d.school ? " (máy ở trường)" : ""}<br><span class="small muted">Dùng lần cuối ${new Date(d.lastSeen).toLocaleString("vi-VN")}</span></span></label>`).join("") || `<p class="muted">Chưa có thiết bị nào trong 30 ngày.</p>`}
+          <p class="small muted">Chọn thiết bị cần gỡ. Không chọn gì: chỉ đăng xuất tài khoản khỏi mọi máy.</p>`, { okText: "Thực hiện" });
+        m.box.ok.onclick = async () => {
+          const ids = [...m.box.querySelectorAll("input:checked")].map(x => x.value);
+          try {
+            for (const id of ids) await call("removeDevice", { uid: u.uid, device: id });
+            if (!ids.length) await call("endSessions", { uid: u.uid });
+            m.close(); toast(ids.length ? `Đã gỡ ${ids.length} thiết bị.` : "Đã đăng xuất khỏi mọi máy."); load();
+          } catch (e) { toast(e.message, 6000); }
+        };
+        return;
       } else if (a === "courses") {
         const cur = accessOf(u);
         const r = await pickCourses(`Khóa học của ${u.name}`, cur, { okText: "Lưu",

@@ -15,7 +15,7 @@ const url = process.env.TEST_DATABASE_URL;
 if (!url) { console.log("Bỏ qua: chưa đặt TEST_DATABASE_URL."); process.exit(0); }
 
 const { Pool } = require("pg");
-{ const p = new Pool({ connectionString: url }); await p.query("DROP TABLE IF EXISTS docs, accounts"); await p.end(); }
+{ const p = new Pool({ connectionString: url }); await p.query("DROP TABLE IF EXISTS docs, accounts, sessions, devices"); await p.end(); }
 
 const { createServer } = require("../src/app.js");
 const V = require("../src/values.js");
@@ -217,6 +217,93 @@ await ok("nạp tài khoản xuất từ Firebase (băm scrypt của Firebase), 
   assert.equal((await server.accounts.byUid("fb1")).password_algo, "scrypt");
   await D.logout();
   await D.loginEmail("cu@hs.dayhocso.vn", "matkhaucu");
+});
+// ---------- Chống dùng chung tài khoản: phiên, thiết bị ----------
+const api = async (route, body, token, ip) => {
+  const r = await fetch(`${base}/api/${route}`, { method: "POST", headers: { ...(token ? { authorization: "Bearer " + token } : {}), "user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0", ...(ip ? { "x-forwarded-for": "9.9.9.9, " + ip } : {}) }, body: JSON.stringify(body || {}) });
+  return { status: r.status, ...(await r.json()) };
+};
+const vao = (u, deviceId, extra = {}) => api("auth/login", { email: u + "@hs.dayhocso.vn", password: "thu12345", deviceId, ...extra });
+const con = async t => (await api("auth/me", {}, t)).user !== null;
+const sql = (q, a) => server.store.pool.query(q, a);
+const xoaPhien = u => sql("DELETE FROM sessions WHERE uid = $1", [u]).then(() => sql("DELETE FROM devices WHERE uid = $1", [u]));
+await ok("học sinh: đăng nhập máy mới thì máy cũ thoát, kèm lí do; cùng máy đăng nhập lại không tính thêm", async () => {
+  await xoaPhien("hs1");
+  const a = await vao("hs1", "may-a"), b = await vao("hs1", "may-b");
+  assert.ok(b.token); assert.equal(await con(b.token), true);
+  const me = await api("auth/me", {}, a.token);
+  assert.equal(me.user, null); assert.equal(me.ended, "replaced");
+  const r = await api("db/get", { path: "users/hs1" }, a.token);
+  assert.equal(r.status, 401); assert.equal(r.error.status, "auth/session-ended"); assert.equal(r.error.details.reason, "replaced");
+  await vao("hs1", "may-b");
+  assert.equal((await sql("SELECT count(*)::int n FROM devices WHERE uid = 'hs1'")).rows[0].n, 2);
+});
+await ok("hai máy đăng nhập cùng lúc vẫn chỉ còn 1 phiên; giáo viên được 2 phiên", async () => {
+  await xoaPhien("hs1");
+  const rs = await Promise.all(["m1", "m2", "m3"].map(d => vao("hs1", d)));
+  assert.equal((await Promise.all(rs.map(r => con(r.token)))).filter(Boolean).length, 1);
+  await xoaPhien("gv");
+  const g = []; for (const d of ["g1", "g2", "g3"]) g.push((await vao("gv", d)).token);
+  assert.deepEqual(await Promise.all(g.map(con)), [false, true, true]);
+});
+await ok("thiết bị thứ 4 bị chặn; tự gỡ 1 lần mỗi tháng; giáo viên gỡ được cho học sinh lớp mình", async () => {
+  await xoaPhien("hs1");
+  for (const d of ["m1", "m2", "m3"]) assert.ok((await vao("hs1", d)).token);
+  let r = await vao("hs1", "m4");
+  assert.equal(r.status, 403); assert.equal(r.error.status, "auth/device-limit"); assert.equal(r.error.details.devices.length, 3); assert.equal(r.error.details.canRemove, true);
+  assert.equal((await api("auth/login", { email: "hs1@hs.dayhocso.vn", password: "sai", deviceId: "m4" })).error.status, "auth/invalid-credential", "sai mật khẩu thì không lộ danh sách thiết bị");
+  r = await vao("hs1", "m4", { removeDevice: r.error.details.devices.at(-1).id });
+  assert.ok(r.token);
+  r = await vao("hs1", "m5");
+  assert.equal(r.error.details.canRemove, false);
+  assert.equal((await vao("hs1", "m5", { removeDevice: r.error.details.devices[0].id })).status, 403, "không tự gỡ lần hai trong tháng");
+  const lopCu = (await fs.doc("users/gv").get()).data().className || "";
+  await fs.doc("users/gv").update({ className: (await fs.doc("users/hs1").get()).data().className });
+  await as("gv");
+  let s = (await call("accountSecurity", { uids: ["hs1", "ht"] }));
+  assert.deepEqual(Object.keys(s), ["hs1"], "giáo viên không xem được hiệu trưởng"); assert.equal(s.hs1.rejects, 3); assert.equal(s.hs1.reasons.length, 1);
+  await call("removeDevice", { uid: "hs1", device: s.hs1.devices[0].id });
+  assert.ok((await vao("hs1", "m5")).token);
+  await assert.rejects(call("endSessions", { uid: "ht" }), e => e.code === "functions/permission-denied");
+  await fs.doc("users/gv").update({ className: lopCu });
+});
+await ok("đăng xuất mọi máy khác; đổi mật khẩu thì máy khác thoát, máy này còn", async () => {
+  await xoaPhien("gv");
+  const a = (await vao("gv", "g1")).token, b = (await vao("gv", "g2")).token;
+  await api("call/endSessions", { data: {} }, b);
+  assert.deepEqual([await con(a), await con(b)], [false, true]);
+  const c = (await vao("gv", "g1")).token;
+  const r = await api("auth/password", { oldPassword: "thu12345", newPassword: "thu12345" }, b);
+  assert.deepEqual([await con(b), await con(c), await con(r.token)], [false, false, true]);
+  await api("auth/logout", {}, r.token);
+  assert.equal(await con(r.token), false);
+});
+await ok("đang thi trên máy khác: không ai đăng nhập đẩy ra được; giám thị cho đổi máy thì vào được", async () => {
+  await xoaPhien("hs1");
+  const a = (await vao("hs1", "may-thi")).token;
+  const ref = fs.doc("examSessions/thu__hs1");
+  await ref.set({ uid: "hs1", examId: "thu", status: "doing", deviceId: "may-thi", deadline: V.Timestamp.fromMillis(Date.now() + 600000) });
+  assert.equal((await vao("hs1", "may-la")).error.status, "auth/exam-in-progress");
+  assert.equal(await con(a), true, "máy đang thi không bị thoát");
+  assert.ok((await vao("hs1", "may-thi")).token, "đăng nhập lại trên chính máy thi");
+  await ref.update({ status: "paused", allowTransfer: true });
+  assert.ok((await vao("hs1", "may-moi")).token);
+  await ref.update({ status: "doing", allowTransfer: false, deviceId: "may-moi" });
+  await sql("UPDATE sessions SET last_seen = now() - interval '5 minutes' WHERE uid = 'hs1'");
+  assert.ok((await vao("hs1", "may-thi")).token, "máy thi đã mất liên lạc thì không chặn");
+  await ref.delete();
+});
+await ok("mạng của trường: thiết bị không tính vào giới hạn; không tin X-Forwarded-For do máy khách khai", async () => {
+  await xoaPhien("hs1");
+  for (let i = 0; i < 15; i++) {
+    await fs.doc("users/lop" + i).set({ role: "student", schoolId: "thpt-thu", name: "x" });
+    await sql("INSERT INTO sessions (sid, uid, device, ip) VALUES ($1,$2,'d','127.0.0.1')", ["lop" + i, "lop" + i]);
+  }
+  for (const d of ["m1", "m2", "m3", "m4", "m5"]) assert.ok((await vao("hs1", d)).token, d);
+  for (let i = 0; i < 15; i++) await fs.doc("users/lop" + i).delete();
+  await sql("DELETE FROM sessions WHERE uid LIKE 'lop%'");
+  await xoaPhien("hs1"); await sql("UPDATE accounts SET device_removed_at = NULL");
+  await sql("DELETE FROM docs WHERE coll = 'auditLogs' AND data->>'type' LIKE 'account.%'");
 });
 // ---------- Kì thi: quy trình 5 bước (tạo đề – duyệt đề – tổ chức thi – chấm thi – tổng hợp kết quả) ----------
 const mcq = (id, dap) => ({ id, dang: "mcq", de: "Câu " + id, lua_chon: ["A1", "B1", "C1", "D1"], dap_an: dap, muc_do: "biet" });

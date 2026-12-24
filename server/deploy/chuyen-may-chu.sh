@@ -41,7 +41,7 @@ nap)
   bao "Sao lưu dữ liệu đang có: $F"; pg_dump -Fc -d "$DATABASE_URL" -f "$F"; chmod 600 "$F"
   [ -n "${DHS_THU:-}" ] || systemctl stop dayhocso
   bao "Xóa dữ liệu thử, nạp dữ liệu thật"
-  psql -q "$DATABASE_URL" -c 'TRUNCATE docs, accounts'
+  psql -q "$DATABASE_URL" -c 'TRUNCATE docs, accounts, sessions, devices'
   if ! (cd "$DIR/server" && node tools/nap.mjs --xuat "$X" --ghi); then
     bao "Nạp lỗi, khôi phục bản sao lưu"; pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" "$F"; [ -n "${DHS_THU:-}" ] || systemctl start dayhocso; exit 1; fi
   [ -n "${DHS_THU:-}" ] || { systemctl start dayhocso; suc_khoe; }

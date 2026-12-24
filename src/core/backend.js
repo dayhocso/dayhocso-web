@@ -50,7 +50,8 @@ export function toEmail(username) {
   const u = String(username || "").trim().toLowerCase();
   return u.includes("@") ? u : `${u}@${USER_DOMAIN}`;
 }
-export function login(username, password) { return drv.loginEmail(toEmail(username), password); }
+// opts.removeDevice: gỡ một thiết bị cũ khi đã đủ số thiết bị (chỉ máy chủ trong nước).
+export function login(username, password, opts) { return drv.loginEmail(toEmail(username), password, opts); }
 export const signedInWithGoogle = user => !!user && user.providerData.some(p => p.providerId === "google.com");
 
 export async function changePassword(oldPw, newPw) {

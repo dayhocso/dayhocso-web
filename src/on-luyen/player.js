@@ -28,7 +28,7 @@ export async function render(el, ctx, lessonId) {
         <div><div class="crumbs"><a href="#/hoc?nhom=${esc(nav.id)}">${esc(nav.name)}</a> / <a href="#/hoc/${subject.id}">${esc(course ? course.name : subject.name)}</a> / ${esc(topic.name)}</div>
           <h2 style="margin:0">${esc(lesson.title)} <span class="fmt fmt-${type}">${LESSON_TYPES[type].icon} ${LESSON_TYPES[type].label}</span>
             ${lesson.status === "draft" ? `<span class="pill grey">Bản nháp</span>` : ""}</h2></div>
-        <div class="row"><span id="scormStatus"></span>
+        <div class="row"><span class="small muted" title="Tài khoản đang học">${esc(ctx.profile.name)}${ctx.profile.className ? " · " + esc(ctx.profile.className) : ""}</span><span id="scormStatus"></span>
           ${type === "doc" ? `<button class="btn small" id="markDone">✓ Đã học xong</button>
             <a class="btn small ghost" href="${esc(lesson.url)}" target="_blank" rel="noopener">Mở tab mới</a>` : ""}
           ${admin && type !== "scorm" ? `<a class="btn small ghost" href="#/quan-tri/bai-hoc/${lesson.id}">Sửa bài</a>` : ""}

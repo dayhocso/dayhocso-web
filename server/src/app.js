@@ -15,6 +15,7 @@ const { Accounts, AuthError, signJwt, verifyJwt } = require("./accounts.js");
 const { loadFunctions, HttpsError, STATUS } = require("./shims/index.js");
 const fsShim = require("./shims/firestore.js");
 const P = require("./policies.js");
+const { Sessions, LoginRefused } = require("./sessions.js");
 
 const MAX_BODY = 25 * 1024 * 1024;
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -23,12 +24,17 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
   ".zip": "application/zip", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".mp4": "video/mp4",
   ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".pdf": "application/pdf" };
 
-class ApiError extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } }
+class ApiError extends Error { constructor(status, code, message, details) { super(message); this.status = status; this.code = code; this.details = details; } }
 
 async function createServer(cfg) {
   const store = new Store(cfg.databaseUrl);
   await store.init();
   const accounts = new Accounts(store, { firebaseHashConfig: cfg.firebaseHashConfig });
+  const sessions = new Sessions(store, { sessionHours: cfg.sessionHours });
+  await sessions.init();
+  setInterval(() => sessions.cleanup().catch(e => console.error("cleanup", e)), 24 * 3600 * 1000).unref();
+  accounts.sessions = sessions;
+  const own = sessions.handlers();
   runtime.store = store; runtime.accounts = accounts; runtime.config = cfg;
   // Hàm máy chủ đọc cấu trúc đề, ngân hàng tệp tại chỗ (functions/bank.js) thay vì tải từ dayhocso.vn.
   if (!process.env.DHS_DATA_DIR) process.env.DHS_DATA_DIR = cfg.dataDir || path.resolve(__dirname, "../../data");
@@ -49,12 +55,19 @@ async function createServer(cfg) {
     req.on("end", () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {}); } catch (e) { reject(new ApiError(400, "invalid-argument", "JSON không hợp lệ.")); } });
     req.on("error", reject);
   });
-  const clientIp = req => (cfg.trustProxy && req.headers["x-forwarded-for"] ? String(req.headers["x-forwarded-for"]).split(",")[0].trim() : req.socket.remoteAddress);
+  // Nginx nối địa chỉ thật vào cuối X-Forwarded-For; phần đứng trước do máy khách tự khai, không tin.
+  const clientIp = req => (cfg.trustProxy && req.headers["x-forwarded-for"] ? String(req.headers["x-forwarded-for"]).split(",").at(-1).trim() : req.socket.remoteAddress);
   async function sessionOf(req) {
     const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
     if (!m) return null;
-    return accounts.sessionUser(verifyJwt(m[1], secret));
+    const claims = verifyJwt(m[1], secret);
+    if (!claims) return null;
+    const ended = await sessions.check(claims.uid, claims.sid);
+    if (ended) { req.sessionEnded = ended; return null; }
+    const u = await accounts.sessionUser(claims);
+    return u && { ...u, sid: claims.sid };
   }
+  const tokenFor = (u, sid) => signJwt({ uid: u.uid, email: u.email, sid }, secret, cfg.sessionHours * 3600);
   const userView = u => ({ uid: u.uid, email: u.email, providerData: u.providerData, metadata: u.metadata });
   const docOut = r => ({ id: r.id, path: r.path, data: V.toStored(r.data) });
 
@@ -67,6 +80,7 @@ async function createServer(cfg) {
     if (req.method !== "POST") throw new ApiError(405, "method-not-allowed", "Chỉ nhận POST.");
     const body = await readBody(req);
     const session = await sessionOf(req);
+    if (req.sessionEnded && !route.startsWith("auth/")) throw new ApiError(401, "auth/session-ended", "Phiên đăng nhập đã kết thúc.", { reason: req.sessionEnded });
 
     // ----- Đăng nhập -----
     if (route === "auth/login") {
@@ -80,23 +94,30 @@ async function createServer(cfg) {
       try {
         const u = await accounts.signIn(String(body.email || ""), String(body.password || ""));
         loginTries.delete(key);
-        return send(res, 200, { token: signJwt({ uid: u.uid, email: u.email }, secret, cfg.sessionHours * 3600), user: userView(u) });
+        const sid = await sessions.open(u.uid, sessions.clientInfo(req, ip, body.deviceId), { removeDevice: body.removeDevice });
+        return send(res, 200, { token: tokenFor(u, sid), user: userView(u) });
       } catch (e) {
+        if (e instanceof LoginRefused) throw new ApiError(403, e.code, e.message, e.details);
         tries.push(now); loginTries.set(key, tries); ipTries.push(now); loginTries.set(ip, ipTries);
         if (e instanceof AuthError) throw new ApiError(400, e.code, e.message);
         throw e;
       }
     }
     if (route === "auth/me") {
-      if (!session) return send(res, 200, { user: null });
+      if (!session) return send(res, 200, { user: null, ended: req.sessionEnded });
       return send(res, 200, { user: userView(await accounts.getUser(session.uid)) });
+    }
+    if (route === "auth/logout") {
+      if (session) await sessions.end(session.uid, "logout", { sid: session.sid });
+      return send(res, 200, { ok: true });
     }
     if (route === "auth/password") {
       if (!session) throw new ApiError(401, "unauthenticated", "Chưa đăng nhập.");
       if (!(await accounts.checkPassword(session.uid, String(body.oldPassword || "")))) throw new ApiError(400, "auth/wrong-password", "Mật khẩu hiện tại không đúng.");
       try { await accounts.updateUser(session.uid, { password: String(body.newPassword || "") }); }
       catch (e) { if (e instanceof AuthError) throw new ApiError(400, e.code, e.message); throw e; }
-      return send(res, 200, { token: signJwt({ uid: session.uid, email: session.email }, secret, cfg.sessionHours * 3600) });
+      // Đổi mật khẩu: mọi máy khác thoát, máy này nhận phiên mới.
+      return send(res, 200, { token: tokenFor(session, await sessions.renew(session.sid)) });
     }
 
     // ----- Dữ liệu -----
@@ -157,10 +178,15 @@ async function createServer(cfg) {
     // ----- Hàm máy chủ -----
     if (route.startsWith("call/")) {
       const name = route.slice(5);
+      if (Object.hasOwn(own, name)) {
+        if (!session) throw new ApiError(401, "unauthenticated", "Chưa đăng nhập.");
+        try { return send(res, 200, { result: await own[name](session, V.fromWire(body.data ?? {}) || {}, { ip: clientIp(req), ua: String(req.headers["user-agent"] || "").slice(0, 200) }) }); }
+        catch (e) { if (e instanceof HttpsError) return send(res, STATUS[e.code] || 500, { error: { status: e.code, message: e.message } }); throw e; }
+      }
       const fn = functions[name];
       if (!fn) throw new ApiError(404, "not-found", "Không có hàm " + name);
       const request = { data: V.fromWire(body.data ?? null), auth: session ? { uid: session.uid, token: { email: session.email, uid: session.uid } } : null,
-        rawRequest: { ip: clientIp(req), headers: req.headers }, acceptsStreaming: false };
+        rawRequest: { ip: clientIp(req), headers: { ...req.headers, "x-forwarded-for": clientIp(req) } }, acceptsStreaming: false };
       try {
         const result = await fn(request);
         return send(res, 200, { result: V.toStored(result === undefined ? null : result) });
@@ -190,12 +216,12 @@ async function createServer(cfg) {
     if (!url.pathname.startsWith("/api/")) return serveStatic(req, res, url);
     try { await api(req, res, url); }
     catch (e) {
-      if (e instanceof ApiError) return send(res, e.status, { error: { status: e.code, message: e.message } });
+      if (e instanceof ApiError) return send(res, e.status, { error: { status: e.code, message: e.message, details: e.details } });
       console.error(new Date().toISOString(), url.pathname, e);
       send(res, 500, { error: { status: "internal", message: "Lỗi máy chủ." } });
     }
   });
-  server.store = store; server.accounts = accounts; server.functions = functions;
+  server.store = store; server.sessions = sessions; server.accounts = accounts; server.functions = functions;
   return server;
 }
 

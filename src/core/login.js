@@ -1,5 +1,5 @@
-import { login, loginGoogle, hasPendingGoogle, linkPendingGoogle } from "./backend.js";
-import { toast } from "./util.js";
+import { DRIVER, login, loginGoogle, hasPendingGoogle, linkPendingGoogle } from "./backend.js";
+import { esc, toast } from "./util.js";
 
 const MSG = {
   "auth/invalid-credential": "Sai tên đăng nhập hoặc mật khẩu.",
@@ -34,6 +34,7 @@ export function render(root) {
         <div class="field"><label for="u">Tên đăng nhập</label><input id="u" name="username" autocomplete="username" required placeholder="ví dụ: thpta.hs001 hoặc email"></div>
         <div class="field"><label for="p">Mật khẩu</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
         <p class="error" id="err"></p>
+        <div id="devs"></div>
         <button class="btn" style="width:100%" id="b">Đăng nhập</button>
         <div class="or"><span>hoặc</span></div>
         <button type="button" class="btn google" style="width:100%" id="g">
@@ -45,22 +46,34 @@ export function render(root) {
     </section>
   </div>`;
   const f = root.querySelector("#f"), err = root.querySelector("#err"), b = root.querySelector("#b");
-  f.onsubmit = async e => {
-    e.preventDefault();
-    err.textContent = "";
+  const devs = root.querySelector("#devs");
+  // Vì sao máy này vừa bị thoát (đăng nhập ở máy khác, đăng xuất từ xa…).
+  try { const n = sessionStorage.getItem("dhs-notice"); if (n) { err.textContent = n; toast(n, 9000); sessionStorage.removeItem("dhs-notice"); } } catch (e) { /* bỏ qua */ }
+  // Máy chủ trong nước chưa có đăng nhập Google.
+  if (DRIVER === "vn") for (const e of [root.querySelector(".or"), root.querySelector("#g"), root.querySelector("#g").nextElementSibling]) e.style.display = "none";
+  f.onsubmit = e => { e.preventDefault(); submit(); };
+  async function submit(opts) {
+    err.textContent = ""; devs.innerHTML = "";
     b.disabled = true; b.textContent = "Đang đăng nhập…";
     try {
-      const cred = await login(f.u.value, f.p.value);
+      const cred = await login(f.u.value, f.p.value, opts);
       // Đang chờ liên kết Google cho email này: đăng nhập mật khẩu xong thì liên kết luôn.
       if (hasPendingGoogle()) {
         try { await linkPendingGoogle(cred.user); toast("Đã liên kết Google. Lần sau có thể bấm “Đăng nhập bằng Google”.", 5000); }
         catch (le) { console.warn(le); }
       }
     } catch (ex) {
-      err.textContent = MSG[ex.code] || "Không đăng nhập được: " + ex.message;
+      const own = ["auth/device-limit", "auth/exam-in-progress"].includes(ex.code);
+      err.textContent = own ? ex.message : MSG[ex.code] || "Không đăng nhập được: " + ex.message;
+      if (ex.code === "auth/device-limit" && ex.details && ex.details.canRemove) {
+        devs.innerHTML = ex.details.devices.map(d => `<div class="row" style="justify-content:space-between;gap:8px;margin:0 0 8px">
+          <span class="small"><b>${esc(d.label)}</b><br><span class="muted">Dùng lần cuối ${new Date(d.lastSeen).toLocaleString("vi-VN")}</span></span>
+          <button type="button" class="btn small ghost" data-rm="${esc(d.id)}">Gỡ và đăng nhập</button></div>`).join("");
+        devs.querySelectorAll("[data-rm]").forEach(x => x.onclick = () => submit({ removeDevice: x.dataset.rm }));
+      }
       b.disabled = false; b.textContent = "Đăng nhập";
     }
-  };
+  }
   const g = root.querySelector("#g");
   g.onclick = async () => {
     err.textContent = "";

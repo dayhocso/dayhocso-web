@@ -100,9 +100,11 @@ class Accounts {
     }
     if (props.disabled !== undefined) { set("disabled", !!props.disabled); if (props.disabled) sets.push("tokens_valid_after = now()"); }
     if (sets.length) await this.store.pool.query(`UPDATE accounts SET ${sets.join(", ")} WHERE uid = $1`, args);
+    if (this.sessions && (props.password !== undefined || props.disabled)) await this.sessions.end(uid, props.disabled ? "disabled" : "password");
     return this.rowToUser(await this.byUid(uid));
   }
   async deleteUser(uid) {
+    if (this.sessions) for (const t of ["sessions", "devices"]) await this.store.pool.query(`DELETE FROM ${t} WHERE uid = $1`, [uid]);
     const r = await this.store.pool.query("DELETE FROM accounts WHERE uid = $1", [uid]);
     if (!r.rowCount) throw new AuthError("auth/user-not-found", "Không có tài khoản.");
   }

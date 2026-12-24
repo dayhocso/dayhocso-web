@@ -1,5 +1,5 @@
-import { changePassword } from "./backend.js";
-import { toast } from "./util.js";
+import { DRIVER, call, changePassword } from "./backend.js";
+import { esc, toast } from "./util.js";
 import { go } from "../app.js";
 
 export function render(el, ctx) {
@@ -13,7 +13,9 @@ export function render(el, ctx) {
       <div class="field"><label for="r">Nhập lại mật khẩu mới</label><input id="r" type="password" autocomplete="new-password" minlength="8" required></div>
       <p class="error" id="err"></p>
       <button class="btn">Lưu mật khẩu mới</button>
-    </form>`;
+    </form>
+    <div class="card hidden" id="devices" style="max-width:640px;margin-top:16px"></div>`;
+  if (DRIVER === "vn" && !first) myDevices(el.querySelector("#devices")).catch(e => console.warn(e));
   const f = el.querySelector("#f"), err = el.querySelector("#err");
   f.onsubmit = async e => {
     e.preventDefault();
@@ -30,4 +32,26 @@ export function render(el, ctx) {
         ? "Mật khẩu hiện tại không đúng." : "Không đổi được mật khẩu: " + ex.message;
     }
   };
+}
+
+// Thiết bị đang dùng tài khoản (máy chủ trong nước): gỡ thiết bị, đăng xuất khỏi mọi máy khác.
+async function myDevices(box) {
+  const s = await call("mySecurity");
+  const next = s.nextRemoveAt ? new Date(s.nextRemoveAt).toLocaleDateString("vi-VN") : "";
+  box.classList.remove("hidden");
+  box.innerHTML = `<h3>Thiết bị của tôi</h3>
+    <p class="small muted">${s.maxDevices ? `Dùng tối đa ${s.maxDevices} thiết bị; máy ở trường không tính. Mỗi lúc chỉ học trên ${s.maxSessions} máy: đăng nhập máy mới thì máy cũ tự thoát.` : `Đăng nhập cùng lúc tối đa ${s.maxSessions} máy.`}
+      ${next ? `Lần tự gỡ thiết bị tiếp theo: từ ${next}.` : ""}</p>
+    ${s.devices.map(d => `<div class="row" style="justify-content:space-between;gap:8px;margin:0 0 10px">
+      <span><b>${esc(d.label)}</b> ${d.current ? `<span class="pill good">Máy này</span>` : ""}${d.school ? ` <span class="pill grey">Máy ở trường</span>` : ""}
+        <br><span class="small muted">Dùng lần cuối ${new Date(d.lastSeen).toLocaleString("vi-VN")}</span></span>
+      ${d.current || (next && s.maxDevices && !d.school) ? "" : `<button class="btn small ghost" data-rm="${esc(d.id)}">Gỡ</button>`}</div>`).join("")}
+    <button class="btn small ghost" id="outAll">Đăng xuất khỏi mọi máy khác</button>`;
+  const run = async (name, data, msg) => {
+    try { await call(name, data); toast(msg); await myDevices(box); } catch (e) { toast(e.message, 6000); }
+  };
+  box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+    if (confirm("Gỡ thiết bị này? Thiết bị sẽ bị đăng xuất." + (s.maxDevices ? " Mỗi tháng chỉ tự gỡ được 1 lần." : ""))) run("removeDevice", { device: b.dataset.rm }, "Đã gỡ thiết bị.");
+  });
+  box.querySelector("#outAll").onclick = () => run("endSessions", {}, "Đã đăng xuất khỏi các máy khác.");
 }
