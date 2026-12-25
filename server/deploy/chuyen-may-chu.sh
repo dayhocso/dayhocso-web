@@ -3,7 +3,9 @@
 #   chuyen-may-chu.sh khoa                 tạo khóa chỉ đọc để tải mã khi kho GitHub ở chế độ riêng tư
 #   chuyen-may-chu.sh cap-nhat             lấy mã mới nhất, giữ cấu hình của máy chủ, khởi động lại
 #   chuyen-may-chu.sh nap <thư mục xuất>   sao lưu, xóa dữ liệu thử, nạp dữ liệu xuất từ Firebase, đối chiếu
+#   chuyen-may-chu.sh https-thu            cài chứng chỉ cho thu.dayhocso.vn (chạy thử, chặn Google lập chỉ mục)
 #   chuyen-may-chu.sh https                cài chứng chỉ (chạy SAU khi tên miền đã trỏ về máy chủ này)
+#   chuyen-may-chu.sh chuyen-huong         dayhocso.edu.vn tự chuyển sang dayhocso.vn (sau bước https)
 #   chuyen-may-chu.sh kiem-tra             xem tình trạng
 set -euo pipefail
 DIR=${DHS_DIR:-/srv/dayhocso-web}; ENV="$DIR/server/.env"; KEY=/root/.ssh/dayhocso_deploy; BK=${DHS_BK:-/var/backups/dayhocso}
@@ -16,6 +18,10 @@ ten_mien_tai_cho() {
   grep -q '^export const VN_HOSTS = \["dayhocso.vn"' "$DIR/src/core/backend.js" || { echo "✗ Không đặt được tên miền trong backend.js"; exit 1; }
 }
 suc_khoe() { for _ in $(seq 1 20); do curl -fs "http://127.0.0.1:${PORT:-8080}/api/health" && { echo; return 0; }; sleep 1; done; echo "✗ Máy chủ không trả lời"; return 1; }
+
+# Dừng nếu tên miền chưa trỏ về máy chủ này
+tro_dung() { local IP T; IP=$(curl -fs4 https://api.ipify.org); T=$(getent ahostsv4 "$1" | awk '{print $1}' | sort -u | paste -sd, || true)
+  [ "$IP" = "$T" ] || { echo "✗ $1 đang trỏ về ${T:-(chưa có)}, chưa phải $IP. Đổi DNS xong rồi chạy lại."; exit 1; }; }
 
 case "${1:-}" in
 khoa)
@@ -47,15 +53,27 @@ nap)
   [ -n "${DHS_THU:-}" ] || { systemctl start dayhocso; suc_khoe; }
   echo "Tài khoản không có mật khẩu (chỉ đăng nhập bằng Google), cần đặt mật khẩu trước khi đổi tên miền:"
   psql "$DATABASE_URL" -Atc "SELECT '  ' || a.email || '  (' || coalesce(d.data->>'role','chưa có hồ sơ') || ')' FROM accounts a LEFT JOIN docs d ON d.path = 'users/' || a.uid WHERE a.password_hash IS NULL ORDER BY 1" ;;
+https-thu)
+  THU=thu.dayhocso.vn; tro_dung "$THU"
+  apt-get install -y -qq certbot python3-certbot-nginx >/dev/null
+  sed -e "s/server_name dayhocso.vn www.dayhocso.vn;/server_name $THU;\n    add_header X-Robots-Tag noindex always;/" -e 's/"no-cache";/"no-cache"; add_header X-Robots-Tag noindex always;/' \
+    "$DIR/server/deploy/nginx-dayhocso.conf" > /etc/nginx/sites-available/dayhocso; nginx -t -q; systemctl reload nginx
+  certbot --nginx -d "$THU" --redirect --agree-tos -m dayhocso.vn@gmail.com --non-interactive
+  curl -fsS "https://$THU/api/health"; echo ;;
 https)
-  IP=$(curl -fs4 https://api.ipify.org); T=$(getent ahostsv4 dayhocso.vn | awk '{print $1}' | sort -u | paste -sd,)
-  [ "$IP" = "$T" ] || { echo "✗ dayhocso.vn đang trỏ về $T, chưa phải $IP. Đổi DNS xong rồi chạy lại."; exit 1; }
+  tro_dung dayhocso.vn; tro_dung www.dayhocso.vn
   apt-get install -y -qq certbot python3-certbot-nginx >/dev/null
   cp "$DIR/server/deploy/nginx-dayhocso.conf" /etc/nginx/sites-available/dayhocso; nginx -t -q; systemctl reload nginx
   certbot --nginx -d dayhocso.vn -d www.dayhocso.vn --redirect --agree-tos -m dayhocso.vn@gmail.com --non-interactive
   curl -fsS https://dayhocso.vn/api/health; echo ;;
+chuyen-huong)
+  tro_dung dayhocso.edu.vn; tro_dung www.dayhocso.edu.vn
+  printf 'server {\n    listen 80;\n    server_name dayhocso.edu.vn www.dayhocso.edu.vn;\n    location / { return 301 https://dayhocso.vn$request_uri; }\n}\n' > /etc/nginx/sites-available/dayhocso-edu
+  ln -sf /etc/nginx/sites-available/dayhocso-edu /etc/nginx/sites-enabled/; nginx -t -q; systemctl reload nginx
+  certbot --nginx -d dayhocso.edu.vn -d www.dayhocso.edu.vn --no-redirect --agree-tos -m dayhocso.vn@gmail.com --non-interactive
+  curl -sI https://dayhocso.edu.vn/ | grep -i '^location' ;;
 kiem-tra)
   doc_env; suc_khoe; git -C "$DIR" log --oneline -1; grep '^export const VN_HOSTS' "$DIR/src/core/backend.js"
   psql "$DATABASE_URL" -Atc "SELECT coll, count(*) FROM docs GROUP BY 1 ORDER BY 2 DESC LIMIT 20" -c "SELECT 'accounts', count(*) FROM accounts"; df -h / | tail -1 ;;
-*) sed -n 2,9p "$0"; exit 1 ;;
+*) sed -n 2,11p "$0"; exit 1 ;;
 esac

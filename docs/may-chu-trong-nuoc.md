@@ -82,7 +82,7 @@ Trong `server/.env`:
 
 | Biến | Tác dụng |
 | --- | --- |
-| `PUBLIC_URL` | Địa chỉ trang, ví dụ `https://dayhocso.edu.vn`; dùng trong thư và khi quay về từ Google |
+| `PUBLIC_URL` | Địa chỉ trang, `https://dayhocso.vn` (khi thử: `https://thu.dayhocso.vn`); dùng trong thư và khi quay về từ Google |
 | `MAIL_USER`, `MAIL_PASS` | Hộp thư Gmail và **mật khẩu ứng dụng** 16 kí tự (cần bật xác minh 2 bước). Có hai biến này thì mở "Quên mật khẩu" |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud › Credentials › OAuth client ID › Web application. Redirect URI: `<PUBLIC_URL>/api/auth/google/callback` |
 | `OPEN_REGISTER=1` | Mở tự đăng ký |
@@ -98,3 +98,9 @@ Quyền của nhóm Miễn phí (`role: "free"`, `loai: "student" | "teacher"`):
 - Dưới 16 tuổi: vào học ngay; chỉ lưu kết quả và mở luyện đề sau khi phụ huynh đồng ý qua email; 30 ngày không trả lời thì tự xóa.
 
 Google: Gmail hoặc Google Workspace trùng email với tài khoản có sẵn thì vào thẳng tài khoản đó. Email khác loại phải đăng nhập bằng mật khẩu.
+
+## Tên miền
+
+- **dayhocso.vn**: tên miền chính. Chỉ trỏ về máy Viettel sau khi đã nạp dữ liệu thật từ Firebase.
+- **thu.dayhocso.vn**: chạy thử trên máy Viettel trước ngày chuyển (`chuyen-may-chu.sh https-thu`).
+- **dayhocso.edu.vn**: tên miền phụ, tự chuyển sang dayhocso.vn (`chuyen-may-chu.sh chuyen-huong`).
