@@ -5,6 +5,7 @@
 #   chuyen-may-chu.sh nap <thư mục xuất>   sao lưu, xóa dữ liệu thử, nạp dữ liệu xuất từ Firebase, đối chiếu
 #   chuyen-may-chu.sh https-thu            cài chứng chỉ cho thu.dayhocso.vn (chạy thử, chặn Google lập chỉ mục)
 #   chuyen-may-chu.sh https                cài chứng chỉ (chạy SAU khi tên miền đã trỏ về máy chủ này)
+#   chuyen-may-chu.sh mo-that              tạo tài khoản quản trị (tự gõ mật khẩu), khóa tài khoản mẫu
 #   chuyen-may-chu.sh chuyen-huong         dayhocso.edu.vn tự chuyển sang dayhocso.vn (sau bước https)
 #   chuyen-may-chu.sh kiem-tra             xem tình trạng
 set -euo pipefail
@@ -65,7 +66,10 @@ https)
   apt-get install -y -qq certbot python3-certbot-nginx >/dev/null
   cp "$DIR/server/deploy/nginx-dayhocso.conf" /etc/nginx/sites-available/dayhocso; nginx -t -q; systemctl reload nginx
   certbot --nginx -d dayhocso.vn -d www.dayhocso.vn --redirect --agree-tos -m dayhocso.vn@gmail.com --non-interactive
-  curl -fsS https://dayhocso.vn/api/health; echo ;;
+  grep -q '^PUBLIC_URL=' "$ENV" && sed -i 's|^PUBLIC_URL=.*|PUBLIC_URL=https://dayhocso.vn|' "$ENV" || echo 'PUBLIC_URL=https://dayhocso.vn' >> "$ENV"
+  systemctl restart dayhocso; suc_khoe; curl -fsS https://dayhocso.vn/api/health; echo ;;
+mo-that)
+  doc_env; (cd "$DIR/server" && node tools/mo-that.mjs) ;;
 chuyen-huong)
   tro_dung dayhocso.edu.vn; tro_dung www.dayhocso.edu.vn
   printf 'server {\n    listen 80;\n    server_name dayhocso.edu.vn www.dayhocso.edu.vn;\n    location / { return 301 https://dayhocso.vn$request_uri; }\n}\n' > /etc/nginx/sites-available/dayhocso-edu
@@ -75,5 +79,5 @@ chuyen-huong)
 kiem-tra)
   doc_env; suc_khoe; git -C "$DIR" log --oneline -1; grep '^export const VN_HOSTS' "$DIR/src/core/backend.js"
   psql "$DATABASE_URL" -Atc "SELECT coll, count(*) FROM docs GROUP BY 1 ORDER BY 2 DESC LIMIT 20" -c "SELECT 'accounts', count(*) FROM accounts"; df -h / | tail -1 ;;
-*) sed -n 2,11p "$0"; exit 1 ;;
+*) sed -n 2,12p "$0"; exit 1 ;;
 esac

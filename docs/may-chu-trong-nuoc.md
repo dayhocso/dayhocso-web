@@ -104,3 +104,5 @@ Google: Gmail hoặc Google Workspace trùng email với tài khoản có sẵn 
 - **dayhocso.vn**: tên miền chính. Chỉ trỏ về máy Viettel sau khi đã nạp dữ liệu thật từ Firebase.
 - **thu.dayhocso.vn**: chạy thử trên máy Viettel trước ngày chuyển (`chuyen-may-chu.sh https-thu`).
 - **dayhocso.edu.vn**: tên miền phụ, tự chuyển sang dayhocso.vn (`chuyen-may-chu.sh chuyen-huong`).
+
+Từ 25/12/2026: tài khoản trên Firebase đều là tài khoản thử nên **chuyển thẳng dayhocso.vn**, bỏ bước nạp dữ liệu. Thứ tự: `cap-nhat` → `mo-that` → đổi DNS `@`, `www` về máy Viettel → `https`.
