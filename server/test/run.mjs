@@ -15,7 +15,7 @@ const url = process.env.TEST_DATABASE_URL;
 if (!url) { console.log("Bỏ qua: chưa đặt TEST_DATABASE_URL."); process.exit(0); }
 
 const { Pool } = require("pg");
-{ const p = new Pool({ connectionString: url }); await p.query("DROP TABLE IF EXISTS docs, accounts, sessions, devices, email_codes, mail_log, parent_consents"); await p.end(); }
+{ const p = new Pool({ connectionString: url }); await p.query("DROP TABLE IF EXISTS docs, accounts, sessions, devices, email_codes, mail_log, parent_consents, school_catalog"); await p.end(); }
 
 const { createServer } = require("../src/app.js");
 const V = require("../src/values.js");
@@ -315,7 +315,7 @@ await ok("mạng của trường: thiết bị không tính vào giới hạn; k
 });
 // ---------- Tự đăng ký, nhóm Miễn phí, Google ----------
 const maTrong = m => /\b(\d{6})\b/.exec(m.text)[1];
-const dk = { name: "Em Lan", loai: "student", duoi16: false, dongY: true, password: "matkhau-1" };
+const dk = { name: "Em Lan", loai: "student", duoi16: false, dongY: true, password: "matkhau-1", truong: { cap: "thpt", tinh: "ha-noi", ten: "THPT Thử", tuNhap: true } };
 const goi = (n, d, t) => api("call/" + n, { data: d ?? null }, t);
 let lan;
 await ok("đăng ký bằng email: mã sai, mã đúng; vào nhóm miễn phí; không thấy dữ liệu của ai", async () => {
@@ -399,6 +399,72 @@ await ok("quên mật khẩu qua email: không lộ email có tồn tại; đặ
   assert.ok((await api("auth/login", { email: "gv@vidu.vn", password: "moi-123456", deviceId: "g1" })).token);
   await server.accounts.updateUser("gv", { email: "gv@hs.dayhocso.vn", password: "thu12345" });
 });
+// Tệp mẫu theo đúng cột của "Danh sách trường THPT" Bộ GDĐT.
+const dsTruong = [["01", "00004", "Phường Ba Đình", "066", "THPT Phan Đình Phùng"], ["01", "00025", "Phường Giảng Võ", "088", "TH,THCS&THPT Thực nghiệm"], ["01", "00103", "Phường Tây Hồ", "152", "THPT Chu Văn An (trước 01/2025)"],
+  ["01", "00103", "Phường Tây Hồ", "008", "THPT chuyên Chu Văn An"], ["01", "00082", "Phường Cửa Nam", "501", "Cao đẳng Nghệ thuật Hà Nội"], ["Hồ Chí Minh", "", "Phường An Lạc", "003", "THPT An Lạc"], ["01", "", "Phường Không Có", "9", "THPT Lạc"]]
+  .map(([tinh, maXa, xa, ma, ten]) => ({ tinh, maXa, xa, ma, ten }));
+const layTruong = async q => (await fetch(`${base}/api/truong?${new URLSearchParams(q)}`)).json();
+await ok("danh mục trường: Tỉnh → THPT, Tỉnh → Xã → THCS; chỉ Quản trị nạp; nạp lại thì thay", async () => {
+  const qt = (await vao("qt", "q1")).token, gv = (await vao("gv", "g1")).token;
+  assert.equal((await goi("catalogImport", { rows: dsTruong, level: "thpt", dryRun: false }, gv)).status, 403);
+  const r = (await goi("catalogImport", { rows: dsTruong, level: "thpt" }, qt)).result;
+  assert.deepEqual([r.thpt, r.thcs, r.boQua, r.soLoi, r.tinh], [4, 1, 2, 1, 2]);
+  assert.deepEqual(await layTruong({ tinh: "ha-noi", cap: "thpt" }), [], "đối chiếu thì chưa ghi");
+  await goi("catalogImport", { rows: dsTruong, level: "thpt", dryRun: false }, qt);
+  assert.deepEqual((await layTruong({ tinh: "ha-noi", cap: "thpt" })).map(x => x.ten), ["TH,THCS&THPT Thực nghiệm", "THPT chuyên Chu Văn An", "THPT Phan Đình Phùng"]);
+  assert.deepEqual(await layTruong({ tinh: "ha-noi", cap: "thcs" }), [], "THCS phải chọn phường, xã");
+  assert.deepEqual((await layTruong({ tinh: "ha-noi", cap: "thcs", xa: "00025" })).map(x => x.ten), ["TH,THCS&THPT Thực nghiệm"]);
+  await goi("catalogImport", { rows: [{ tinh: "Hà Nội", xa: "phường giảng võ", ten: "THCS Giảng Võ", cap: "THCS" }], dryRun: false }, qt);
+  assert.deepEqual((await layTruong({ tinh: "ha-noi", cap: "thcs", xa: "00025" })).map(x => x.ten), ["TH,THCS&THPT Thực nghiệm", "THCS Giảng Võ"]);
+  await goi("catalogImport", { rows: dsTruong.slice(0, 1), level: "thpt", dryRun: false }, qt);
+  assert.equal((await layTruong({ tinh: "ha-noi", cap: "thpt" })).length, 1);
+  assert.equal((await layTruong({ tinh: "ho-chi-minh", cap: "thpt" })).length, 1, "tỉnh không có trong tệp thì giữ nguyên");
+  assert.deepEqual(await layTruong({ tinh: "x' OR 1=1", cap: "thpt" }), []);
+});
+await ok("đăng ký phải khai trường đúng danh mục; tự nhập thì Quản trị nhận vào danh mục", async () => {
+  const thu1 = truong => api("auth/register", { ...dk, email: "tr@vidu.vn", truong });
+  for (const t of [undefined, { cap: "thcs", tinh: "ha-noi", ten: "THCS X", tuNhap: true }, { cap: "thcs", tinh: "ha-noi", xa: "31985", ten: "THCS X", tuNhap: true }, { cap: "thpt", tinh: "ha-noi", ten: "THPT Bịa" }, { cap: "thpt", tinh: "ha-noi", ten: "x", tuNhap: true }])
+    assert.equal((await thu1(t)).status, 400, JSON.stringify(t));
+  const taoTk = async (email, truong) => { assert.equal((await api("auth/register", { ...dk, email, truong })).sent, true); const r = await api("auth/register/verify", { email, code: maTrong(thu.at(-1)), deviceId: email }); return { t: r.token, uid: r.user.uid, p: (await fs.doc("users/" + r.user.uid).get()).data() }; };
+  const a = await taoTk("tr1@vidu.vn", { cap: "thpt", tinh: "ha-noi", xa: "00004", ten: "THPT Phan Đình Phùng" });
+  assert.deepEqual({ ...a.p.khaiTruong }, { cap: "thpt", tinh: "ha-noi", xa: "00004", xaTen: "Phường Ba Đình", ma: "066", ten: "THPT Phan Đình Phùng" });
+  assert.deepEqual([a.p.schoolId, a.p.provinceId, a.p.role], ["", "", "free"], "khai trường không cấp quyền");
+  const b = await taoTk("tr2@vidu.vn", { cap: "thcs", tinh: "ha-noi", xa: "00004", ten: "thcs ba dinh", tuNhap: true });
+  const qt = (await vao("qt", "q1")).token;
+  assert.equal((await goi("catalogStatus", {}, qt)).result.tuNhap.find(x => x.ten === "thcs ba dinh").n, 1);
+  assert.equal((await goi("catalogAdopt", { cap: "thcs", tinh: "ha-noi", xa: "00004", xaCu: "00004", ten: "THCS Ba Đình", tenCu: "thcs ba dinh" }, qt)).status, 200);
+  assert.deepEqual((await layTruong({ tinh: "ha-noi", cap: "thcs", xa: "00004" })).map(x => x.ten), ["THCS Ba Đình"]);
+  const p = (await fs.doc("users/" + b.uid).get()).data(); assert.equal(p.khaiTruong.ten, "THCS Ba Đình"); assert.ok(!p.khaiTruong.tuNhap); assert.ok(p.createdAt.toMillis());
+  // Bản sao dữ liệu: chỉ của mình.
+  await fs.doc("progress/" + b.uid + "__b1").set({ uid: b.uid, lessonId: "b1" });
+  const x = (await goi("exportMe", {}, b.t)).result;
+  assert.equal(x.hoSo.username, "tr2@vidu.vn"); assert.equal(x.tienDoHoc.length, 1); assert.ok(x.phienDangNhap.length); assert.ok(!JSON.stringify(x).includes("tr1@vidu.vn"));
+  await goi("deleteMe", {}, a.t); await goi("deleteMe", {}, b.t);
+});
+await ok("xóa tài khoản do trường cấp thì xóa cả dữ liệu học; tự xóa theo thời hạn", async () => {
+  const { Retention } = require("../src/retention.js");
+  const ht = (await vao("ht", "h1")).token;
+  const [tk] = (await goi("createUsers", { users: [{ username: "xoa1", name: "Em Xóa", role: "student", provinceId: "ha-noi", schoolId: "thpt-thu", className: "12A1" }] }, ht)).result.results;
+  assert.ok(tk.ok, JSON.stringify(tk));
+  const uid = (await server.accounts.byEmail("xoa1@hs.dayhocso.vn")).uid;
+  await fs.doc("attempts/ax").set({ uid, score10: 5 }); await fs.doc("progress/" + uid + "__b").set({ uid }); await fs.doc("examSessions/ex__" + uid).set({ uid, status: "done" });
+  assert.equal((await goi("deleteUser", { uid }, ht)).status, 200);
+  assert.deepEqual((await sql("SELECT coll FROM docs WHERE data->>'uid' = $1 AND coll <> 'auditLogs'", [uid])).rows.map(r => r.coll), ["examSessions"]);
+  await fs.doc("examSessions/e__h/photos/p1").set({ data: "x" }); await fs.doc("examSessions/e__h/photos/p2").set({ data: "y" }); await fs.doc("auditLogs/cu").set({ type: "x" });
+  await sql("UPDATE docs SET create_time = now() - interval '61 days' WHERE path = 'examSessions/e__h/photos/p1'");
+  await sql("UPDATE docs SET create_time = now() - interval '13 months' WHERE path = 'auditLogs/cu'");
+  await sql("UPDATE docs SET create_time = now() - interval '25 months' WHERE path = $1", ["examSessions/ex__" + uid]);
+  await api("auth/register", { ...dk, email: "lau@vidu.vn" });
+  const u = (await api("auth/register/verify", { email: "lau@vidu.vn", code: maTrong(thu.at(-1)), deviceId: "lau" })).user.uid;
+  await sql("UPDATE accounts SET last_sign_in_at = now() - interval '24 months', created_at = now() - interval '30 months' WHERE uid IN ($1, 'gv')", [u]);
+  const R = new Retention({ store: server.store, signup: server.signup, mailer: server.signup.mailer, publicUrl: "http://trang.thu" });
+  let r = await R.run(); assert.deepEqual(r, { nhatKi: 1, anh: 1, baiThi: 1, boKhong: 0 });
+  assert.equal(thu.at(-1).to, "lau@vidu.vn"); const n = thu.length;
+  await R.run(); assert.equal(thu.length, n, "chỉ báo một lần");
+  await sql("UPDATE docs SET data = jsonb_set(data, '{sapXoa}', to_jsonb((now() - interval '1 day')::text)) WHERE path = $1", ["users/" + u]);
+  r = await R.run(); assert.equal(r.boKhong, 1); assert.equal(await server.accounts.byUid(u), null); assert.ok(await server.accounts.byUid("gv"), "tài khoản của trường không tự xóa");
+  await sql("UPDATE accounts SET last_sign_in_at = now() WHERE uid = 'gv'"); await sql("DELETE FROM docs WHERE path LIKE 'examSessions/e__h/%'");
+});
 const quaGoogle = async (claims, { cookie, nonce } = {}) => {
   const a = await fetch(base + "/api/auth/google/start", { redirect: "manual" });
   const q = new URL(a.headers.get("location")).searchParams, ck = cookie || a.headers.get("set-cookie").split(";")[0];
@@ -412,7 +478,7 @@ await ok("Google: tài khoản mới, liên kết tài khoản có sẵn, chặn
   assert.equal(googleGia.body.get("client_secret"), "cs"); assert.ok(googleGia.body.get("code_verifier"));
   assert.equal((await xong(g, {}, "dhs_g=khac")).status, 400, "trình duyệt khác không dùng được mã");
   let r = await xong(g); assert.equal(r.needRegister, true); assert.equal(r.email, "moi@gmail.com");
-  r = await xong(g, { dangKy: { name: "Thầy Mới", loai: "teacher", dongY: true } }); assert.ok(r.token);
+  r = await xong(g, { dangKy: { name: "Thầy Mới", loai: "teacher", dongY: true, truong: dk.truong } }); assert.ok(r.token);
   assert.equal((await fs.doc("users/" + r.user.uid).get()).data().role, "free");
   assert.equal((await xong(g)).status, 400, "mã chỉ dùng một lần");
   assert.ok((await xong(await quaGoogle({ email: "moi@gmail.com" }))).token, "lần sau vào thẳng");
@@ -482,7 +548,15 @@ await ok("đề định kì nhiều dạng thức: điểm giữ đến khi ch�
   await as("ht");
   await call("examFlow", { examId: id, action: "approve" });
   await as("hs1");
-  await call("joinExam", { examId: id, code: await (async () => { await as("gv"); const c = await room(id); await as("hs1"); return c; })(), deviceId: "m1" });
+  // Kì thi có chụp ảnh: phải đồng ý riêng, máy chủ ghi lại thời điểm.
+  await as("gv"); const ma = await room(id); await as("hs1");
+  await fs.doc("exams/" + id).update({ identityPhoto: true });
+  const anh = "data:image/jpeg;base64,AAAA", vaoThi = x => call("joinExam", { examId: id, code: ma, deviceId: "m1", ...x });
+  await assert.rejects(vaoThi({ photo: anh }), e => /đồng ý/.test(e.message));
+  await vaoThi({ photo: anh, photoConsent: true });
+  assert.ok((await fs.doc(`examSessions/${id}__hs1`).get()).data().photoConsentAt);
+  await vaoThi({}); // vào lại không hỏi lần nữa
+  await fs.doc("exams/" + id).update({ identityPhoto: false });
   const r = await call("submitExam", { examId: id, responses: JSON.stringify({ m1: 0, tl1: "x = 2" }) });
   assert.equal(r.held, true); assert.equal(r.score10, undefined, "chưa công bố: học sinh chưa thấy điểm");
   const s = (await getDoc(doc(db, "examSessions", `${id}__hs1`))).data();

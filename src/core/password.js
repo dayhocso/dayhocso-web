@@ -14,7 +14,10 @@ export function render(el, ctx) {
       <p class="error" id="err"></p>
       <button class="btn">Lưu mật khẩu mới</button>
     </form>
-    <div class="card hidden" id="devices" style="max-width:640px;margin-top:16px"></div>`;
+    <div class="card hidden" id="devices" style="max-width:640px;margin-top:16px"></div>
+    ${DRIVER === "vn" && !first ? `<div class="card" style="max-width:640px;margin-top:16px"><h3>Dữ liệu của tôi</h3><p class="small muted">Tải bản sao hồ sơ, kết quả học, bài làm và nhật ký đăng nhập của bạn (tệp JSON).</p><button class="btn small ghost" id="myData">Tải dữ liệu của tôi</button></div>` : ""}`;
+  const dl = el.querySelector("#myData");
+  if (dl) dl.onclick = () => downloadMine(dl);
   if (DRIVER === "vn" && !first) myDevices(el.querySelector("#devices")).catch(e => console.warn(e));
   const f = el.querySelector("#f"), err = el.querySelector("#err");
   f.onsubmit = async e => {
@@ -32,6 +35,17 @@ export function render(el, ctx) {
         ? "Mật khẩu hiện tại không đúng." : "Không đổi được mật khẩu: " + ex.message;
     }
   };
+}
+
+export async function downloadMine(btn) {
+  btn.disabled = true;
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(await call("exportMe"), null, 2)], { type: "application/json" }));
+    a.download = "du-lieu-cua-toi-dayhocso.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } catch (e) { toast(e.message, 6000); }
+  btn.disabled = false;
 }
 
 // Thiết bị đang dùng tài khoản (máy chủ trong nước): gỡ thiết bị, đăng xuất khỏi mọi máy khác.

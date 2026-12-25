@@ -54,6 +54,7 @@ export async function render(el, ctx) {
         <br>Kiểm tra máy: ${esc(SPEC_LABEL[e.minSpec || "basic"])}${e.requireFullscreen !== false ? " · làm bài toàn màn hình" : ""}${e.requireSEB ? " · làm trong Safe Exam Browser" : ""}${e.identityPhoto ? " · chụp ảnh xác minh danh tính" : ""}</p>
         ${e.requireSEB && !inSEB() ? `<p class="small error">Kì thi này phải làm trong ứng dụng thi Safe Exam Browser. Mở tệp cấu hình (.seb) do nhà trường cung cấp; ứng dụng tự mở trang này.</p>` : ""}
         ${(!s || active(s)) && (live || active(s)) ? `<form class="row" data-exam="${e.id}"><input name="code" placeholder="Mã phòng thi" required style="max-width:180px;text-transform:uppercase;letter-spacing:.1em" autocomplete="off">
+          ${e.identityPhoto ? `<label class="chk small" style="flex-basis:100%;align-items:flex-start"><input type="checkbox" name="photoOk" style="margin-top:3px"> <span>Em đồng ý để hệ thống chụp ảnh qua webcam khi vào phòng và 5 phút một lần, chỉ để xác minh người dự thi; ảnh tự xóa sau 60 ngày.</span></label>` : ""}
           <button class="btn accent">${s ? "Vào làm tiếp" : "Vào thi"}</button></form><div data-err="${e.id}"></div>` : ""}</div>`;
     }).join("")}</div>`
     : `<div class="card muted">Hiện chưa có kì thi nào dành cho lớp ${esc(p.className || "")}.</div>`}`;
@@ -62,6 +63,7 @@ export async function render(el, ctx) {
     e.preventDefault();
     const exam = exams.find(x => x.id === f.dataset.exam), err = el.querySelector(`[data-err="${exam.id}"]`);
     err.innerHTML = "";
+    if (exam.identityPhoto && !f.photoOk.checked) { err.innerHTML = `<p class="error">Đánh dấu ô đồng ý chụp ảnh, hoặc báo giám thị nếu em không đồng ý.</p>`; return; }
     const fs = exam.requireFullscreen !== false;
     // Vào toàn màn hình ngay trong thao tác bấm của học sinh (trình duyệt chỉ cho phép khi có thao tác).
     if (fs && !document.fullscreenElement) await document.documentElement.requestFullscreen().catch(() => null);
@@ -91,7 +93,7 @@ export async function render(el, ctx) {
 }
 
 async function enter(el, ctx, exam, code, device, photo = "") {
-  const data = await call("joinExam", { examId: exam.id, code, deviceId: deviceId(), device, photo });
+  const data = await call("joinExam", { examId: exam.id, code, deviceId: deviceId(), device, photo, ...(exam.identityPhoto ? { photoConsent: true } : {}) });
   if (data.waiting || data.paused) return hold(el, ctx, exam, code, device, data);
   sit(el, ctx, exam, data, { code, device });
 }

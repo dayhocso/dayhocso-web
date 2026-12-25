@@ -17,6 +17,8 @@ const fsShim = require("./shims/firestore.js");
 const P = require("./policies.js");
 const { Sessions, LoginRefused } = require("./sessions.js");
 const { Mailer } = require("./mail.js");
+const { Catalog } = require("./schools-catalog.js");
+const { Retention } = require("./retention.js");
 const { Signup, SignupError } = require("./signup.js");
 
 const MAX_BODY = 25 * 1024 * 1024;
@@ -35,11 +37,15 @@ async function createServer(cfg) {
   const sessions = new Sessions(store, { sessionHours: cfg.sessionHours });
   await sessions.init();
   const functionsDir = cfg.functionsDir || path.resolve(__dirname, "../../functions");
-  const signup = new Signup({ store, accounts, sessions, mailer: new Mailer(cfg.mail), google: cfg.google, publicUrl: cfg.publicUrl, open: cfg.openRegister, functionsDir });
+  const dataDir = cfg.dataDir || path.resolve(__dirname, "../../data");
+  const catalog = new Catalog({ store, dataDir });
+  await catalog.init();
+  const signup = new Signup({ store, accounts, sessions, mailer: new Mailer(cfg.mail), google: cfg.google, publicUrl: cfg.publicUrl, open: cfg.openRegister, functionsDir, catalog, legal: cfg.legalVersion });
   await signup.init();
-  setInterval(() => Promise.all([sessions.cleanup(), signup.cleanup()]).catch(e => console.error("cleanup", e)), 24 * 3600 * 1000).unref();
+  const retention = new Retention({ store, signup, mailer: signup.mailer, publicUrl: cfg.publicUrl });
+  setInterval(() => Promise.all([sessions.cleanup(), signup.cleanup(), retention.run()]).catch(e => console.error("cleanup", e)), 24 * 3600 * 1000).unref();
   accounts.sessions = sessions;
-  const own = { ...sessions.handlers(), ...signup.handlers() };
+  const own = { ...sessions.handlers(), ...signup.handlers(), ...catalog.handlers(), ...retention.handlers() };
   runtime.store = store; runtime.accounts = accounts; runtime.config = cfg;
   // Hàm máy chủ đọc cấu trúc đề, ngân hàng tệp tại chỗ (functions/bank.js) thay vì tải từ dayhocso.vn.
   if (!process.env.DHS_DATA_DIR) process.env.DHS_DATA_DIR = cfg.dataDir || path.resolve(__dirname, "../../data");
@@ -83,6 +89,7 @@ async function createServer(cfg) {
       await store.pool.query("SELECT 1");
       return send(res, 200, { ok: true, functions: Object.keys(functions).length, time: new Date().toISOString() });
     }
+    if (req.method === "GET" && route === "truong") return send(res, 200, await catalog.list(Object.fromEntries(url.searchParams)), { "cache-control": "public, max-age=600" });
     if (req.method === "GET" && route === "config") return send(res, 200, signup.publicConfig());
     // Google: chuyển sang trang đăng nhập của Google rồi quay lại trang đăng nhập với mã dùng một lần (nằm sau dấu #, không vào nhật kí máy chủ).
     const secure = String(cfg.publicUrl || "").startsWith("https:") ? "; Secure" : "";

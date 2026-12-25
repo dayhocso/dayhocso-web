@@ -7,8 +7,9 @@
 //   TRUST_PROXY         1 nếu chạy sau Nginx (lấy IP thật từ X-Forwarded-For)
 //   SESSION_HOURS       thời hạn phiên đăng nhập (mặc định 12)
 //   FIREBASE_HASH_CONFIG  JSON tham số băm mật khẩu của Firebase {"signerKey","saltSeparator","rounds","memCost"}
-//   PUBLIC_URL          địa chỉ trang, ví dụ https://dayhocso.edu.vn (dùng trong thư và đăng nhập Google)
+//   PUBLIC_URL          địa chỉ trang, ví dụ https://dayhocso.vn (dùng trong thư và đăng nhập Google)
 //   MAIL_USER, MAIL_PASS   Gmail gửi thư và mật khẩu ứng dụng 16 kí tự; MAIL_DAILY_MAX trần thư mỗi ngày (mặc định 400)
+//   LEGAL_VERSION       phiên bản chính sách, điều khoản đã công bố (ví dụ 2027-01); có thì hiện liên kết hai trang
 //   OPEN_REGISTER       1 = mở tự đăng ký (cần PUBLIC_URL và Gmail)
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   đăng nhập Google (Google Cloud › Credentials › OAuth client)
 "use strict";
@@ -35,6 +36,7 @@ createServer({
   sessionHours: Number(env.SESSION_HOURS || 12),
   firebaseHashConfig: env.FIREBASE_HASH_CONFIG ? JSON.parse(env.FIREBASE_HASH_CONFIG) : null,
   publicUrl: env.PUBLIC_URL,
+  legalVersion: env.LEGAL_VERSION,
   openRegister: env.OPEN_REGISTER === "1",
   mail: env.MAIL_USER && env.MAIL_PASS ? { user: env.MAIL_USER, pass: env.MAIL_PASS.replace(/\s+/g, ""), dailyMax: Number(env.MAIL_DAILY_MAX || 400) } : null,
   google: env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } : null,

@@ -1,5 +1,5 @@
 import { IS_DEV } from "./core/firebase-config.js";
-import { auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword, call } from "./core/backend.js";
+import { DRIVER, auth, onAuthStateChanged, getProfile, logout, bootstrapOwner, OWNER_EMAIL, signedInWithGoogle, db, doc, updateDoc, updatePassword, call } from "./core/backend.js";
 import { esc, toast, randomPassword } from "./core/util.js";
 import { ROLE_LABEL } from "./core/provinces.js";
 import { bankPerm } from "./hoc-lieu/question-rules.js";
@@ -13,7 +13,7 @@ extraQuestions.remote = mon => call("getBank", { subject: mon }).then(r => r.ite
 const root = document.getElementById("app");
 // Phiên bản giao diện. Mỗi lần cập nhật mã, tăng số này để trình duyệt tải các trang con mới,
 // không trộn với bản cũ còn trong bộ nhớ đệm (GitHub Pages giữ tệp 10 phút).
-export const VERSION = "20261224-2";
+export const VERSION = "20261226-1";
 const V = "?v=" + VERSION;
 export const ctx = { user: null, profile: null, navGroups: [] };
 
@@ -84,6 +84,7 @@ const routes = [
   // QUẢN TRỊ
   { re: /^\/don-vi$/, mod: "./quan-tri/orgs.js", nav: "don-vi", roles: ["admin", "province", "principal"] },
   { re: /^\/quan-tri\/tai-khoan$/, mod: "./quan-tri/admin-users.js", nav: "tai-khoan", roles: ["admin", "province", "principal", "teacher"] },
+  { re: /^\/quan-tri\/danh-muc-truong$/, mod: "./quan-tri/school-catalog.js", nav: "danh-muc-truong", roles: ["admin"] },
   { re: /^\/bao-cao$/, mod: "./quan-tri/report.js", nav: "bao-cao", roles: ["admin", "province", "principal", "teacher"] },
   { re: /^\/bao-cao-8709$/, mod: "./quan-tri/report-8709.js", nav: "bao-cao-8709", roles: ["admin", "province", "principal"] },
   { re: /^\/nhat-ky$/, mod: "./quan-tri/audit-log.js", nav: "nhat-ky", roles: ["admin", "province", "principal"] },
@@ -134,6 +135,7 @@ function shell(nav) {
         ${r !== "student" ? `<div class="nav-sec admin"><div class="nav-group">QUẢN TRỊ</div>
           ${["admin", "province", "principal"].includes(r) ? link("/don-vi", "don-vi", r === "principal" ? "Hạn mức các lớp" : "Đơn vị & hạn mức", "adm") : ""}
           ${link("/quan-tri/tai-khoan", "tai-khoan", "Tài khoản", "adm")}
+          ${r === "admin" && DRIVER === "vn" ? link("/quan-tri/danh-muc-truong", "danh-muc-truong", "Danh mục trường", "adm") : ""}
           ${link("/bao-cao", "bao-cao", "Báo cáo", "adm")}
           ${["admin", "province", "principal"].includes(r) ? link("/bao-cao-8709", "bao-cao-8709", "Báo cáo thi trên máy tính", "adm") : ""}
           ${["admin", "province", "principal"].includes(r) ? link("/nhat-ky", "nhat-ky", "Nhật ký hệ thống", "adm") : ""}</div>` : ""}
@@ -152,9 +154,9 @@ function shell(nav) {
 }
 
 // Trang mở được khi chưa đăng nhập (đăng ký, quên mật khẩu, Google, phụ huynh xác nhận).
-const PUBLIC = /^\/(dang-ky|quen-mat-khau|google|phu-huynh)$/;
+const PUBLIC = /^\/(dang-ky|quen-mat-khau|google|phu-huynh|chinh-sach-du-lieu|dieu-khoan)$/;
 async function render() {
-  if (PUBLIC.test(path()) && (!ctx.user || path() === "/phu-huynh")) return (await import("./core/signup.js" + V)).render(root, path());
+  if (PUBLIC.test(path()) && (!ctx.user || /^\/(phu-huynh|chinh-sach-du-lieu|dieu-khoan)$/.test(path()))) return (await import("./core/signup.js" + V)).render(root, path());
   if (!ctx.user) {
     const m = await import("./core/login.js" + V);
     return m.render(root);

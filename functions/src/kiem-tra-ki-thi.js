@@ -160,6 +160,7 @@ exports.joinExam = logged("exam.join", async req => {
   // Xác minh danh tính bằng ảnh chụp từ webcam khi vào phòng (nếu kì thi yêu cầu).
   const photo = typeof req.data?.photo === "string" && /^data:image\/jpeg;base64,/.test(req.data.photo) && req.data.photo.length < 120000 ? req.data.photo : "";
   if (exam.identityPhoto && !photo && !s0) fail("failed-precondition", "Kì thi yêu cầu chụp ảnh xác minh danh tính. Cho phép trình duyệt dùng webcam rồi vào lại.");
+  if (exam.identityPhoto && !(s0 && s0.photoConsentAt) && req.data?.photoConsent !== true) fail("failed-precondition", "Cần đồng ý chụp ảnh xác minh danh tính. Không đồng ý thì báo giám thị để được bố trí hình thức kiểm tra khác.");
   const deviceId = String(req.data?.deviceId || "").slice(0, 64);
   const durationMs = exam.durationMin * 60000;
   const dec = EX.joinDecision(s0, deviceId, now, durationMs, EX.released(exam, roomId));
@@ -182,7 +183,7 @@ exports.joinExam = logged("exam.join", async req => {
   }
   if (photo) {
     await ref.collection("photos").add({ at: FieldValue.serverTimestamp(), kind: "join", data: photo });
-    await ref.update({ photoAt: FieldValue.serverTimestamp() });
+    await ref.update({ photoAt: FieldValue.serverTimestamp(), ...(s0 && s0.photoConsentAt ? {} : { photoConsentAt: FieldValue.serverTimestamp() }) });
   }
   snap = await ref.get();
   const s = sessionView(snap.data());

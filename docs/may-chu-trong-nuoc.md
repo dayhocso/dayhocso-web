@@ -106,3 +106,16 @@ Google: Gmail hoặc Google Workspace trùng email với tài khoản có sẵn 
 - **dayhocso.edu.vn**: tên miền phụ, tự chuyển sang dayhocso.vn (`chuyen-may-chu.sh chuyen-huong`).
 
 Từ 25/12/2026: tài khoản trên Firebase đều là tài khoản thử nên **chuyển thẳng dayhocso.vn**, bỏ bước nạp dữ liệu. Thứ tự: `cap-nhat` → `mo-that` → đổi DNS `@`, `www` về máy Viettel → `https`.
+
+## Danh mục trường (ô chọn khi tự đăng ký)
+
+- THPT: Tỉnh → Trường. THCS: Tỉnh → Phường/Xã → Trường. Không có trong danh mục thì tự nhập; Quản trị nhận vào danh mục ở **Quản trị › Danh mục trường**.
+- 34 tỉnh, 3.321 xã phường: `data/xa-phuong.json` (mã theo Quyết định 19/2025/QĐ-TTg).
+- Trường nằm ở bảng `school_catalog`, tách khỏi trường đã ký (`schools`); khai trường không cấp thêm quyền.
+- Nạp danh sách THPT 2026 của Bộ: `cd server && DATABASE_URL=... node tools/nap-truong.mjs --bo` để đối chiếu, thêm `--ghi` để nạp. Tệp khác nạp ở trang Quản trị.
+
+## Thời hạn lưu dữ liệu
+
+Máy chủ tự chạy mỗi ngày (`server/src/retention.js`): nhật kí 12 tháng, ảnh webcam 60 ngày, tài khoản miễn phí không đăng nhập 24 tháng (báo trước 30 ngày), bài thi của tài khoản đã xóa 24 tháng. Đổi con số thì sửa cả chính sách.
+
+`LEGAL_VERSION`: đặt khi hai văn bản đã được luật sư rà soát và chép vào `data/phap-ly/chinh-sach-du-lieu.md`, `data/phap-ly/dieu-khoan.md`.

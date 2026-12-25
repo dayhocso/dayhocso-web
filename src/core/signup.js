@@ -2,8 +2,9 @@
 import { signup } from "./backend.js";
 import { esc, toast } from "./util.js";
 import { go, hashParams } from "../app.js";
+import { pickerHtml, wirePicker, readPicker } from "./school-picker.js";
+import * as legal from "./legal.js";
 
-export const PUBLIC = ["/dang-ky", "/quen-mat-khau", "/google", "/phu-huynh"];
 const frame = (root, title, body) => {
   root.innerHTML = `<div class="login" style="grid-template-columns:1fr"><section class="login-form"><div class="card">
     <img class="form-logo" src="assets/img/bieu-tuong-dhs.svg" alt="dhs"><h2 style="text-align:center">${esc(title)}</h2>${body}</div></section></div>`;
@@ -27,16 +28,18 @@ const who = name => `
   <div class="field"><label>Tôi là</label>
     <label class="opt" style="margin-bottom:6px"><input type="radio" name="loai" value="student" required> <span>Học sinh</span></label>
     <label class="opt"><input type="radio" name="loai" value="teacher"> <span>Giáo viên</span></label></div>
+  ${pickerHtml()}
   <div data-hs class="hidden">
     <div class="field"><label>Em đã đủ 16 tuổi chưa?</label>
       <label class="opt" style="margin-bottom:6px"><input type="radio" name="tuoi" value="du"> <span>Đủ 16 tuổi trở lên</span></label>
       <label class="opt"><input type="radio" name="tuoi" value="chua"> <span>Chưa đủ 16 tuổi</span></label></div>
     <div data-ph class="hidden">${field("emailPhuHuynh", "Email của bố, mẹ hoặc người giám hộ", `type="email" autocomplete="off"`)}
       <p class="small muted">Em vào học được ngay. Hệ thống gửi thư xin phụ huynh đồng ý; sau khi phụ huynh bấm đồng ý, kết quả học được lưu và phần luyện đề mở ra.</p></div></div>`;
-const consent = `<details class="small" style="margin:0 0 10px"><summary>Dữ liệu của bạn được dùng thế nào?</summary>
-    <p>Lưu: họ tên, email, vai trò, kết quả học, loại thiết bị và địa chỉ mạng khi đăng nhập (90 ngày). Dùng để cấp tài khoản, ghi kết quả và chống dùng chung tài khoản; không bán, không dùng để quảng cáo.
-    Bạn xem, sửa hoặc xóa tài khoản bất cứ lúc nào ở mục Tài khoản miễn phí. Liên hệ: dayhocso.vn@gmail.com.</p></details>
-  <label class="chk small" style="margin-bottom:10px;align-items:flex-start"><input type="checkbox" name="dongY" required style="margin-top:3px"> <span>Tôi đã đọc và đồng ý để dữ liệu được sử dụng như trên.</span></label>`;
+const consent = cfg => `<details class="small" style="margin:0 0 10px"><summary>Dữ liệu của bạn được dùng thế nào?</summary>
+    <p>Lưu: họ tên, email, vai trò, trường bạn khai, kết quả học, loại thiết bị và địa chỉ mạng khi đăng nhập (90 ngày). Dùng để cấp tài khoản, ghi kết quả và chống dùng chung tài khoản; không bán, không dùng để quảng cáo.
+    Bạn xem, sửa hoặc xóa tài khoản bất cứ lúc nào ở mục Tài khoản miễn phí. Khai trường chỉ để thống kê và giúp bạn xin vào trường; nhà trường không xem được kết quả khi chưa nhận bạn. Liên hệ: dayhocso.vn@gmail.com.</p></details>
+  <label class="chk small" style="margin-bottom:10px;align-items:flex-start"><input type="checkbox" name="dongY" required style="margin-top:3px"> <span>Tôi đã đọc và đồng ý để dữ liệu được sử dụng như trên.</span></label>
+  ${legal.links(cfg) ? `<label class="chk small" style="margin-bottom:10px;align-items:flex-start"><input type="checkbox" required style="margin-top:3px"> <span>Tôi đồng ý với ${legal.links(cfg)}.</span></label>` : ""}`;
 function wireWho(f) {
   const sync = () => {
     const e = f.elements, hs = e.loai.value === "student", nho = hs && e.tuoi.value === "chua";
@@ -45,9 +48,9 @@ function wireWho(f) {
     f.querySelectorAll("[name=tuoi]").forEach(x => { x.required = hs; });
     e.emailPhuHuynh.required = nho;
   };
-  f.addEventListener("change", sync); sync();
+  f.addEventListener("change", sync); sync(); wirePicker(f);
 }
-const readWho = f => { const e = f.elements; return { name: e.name.value, loai: e.loai.value, duoi16: e.tuoi.value !== "du", emailPhuHuynh: e.emailPhuHuynh.value, dongY: e.dongY.checked }; };
+const readWho = f => { const e = f.elements; return { name: e.name.value, loai: e.loai.value, duoi16: e.tuoi.value !== "du", emailPhuHuynh: e.emailPhuHuynh.value, dongY: e.dongY.checked, truong: readPicker(f) }; };
 
 function codeStep(root, title, email, extra, submit, resend) {
   const c = frame(root, title, `<p class="small">Đã gửi mã 6 số tới <b>${esc(email)}</b>. Không thấy thư thì xem trong mục Thư rác.</p>
@@ -67,12 +70,13 @@ function codeStep(root, title, email, extra, submit, resend) {
 export async function render(root, path) {
   if (!signup) { go("/"); return; }
   const cfg = await signup.config();
+  if (legal.PAGES[path]) return legal.render(root, path, cfg);
   if (path === "/dang-ky") {
     if (!cfg.register) { frame(root, "Đăng ký", `<p>Chức năng tự đăng ký chưa mở. Tài khoản do nhà trường hoặc quản trị viên cấp.</p>${back}`); return; }
     const c = frame(root, "Tạo tài khoản miễn phí", `<form>${who("")}
       ${field("email", "Email", `type="email" autocomplete="email" required`)}
       ${field("password", "Mật khẩu (ít nhất 8 ký tự)", `type="password" autocomplete="new-password" minlength="8" required`)}
-      ${consent}<p class="error"></p><button class="btn" style="width:100%">Gửi mã xác thực</button></form>${back}`);
+      ${consent(cfg)}<p class="error"></p><button class="btn" style="width:100%">Gửi mã xác thực</button></form>${back}`);
     const f = c.querySelector("form"); wireWho(f);
     onSubmit(f, async () => {
       const d = { ...readWho(f), email: f.email.value.trim().toLowerCase(), password: f.password.value };
@@ -90,18 +94,18 @@ export async function render(root, path) {
       codeStep(root, "Đặt lại mật khẩu", email, field("password", "Mật khẩu mới (ít nhất 8 ký tự)", `type="password" autocomplete="new-password" minlength="8" required`),
         async (g, code) => { await signup.resetVerify({ email, code, password: g.password.value }); toast("Đã đặt lại mật khẩu. Hãy đăng nhập.", 5000); go("/"); }, () => signup.reset({ email }));
     });
-  } else if (path === "/google") await google(root);
+  } else if (path === "/google") await google(root, cfg);
   else await parent(root);
 }
 
-async function google(root) {
+async function google(root, cfg) {
   const ve = hashParams().get("ve");
   history.replaceState(null, "", "#/google"); // không giữ mã dùng một lần trên thanh địa chỉ
   if (!ve) { frame(root, "Đăng nhập Google", `<p>Chưa đăng nhập được bằng Google. Hãy thử lại.</p>${back}`); return; }
   const finish = async (extra = {}) => {
     const r = await signup.google({ ve, ...extra });
     if (!r.needRegister) { go("/"); return; }
-    const c = frame(root, "Hoàn tất đăng ký", `<p class="small">Email Google: <b>${esc(r.email)}</b></p><form>${who(r.name)}${consent}<p class="error"></p><button class="btn" style="width:100%">Tạo tài khoản miễn phí</button></form>${back}`);
+    const c = frame(root, "Hoàn tất đăng ký", `<p class="small">Email Google: <b>${esc(r.email)}</b></p><form>${who(r.name)}${consent(cfg)}<p class="error"></p><button class="btn" style="width:100%">Tạo tài khoản miễn phí</button></form>${back}`);
     const f = c.querySelector("form"); wireWho(f);
     onSubmit(f, () => finish({ dangKy: readWho(f) }));
   };
@@ -119,7 +123,7 @@ async function parent(root) {
   let s;
   try { s = await signup.parent({ ma }); } catch (e) { frame(root, "Phụ huynh xác nhận", `<p class="error">${esc(e.message)}</p>${back}`); return; }
   const c = frame(root, "Phụ huynh xác nhận", `<p>Em <b>${esc(s.name)}</b> (${esc(s.email)}) đăng ký tài khoản học miễn phí và khai chưa đủ 16 tuổi.</p>
-    <p class="small"><b>Dữ liệu được lưu:</b> họ tên, email, kết quả học và luyện đề, loại thiết bị và địa chỉ mạng khi đăng nhập (90 ngày).</p>
+    <p class="small"><b>Dữ liệu được lưu:</b> họ tên, email, trường em khai, kết quả học và luyện đề, loại thiết bị và địa chỉ mạng khi đăng nhập (90 ngày).</p>
     <p class="small"><b>Mục đích:</b> cấp tài khoản, ghi kết quả học, chống dùng chung tài khoản. Không bán, không dùng để quảng cáo.</p>
     <p class="small"><b>Quyền của phụ huynh:</b> rút lại đồng ý và xóa toàn bộ dữ liệu bất cứ lúc nào bằng chính liên kết này. Liên hệ: dayhocso.vn@gmail.com.</p>
     ${s.agreed ? `<p class="pill good">Phụ huynh đã đồng ý</p>` : `<button class="btn" data-a="dong-y" style="width:100%">Tôi là người giám hộ và đồng ý</button>`}

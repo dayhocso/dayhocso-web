@@ -1,5 +1,5 @@
 // Hàm máy chủ khối quan-tri-tai-khoan: createUsers, resetPassword, setUserDisabled, deleteUser, setUserRole, setCourseAccess
-const { HttpsError, FieldValue, Q, CA, db, authAdmin, DEFAULT_SCHOOL_QUOTA, DEFAULT_PASSWORD, STAFF, fail, caller, toEmail, randomPassword, canManage, classUsage, validateNew, target, logged } = require("../shared.js");
+const { HttpsError, FieldValue, Q, CA, db, authAdmin, DEFAULT_SCHOOL_QUOTA, DEFAULT_PASSWORD, STAFF, fail, caller, toEmail, randomPassword, canManage, classUsage, validateNew, target, logged, purgeLearning } = require("../shared.js");
 
 // ---------- tài khoản ----------
 exports.createUsers = logged("user.create", async req => {
@@ -104,6 +104,7 @@ exports.deleteUser = logged("user.delete", async req => {
   const t = await target(req.data?.uid);
   if (!canManage(c, t, "delete") || t.uid === c.uid) fail("permission-denied", "Không có quyền xóa tài khoản này.");
   await authAdmin.deleteUser(t.uid).catch(() => null);
+  await purgeLearning(t.uid);
   await db.doc(`users/${t.uid}`).delete();
   if (t.schoolId) await db.doc(`schools/${t.schoolId}`).update({ used: FieldValue.increment(-1) }).catch(() => null);
   return { ok: true };

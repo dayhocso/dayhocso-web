@@ -284,4 +284,15 @@ async function essayExamFor(c, examId, manage) {
   return e;
 }
 
-module.exports = { FLOW, resultRef, SCORE_KEYS, onCall, HttpsError, setGlobalOptions, initializeApp, getFirestore, FieldValue, Timestamp, getAuth, gradeExam, Q, CA, EX, BANK, db, authAdmin, USER_DOMAIN, DEFAULT_SCHOOL_QUOTA, DEFAULT_PASSWORD, ROLES, STAFF, fail, caller, toEmail, randomPassword, canManage, provinceAllocated, classUsage, validateNew, target, examWithPrivate, papersOf, ms, ts, sessionView, toWrite, finish, canProctor, bankPapers, canGrade, roomCode, paperForClient, deviceSummary, VIOLATION_KINDS, CLIENT_EVENTS, writeLog, logged, BANK_SUBJECTS, essayExamFor };
+// Xóa dữ liệu học tập khi xóa tài khoản. Bài thi do trường tổ chức (examSessions, examResults, essaySubs) giữ theo thời hạn riêng.
+async function purgeLearning(uid) {
+  for (const coll of ["progress", "attempts", "papers", "joinRequests"]) {
+    for (;;) {
+      const s = await db.collection(coll).where("uid", "==", uid).limit(400).get();
+      if (!s.size) break;
+      const b = db.batch(); s.docs.forEach(d => b.delete(d.ref)); await b.commit();
+    }
+  }
+}
+
+module.exports = { purgeLearning, FLOW, resultRef, SCORE_KEYS, onCall, HttpsError, setGlobalOptions, initializeApp, getFirestore, FieldValue, Timestamp, getAuth, gradeExam, Q, CA, EX, BANK, db, authAdmin, USER_DOMAIN, DEFAULT_SCHOOL_QUOTA, DEFAULT_PASSWORD, ROLES, STAFF, fail, caller, toEmail, randomPassword, canManage, provinceAllocated, classUsage, validateNew, target, examWithPrivate, papersOf, ms, ts, sessionView, toWrite, finish, canProctor, bankPapers, canGrade, roomCode, paperForClient, deviceSummary, VIOLATION_KINDS, CLIENT_EVENTS, writeLog, logged, BANK_SUBJECTS, essayExamFor };

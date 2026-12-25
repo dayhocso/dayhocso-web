@@ -1,5 +1,5 @@
 // Hàm máy chủ khối quan-tri-don-vi: upsertProvince, upsertSchool, deleteSchool, setClassQuotas
-const { FieldValue, Q, db, authAdmin, DEFAULT_SCHOOL_QUOTA, fail, caller, provinceAllocated, classUsage, logged } = require("../shared.js");
+const { FieldValue, Q, db, authAdmin, DEFAULT_SCHOOL_QUOTA, fail, caller, provinceAllocated, classUsage, logged, purgeLearning } = require("../shared.js");
 
 // ---------- đơn vị và hạn mức ----------
 exports.upsertProvince = logged("org.province", async req => {
@@ -69,6 +69,7 @@ exports.deleteSchool = logged("org.deleteSchool", async req => {
   let deleted = 0;
   for (const u of us.docs) {
     await authAdmin.deleteUser(u.id).catch(() => null);
+    await purgeLearning(u.id);
     await u.ref.delete();
     deleted++;
   }

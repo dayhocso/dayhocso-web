@@ -206,7 +206,7 @@ export async function render(el, ctx) {
       const g = canGrant(p, u);
       const acc = u.role === "admin" ? "all" : u.courseAccess;
       return `<tr class="${selected.has(u.uid) ? "sel" : ""}"><td>${g ? `<input type="checkbox" class="acc-sel" data-sel="${u.uid}" ${selected.has(u.uid) ? "checked" : ""}>` : ""}</td>
-      <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.username)}</div></td>
+      <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.username)}${u.role === "free" && u.khaiTruong ? `<br>Khai: ${esc(u.khaiTruong.ten)}, ${esc(provinceName(u.khaiTruong.tinh))}` : ""}</div></td>
       <td>${ROLE_LABEL[u.role] || u.role}${u.role === "free" ? ` · ${u.loai === "teacher" ? "Giáo viên" : "Học sinh"}${u.choPhuHuynh ? ' <span class="pill grey">Chờ phụ huynh</span>' : ""}` : ""}${u.role === "teacher" && u.canCreateExam ? ' <span class="pill accent">Tạo kì thi</span>' : ""}${u.role === "teacher" && u.canReviewExam ? ' <span class="pill accent">Duyệt đề thi</span>' : ""}${u.bankRole ? ` <span class="pill grey" title="${esc((u.bankSubjects || []).map(x => x === "*" ? "mọi môn" : BANK_SUBJECTS[x] || x).join(", "))}">${u.bankRole === "reviewer" ? "Duyệt câu hỏi" : "Soạn câu hỏi"}</span>` : ""}</td>
       <td>${esc(u.className)}</td>
       <td>${g ? `<button class="btn small ghost" data-act="courses" data-u="${u.uid}" title="${esc(accessSummary(acc === undefined || acc === "all" ? "all" : acc))}">${esc(accessText(acc, cAll))}</button>` : `<span class="small muted">${esc(accessText(acc, cAll))}</span>`}</td>

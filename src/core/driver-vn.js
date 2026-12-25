@@ -215,6 +215,7 @@ export async function linkPendingGoogle() { return false; }
 // ---------- Tự đăng ký, quên mật khẩu, Google (server/src/signup.js) ----------
 const enter = j => { if (j.token) { setToken(j.token); setUser(makeUser(j.user)); } return j; };
 export const signup = {
+  schools: q => fetch(`${API}/truong?${new URLSearchParams(q)}`).then(r => { if (!r.ok) throw new Error("Chưa tải được danh sách trường."); return r.json(); }),
   config: () => fetch(`${API}/config`).then(r => r.json()).catch(() => ({})),
   register: d => post("auth/register", d),
   verify: d => post("auth/register/verify", { ...d, deviceId: deviceId() }).then(enter),

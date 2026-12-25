@@ -34,8 +34,8 @@ class SignupError extends Error { constructor(code, message, status = 400) { sup
 const bad = (code, msg, status) => { throw new SignupError(code, msg, status); };
 
 class Signup {
-  constructor({ store, accounts, sessions, mailer, google, publicUrl, open, functionsDir }) {
-    Object.assign(this, { store, accounts, sessions, mailer, google, functionsDir });
+  constructor({ store, accounts, sessions, mailer, google, publicUrl, open, functionsDir, catalog, legal }) {
+    Object.assign(this, { store, accounts, sessions, mailer, google, functionsDir, catalog, legal: String(legal || "") });
     this.publicUrl = String(publicUrl || "").replace(/\/+$/, "");
     this.canMail = mailer.enabled && !!this.publicUrl;
     this.open = !!open && this.canMail;
@@ -43,7 +43,7 @@ class Signup {
     this.tickets = new Map(); // mã dùng một lần sau khi Google xác nhận
   }
   async init() { await this.store.pool.query(SCHEMA); await this.cleanup(); }
-  publicConfig() { return { register: this.open, reset: this.canMail, google: this.googleOn }; }
+  publicConfig() { return { register: this.open, reset: this.canMail, google: this.googleOn, legal: this.legal }; }
   sql(q, a) { return this.store.pool.query(q, a); }
   async cleanup() {
     await this.sql("DELETE FROM email_codes WHERE sent_at < now() - interval '1 day'");
@@ -86,7 +86,7 @@ class Signup {
 
   // ---------- đăng ký ----------
   // Kiểm tra phần khai chung của đăng ký bằng email và bằng Google.
-  form(b, email) {
+  async form(b, email) {
     const name = String(b.name || "").trim().replace(/\s+/g, " ").slice(0, 80);
     if (name.length < 2) bad("bad-form", "Nhập họ tên.");
     if (!["student", "teacher"].includes(b.loai)) bad("bad-form", "Chọn Học sinh hoặc Giáo viên.");
@@ -94,7 +94,9 @@ class Signup {
     const under16 = b.loai === "student" && b.duoi16 !== false;
     const parentEmail = under16 ? cleanEmail(b.emailPhuHuynh) : "";
     if (under16 && (!goodEmail(parentEmail) || parentEmail === email)) bad("bad-form", "Nhập email của bố, mẹ hoặc người giám hộ (khác email của em).");
-    return { name, loai: b.loai, under16, parentEmail };
+    const truong = await this.catalog.declare(b.truong);
+    if (truong.error) bad("bad-form", truong.error);
+    return { name, loai: b.loai, under16, parentEmail, truong };
   }
   checkOpen() { if (!this.open) bad("register-closed", "Chức năng tự đăng ký chưa mở.", 403); }
   async register(b, ip) {
@@ -102,7 +104,7 @@ class Signup {
     const email = cleanEmail(b.email);
     if (!goodEmail(email)) bad("bad-form", "Email không hợp lệ.");
     if (DISPOSABLE.test(email)) bad("bad-form", "Không dùng email tạm thời. Nhập email em đang dùng.");
-    const f = this.form(b, email), pw = String(b.password || "");
+    const f = await this.form(b, email), pw = String(b.password || "");
     if (pw.length < 8) bad("bad-form", "Mật khẩu cần ít nhất 8 ký tự.");
     // Email đã có tài khoản: trả lời giống hệt để không dò được ai đang dùng; người chủ hộp thư nhận được thông báo.
     if (await this.accounts.byEmail(email)) {
@@ -123,7 +125,7 @@ class Signup {
     const u = await this.accounts.createUser({ email, displayName: f.name });
     await this.sql("UPDATE accounts SET password_hash = $2, password_algo = $3, providers = $4 WHERE uid = $1", [u.uid, passwordHash || null, passwordHash ? "scrypt" : null, JSON.stringify(providers)]);
     const p = { username: email, name: f.name, role: "free", loai: f.loai, provinceId: "", schoolId: "", className: "", courseAccess: "all", mustChangePassword: false,
-      canCreateExam: false, canReviewExam: false, disabled: false, tuDangKi: true, dongY: CONSENT, createdAt: fsShim.FieldValue.serverTimestamp(), ...(f.under16 ? { choPhuHuynh: true } : {}) };
+      canCreateExam: false, canReviewExam: false, disabled: false, tuDangKi: true, dongY: this.legal || CONSENT, dongYLuc: fsShim.FieldValue.serverTimestamp(), khaiTruong: f.truong, createdAt: fsShim.FieldValue.serverTimestamp(), ...(f.under16 ? { choPhuHuynh: true } : {}) };
     await this.doc("users/" + u.uid).set(p);
     await this.sessions.log(u.uid, p, { ip }, "account.register", true, { loai: f.loai, cach: providers[0] });
     if (f.under16) await this.askParent(u.uid, f.name, f.parentEmail, ip).catch(e => console.error("phụ huynh", e.message));
@@ -134,7 +136,7 @@ class Signup {
   async askParent(uid, name, email, ip) {
     const t = token();
     await this.sql(`INSERT INTO parent_consents (uid, token_hash, parent_email, version) VALUES ($1,$2,$3,$4)
-      ON CONFLICT (uid) DO UPDATE SET token_hash = EXCLUDED.token_hash, parent_email = EXCLUDED.parent_email, sent_at = now()`, [uid, sha(t), email, CONSENT]);
+      ON CONFLICT (uid) DO UPDATE SET token_hash = EXCLUDED.token_hash, parent_email = EXCLUDED.parent_email, sent_at = now()`, [uid, sha(t), email, this.legal || CONSENT]);
     await this.mail(ip, email, "Xin phụ huynh xác nhận tài khoản học của con", [
       `Kính gửi Quý phụ huynh, em ${name} vừa đăng ký tài khoản miễn phí trên Nền tảng Dạy học số và khai chưa đủ 16 tuổi, nên cần phụ huynh đồng ý.`,
       "Em đã xem được một số bài học. Hệ thống chỉ lưu kết quả học và mở phần luyện đề sau khi phụ huynh đồng ý.",
@@ -239,7 +241,7 @@ class Signup {
     }
     if (!this.open) bad("not-granted", `Email ${g.email} chưa được cấp tài khoản. Liên hệ nhà trường hoặc quản trị viên.`, 403);
     if (!b.dangKy) return { needRegister: true, email: g.email, name: g.name };
-    const user = await this.create(g.email, this.form(b.dangKy, g.email), { providers: ["google.com"], ip });
+    const user = await this.create(g.email, await this.form(b.dangKy, g.email), { providers: ["google.com"], ip });
     return { user, done: () => this.tickets.delete(k) };
   }
 
