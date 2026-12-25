@@ -18,7 +18,7 @@ const key = s => clean(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f
 const bareProv = s => key(s).replace(/^(thanh pho|tinh|tp)\s+/, "");
 const bareWard = s => key(s).replace(/^(phuong|xa|dac khu)\s+/, "");
 // Trường đã đổi tên, giải thể còn giữ mã cho thí sinh cũ; trường nghề, đại học: không đưa vào danh sách chọn.
-const SKIP = /\(\s*(trước|cũ|đến|từ)\b|trước (năm|ngày|\d)|^(cđ|cao đẳng|tc|trung cấp|đh|đại học|học viện|quân nhân|học ở nước ngoài)\b|^(trường )?(cao đẳng|trung cấp|đại học)\b/iu;
+const SKIP = /\(\s*(trước|cũ|đến|từ)(?=\s|\))|trước (năm|ngày|\d)|^(trường |phân hiệu .*)?(cđ|cđn|cao đẳng|tc|tcn|trung cấp|đh|đại học|học viện|quân nhân|học ở nước ngoài)(?=[\s-])|khu vực \d/iu;
 const HAS_THCS = /THCS|trung học cơ sở|\bcấp 2\b|\bPTCS\b|phổ thông cơ sở/iu;
 const HAS_THPT = /THPT|trung học phổ thông|\bcấp 3\b|GDTX|GDNN|giáo dục thường xuyên/iu;
 

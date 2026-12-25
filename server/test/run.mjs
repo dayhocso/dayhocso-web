@@ -401,14 +401,14 @@ await ok("quên mật khẩu qua email: không lộ email có tồn tại; đặ
 });
 // Tệp mẫu theo đúng cột của "Danh sách trường THPT" Bộ GDĐT.
 const dsTruong = [["01", "00004", "Phường Ba Đình", "066", "THPT Phan Đình Phùng"], ["01", "00025", "Phường Giảng Võ", "088", "TH,THCS&THPT Thực nghiệm"], ["01", "00103", "Phường Tây Hồ", "152", "THPT Chu Văn An (trước 01/2025)"],
-  ["01", "00103", "Phường Tây Hồ", "008", "THPT chuyên Chu Văn An"], ["01", "00082", "Phường Cửa Nam", "501", "Cao đẳng Nghệ thuật Hà Nội"], ["Hồ Chí Minh", "", "Phường An Lạc", "003", "THPT An Lạc"], ["01", "", "Phường Không Có", "9", "THPT Lạc"]]
+  ["01", "00103", "Phường Tây Hồ", "008", "THPT chuyên Chu Văn An"], ["01", "00082", "Phường Cửa Nam", "501", "Cao đẳng Nghệ thuật Hà Nội"], ["Hồ Chí Minh", "", "Phường An Lạc", "003", "THPT An Lạc"], ["01", "00082", "Phường Cửa Nam", "502", "CĐ nghề số 4"], ["01", "00082", "Phường Cửa Nam", "900", "Trường THPT - Khu vực 3"], ["01", "", "Phường Không Có", "9", "THPT Lạc"]]
   .map(([tinh, maXa, xa, ma, ten]) => ({ tinh, maXa, xa, ma, ten }));
 const layTruong = async q => (await fetch(`${base}/api/truong?${new URLSearchParams(q)}`)).json();
 await ok("danh mục trường: Tỉnh → THPT, Tỉnh → Xã → THCS; chỉ Quản trị nạp; nạp lại thì thay", async () => {
   const qt = (await vao("qt", "q1")).token, gv = (await vao("gv", "g1")).token;
   assert.equal((await goi("catalogImport", { rows: dsTruong, level: "thpt", dryRun: false }, gv)).status, 403);
   const r = (await goi("catalogImport", { rows: dsTruong, level: "thpt" }, qt)).result;
-  assert.deepEqual([r.thpt, r.thcs, r.boQua, r.soLoi, r.tinh], [4, 1, 2, 1, 2]);
+  assert.deepEqual([r.thpt, r.thcs, r.boQua, r.soLoi, r.tinh], [4, 1, 4, 1, 2]);
   assert.deepEqual(await layTruong({ tinh: "ha-noi", cap: "thpt" }), [], "đối chiếu thì chưa ghi");
   await goi("catalogImport", { rows: dsTruong, level: "thpt", dryRun: false }, qt);
   assert.deepEqual((await layTruong({ tinh: "ha-noi", cap: "thpt" })).map(x => x.ten), ["TH,THCS&THPT Thực nghiệm", "THPT chuyên Chu Văn An", "THPT Phan Đình Phùng"]);
