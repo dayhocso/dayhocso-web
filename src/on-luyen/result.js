@@ -3,6 +3,7 @@ import { getSubject } from "../core/data.js";
 import { esc, rich, fmtDate, fmtClock, renderMath } from "../core/util.js";
 import { topicProfile } from "../kiem-tra/grading.js";
 import { renderParts } from "../kiem-tra/quiz-ui.js";
+import { aiNote } from "./ai-note.js";
 
 export async function render(el, ctx, attemptId) {
   const snap = await getDoc(doc(db, "attempts", attemptId));
@@ -58,7 +59,7 @@ export async function render(el, ctx, attemptId) {
       </div>
     </div>
     <h2>Xem lại bài làm</h2>
-    <div id="review"></div>`;
+    <div id="review"></div>${aiNote()}`;
   renderParts(el.querySelector("#review"), parts, responses, { review: true });
   renderMath(el);
 }

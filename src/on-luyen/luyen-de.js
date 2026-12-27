@@ -1,5 +1,6 @@
 import { getBankSubjects, getBlueprints } from "../core/data.js";
 import { esc } from "../core/util.js";
+import { aiNote } from "./ai-note.js";
 
 const STAFF_GRADE = ["admin", "principal", "teacher"];
 
@@ -29,5 +30,5 @@ export async function render(el, ctx) {
         </div>`;
       }).join("")}
     </div>
-`;
+    ${aiNote()}`;
 }

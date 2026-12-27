@@ -3,6 +3,7 @@ import { call } from "../core/backend.js";
 import { esc, rich, fmtClock } from "../core/util.js";
 import { guard, go } from "../app.js";
 import { runAttempt } from "../kiem-tra/attempt.js";
+import { aiNote } from "./ai-note.js";
 
 export async function render(el, ctx, subjectId) {
   const [s, bps] = await Promise.all([getSubject(subjectId), getBlueprints()]);
@@ -21,7 +22,7 @@ export async function render(el, ctx, subjectId) {
         <li>Không tải lại trang khi đang làm bài.</li>
       </ul>
       <button class="btn accent" id="go">Bắt đầu làm bài</button>
-    </div>`;
+    </div>${aiNote()}`;
 
   el.querySelector("#go").onclick = async () => {
     const btn = el.querySelector("#go"); btn.disabled = true; btn.textContent = "Đang rút đề…";

@@ -3,6 +3,7 @@ import { call } from "../core/backend.js";
 import { esc } from "../core/util.js";
 import { hashParams } from "../app.js";
 import { runAttempt } from "../kiem-tra/attempt.js";
+import { aiNote } from "./ai-note.js";
 
 export async function render(el, ctx, subjectId) {
   const s = await getSubject(subjectId);
@@ -21,7 +22,7 @@ export async function render(el, ctx, subjectId) {
       </div>
       <p class="error" id="err"></p>
       <button class="btn accent">Bắt đầu làm bài</button>
-    </form>`;
+    </form>${aiNote()}`;
   el.querySelector("#cfg").onsubmit = async e => {
     e.preventDefault();
     const topics = [...el.querySelectorAll("input[name=t]:checked")].map(i => i.value);
