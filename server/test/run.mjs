@@ -403,7 +403,8 @@ await ok("quên mật khẩu qua email: không lộ email có tồn tại; đặ
 const dsTruong = [["01", "00004", "Phường Ba Đình", "066", "THPT Phan Đình Phùng"], ["01", "00025", "Phường Giảng Võ", "088", "TH,THCS&THPT Thực nghiệm"], ["01", "00103", "Phường Tây Hồ", "152", "THPT Chu Văn An (trước 01/2025)"],
   ["01", "00103", "Phường Tây Hồ", "008", "THPT chuyên Chu Văn An"], ["01", "00082", "Phường Cửa Nam", "501", "Cao đẳng Nghệ thuật Hà Nội"], ["Hồ Chí Minh", "", "Phường An Lạc", "003", "THPT An Lạc"], ["01", "00082", "Phường Cửa Nam", "502", "CĐ nghề số 4"], ["01", "00082", "Phường Cửa Nam", "900", "Trường THPT - Khu vực 3"], ["01", "", "Phường Không Có", "9", "THPT Lạc"]]
   .map(([tinh, maXa, xa, ma, ten]) => ({ tinh, maXa, xa, ma, ten }));
-const layTruong = async q => (await fetch(`${base}/api/truong?${new URLSearchParams(q)}`)).json();
+const layHet = async q => (await fetch(`${base}/api/truong?${new URLSearchParams(q)}`)).json();
+const layTruong = async q => (await layHet(q)).filter(x => x.ten !== "THPT Thử nghiệm"); // bỏ trường của dữ liệu mẫu
 await ok("danh mục trường: Tỉnh → THPT, Tỉnh → Xã → THCS; chỉ Quản trị nạp; nạp lại thì thay", async () => {
   const qt = (await vao("qt", "q1")).token, gv = (await vao("gv", "g1")).token;
   assert.equal((await goi("catalogImport", { rows: dsTruong, level: "thpt", dryRun: false }, gv)).status, 403);
@@ -440,6 +441,17 @@ await ok("đăng ký phải khai trường đúng danh mục; tự nhập thì Q
   const x = (await goi("exportMe", {}, b.t)).result;
   assert.equal(x.hoSo.username, "tr2@vidu.vn"); assert.equal(x.tienDoHoc.length, 1); assert.ok(x.phienDangNhap.length); assert.ok(!JSON.stringify(x).includes("tr1@vidu.vn"));
   await goi("deleteMe", {}, a.t); await goi("deleteMe", {}, b.t);
+});
+await ok("gợi ý tên trường: gồm trường đang dùng dhs; gõ không dấu; gõ đủ tên thì nhận đúng trường", async () => {
+  const ds = await layHet({ tinh: "ha-noi", cap: "thpt" });
+  assert.deepEqual(ds.map(x => x.ten), ["THPT Phan Đình Phùng", "THPT Thử nghiệm"]);
+  assert.deepEqual((await layHet({ tinh: "ha-noi", cap: "thcs", xa: "00004" })).map(x => x.ten).filter(t => t === "THPT Thử nghiệm"), []);
+  assert.equal((await api("auth/register", { ...dk, email: "gy@vidu.vn", truong: { cap: "thpt", tinh: "ha-noi", ten: "THPT Thử nghiệm" } })).sent, true);
+  const { mucTruong, timTruong, trungTen } = await import(join(repo, "src/core/school-search.js"));
+  const m = mucTruong([{ ten: "THPT Chu Văn An", xa: "1" }, { ten: "THPT Phan Chu Trinh", xa: "2" }, { ten: "THPT Đông Sơn 1", xa: "3" }, { ten: "THPT Đông Sơn 1", xa: "4" }], { 3: "Xã A", 4: "Xã B" });
+  assert.deepEqual(timTruong(m, "chu").map(x => x.ten), ["THPT Chu Văn An", "THPT Phan Chu Trinh"]);
+  assert.deepEqual(timTruong(m, "trường dong son").map(x => x.t), ["THPT Đông Sơn 1 (Xã A)", "THPT Đông Sơn 1 (Xã B)"]);
+  assert.equal(trungTen(m, "Trường THPT chu van an").xa, "1"); assert.equal(trungTen(m, "chu van an"), null); assert.equal(trungTen(m, "THPT Đông Sơn 1"), null);
 });
 await ok("xóa tài khoản do trường cấp thì xóa cả dữ liệu học; tự xóa theo thời hạn", async () => {
   const { Retention } = require("../src/retention.js");
@@ -595,6 +607,24 @@ await ok("tệp tĩnh: phục vụ giao diện, chặn thư mục máy chủ", a
   assert.equal((await fetch(base + "/server/src/accounts.js")).status, 404);
   assert.equal((await fetch(base + "/functions/shared.js")).status, 404);
   assert.equal((await fetch(base + "/api/health")).status, 200);
+});
+
+await ok("dọn trường thử nghiệm: hỏi trước khi xóa; giữ quản trị, Sở, tài khoản miễn phí, nhật ký", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const chay = go => spawnSync("node", [join(repo, "server/tools/don-truong.mjs")], { input: go + "\n", env: { ...process.env, DATABASE_URL: url }, encoding: "utf8" });
+  const dem = async w => (await sql(`SELECT count(*)::int n FROM docs WHERE ${w}`)).rows[0].n;
+  await fs.doc("schools/giu").set({ name: "THPT Giữ", provinceId: "ha-noi", quota: 100 }); await fs.doc("users/ugiu").set({ role: "student", username: "ugiu", schoolId: "giu" });
+  await fs.doc("exams/e1/keys/k").set({ a: 1 }); await fs.doc("users/mienphi").set({ role: "free", username: "mp", schoolId: "" });
+  const truoc = await dem("true"), nk = await dem("coll = 'auditLogs'");
+  let r = chay(""); assert.match(r.stdout, /Không xóa gì/); assert.equal(await dem("true"), truoc);
+  r = chay("GIU 9"); assert.match(r.stdout, /Không xóa gì/); assert.equal(await dem("true"), truoc);
+  const so = chay("").stdout.match(/(\d+)\. THPT Giữ/)[1];
+  r = chay("GIU " + so); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /Đã xóa/);
+  assert.equal(await dem("coll = 'schools'"), 1); assert.equal(await dem("data->>'schoolId' = 'thpt-thu' AND coll <> 'auditLogs'"), 0);
+  assert.equal(await dem("path LIKE 'exams/e1%'"), 0); assert.equal(await dem("coll = 'auditLogs'"), nk);
+  for (const u of ["qt", "so", "mienphi", "ugiu"]) assert.equal(await dem(`path = 'users/${u}'`), 1, u);
+  assert.equal((await sql("SELECT count(*)::int n FROM accounts WHERE uid IN ('ht','gv','hs1','hs2')")).rows[0].n, 0);
+  r = chay("XOA"); assert.equal(await dem("coll = 'schools'"), 0); assert.match(chay("").stdout, /Không có trường nào/);
 });
 
 console.log(n + " kiểm thử máy chủ đạt.");

@@ -7,6 +7,8 @@
 #   chuyen-may-chu.sh https                cài chứng chỉ (chạy SAU khi tên miền đã trỏ về máy chủ này)
 #   chuyen-may-chu.sh mo-that              tạo tài khoản quản trị (tự gõ mật khẩu), khóa tài khoản mẫu
 #   chuyen-may-chu.sh chuyen-huong         dayhocso.edu.vn tự chuyển sang dayhocso.vn (sau bước https)
+#   chuyen-may-chu.sh don-truong           sao lưu, liệt kê rồi xóa trường thử nghiệm (tự gõ xác nhận)
+#   chuyen-may-chu.sh dang-ky mo|tat       mở hoặc tắt tự đăng ký; mở thì phải có đủ hai văn bản trong data/phap-ly
 #   chuyen-may-chu.sh kiem-tra             xem tình trạng
 set -euo pipefail
 DIR=${DHS_DIR:-/srv/dayhocso-web}; ENV="$DIR/server/.env"; KEY=/root/.ssh/dayhocso_deploy; BK=${DHS_BK:-/var/backups/dayhocso}
@@ -70,6 +72,21 @@ https)
   systemctl restart dayhocso; suc_khoe; curl -fsS https://dayhocso.vn/api/health; echo ;;
 mo-that)
   doc_env; (cd "$DIR/server" && node tools/mo-that.mjs) ;;
+don-truong)
+  doc_env; mkdir -p "$BK"; F="$BK/dayhocso-$(date +%Y%m%d-%H%M%S)-truoc-don.dump"; pg_dump -Fc "$DATABASE_URL" -f "$F"; chmod 600 "$F"; bao "Đã sao lưu: $F"
+  (cd "$DIR/server" && node tools/don-truong.mjs) ;;
+dang-ky)
+  dat() { sed -i "/^$1=/d" "$ENV"; [ -z "$2" ] || echo "$1=$2" >> "$ENV"; }
+  [ -z "$(tail -c1 "$ENV")" ] || echo >> "$ENV"
+  case "${2:-}" in
+  mo)
+    for f in dieu-khoan chinh-sach-du-lieu; do T="$DIR/data/phap-ly/$f.md"
+      [ -s "$T" ] || { echo "✗ Chưa có $T"; exit 1; }; ! grep -qE '\[|Dự thảo' "$T" || { echo "✗ $T còn chỗ chưa điền"; exit 1; }; done
+    dat LEGAL_VERSION "$(cat "$DIR/data/phap-ly/phien-ban.txt")"; dat OPEN_REGISTER 1 ;;
+  tat) dat OPEN_REGISTER "" ;;
+  *) echo "Cần: dang-ky mo | dang-ky tat"; exit 1 ;;
+  esac
+  systemctl restart dayhocso; doc_env; suc_khoe; curl -fs "http://127.0.0.1:${PORT:-8080}/api/config"; echo ;;
 chuyen-huong)
   tro_dung dayhocso.edu.vn; tro_dung www.dayhocso.edu.vn
   printf 'server {\n    listen 80;\n    server_name dayhocso.edu.vn www.dayhocso.edu.vn;\n    location / { return 301 https://dayhocso.vn$request_uri; }\n}\n' > /etc/nginx/sites-available/dayhocso-edu
@@ -79,5 +96,5 @@ chuyen-huong)
 kiem-tra)
   doc_env; suc_khoe; git -C "$DIR" log --oneline -1; grep '^export const VN_HOSTS' "$DIR/src/core/backend.js"
   psql "$DATABASE_URL" -Atc "SELECT coll, count(*) FROM docs GROUP BY 1 ORDER BY 2 DESC LIMIT 20" -c "SELECT 'accounts', count(*) FROM accounts"; df -h / | tail -1 ;;
-*) sed -n 2,12p "$0"; exit 1 ;;
+*) sed -n 2,14p "$0"; exit 1 ;;
 esac

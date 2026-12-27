@@ -43,12 +43,20 @@ class Catalog {
     const b = name ? list.filter(w => bareWard(w[1]) === bareWard(name)) : [];
     return b.length === 1 ? b[0] : null;
   }
+  async names(tinh, cap) { return (await this.sql("SELECT name FROM school_catalog WHERE province = $1 AND level = $2", [tinh, cap])).rows.map(x => x.name); }
+  // Trường đang dùng dhs (bộ sưu tập "schools") trong tỉnh; tên không ghi cấp thì xếp vào THPT.
+  async active(tinh, cap) {
+    const r = await this.sql("SELECT data->>'name' AS ten FROM docs WHERE coll = 'schools' AND data->>'provinceId' = $1", [tinh]);
+    return [...new Set(r.rows.map(x => clean(x.ten)))].filter(t => t && (cap === "thcs" ? HAS_THCS.test(t) : HAS_THPT.test(t) || !HAS_THCS.test(t)));
+  }
   // Danh sách cho ô chọn (công khai, không cần đăng nhập).
   async list({ tinh, cap, xa }) {
     if (!this.wards[tinh] || !LEVELS.includes(cap)) return [];
     if (cap === "thcs" && !this.ward(tinh, xa)) return [];
     const r = await this.sql(`SELECT code, name, ward FROM school_catalog WHERE province = $1 AND level = $2 ${cap === "thcs" ? "AND ward = $3" : ""} LIMIT 2000`, cap === "thcs" ? [tinh, cap, xa] : [tinh, cap]);
-    return r.rows.map(x => ({ ten: x.name, xa: x.ward })).sort((a, b) => a.ten.localeCompare(b.ten, "vi", { numeric: true }));
+    const co = new Set((cap === "thcs" ? await this.names(tinh, cap) : r.rows.map(x => x.name)).map(key));
+    const them = (await this.active(tinh, cap)).filter(x => !co.has(key(x))).map(ten => ({ ten, xa: xa || "" }));
+    return r.rows.map(x => ({ ten: x.name, xa: x.ward })).concat(them).sort((a, b) => a.ten.localeCompare(b.ten, "vi", { numeric: true }));
   }
   // Kiểm tra trường người đăng ký khai. Trả về phần lưu vào hồ sơ; lỗi thì trả { error }.
   async declare(t) {
@@ -62,6 +70,7 @@ class Catalog {
     if (ten.length < 3) return { error: "Chọn trường, hoặc nhập tên trường nếu không có trong danh sách." };
     if (t.tuNhap) return { cap, tinh, xa: w ? w[0] : "", xaTen: w ? w[1] : "", ma: "", ten, tuNhap: true };
     const r = (await this.sql("SELECT * FROM school_catalog WHERE province = $1 AND level = $2 AND name = $3 AND ($4 = '' OR ward = $4) LIMIT 1", [tinh, cap, ten, String(t.xa || "")])).rows[0];
+    if (!r && (await this.active(tinh, cap)).includes(ten)) return { cap, tinh, xa: w ? w[0] : "", xaTen: w ? w[1] : "", ma: "", ten };
     if (!r) return { error: "Trường không có trong danh mục. Chọn lại trường." };
     w = this.ward(tinh, r.ward);
     return { cap, tinh, xa: r.ward, xaTen: w ? w[1] : "", ma: r.code, ten: r.name };

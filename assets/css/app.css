@@ -485,3 +485,9 @@ tr.sel td { background: var(--aqua-soft); }
 .flow-tabs button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .flow-tabs button.on span { color: #fff; opacity: .85; }
 .rv-list li { margin-bottom: 8px; }
+/* Gợi ý tên trường khi đăng ký */
+.goi-y-o { position: relative; }
+.goi-y { max-height: 232px; overflow-y: auto; margin-top: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); overscroll-behavior: contain; }
+.goi-y [role=option] { padding: 10px 12px; cursor: pointer; line-height: 1.35; }
+.goi-y [role=option] + [role=option] { border-top: 1px solid var(--line); }
+.goi-y [role=option]:hover, .goi-y [aria-selected=true] { background: var(--accent-soft); }
