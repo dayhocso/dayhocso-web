@@ -40,6 +40,7 @@ export async function render(el, ctx, lessonId) {
           <a class="btn small ghost" href="#/hoc/${subject.id}">Thoát</a></div>
       </div>
       <div id="frameBox"></div>
+      <p id="nhanAi" class="small muted hidden" style="margin:6px 0 0">Video của kênh Dạy học số trong bài dùng giọng đọc do AI tạo.</p>
     </div>`;
 
   await startScorm(ctx, {
@@ -68,6 +69,11 @@ export async function render(el, ctx, lessonId) {
   el.querySelector("#frameBox").outerHTML = src
     ? `<iframe id="frame" title="${esc(lesson.title)}" src="${esc(src)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
     : `<div class="card">Đường dẫn tài liệu chưa hợp lệ.</div>`;
+  const ai = await aiVoice();
+  if (ai.bai.includes(lesson.id) || (type === "video" && ai.video.includes(lesson.youtube))) el.querySelector("#nhanAi")?.classList.remove("hidden");
 }
+// Bài có video dùng giọng đọc AI (data/nhan-ai.json).
+let ds = null;
+const aiVoice = () => (ds = ds || fetch(DATA_BASE + "nhan-ai.json").then(r => r.json()).catch(e => { console.warn("nhãn AI", e); ds = null; return { video: [], bai: [] }; }));
 
 export { addTime } from "./scorm.js";
