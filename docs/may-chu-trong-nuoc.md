@@ -116,6 +116,6 @@ Từ 25/12/2026: tài khoản trên Firebase đều là tài khoản thử nên 
 
 ## Thời hạn lưu dữ liệu
 
-Máy chủ tự chạy mỗi ngày (`server/src/retention.js`): nhật kí 12 tháng, ảnh webcam 60 ngày, tài khoản miễn phí không đăng nhập 24 tháng (báo trước 30 ngày), bài thi của tài khoản đã xóa 24 tháng. Đổi con số thì sửa cả chính sách.
+Máy chủ tự chạy mỗi ngày (`server/src/retention.js`): nhật kí 12 tháng, ảnh webcam 30 ngày, tài khoản miễn phí không đăng nhập 12 tháng (báo trước 30 ngày), bài thi của tài khoản đã xóa 24 tháng. Đổi con số thì sửa cả chính sách.
 
 `LEGAL_VERSION`: đặt khi hai văn bản đã được luật sư rà soát và chép vào `data/phap-ly/chinh-sach-du-lieu.md`, `data/phap-ly/dieu-khoan.md`.

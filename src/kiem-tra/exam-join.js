@@ -54,7 +54,7 @@ export async function render(el, ctx) {
         <br>Kiểm tra máy: ${esc(SPEC_LABEL[e.minSpec || "basic"])}${e.requireFullscreen !== false ? " · làm bài toàn màn hình" : ""}${e.requireSEB ? " · làm trong Safe Exam Browser" : ""}${e.identityPhoto ? " · chụp ảnh xác minh danh tính" : ""}</p>
         ${e.requireSEB && !inSEB() ? `<p class="small error">Kì thi này phải làm trong ứng dụng thi Safe Exam Browser. Mở tệp cấu hình (.seb) do nhà trường cung cấp; ứng dụng tự mở trang này.</p>` : ""}
         ${(!s || active(s)) && (live || active(s)) ? `<form class="row" data-exam="${e.id}"><input name="code" placeholder="Mã phòng thi" required style="max-width:180px;text-transform:uppercase;letter-spacing:.1em" autocomplete="off">
-          ${e.identityPhoto ? `<label class="chk small" style="flex-basis:100%;align-items:flex-start"><input type="checkbox" name="photoOk" style="margin-top:3px"> <span>Em đồng ý để hệ thống chụp ảnh qua webcam khi vào phòng và 5 phút một lần, chỉ để xác minh người dự thi; ảnh tự xóa sau 60 ngày.</span></label>` : ""}
+          ${e.identityPhoto ? `<label class="chk small" style="flex-basis:100%;align-items:flex-start"><input type="checkbox" name="photoOk" style="margin-top:3px"> <span>Em đồng ý để hệ thống chụp ảnh qua webcam khi vào phòng và 5 phút một lần, chỉ để xác minh người dự thi; ảnh tự xóa sau 30 ngày.</span></label>` : ""}
           <button class="btn accent">${s ? "Vào làm tiếp" : "Vào thi"}</button></form><div data-err="${e.id}"></div>` : ""}</div>`;
     }).join("")}</div>`
     : `<div class="card muted">Hiện chưa có kì thi nào dành cho lớp ${esc(p.className || "")}.</div>`}`;

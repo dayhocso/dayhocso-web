@@ -3,7 +3,7 @@
 const { HttpsError } = require("./shims/index.js");
 const V = require("./values.js");
 
-const KEEP = { logMonths: 12, photoDays: 60, idleMonths: 24, idleNoticeDays: 30, examMonths: 24 };
+const KEEP = { logMonths: 12, photoDays: 30, idleMonths: 12, idleNoticeDays: 30, examMonths: 24 };
 const fmt = d => new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }).format(d);
 
 class Retention {
