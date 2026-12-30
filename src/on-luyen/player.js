@@ -4,6 +4,7 @@ import { startScorm, statusPill } from "./scorm.js";
 import { LESSON_TYPES, videoPayload, embedUrl } from "./lessons.js";
 import { courseAsSubject, canSee } from "./courses.js";
 import { lessonLocked } from "./free.js";
+import { attachTutor } from "./tro-li.js";
 
 // Trình học một bài trong mục Ôn luyện. Mọi định dạng đều ghi tiến độ qua phiên SCORM 1.2 dùng chung:
 //  - scorm: gói trình chiếu đóng gói sẵn trong data/scorm/...
@@ -69,6 +70,7 @@ export async function render(el, ctx, lessonId) {
   el.querySelector("#frameBox").outerHTML = src
     ? `<iframe id="frame" title="${esc(lesson.title)}" src="${esc(src)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
     : `<div class="card">Đường dẫn tài liệu chưa hợp lệ.</div>`;
+  if (type === "scorm") attachTutor(el, ctx, lessonId).catch(e => console.warn("trợ lí AI", e));
   const ai = await aiVoice();
   if (ai.bai.includes(lesson.id) || (type === "video" && ai.video.includes(lesson.youtube))) el.querySelector("#nhanAi")?.classList.remove("hidden");
 }

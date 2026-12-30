@@ -491,3 +491,31 @@ tr.sel td { background: var(--aqua-soft); }
 .goi-y [role=option] { padding: 10px 12px; cursor: pointer; line-height: 1.35; }
 .goi-y [role=option] + [role=option] { border-top: 1px solid var(--line); }
 .goi-y [role=option]:hover, .goi-y [aria-selected=true] { background: var(--accent-soft); }
+
+/* Trợ lí AI cạnh bài học (bản thử) */
+.player.co-tro-li { grid-template-columns: minmax(0, 1fr) 320px; position: relative; }
+.player.co-tro-li > .page-head, .player.co-tro-li > #nhanAi { grid-column: 1 / -1; }
+.player.co-tro-li > #frame { grid-column: 1; grid-row: 2; }
+.player.co-tro-li.tl-an { grid-template-columns: minmax(0, 1fr); }
+.tro-li { grid-column: 2; grid-row: 2; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.tl-an .tro-li { display: none; }
+.tro-li header { display: flex; justify-content: space-between; align-items: center; }
+.tro-li p { margin: 0; }
+.tl-dong { border: 0; background: none; font-size: 1.4rem; line-height: 1; width: 36px; height: 36px; cursor: pointer; color: var(--muted); }
+.tl-ds { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.tl-tin { padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 94%; font-size: .93rem; }
+.tl-tin.ai { background: var(--aqua-soft); align-self: flex-start; }
+.tl-tin.em { background: var(--primary-soft); align-self: flex-end; }
+.tl-tin.loi { background: var(--bad-soft); }
+.tl-tin.cho { color: var(--muted); }
+.tl-bao { display: block; margin-top: 6px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .8rem; text-decoration: underline; cursor: pointer; }
+.tl-sai { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); font-size: .9rem; }
+.tro-li form { display: flex; gap: 8px; align-items: flex-end; }
+.tro-li textarea { flex: 1; min-width: 0; resize: none; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.tl-mo { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 15; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--aqua-dark); color: #fff; font: inherit; font-weight: 600; box-shadow: var(--shadow); cursor: pointer; }
+.tl-an .tl-mo { display: block; }
+.tl-mo.moi { background: var(--accent-strong); }
+@media (max-width: 1099px) {
+  .player.co-tro-li { grid-template-columns: minmax(0, 1fr); }
+  .tro-li { position: fixed; inset: auto 8px 8px; height: min(70vh, 520px); z-index: 16; box-shadow: 0 8px 32px rgba(40, 20, 20, .25); }
+}

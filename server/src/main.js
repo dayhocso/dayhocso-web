@@ -12,10 +12,14 @@
 //   LEGAL_VERSION       phiên bản chính sách, điều khoản đã công bố (ví dụ 2027-01); có thì hiện liên kết hai trang
 //   OPEN_REGISTER       1 = mở tự đăng ký (cần PUBLIC_URL và Gmail)
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   đăng nhập Google (Google Cloud › Credentials › OAuth client)
+//   ANTHROPIC_API_KEY   bật Trợ lí học tập AI (bản thử, docs/tro-li-ai.md); không có thì tắt
+//   AI_TEACHERS         tên đăng nhập giáo viên được thử, cách nhau dấu phẩy (Quản trị luôn được thử; học sinh chưa mở)
+//   AI_TOPICS, AI_MODEL, AI_DAILY, AI_MONTHLY_USD   chuyên đề, mô hình, lượt/người/ngày (30), trần USD/tháng (10)
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const { createServer } = require("./app.js");
+const { tutorConfig } = require("./tutor.js");
 
 const envFile = path.join(__dirname, "..", ".env");
 if (fs.existsSync(envFile)) {
@@ -40,6 +44,7 @@ createServer({
   openRegister: env.OPEN_REGISTER === "1",
   mail: env.MAIL_USER && env.MAIL_PASS ? { user: env.MAIL_USER, pass: env.MAIL_PASS.replace(/\s+/g, ""), dailyMax: Number(env.MAIL_DAILY_MAX || 400) } : null,
   google: env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } : null,
+  ai: tutorConfig(env),
   functionsDir: env.FUNCTIONS_DIR ? path.resolve(env.FUNCTIONS_DIR) : undefined
 }).then(server => {
   const port = Number(env.PORT || 8080), host = env.HOST || "127.0.0.1";

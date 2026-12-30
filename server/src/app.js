@@ -20,6 +20,7 @@ const { Mailer } = require("./mail.js");
 const { Catalog } = require("./schools-catalog.js");
 const { Retention } = require("./retention.js");
 const { Signup, SignupError } = require("./signup.js");
+const { Tutor } = require("./tutor.js");
 
 const MAX_BODY = 25 * 1024 * 1024;
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -43,9 +44,11 @@ async function createServer(cfg) {
   const signup = new Signup({ store, accounts, sessions, mailer: new Mailer(cfg.mail), google: cfg.google, publicUrl: cfg.publicUrl, open: cfg.openRegister, functionsDir, catalog, legal: cfg.legalVersion });
   await signup.init();
   const retention = new Retention({ store, signup, mailer: signup.mailer, publicUrl: cfg.publicUrl });
-  setInterval(() => Promise.all([sessions.cleanup(), signup.cleanup(), retention.run()]).catch(e => console.error("cleanup", e)), 24 * 3600 * 1000).unref();
+  const tutor = new Tutor({ store, dataDir, cfg: cfg.ai });
+  await tutor.init();
+  setInterval(() => Promise.all([sessions.cleanup(), signup.cleanup(), tutor.cleanup(), retention.run()]).catch(e => console.error("cleanup", e)), 24 * 3600 * 1000).unref();
   accounts.sessions = sessions;
-  const own = { ...sessions.handlers(), ...signup.handlers(), ...catalog.handlers(), ...retention.handlers() };
+  const own = { ...sessions.handlers(), ...signup.handlers(), ...catalog.handlers(), ...retention.handlers(), ...tutor.handlers() };
   runtime.store = store; runtime.accounts = accounts; runtime.config = cfg;
   // Hàm máy chủ đọc cấu trúc đề, ngân hàng tệp tại chỗ (functions/bank.js) thay vì tải từ dayhocso.vn.
   if (!process.env.DHS_DATA_DIR) process.env.DHS_DATA_DIR = cfg.dataDir || path.resolve(__dirname, "../../data");

@@ -50,6 +50,7 @@ class Retention {
           nhatKi: (await of("auditLogs")).map(x => pick(x, ["at", "type", "ip", "ua", "ok"])),
           phienDangNhap: await rows("SELECT created_at, last_seen, ended_at, ip, ua FROM sessions WHERE uid = $1 ORDER BY created_at DESC"),
           thietBi: await rows("SELECT first_seen, last_seen, ip, ua FROM devices WHERE uid = $1"),
+          troLiAi: await rows("SELECT created_at, lesson_id, kind, ask, answer, report FROM ai_logs WHERE uid = $1 ORDER BY id DESC"),
           phuHuynhDongY: await rows("SELECT parent_email, version, sent_at, agreed_at FROM parent_consents WHERE uid = $1")
         };
       }

@@ -167,6 +167,7 @@ class Signup {
     await this.sql("DELETE FROM docs WHERE coll = ANY($1) AND data->>'uid' = $2", [["progress", "attempts", "papers", "joinRequests", "auditLogs"], uid]);
     await this.sql("DELETE FROM docs WHERE path = $1", ["users/" + uid]);
     await this.sql("DELETE FROM parent_consents WHERE uid = $1", [uid]);
+    await this.sql("DELETE FROM ai_logs WHERE uid = $1", [uid]);
     await this.accounts.deleteUser(uid).catch(e => { if (e.code !== "auth/user-not-found") throw e; });
   }
 
