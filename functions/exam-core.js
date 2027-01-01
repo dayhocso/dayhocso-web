@@ -22,11 +22,13 @@ function shuffled(arr, seed) {
 }
 
 // Câu cùng đoạn văn (nhom) đứng liền nhau thành một khối; trộn theo khối để không tách đoạn văn.
+// nhom "on-tap", "lop-9"… chỉ là lớp (không phải đoạn văn) nên mỗi câu là một khối riêng.
+const LOP = /^(on-tap|lop-\d+)$/;
 function blocks(items) {
   const out = [];
   for (const q of items) {
     const last = out[out.length - 1];
-    if (q.nhom && last && last[0].nhom === q.nhom) last.push(q); else out.push([q]);
+    if (q.nhom && !LOP.test(q.nhom) && last && last[0].nhom === q.nhom) last.push(q); else out.push([q]);
   }
   return out;
 }

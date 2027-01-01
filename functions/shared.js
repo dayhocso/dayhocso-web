@@ -184,9 +184,10 @@ function canProctor(c, exam, roomId) {
 async function bankPapers(d, bp, subject, nVar) {
   const papers = []; let short = false, missing = [];
   const bank = await BANK.loadBank(db, subject);
+  const alias = await BANK.getAlias(subject), canon = x => BANK.canonTopic(alias, String(x || ""));
   const used = new Set();
   const matrix = Array.isArray(d.matrix) && d.matrix.length ? d.matrix.slice(0, 200).map(r => ({
-    dang: String(r.dang || ""), chu_de: String(r.chu_de || ""), muc_do: String(r.muc_do || ""), phan: String(r.phan || ""), count: Number(r.count) || 0 })) : null;
+    dang: String(r.dang || ""), chu_de: canon(r.chu_de), muc_do: String(r.muc_do || ""), phan: String(r.phan || ""), count: Number(r.count) || 0 })) : null;
   let partCfg = Object.fromEntries(bp.parts.map(p => [p.dang, p]));
   // Kiểm tra định kì THCS (Công văn 7991): phạm vi chủ đề, lớp; có/không phần trả lời ngắn; ma trận mặc định 4–3–3.
   let scope = null, rows = matrix;
@@ -195,7 +196,7 @@ async function bankPapers(d, bp, subject, nVar) {
     const cv = BANK.cv7991(bp, useShort);
     partCfg = cv.partCfg;
     rows = (matrix || cv.rows).filter(r => useShort || r.dang !== "short_answer");
-    scope = { topics: Array.isArray(d.topics) ? d.topics.map(String).slice(0, 100) : [], nhom: String(d.nhom || "") };
+    scope = { topics: Array.isArray(d.topics) ? d.topics.map(canon).slice(0, 100) : [], nhom: String(d.nhom || "") };
   }
   for (let v = 0; v < nVar; v++) {
     const r = rows ? BANK.buildFromMatrix(rows, bank, partCfg, Math.random, used, scope) : BANK.buildMock(bp, bank, Math.random, used);

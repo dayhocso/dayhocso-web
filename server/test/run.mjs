@@ -213,6 +213,17 @@ await ok("ngân hàng câu hỏi: người soạn, người duyệt (CV 8709)", 
   await as("hs2");
   await denied(deleteDoc(doc(db, "questions", "q1"))); // đã duyệt thì người soạn không xóa được
 });
+await ok("ngân hàng: mã chủ đề cũ gộp về mã chung; câu lớp 10 không vào đề thi thử; luyện theo chủ đề", async () => {
+  const q = (id, x) => ({ id, mon: "hoa", nhom: "lop-10", lop: 10, dang: "mcq", muc_do: "nhan_biet", de: id, lua_chon: ["1", "2", "3", "4"], dap_an: 0, loi_giai: "g", trang_thai: "da_duyet", createdBy: "qt", ...x });
+  const ds = [q("H1", { chu_de: "l10-cau-tao-nguyen-tu" }), q("H2", { chu_de: "cau-tao-nguyen-tu" }), q("H3", { nhom: "on-tap", lop: 12, chu_de: "este" }), q("H4", { chu_de: "cau-tao-nguyen-tu", trang_thai: "cho_duyet" })];
+  for (const x of ds) await fs.doc("questions/" + x.id).set(x);
+  await as("qt");
+  const st = (await call("bankStats", { subject: "hoa" }));
+  assert.equal(st.stats["mcq|cau-tao-nguyen-tu|nhan_biet"], 2);
+  assert.equal(st.stats["mcq|l10-cau-tao-nguyen-tu|nhan_biet"], undefined);
+  assert.deepEqual(Object.keys(st.mock), ["mcq|este|nhan_biet"]);
+  for (const topics of [["l10-cau-tao-nguyen-tu"], ["cau-tao-nguyen-tu"]]) assert.equal((await call("startPaper", { kind: "practice", subject: "hoa", topics, n: 10 })).total, 2);
+});
 await ok("bài tự luận: bắt đầu, nộp, chấm, hết giờ", async () => {
   await fs.doc("essayExams/ev1").set({ title: "Nghị luận", cau: [{ n: 1 }], status: "open", schoolId: "thpt-thu", classNames: ["12A1"], createdBy: "gv", timeLimit: 0 });
   await as("hs1");

@@ -15,7 +15,7 @@ exports.startPaper = onCall(async req => {
     if (!bp) fail("not-found", "Môn này chưa có đề thi thử.");
     title = bp.title; minutes = bp.minutes;
     if (bp.kind === "essay_set") {
-      const sets = bank.filter(x => x.dang === "essay_set");
+      const sets = bank.filter(x => x.dang === "essay_set" && BANK.forMock(x));
       if (!sets.length) fail("not-found", "Chưa có đề Ngữ văn.");
       essay = sets[Math.floor(Math.random() * sets.length)];
     } else {
@@ -24,7 +24,8 @@ exports.startPaper = onCall(async req => {
     }
   } else if (d.kind === "practice") {
     const n = Math.max(1, Math.min(40, Math.floor(Number(d.n) || 10)));
-    parts = BANK.buildPractice(bank, Array.isArray(d.topics) ? d.topics.map(String).slice(0, 50) : [], n);
+    const alias = await BANK.getAlias(subject);
+    parts = BANK.buildPractice(bank, Array.isArray(d.topics) ? d.topics.map(x => BANK.canonTopic(alias, String(x))).slice(0, 50) : [], n);
     short = parts.reduce((a, p) => a + p.items.length, 0) < n;
     title = String(d.title || "Tự đánh giá").slice(0, 200);
     minutes = Math.max(0, Math.min(180, Math.floor(Number(d.minutes) || 0)));

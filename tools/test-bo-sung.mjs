@@ -1,7 +1,7 @@
 // Kiểm thử đọc dòng tải lên và kiểm tra câu bổ sung: node tools/test-bo-sung.mjs
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { buildSubjects, parseQuestionRows, parseVanRows, validate, toBankItem, COLS, COLS_VAN } from "../src/hoc-lieu/question-rules.js";
+import { buildSubjects, parseQuestionRows, parseVanRows, validate, toBankItem, canonTopic, topicsOf, COLS, COLS_VAN } from "../src/hoc-lieu/question-rules.js";
 
 const data = new URL("../data/", import.meta.url);
 const cat = JSON.parse(readFileSync(new URL("catalog.json", data)));
@@ -74,6 +74,22 @@ t("câu bổ sung hợp lệ theo kiểm tra ngân hàng", () => {
   assert.deepEqual(validate({ mon: "sinh", lop: 12, chu_de: "tien-hoa", muc_do: "van_dung", dang: "short_answer", de: "x", dap_an: ["-0.5"], loi_giai: "y" }, s), []);
 });
 console.log(`\n${n} kiểm thử đạt.`);
+
+t("Toán 10, Hóa 10, Toán 12: mỗi chủ đề một mã; tên và mã cũ vẫn nhận", () => {
+  const toan = subs.find(x => x.id === "toan"), hoa = subs.find(x => x.id === "hoa");
+  assert.equal(topicsOf(toan, "lop-12").length, 6);
+  assert.equal(topicsOf(hoa, "lop-10").length, 7);
+  for (const s of [toan, hoa]) for (const [cu, a] of Object.entries(s.alias)) {
+    assert.ok(s.topics.some(x => x.id === a.to), `${cu} → ${a.to}`);
+    assert.ok(!s.topics.some(x => x.id === cu), cu);
+    assert.equal(canonTopic(s, cu), a.to);
+    const lop = cu.startsWith("toan12") ? "Lớp 12" : "Lớp 10";
+    for (const v of [cu, a.name]) {
+      const [r] = parseQuestionRows([row([1, s.name, lop, v, "Nhận biết", "Nhiều lựa chọn", "Đề", "1", "2", "3", "4", "A", "", "G"])], subs);
+      assert.deepEqual(r.errors, [], v); assert.equal(r.q.chu_de, a.to);
+    }
+  }
+});
 
 // Ngân hàng THCS: mã môn riêng, lớp 6–9, dạng Tự luận.
 t("môn THCS: lớp 9, tự luận, không nhận lớp THPT", () => {

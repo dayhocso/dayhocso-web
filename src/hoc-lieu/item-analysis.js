@@ -231,8 +231,8 @@ export function bankStructure(bank, blueprint) {
   const keys = [0, 0, 0, 0];
   for (const q of qs) if (q.dang === "mcq" && keys[q.dap_an] !== undefined) keys[q.dap_an]++;
   const supply = (blueprint && blueprint.parts || []).map(p => {
-    const pool = qs.filter(q => q.dang === p.dang && (!p.phan || q.phan === p.phan));
-    const groups = new Set(pool.map(q => q.nhom).filter(Boolean)).size;
+    const pool = qs.filter(q => q.dang === p.dang && (!p.phan || q.phan === p.phan) && !["lop-10", "lop-11"].includes(q.nhom));
+    const groups = new Set(pool.map(q => q.nhom).filter(x => x && !/^(on-tap|lop-\d+)$/.test(x))).size;
     return { label: p.label, need: p.count, have: pool.length, groups, ratio: p.count ? r3(pool.length / p.count) : null };
   });
   return { total: qs.length, topics, levels, types, keys, supply };

@@ -56,13 +56,14 @@ export async function getQuestion(id) {
   return s.exists() ? { id: s.id, ...s.data() } : null;
 }
 
-// Bản ghi Firestore của một câu. Quản trị lưu thẳng vào ngân hàng (đã duyệt); người khác gửi chờ duyệt.
+// Bản ghi của một câu. Câu mới luôn chờ duyệt, kể cả khi Quản trị tải lên; Quản trị sửa câu đã duyệt thì câu vẫn ở trong ngân hàng.
 function record(q, ctx, existing) {
   const p = ctx.profile, uid = ctx.user.uid;
   const payload = { ...toBankItem(q), ghi_chu: String(q.ghi_chu || "").trim(), updatedAt: serverTimestamp() };
-  payload.trang_thai = isAdmin(p) ? "da_duyet" : "cho_duyet";
+  const giu = isAdmin(p) && !!existing && existing.trang_thai === "da_duyet";
+  payload.trang_thai = giu ? "da_duyet" : "cho_duyet";
   payload.ly_do = "";
-  if (isAdmin(p)) { payload.reviewedBy = uid; payload.reviewedAt = serverTimestamp(); }
+  if (giu) { payload.reviewedBy = uid; payload.reviewedAt = serverTimestamp(); }
   const keep = existing || { createdBy: uid, createdByName: p.name || "", createdAt: serverTimestamp(), schoolId: p.schoolId || "", provinceId: p.provinceId || "" };
   for (const k of ["createdBy", "createdByName", "createdAt", "schoolId", "provinceId"]) payload[k] = keep[k] ?? "";
   for (const k of Object.keys(payload)) if (payload[k] === undefined) delete payload[k];

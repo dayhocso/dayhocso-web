@@ -49,5 +49,6 @@ exports.bankStats = onCall(async req => {
   if (!(c.role === "admin" || c.role === "principal" || (c.role === "teacher" && c.canCreateExam) || c.bankRole === "reviewer")) fail("permission-denied", "Không có quyền.");
   const bank = await BANK.loadBank(db, String(req.data?.subject || ""));
   const nhom = String(req.data?.nhom || "");
-  return { stats: BANK.bankStats(nhom ? bank.filter(q => q.nhom === nhom) : bank) };
+  // mock: số câu dùng được cho dòng "Mọi chủ đề" của ma trận thi thử (không gồm câu riêng của lớp 10, 11).
+  return { stats: BANK.bankStats(nhom ? bank.filter(q => q.nhom === nhom) : bank), ...(nhom ? {} : { mock: BANK.bankStats(bank.filter(BANK.forMock)) }) };
 });

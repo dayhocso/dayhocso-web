@@ -49,8 +49,8 @@ export function prepareBank(raw) {
   });
 }
 
-// Khóa nhóm đoạn văn: nhom là mã đoạn văn (đề tiếng Anh, đọc hiểu); nhom dạng "lop-12" chỉ là lớp, mỗi câu đứng riêng.
-const passageKey = q => (q.nhom && !/^lop-\d+$/.test(q.nhom) ? q.nhom : q.id);
+// Khóa nhóm đoạn văn: nhom là mã đoạn văn (đề tiếng Anh, đọc hiểu); nhom "on-tap", "lop-12" chỉ là lớp, mỗi câu đứng riêng.
+const passageKey = q => (q.nhom && !/^(on-tap|lop-\d+)$/.test(q.nhom) ? q.nhom : q.id);
 
 // Xếp các câu cùng đoạn văn đứng liền nhau, theo thứ tự trong đoạn.
 export function groupByPassage(items) {
@@ -137,7 +137,7 @@ export async function buildPractice(subject, topicIds, n) {
 // Thi thử: dựng đề theo bản mô tả trong exams.json; thiếu câu thì lấy đủ số đang có.
 export async function buildMock(subject) {
   const bp = (await getBlueprints())[subject];
-  const bank = (await getQuestions(subject)).filter(q => q.trang_thai !== "nhap");
+  const bank = (await getQuestions(subject)).filter(q => q.trang_thai !== "nhap" && !["lop-10", "lop-11"].includes(q.nhom));
   let short = false;
   const parts = bp.parts.map(p => {
     // Phần có "phan" (đề Tiếng Anh) rút đúng loại câu của phần đó; còn lại rút theo dạng câu.

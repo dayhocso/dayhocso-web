@@ -124,7 +124,7 @@ export async function render(el, ctx) {
   // Phạm vi kiến thức của đề THCS: lớp, các chủ đề được kiểm tra (để trống là cả năm), có dùng phần trả lời ngắn.
   let scopeTopics = new Set(), useShort = true, nhom = "";
   const PTS = { mcq: 0.25, true_false: 1, short_answer: 0.5, essay: 1 };
-  let stats = {}, rows = [];
+  let stats = {}, mockStats = {}, rows = [];
   const topicsAll = sub => {
     const s = qsubs.find(x => x.id === sub);
     if (!s) return [];
@@ -133,7 +133,7 @@ export async function render(el, ctx) {
     for (const k of Object.keys(stats)) { const c = k.split("|")[1]; if (c && !seen.has(c)) seen.set(c, c); }
     return [...seen].map(([id, name]) => ({ id, name }));
   };
-  const avail = r => Object.entries(stats).filter(([k]) => { const [d, c, m] = k.split("|"); return d === r.dang && (!r.chu_de || c === r.chu_de) && (!r.muc_do || m === r.muc_do)
+  const avail = r => Object.entries(!isCv() && !r.chu_de ? mockStats : stats).filter(([k]) => { const [d, c, m] = k.split("|"); return d === r.dang && (!r.chu_de || c === r.chu_de) && (!r.muc_do || m === r.muc_do)
     && (!isCv() || !scopeTopics.size || scopeTopics.has(c)); }).reduce((a, [, v]) => a + v, 0);
   // Tổng điểm, tỉ lệ trắc nghiệm/tự luận và theo mức độ của ma trận (đối chiếu Công văn 7991: 7–3; Biết–Hiểu–Vận dụng 4–3–3).
   function summary() {
@@ -174,7 +174,7 @@ export async function render(el, ctx) {
     mxBox.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Dạng câu</th><th>Chủ đề</th><th>Mức độ</th><th>Số câu</th><th>Ngân hàng có</th><th></th></tr></thead><tbody>
       ${rows.map((r, i) => { const a = avail(r); return `<tr>
         <td>${sel("d", i, r.dang, dangs(sub).map(d => [d, DANG[d]]))}</td>
-        <td>${sel("c", i, r.chu_de, [["", "Mọi chủ đề"], ...tps.map(t => [t.id, t.name])])}</td>
+        <td>${sel("c", i, r.chu_de, [["", isCv() ? "Mọi chủ đề" : "Mọi chủ đề ôn thi (trừ câu riêng lớp 10, 11)"], ...tps.map(t => [t.id, t.name])])}</td>
         <td>${sel("m", i, r.muc_do, [["", "Mọi mức độ"], ...Object.entries(MUC_DO)])}</td>
         <td><input data-n="${i}" type="number" min="1" max="100" value="${r.count}" style="width:80px"></td>
         <td>${a >= r.count ? `<span class="pill good">${a}</span>` : `<span class="pill bad" title="Không đủ câu">${a}</span>`}</td>
@@ -189,8 +189,8 @@ export async function render(el, ctx) {
     mxBox.querySelector("#mxAdd").onclick = () => { rows.push({ dang: dangs(sub)[0], chu_de: "", muc_do: "", count: 1 }); drawMx(); };
   }
   async function fetchStats() {
-    stats = {};
-    try { stats = (await call("bankStats", { subject: sid(), ...(isCv() && nhom ? { nhom } : {}) })).stats || {}; } catch (e) { /* chưa triển khai */ }
+    stats = {}; mockStats = {};
+    try { const r = await call("bankStats", { subject: sid(), ...(isCv() && nhom ? { nhom } : {}) }); stats = r.stats || {}; mockStats = r.mock || stats; } catch (e) { /* chưa triển khai */ }
   }
   async function loadStats() {
     const bp = bps[f.subject.value];

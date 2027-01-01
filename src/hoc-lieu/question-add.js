@@ -5,14 +5,14 @@ import { renderParts } from "../kiem-tra/quiz-ui.js";
 import { bankTabs } from "./bank-tabs.js";
 import { listDbTopics } from "../on-luyen/lessons.js";
 import {
-  STATUS, ANH_PHAN, MUC_DO, DANG, PHAN_VAN, GROUPS, groupsOf, groupOf, nhomOf, topicsOf, makeCode, validate, normStem, toBankItem,
+  STATUS, ANH_PHAN, MUC_DO, DANG, PHAN_VAN, GROUPS, groupsOf, groupOf, nhomOf, topicsOf, makeCode, validate, canonTopic, normStem, toBankItem,
   parseQuestionRows, parseVanRows, fold,
   listQuestions, getQuestion, saveQuestion, saveMany, review, removeQuestion, bankPerm
 } from "./question-bank.js";
 import { call } from "../core/backend.js";
 
 // Ngân hàng câu hỏi → Bổ sung câu hỏi: soạn từng câu, tải lên hàng loạt từ tệp Excel mẫu, theo dõi và duyệt.
-// Giáo viên, cán bộ quản lí gửi câu chờ duyệt; Quản trị hệ thống duyệt (hoặc lưu thẳng vào ngân hàng).
+// Mọi câu mới đều chờ duyệt, kể cả câu Quản trị hệ thống soạn hoặc tải lên.
 const L = "ABCD";
 const TEMPLATE = "mau/mau-bo-sung-cau-hoi.xlsx";
 
@@ -46,13 +46,13 @@ export async function render(el, ctx) {
   }
   const subject = (id = q.mon) => subs.find(s => s.id === id);
   const subName = id => (subject(id) || {}).name || id;
-  const topicName = x => ((subject(x.mon) || { topics: [] }).topics.find(t => t.id === x.chu_de) || {}).name || x.chu_de || "–";
+  const topicName = x => ((subject(x.mon) || { topics: [] }).topics.find(t => t.id === canonTopic(subject(x.mon), x.chu_de)) || {}).name || x.chu_de || "–";
   const opt = (v, cur, text) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(text)}</option>`;
 
   el.innerHTML = `
     <div class="page-head"><div><div class="crumbs">Học liệu</div><h1>Ngân hàng câu hỏi</h1>
       <p class="muted">Bổ sung câu hỏi cho mọi môn theo định dạng đề tốt nghiệp THPT: soạn từng câu hoặc tải lên hàng loạt bằng tệp Excel mẫu.
-      ${admin ? "Câu Quản trị hệ thống lưu được đưa thẳng vào ngân hàng; câu người soạn gửi chờ duyệt." : `Câu gửi lên được người duyệt (tổ trưởng chuyên môn hoặc Quản trị) duyệt trước khi vào ngân hàng; người duyệt không tự duyệt câu mình soạn. Môn được giao: ${esc(subs.map(s => s.name).join(", "))}.`}</p></div></div>
+      ${admin ? "Câu mới, kể cả câu Quản trị soạn hoặc tải lên, ở trạng thái Chờ duyệt. Duyệt ở thẻ Danh sách thì câu mới được đưa vào đề." : `Câu gửi lên được người duyệt (tổ trưởng chuyên môn hoặc Quản trị) duyệt trước khi vào ngân hàng; người duyệt không tự duyệt câu mình soạn. Môn được giao: ${esc(subs.map(s => s.name).join(", "))}.`}</p></div></div>
     <div class="tabs" style="margin-bottom:12px">${perm.canSeeBank(sub0.id) ? bankTabs("bo-sung", { mon: sub0.id }) : ""}</div>
     <div class="seg" id="subtabs"></div>
     <div id="body"><div class="card"><p class="muted">Đang tải…</p></div></div>`;
@@ -133,7 +133,7 @@ export async function render(el, ctx) {
           <p class="small muted">Công thức viết giữa hai dấu <code>$</code>, ví dụ <code>$x^2 + 1$</code>; xuống dòng bằng Enter.</p>
           <div id="fErr"></div>
           <div class="row" style="margin-top:12px">
-            <button class="btn" id="fSave">${admin ? "Lưu vào ngân hàng" : editing ? "Gửi duyệt lại" : "Gửi duyệt"}</button>
+            <button class="btn" id="fSave">${admin && editing && editing.trang_thai === "da_duyet" ? "Lưu thay đổi" : editing ? "Gửi duyệt lại" : "Gửi duyệt"}</button>
             ${editing ? `<button class="btn ghost" id="fCancel">Hủy sửa</button>` : `<button class="btn ghost" id="fClear">Xóa trắng</button>`}
           </div>
         </div>
@@ -294,7 +294,7 @@ export async function render(el, ctx) {
       await saveQuestion(it, ctx, editing);
       resetBank(it.mon);
       delete stemsCache[it.mon];
-      toast(admin ? `Đã lưu ${it.id} vào ngân hàng.` : `Đã gửi ${it.id}, chờ duyệt.`, 4000);
+      toast(admin && editing && editing.trang_thai === "da_duyet" ? `Đã lưu ${it.id}.` : `Đã gửi ${it.id}, chờ duyệt.`, 4000);
       logBank("bank.edit", { id: it.id, mon: it.mon, action: editing ? "update" : "create" });
       editing = null;
       q = blank(subject(it.mon), it.nhom);
@@ -313,7 +313,7 @@ export async function render(el, ctx) {
     editing = x;
     const b = blank(subject(x.mon), nhomOf(x));
     q = {
-      ...b, ...x, nhom: nhomOf(x),
+      ...b, ...x, nhom: nhomOf(x), chu_de: canonTopic(subject(x.mon), x.chu_de),
       lua_chon: x.lua_chon ? x.lua_chon.slice() : b.lua_chon,
       dap_an: x.dang === "mcq" ? x.dap_an : null,
       y: x.y ? x.y.map(y => ({ ...y })) : b.y,
@@ -345,7 +345,7 @@ export async function render(el, ctx) {
           <p class="small muted">Nhận tệp .xlsx (theo mẫu) hoặc .csv (cột như trang Câu hỏi). Hệ thống kiểm tra từng dòng trước khi lưu.</p>
           <input type="file" id="uFile" accept=".xlsx,.xls,.csv">
           <div id="uMsg" class="small" style="margin-top:8px">${upload ? `Tệp <b>${esc(upload.name)}</b>: ${upload.items.length} câu/đề, <span style="color:var(--good)">${ok.length} hợp lệ</span>${bad.length ? `, <span style="color:var(--bad)">${bad.length} có lỗi</span>` : ""}.` : ""}</div>
-          ${ok.length ? `<button class="btn" id="uSave" style="margin-top:12px">${admin ? `Lưu ${ok.length} câu vào ngân hàng` : `Gửi duyệt ${ok.length} câu`}</button>
+          ${ok.length ? `<button class="btn" id="uSave" style="margin-top:12px">Gửi duyệt ${ok.length} câu</button>
             ${bad.length ? `<p class="small muted">Các dòng có lỗi không được lưu; sửa trong tệp rồi tải lên lại.</p>` : ""}` : ""}
         </div>
       </div>
@@ -431,7 +431,7 @@ export async function render(el, ctx) {
     try {
       await saveMany(good, ctx, n => { btn.textContent = `Đang lưu ${n}/${good.length}…`; });
       for (const m of new Set(good.map(x => x.mon))) { resetBank(m); delete stemsCache[m]; }
-      toast(admin ? `Đã lưu ${good.length} câu vào ngân hàng.` : `Đã gửi ${good.length} câu, chờ duyệt.`, 5000);
+      toast(`Đã gửi ${good.length} câu, chờ duyệt.`, 5000);
       logBank("bank.edit", { action: "upload", count: good.length });
       upload = null;
       await reload();

@@ -11,8 +11,16 @@ function prepareBank(raw) {
   });
 }
 
-// Khóa nhóm đoạn văn: nhom là mã đoạn văn (đề tiếng Anh, đọc hiểu); nhom dạng "lop-12" chỉ là lớp, mỗi câu đứng riêng.
-function passageKey(q) { return q.nhom && !/^lop-\d+$/.test(q.nhom) ? q.nhom : q.id; }
+// Khóa nhóm đoạn văn: nhom là mã đoạn văn (đề tiếng Anh, đọc hiểu); nhom "on-tap", "lop-12" chỉ là lớp, mỗi câu đứng riêng.
+// Cùng quy tắc ở functions/exam-core.js (blocks) và src/core/data.js.
+const LOP = /^(on-tap|lop-\d+)$/;
+function passageKey(q) { return q.nhom && !LOP.test(q.nhom) ? q.nhom : q.id; }
+
+// Đề thi thử tốt nghiệp không lấy câu soạn riêng cho lớp 10, 11 (kiến thức lớp 10, 11 cần ôn thi nằm ở nhóm Ôn tập).
+function forMock(q) { return q.nhom !== "lop-10" && q.nhom !== "lop-11"; }
+
+// Mã chủ đề cũ hoặc trùng → mã dùng chung (question-spec.json, alias).
+function canonTopic(alias, id) { return (alias && alias[id] && alias[id].to) || id; }
 
 function groupByPassage(items) {
   const order = new Map();
@@ -40,14 +48,29 @@ function pickForPart(pool, n, rand = Math.random) {
   return out.slice(0, n);
 }
 
-// Đề theo bản mô tả (data/exams.json). exclude: mã câu đã dùng ở đề gốc khác (để các đề gốc khác nhau nhiều nhất có thể).
+// Rút n câu đứng riêng theo tỉ lệ mức độ (mặc định Biết – Hiểu – Vận dụng = 4 – 3 – 3); mức nào thiếu thì bù bằng mức khác.
+const MUC = ["nhan_biet", "thong_hieu", "van_dung"];
+function pickByLevel(pool, n, rand = Math.random, ratio = [4, 3, 3]) {
+  if (pool.some(q => passageKey(q) !== q.id)) return pickForPart(pool, n, rand);
+  const sum = ratio.reduce((a, x) => a + x, 0) || 1;
+  const raw = ratio.map(x => n * x / sum), want = raw.map(Math.floor);
+  const order = raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let i = 0, left = n - want.reduce((a, x) => a + x, 0); i < left; i++) want[order[i][1]]++;
+  const all = shuffle(pool, rand);
+  const out = MUC.flatMap((m, i) => all.filter(q => q.muc_do === m).slice(0, want[i]));
+  const got = new Set(out);
+  out.push(...all.filter(q => !got.has(q)).slice(0, Math.max(0, n - out.length)));
+  return shuffle(out, rand);
+}
+
+// Đề theo bản mô tả (data/exams.json); phần có muc_do: [4, 3, 3] thì theo tỉ lệ riêng của phần. exclude: mã câu đã dùng ở đề gốc khác (để các đề gốc khác nhau nhiều nhất có thể).
 function buildMock(bp, bank, rand = Math.random, exclude = new Set()) {
-  const ready = bank.filter(q => q.trang_thai !== "nhap");
+  const ready = bank.filter(q => q.trang_thai !== "nhap" && forMock(q));
   let short = false;
   const parts = bp.parts.map(p => {
     const all = ready.filter(q => q.dang === p.dang && (!p.phan || q.phan === p.phan));
     const fresh = all.filter(q => !exclude.has(q.id));
-    let items = pickForPart(fresh.length >= p.count ? fresh : all, p.count, rand);
+    let items = pickByLevel(fresh.length >= p.count ? fresh : all, p.count, rand, p.muc_do);
     if (items.length < p.count) short = true;
     return { ...p, items };
   }).filter(p => p.items.length);
@@ -67,6 +90,7 @@ function buildPractice(bank, topicIds, n, rand = Math.random) {
 // ---------- ma trận đề (Công văn 8709, Phụ lục IV mục 2; Công văn 7991 cho THCS) ----------
 // matrix: [{ dang, chu_de?, muc_do?, phan?, count }], parts: cấu hình điểm theo dạng (lấy từ cấu trúc đề của môn).
 // Câu được rút đúng từng ô của ma trận; ô thiếu câu thì báo thiếu (short) và lấy đủ số đang có.
+// Không có scope (thi thử): dòng để "Mọi chủ đề" không lấy câu riêng của lớp 10, 11; muốn lấy thì chọn rõ chủ đề.
 // scope: { topics: [chu_de…], nhom: "lop-9" } giới hạn phạm vi kiến thức (kiểm tra giữa kì, cuối kì).
 const MATRIX_DANG = ["mcq", "true_false", "short_answer", "essay"];
 const MATRIX_LABEL = { mcq: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn", true_false: "PHẦN II. Câu trắc nghiệm Đúng/Sai", short_answer: "PHẦN III. Câu trắc nghiệm trả lời ngắn", essay: "PHẦN IV. Tự luận" };
@@ -84,7 +108,7 @@ function buildFromMatrix(matrix, bank, partCfg = {}, rand = Math.random, exclude
   for (const [i, row] of (matrix || []).entries()) {
     const n = Math.max(0, Math.min(100, Math.floor(Number(row.count) || 0)));
     if (!n) continue;
-    const pool = ready.filter(q => q.dang === row.dang && (!row.chu_de || q.chu_de === row.chu_de) && (!row.muc_do || q.muc_do === row.muc_do)
+    const pool = ready.filter(q => q.dang === row.dang && (row.chu_de ? q.chu_de === row.chu_de : scope || forMock(q)) && (!row.muc_do || q.muc_do === row.muc_do)
       && (!row.phan || q.phan === row.phan) && !taken.has(q.id));
     const fresh = pool.filter(q => !exclude.has(q.id));
     const items = pickForPart(fresh.length >= n ? fresh : pool, n, rand);
@@ -179,6 +203,8 @@ async function fetchJSON(url) {
   return r.json();
 }
 
+const getAlias = mon => cached("spec", 300000, () => fetchJSON(SITE + "question-spec.json").then(x => x || {}))
+  .then(s => (s.subjects && s.subjects[mon] && s.subjects[mon].alias) || {});
 const getBlueprints = () => cached("bp", 300000, () => fetchJSON(SITE + "exams.json").then(x => x || {}));
 
 // Ngân hàng một môn: bankFiles/{mon} (ngân hàng gốc, chỉ máy chủ và Quản trị đọc) + câu bổ sung đã duyệt.
@@ -192,9 +218,10 @@ async function loadBank(db, mon) {
     const extra = await db.collection("questions").where("mon", "==", mon).where("trang_thai", "==", "da_duyet").get();
     const ids = new Set(raw.map(q => q.id));
     const add = extra.docs.map(d => cleanItem({ id: d.id, ...d.data() })).filter(q => !ids.has(q.id));
-    return prepareBank(raw.concat(add));
+    const alias = await getAlias(mon);
+    return prepareBank(raw.concat(add)).map(q => { const c = canonTopic(alias, q.chu_de); return c === q.chu_de ? q : { ...q, chu_de: c }; });
   });
 }
 function forgetBank(mon) { if (mon) delete cache["bank:" + mon]; else for (const k in cache) delete cache[k]; }
 
-module.exports = { prepareBank, groupByPassage, pickForPart, buildMock, buildPractice, buildFromMatrix, cv7991, thptCv7991, paperSummary, inScope, bankStats, stripEssaySet, cleanItem, getBlueprints, loadBank, forgetBank, shuffle };
+module.exports = { passageKey, forMock, canonTopic, getAlias, pickByLevel, prepareBank, groupByPassage, pickForPart, buildMock, buildPractice, buildFromMatrix, cv7991, thptCv7991, paperSummary, inScope, bankStats, stripEssaySet, cleanItem, getBlueprints, loadBank, forgetBank, shuffle };

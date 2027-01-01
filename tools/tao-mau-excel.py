@@ -29,8 +29,9 @@ for s in on_tap:
         gs = next((x for x in cat_groups.get(gid, {"subjects": []})["subjects"] if x["id"] == (f"{s['id']}-{num}" if num else s["id"])), None)
         lst = []
         def add(t):
-            if t["id"] not in [x["id"] for x in lst]:
-                lst.append({"id": t["id"], "name": t["name"]})
+            tid = sp.get("alias", {}).get(t["id"], {}).get("to", t["id"])  # mã trùng chủ đề → mã chung
+            if tid not in [x["id"] for x in lst]:
+                lst.append({"id": tid, "name": t["name"]})
         for t in (gs or {}).get("topics", []):
             add(t)
         extra = (sp.get("topics", []) if not lst else []) if gid == "on-tap" else sp.get("groups", {}).get(gid, [])

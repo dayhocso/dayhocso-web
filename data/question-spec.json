@@ -1,5 +1,5 @@
 {
- "_ghi_chu": "Môn bổ sung câu hỏi trên web và tệp mẫu Excel. dang: dạng câu theo cấu trúc đề tốt nghiệp THPT từ 2025. Lớp theo các nhóm của ÔN LUYỆN (on-tap, lop-10, lop-11, lop-12). Chủ đề của mỗi nhóm: chuyên đề trong catalog.json của môn ở nhóm đó + chuyên đề thêm trên web (Firestore topics/) + danh sách ở đây (topics: nhóm Ôn tập khi catalog chưa có; groups.lop-xx: từng lớp; nhóm không có danh sách thì dùng chủ đề của Ôn tập). Sửa tệp này xong chạy: python3 tools/tao-mau-excel.py Môn THCS (cap \"thcs\"): mã môn riêng, lớp 6–9, chủ đề theo chương SGK Kết nối tri thức trong groups.",
+ "_ghi_chu": "Môn bổ sung câu hỏi trên web và tệp mẫu Excel. dang: dạng câu theo cấu trúc đề tốt nghiệp THPT từ 2025. Lớp theo các nhóm của ÔN LUYỆN (on-tap, lop-10, lop-11, lop-12). Chủ đề của mỗi nhóm: chuyên đề trong catalog.json của môn ở nhóm đó + chuyên đề thêm trên web (Firestore topics/) + danh sách ở đây (topics: nhóm Ôn tập khi catalog chưa có; groups.lop-xx: từng lớp; nhóm không có danh sách thì dùng chủ đề của Ôn tập). Sửa tệp này xong chạy: python3 tools/tao-mau-excel.py Môn THCS (cap \"thcs\"): mã môn riêng, lớp 6–9, chủ đề theo chương SGK Kết nối tri thức trong groups. alias: mã chủ đề cũ hoặc trùng → mã dùng chung (to), để câu hỏi cùng chủ đề không bị tách làm hai; câu đã lưu mã cũ được quy về mã chung khi đọc ngân hàng.",
  "subjects": {
   "toan": {
    "dang": [
@@ -10,34 +10,6 @@
    ],
    "groups": {
     "lop-10": [
-     {
-      "id": "l10-menh-de-va-tap-hop",
-      "name": "Mệnh đề và tập hợp"
-     },
-     {
-      "id": "l10-bat-phuong-trinh-he-bat-phuong-trinh-bac",
-      "name": "Bất phương trình, hệ bất phương trình bậc nhất hai ẩn"
-     },
-     {
-      "id": "l10-ham-so-do-thi-va-ung-dung",
-      "name": "Hàm số, đồ thị và ứng dụng"
-     },
-     {
-      "id": "l10-he-thuc-luong-trong-tam-giac",
-      "name": "Hệ thức lượng trong tam giác"
-     },
-     {
-      "id": "l10-vecto",
-      "name": "Vectơ"
-     },
-     {
-      "id": "l10-phuong-phap-toa-do-trong-mat-phang",
-      "name": "Phương pháp tọa độ trong mặt phẳng"
-     },
-     {
-      "id": "l10-dai-so-to-hop",
-      "name": "Đại số tổ hợp"
-     },
      {
       "id": "l10-thong-ke-va-xac-suat-lop-10",
       "name": "Thống kê và xác suất (lớp 10)"
@@ -103,6 +75,48 @@
       "name": "Xác suất có điều kiện"
      }
     ]
+   },
+   "alias": {
+    "l10-menh-de-va-tap-hop": {
+     "to": "toan10-ch1-menh-de-va-tap-hop",
+     "name": "Mệnh đề và tập hợp"
+    },
+    "l10-bat-phuong-trinh-he-bat-phuong-trinh-bac": {
+     "to": "toan10-ch2-bat-phuong-trinh-va-he-bat",
+     "name": "Bất phương trình, hệ bất phương trình bậc nhất hai ẩn"
+    },
+    "l10-he-thuc-luong-trong-tam-giac": {
+     "to": "toan10-ch3-he-thuc-luong-trong-tam-giac",
+     "name": "Hệ thức lượng trong tam giác"
+    },
+    "l10-vecto": {
+     "to": "toan10-ch4-vecto",
+     "name": "Vectơ"
+    },
+    "l10-ham-so-do-thi-va-ung-dung": {
+     "to": "toan10-ch6-ham-so-do-thi-va-ung",
+     "name": "Hàm số, đồ thị và ứng dụng"
+    },
+    "l10-phuong-phap-toa-do-trong-mat-phang": {
+     "to": "toan10-ch7-phuong-phap-toa-do-trong-mat",
+     "name": "Phương pháp tọa độ trong mặt phẳng"
+    },
+    "l10-dai-so-to-hop": {
+     "to": "toan10-ch8-dai-so-to-hop",
+     "name": "Đại số tổ hợp"
+    },
+    "toan12-ch2-vecto-khong-gian": {
+     "to": "vecto-khong-gian",
+     "name": "Chương II. Vectơ và hệ trục tọa độ trong không gian"
+    },
+    "toan12-ch3-so-dac-trung-phan-tan": {
+     "to": "thong-ke",
+     "name": "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm"
+    },
+    "toan12-ch5-toa-do-khong-gian": {
+     "to": "hinh-hoc-oxyz",
+     "name": "Chương V. Phương pháp tọa độ trong không gian"
+    }
    }
   },
   "van": {
@@ -526,36 +540,7 @@
     }
    ],
    "groups": {
-    "lop-10": [
-     {
-      "id": "l10-cau-tao-nguyen-tu",
-      "name": "Cấu tạo nguyên tử"
-     },
-     {
-      "id": "l10-bang-tuan-hoan-cac-nguyen-to-hoa-hoc",
-      "name": "Bảng tuần hoàn các nguyên tố hóa học"
-     },
-     {
-      "id": "l10-lien-ket-hoa-hoc",
-      "name": "Liên kết hóa học"
-     },
-     {
-      "id": "l10-phan-ung-oxi-hoa-khu",
-      "name": "Phản ứng oxi hóa – khử"
-     },
-     {
-      "id": "l10-nang-luong-hoa-hoc",
-      "name": "Năng lượng hóa học"
-     },
-     {
-      "id": "l10-toc-do-phan-ung",
-      "name": "Tốc độ phản ứng"
-     },
-     {
-      "id": "l10-nguyen-to-nhom-viia-halogen",
-      "name": "Nguyên tố nhóm VIIA (halogen)"
-     }
-    ],
+    "lop-10": [],
     "lop-11": [
      {
       "id": "l11-can-bang-hoa-hoc",
@@ -616,6 +601,36 @@
       "name": "Kim loại chuyển tiếp dãy thứ nhất, phức chất"
      }
     ]
+   },
+   "alias": {
+    "l10-cau-tao-nguyen-tu": {
+     "to": "cau-tao-nguyen-tu",
+     "name": "Cấu tạo nguyên tử"
+    },
+    "l10-bang-tuan-hoan-cac-nguyen-to-hoa-hoc": {
+     "to": "bang-tuan-hoan",
+     "name": "Bảng tuần hoàn các nguyên tố hóa học"
+    },
+    "l10-lien-ket-hoa-hoc": {
+     "to": "lien-ket-hoa-hoc",
+     "name": "Liên kết hóa học"
+    },
+    "l10-phan-ung-oxi-hoa-khu": {
+     "to": "phan-ung-oxi-hoa-khu",
+     "name": "Phản ứng oxi hóa – khử"
+    },
+    "l10-nang-luong-hoa-hoc": {
+     "to": "nang-luong-hoa-hoc",
+     "name": "Năng lượng hóa học"
+    },
+    "l10-toc-do-phan-ung": {
+     "to": "toc-do-phan-ung",
+     "name": "Tốc độ phản ứng"
+    },
+    "l10-nguyen-to-nhom-viia-halogen": {
+     "to": "nhom-halogen",
+     "name": "Nguyên tố nhóm VIIA (halogen)"
+    }
    }
   },
   "sinh": {

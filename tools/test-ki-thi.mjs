@@ -197,6 +197,35 @@ t("kiểm tra định kì lớp 10–12 (THPT) theo CV 7991: cấu trúc chung, 
   assert.equal(BANK.inScope({ chu_de: "x", nhom: "lop-12" }, { nhom: "lop-12", topics: [] }), true);
 });
 
+t("nhóm Ôn tập, lớp N không phải đoạn văn: rút ngẫu nhiên và trộn thứ tự cho từng học sinh", () => {
+  for (const nhom of ["on-tap", "lop-9"]) {
+    const pool = Array.from({ length: 300 }, (_, i) => mcq(nhom + i, { nhom, chu_de: "c", muc_do: "nhan_biet" }));
+    const seen = new Set();
+    for (let i = 0; i < 50; i++) BANK.buildFromMatrix([{ dang: "mcq", chu_de: "c", count: 12 }], pool).parts[0].items.forEach(q => seen.add(q.id));
+    assert.ok(seen.size > 150, `${nhom}: chỉ gặp ${seen.size} câu`);
+    const orders = new Set(Array.from({ length: 40 }, (_, i) => EX.paperFor({ parts: [{ dang: "mcq", items: pool.slice(0, 12) }] }, "hs" + i)[0].items.map(q => q.id).join()));
+    assert.ok(orders.size > 30, `${nhom}: ${orders.size} thứ tự câu`);
+  }
+});
+
+t("thi thử tốt nghiệp: không lẫn câu riêng lớp 10, 11; mức độ 4–3–3, thiếu mức thì bù", () => {
+  const bank = [];
+  for (const nhom of [undefined, "on-tap", "lop-10", "lop-11", "lop-12"]) for (const muc_do of ["nhan_biet", "thong_hieu", "van_dung"])
+    for (let i = 0; i < 20; i++) bank.push(mcq(`${nhom}-${muc_do}-${i}`, { nhom, muc_do, chu_de: nhom || "x" }));
+  const bp = { parts: [{ dang: "mcq", count: 10 }] };
+  const dem = (items, m) => items.filter(q => q.muc_do === m).length;
+  for (let i = 0; i < 50; i++) {
+    const it = BANK.buildMock(bp, bank).parts[0].items;
+    assert.ok(it.every(q => q.nhom !== "lop-10" && q.nhom !== "lop-11"));
+    assert.deepEqual([dem(it, "nhan_biet"), dem(it, "thong_hieu"), dem(it, "van_dung")], [4, 3, 3]);
+    assert.ok(BANK.buildFromMatrix([{ dang: "mcq", count: 10 }], bank).parts[0].items.every(BANK.forMock));
+  }
+  assert.equal(BANK.buildFromMatrix([{ dang: "mcq", chu_de: "lop-10", count: 5 }], bank).parts[0].items.length, 5, "chọn rõ chủ đề lớp 10 thì vẫn lấy");
+  const thieu = BANK.buildMock(bp, bank.filter(q => q.muc_do !== "van_dung"));
+  assert.equal(thieu.parts[0].items.length, 10); assert.equal(thieu.short, false);
+  assert.equal(new Set(thieu.parts[0].items.map(q => q.id)).size, 10);
+});
+
 t("câu cùng lớp (nhom lop-N) được rút ngẫu nhiên, không bị coi là một đoạn văn", () => {
   const pool = Array.from({ length: 40 }, (_, i) => ({ id: "q" + i, nhom: "lop-12", dang: "mcq" }));
   const seen = new Set(); for (let k = 0; k < 20; k++) seen.add(BANK.pickForPart(pool, 5).map(q => q.id).join());

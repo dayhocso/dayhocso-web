@@ -53,14 +53,15 @@ export function buildSubjects(catalogGroups, spec, dbTopics = []) {
     return { id, name: sp.name || id, cap: "thcs", dang: sp.dang, groups: byGroup, topics, hasFile: false };
   });
   return onTap.filter(s => spec.subjects[s.id]).map(s => {
-    const sp = spec.subjects[s.id];
+    const sp = spec.subjects[s.id], alias = sp.alias || {};
     const byGroup = {};
     for (const g of THPT_GROUPS) {
       const cg = groups.find(x => x.id === g.id);
       const num = g.id === "on-tap" ? "" : g.id.slice(4);
       const gs = cg && cg.subjects.find(x => x.id === (num ? `${s.id}-${num}` : s.id));
       const list = [];
-      const add = t => { if (t && t.id && !list.some(x => x.id === t.id)) list.push({ id: t.id, name: t.name }); };
+      // Mã trùng chủ đề được quy về một mã chung (alias) nên mỗi chủ đề chỉ hiện một lần.
+      const add = t => { const id = t && canonTopic({ alias }, t.id); if (id && !list.some(x => x.id === id)) list.push({ id, name: t.name }); };
       (gs && gs.topics || []).forEach(add);
       (g.id === "on-tap" ? (list.length ? [] : sp.topics || []) : (sp.groups || {})[g.id] || []).forEach(add);
       dbTopics.filter(t => t.subjectId === (gs ? gs.id : s.id)).forEach(add);
@@ -69,9 +70,11 @@ export function buildSubjects(catalogGroups, spec, dbTopics = []) {
     for (const g of THPT_GROUPS) if (!byGroup[g.id].length) byGroup[g.id] = byGroup["on-tap"].slice();
     const topics = [];
     for (const g of THPT_GROUPS) for (const t of byGroup[g.id]) if (!topics.some(x => x.id === t.id)) topics.push(t);
-    return { id: s.id, name: s.name, cap: "thpt", dang: sp.dang, groups: byGroup, topics, hasFile: !!s.bank };
+    return { id: s.id, name: s.name, cap: "thpt", dang: sp.dang, groups: byGroup, topics, alias, hasFile: !!s.bank };
   }).concat(thcs);
 }
+// Mã chủ đề cũ hoặc trùng → mã dùng chung (question-spec.json, alias).
+export const canonTopic = (subject, id) => ((subject && subject.alias || {})[id] || {}).to || id;
 export const topicsOf = (subject, nhom) => subject ? (subject.groups[nhom || "on-tap"] || (subject.cap === "thcs" ? [] : subject.topics)) : [];
 
 const MUC_ALIAS = { "nhan biet": "nhan_biet", nb: "nhan_biet", biet: "nhan_biet", "thong hieu": "thong_hieu", th: "thong_hieu", hieu: "thong_hieu", "van dung": "van_dung", vd: "van_dung", "van dung cao": "van_dung", vdc: "van_dung" };
@@ -93,7 +96,10 @@ export function findTopic(subject, v, nhom) {
   const list = nhom ? topicsOf(subject, nhom) : subject.topics;
   // Tên chủ đề có thể kèm "Chương IV." đứng trước: gõ có hay không có phần này đều khớp.
   const bare = n => fold(n).replace(/^chuong [ivxl]+ /, "");
-  return list.find(t => t.id === String(v).trim() || fold(t.name) === f || bare(t.name) === f)
+  const id = canonTopic(subject, String(v).trim());
+  const old = Object.values(subject.alias || {}).find(a => fold(a.name) === f || bare(a.name) === f);
+  return list.find(t => t.id === id || fold(t.name) === f || bare(t.name) === f)
+    || (old && list.find(t => t.id === old.to))
     || list.find(t => fold(t.name).startsWith(f) || bare(t.name).startsWith(f)) || null;
 }
 // "Ôn tập", "ôn thi", "Lớp 10", "10", 11 → mã nhóm; ô trống → Ôn tập; không đọc được → "".
