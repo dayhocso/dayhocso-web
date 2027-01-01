@@ -61,7 +61,7 @@ export function buildSubjects(catalogGroups, spec, dbTopics = []) {
       const gs = cg && cg.subjects.find(x => x.id === (num ? `${s.id}-${num}` : s.id));
       const list = [];
       // Mã trùng chủ đề được quy về một mã chung (alias) nên mỗi chủ đề chỉ hiện một lần.
-      const add = t => { const id = t && canonTopic({ alias }, t.id); if (id && !list.some(x => x.id === id)) list.push({ id, name: t.name }); };
+      const add = t => { const id = t && canonTopic({ alias }, t.id); if (id && !list.some(x => x.id === id)) list.push({ id, name: t.name, ...(t.cu ? { cu: true } : {}) }); };
       (gs && gs.topics || []).forEach(add);
       (g.id === "on-tap" ? (list.length ? [] : sp.topics || []) : (sp.groups || {})[g.id] || []).forEach(add);
       dbTopics.filter(t => t.subjectId === (gs ? gs.id : s.id)).forEach(add);

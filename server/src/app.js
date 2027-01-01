@@ -53,6 +53,7 @@ async function createServer(cfg) {
   // Hàm máy chủ đọc cấu trúc đề, ngân hàng tệp tại chỗ (functions/bank.js) thay vì tải từ dayhocso.vn.
   if (!process.env.DHS_DATA_DIR) process.env.DHS_DATA_DIR = cfg.dataDir || path.resolve(__dirname, "../../data");
   const functions = loadFunctions(cfg.functionsDir);
+  const BANK = require(path.join(cfg.functionsDir || path.resolve(__dirname, "../../functions"), "bank.js"));
   const secret = cfg.jwtSecret || crypto.randomBytes(32).toString("hex");
   const db = fsShim.getFirestore();
   const loginTries = new Map(); // ip -> [thời điểm]
@@ -224,6 +225,8 @@ async function createServer(cfg) {
             else await store.put(c, ref.path, after);
           }
         });
+        // Duyệt, rút, sửa câu hỏi có tác dụng ngay, không chờ bộ nhớ đệm ngân hàng (5 phút).
+        if (ops.some(o => String(o.path).startsWith("questions/"))) BANK.forgetBank();
         return send(res, 200, { ok: true });
       }
       throw new ApiError(404, "not-found", "Không có " + route);

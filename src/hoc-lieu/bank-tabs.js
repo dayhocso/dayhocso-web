@@ -1,6 +1,7 @@
 // Các thẻ của trang Ngân hàng câu hỏi (dùng chung cho trang phân tích và trang Bổ sung câu hỏi).
 export const BANK_TABS = [
   ["items", "Phân tích câu hỏi"],
+  ["plan", "Mức độ & đề xuất"],
   ["bank", "Cơ cấu ngân hàng"],
   ["bo-sung", "Bổ sung câu hỏi"],
   ["scores", "Phổ điểm, độ tin cậy"],

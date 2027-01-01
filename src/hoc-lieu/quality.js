@@ -1,8 +1,9 @@
 import { db, collection, query, where, getDocs, call } from "../core/backend.js";
-import { getQuestionSubjects, getBlueprints, getQuestions } from "../core/data.js";
+import { getQuestionSubjects, getBlueprints, getQuestions, resetBank } from "../core/data.js";
 import { hashParams } from "../app.js";
 import { bankTabs } from "./bank-tabs.js";
 import { GROUPS, nhomOf, bankPerm } from "./question-rules.js";
+import { planView } from "./bank-plan-view.js";
 import { esc, rich, renderMath, downloadCSV } from "../core/util.js";
 import { analyzeBank, bankStructure, scoreStats, cronbachAlpha, alphaLabel, difficultyLabel, RATING, MUC_DO, DANG, NGUONG } from "./item-analysis.js";
 
@@ -21,7 +22,7 @@ export async function render(el, ctx) {
   const subs = allSubs.filter(s => perm.canSeeBank(s.id));
   if (!subs.length) { el.innerHTML = `<div class="card">Tài khoản chưa được giao môn nào.</div>`; return; }
   const hp = hashParams();
-  let tab = ["items", "bank", "scores", "guide"].includes(hp.get("tab")) ? hp.get("tab") : "items";
+  let tab = ["items", "plan", "bank", "scores", "guide"].includes(hp.get("tab")) ? hp.get("tab") : "items";
   const mon0 = subs.some(s => s.id === hp.get("mon")) ? hp.get("mon") : subs[0].id;
   const sq = p.role === "admin" ? collection(db, "schools")
     : p.role === "province" ? query(collection(db, "schools"), where("provinceId", "==", p.provinceId)) : null;
@@ -86,7 +87,7 @@ export async function render(el, ctx) {
       const bank = lop ? full.filter(q => nhomOf(q) === lop) : full;
       const attempts = kind === "all" ? all : all.filter(a => a.kind === kind);
       const subject = subs.find(s => s.id === sub);
-      state = { sub, subject, bank, attempts, all, bp: bps[sub], analysis: analyzeBank(bank, attempts) };
+      state = { sub, lop, subject, bank, attempts, all, bp: bps[sub], analysis: analyzeBank(bank, attempts) };
       draw();
     } catch (e) {
       console.error(e);
@@ -97,6 +98,7 @@ export async function render(el, ctx) {
   function draw() {
     const body = $("#body");
     if (tab === "items") body.innerHTML = state.sub === "van" ? essayView() : itemsView();
+    if (tab === "plan") { planView(body, state, { bps, uid: ctx.user.uid, perm, detailHtml, reload: () => { resetBank(state.sub); cache = {}; return load(); } }); renderMath(body); return; }
     if (tab === "bank") body.innerHTML = bankView();
     if (tab === "scores") body.innerHTML = scoresView();
     if (tab === "guide") body.innerHTML = guideView();
@@ -295,6 +297,7 @@ export async function render(el, ctx) {
       </ul>
       <h3>Lưu ý khi đọc kết quả</h3>
       <ul>
+        <li>Mỗi học sinh chỉ tính lần đầu gặp câu; câu đã sửa nội dung trên web thì chỉ tính các bài làm sau khi sửa.</li>
         <li>Bài tự đánh giá có số câu ít và học sinh tự chọn chủ đề, nên độ phân biệt tính từ thi thử và kì thi đáng tin hơn. Dùng bộ lọc nguồn dữ liệu để so sánh.</li>
         <li>Chỉ số phụ thuộc nhóm học sinh: cùng một câu có thể dễ với trường này, khó với trường khác.</li>
         ${p.role === "province" ? "<li>Bài làm kì thi do trường tổ chức không gắn mã tỉnh nên không có trong phạm vi Toàn tỉnh; chọn từng trường để xem.</li>" : ""}

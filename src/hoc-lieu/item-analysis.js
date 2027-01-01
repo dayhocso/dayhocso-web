@@ -40,16 +40,22 @@ function parseResponses(a) {
 }
 
 // Gom dữ liệu từng câu: điểm câu (0–1), tổng điểm bài (0–1), điểm phần còn lại, câu trả lời.
-export function collect(attempts) {
-  const rec = new Map();
+// Mỗi học sinh chỉ tính lần đầu gặp câu đó (làm lại thì đã biết đáp án, tỉ lệ đúng bị đẩy lên).
+// doiLuc: mã câu → thời điểm sửa nội dung; bỏ các lượt làm bản cũ của câu.
+const thoiDiem = a => { const t = a.submittedAt; return t && t.toMillis ? t.toMillis() : Number(t) || 0; };
+export function collect(attempts, doiLuc = new Map()) {
+  const rec = new Map(), gap = new Set();
   let used = 0;
-  for (const a of attempts) {
+  for (const a of attempts.slice().sort((x, y) => thoiDiem(x) - thoiDiem(y))) {
     if (a.pending || !a.max || !Array.isArray(a.detail) || !a.detail.length) continue;
     used++;
     const resp = parseResponses(a);
     const total = a.earned / a.max;
     for (const d of a.detail) {
       if (d.earned === null || d.earned === undefined || !d.max) continue;
+      const doi = doiLuc.get(d.id);
+      if (doi && thoiDiem(a) && thoiDiem(a) < doi) continue;
+      if (a.uid) { const k = a.uid + "|" + d.id; if (gap.has(k)) continue; gap.add(k); }
       const restMax = a.max - d.max;
       const r = { f: d.earned / d.max, total, rest: restMax > 0 ? (a.earned - d.earned) / restMax : null, resp: resp[d.id], items: a.detail.length };
       if (!rec.has(d.id)) rec.set(d.id, []);
@@ -176,7 +182,7 @@ export function difficultyLabel(p, T = NGUONG) {
 
 // Phân tích toàn bộ ngân hàng của một môn.
 export function analyzeBank(bank, attempts, T = NGUONG) {
-  const { rec, used } = collect(attempts);
+  const { rec, used } = collect(attempts, new Map(bank.filter(q => q.noi_dung_luc).map(q => [q.id, q.noi_dung_luc])));
   const items = bank.filter(q => q.dang !== "essay_set" && q.dang !== "doan_van").map(q => analyzeItem(q, rec.get(q.id) || [], T));
   const tally = {};
   for (const it of items) tally[it.rating] = (tally[it.rating] || 0) + 1;

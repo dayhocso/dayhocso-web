@@ -12,7 +12,8 @@
     "lop-10": [
      {
       "id": "l10-thong-ke-va-xac-suat-lop-10",
-      "name": "Thống kê và xác suất (lớp 10)"
+      "name": "Thống kê và xác suất (lớp 10)",
+      "cu": true
      }
     ],
     "lop-11": [

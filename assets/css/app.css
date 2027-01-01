@@ -519,3 +519,6 @@ tr.sel td { background: var(--aqua-soft); }
   .player.co-tro-li { grid-template-columns: minmax(0, 1fr); }
   .tro-li { position: fixed; inset: auto 8px 8px; height: min(70vh, 520px); z-index: 16; box-shadow: 0 8px 32px rgba(40, 20, 20, .25); }
 }
+/* Điện thoại: bảng cuộn ngang trong khung, không đẩy rộng cả trang. */
+.main, .grid > *, .page-head > * { min-width: 0; }
+.page-head select { max-width: 100%; }

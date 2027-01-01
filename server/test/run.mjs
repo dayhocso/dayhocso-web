@@ -223,6 +223,14 @@ await ok("ngân hàng: mã chủ đề cũ gộp về mã chung; câu lớp 10 k
   assert.equal(st.stats["mcq|l10-cau-tao-nguyen-tu|nhan_biet"], undefined);
   assert.deepEqual(Object.keys(st.mock), ["mcq|este|nhan_biet"]);
   for (const topics of [["l10-cau-tao-nguyen-tu"], ["cau-tao-nguyen-tu"]]) assert.equal((await call("startPaper", { kind: "practice", subject: "hoa", topics, n: 10 })).total, 2);
+  // Đổi mức độ, rút câu theo đề xuất: có tác dụng ngay, không chờ bộ nhớ đệm.
+  await setDoc(doc(db, "questions", "H1"), { muc_do: "thong_hieu" }, { merge: true });
+  const sau = (await call("bankStats", { subject: "hoa" })).stats;
+  assert.equal(sau["mcq|cau-tao-nguyen-tu|nhan_biet"], 1); assert.equal(sau["mcq|cau-tao-nguyen-tu|thong_hieu"], 1);
+  await setDoc(doc(db, "questions", "H1"), { trang_thai: "tu_choi", ly_do: "sai đáp án" }, { merge: true });
+  assert.equal((await call("bankStats", { subject: "hoa" })).stats["mcq|cau-tao-nguyen-tu|thong_hieu"], undefined);
+  await setDoc(doc(db, "questions", "H2"), { noi_dung_luc: 5 }, { merge: true });
+  assert.equal((await call("getBank", { subject: "hoa" })).items.find(x => x.id === "H2").noi_dung_luc, 5, "mốc sửa nội dung có trong ngân hàng");
 });
 await ok("bài tự luận: bắt đầu, nộp, chấm, hết giờ", async () => {
   await fs.doc("essayExams/ev1").set({ title: "Nghị luận", cau: [{ n: 1 }], status: "open", schoolId: "thpt-thu", classNames: ["12A1"], createdBy: "gv", timeLimit: 0 });

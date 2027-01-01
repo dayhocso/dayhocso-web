@@ -63,12 +63,18 @@ function record(q, ctx, existing) {
   const giu = isAdmin(p) && !!existing && existing.trang_thai === "da_duyet";
   payload.trang_thai = giu ? "da_duyet" : "cho_duyet";
   payload.ly_do = "";
+  const luc = existing && (doiNoiDung(toBankItem(existing), payload) ? Date.now() : existing.noi_dung_luc);
+  if (luc) payload.noi_dung_luc = luc;
   if (giu) { payload.reviewedBy = uid; payload.reviewedAt = serverTimestamp(); }
   const keep = existing || { createdBy: uid, createdByName: p.name || "", createdAt: serverTimestamp(), schoolId: p.schoolId || "", provinceId: p.provinceId || "" };
   for (const k of ["createdBy", "createdByName", "createdAt", "schoolId", "provinceId"]) payload[k] = keep[k] ?? "";
   for (const k of Object.keys(payload)) if (payload[k] === undefined) delete payload[k];
   return payload;
 }
+
+// Phần nội dung làm thay đổi độ khó của câu. Sửa một trong các trường này thì số liệu bài làm cũ không còn đúng.
+const NOI_DUNG = ["dang", "de", "lua_chon", "dap_an", "y", "sai_so", "hinh", "hinh_pa"];
+export const doiNoiDung = (a, b) => NOI_DUNG.some(k => JSON.stringify(a[k] ?? "") !== JSON.stringify(b[k] ?? ""));
 
 // Ghi đè cả bản ghi (không gộp) để khi đổi dạng câu, trường của dạng cũ không còn sót lại.
 export async function saveQuestion(q, ctx, existing) {
@@ -93,6 +99,11 @@ export async function review(id, ok, reason, uid) {
     trang_thai: ok ? "da_duyet" : "tu_choi", ly_do: ok ? "" : String(reason || "").trim(),
     reviewedBy: uid, reviewedAt: serverTimestamp()
   }, { merge: true });
+}
+
+// Đổi mức độ của câu theo đề xuất; giữ nguyên trạng thái duyệt.
+export async function setLevel(id, muc_do) {
+  await setDoc(doc(db, "questions", id), { muc_do, updatedAt: serverTimestamp() }, { merge: true });
 }
 
 export const removeQuestion = id => deleteDoc(doc(db, "questions", id));
